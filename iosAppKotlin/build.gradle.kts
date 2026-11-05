@@ -40,16 +40,6 @@ kotlin {
         binaries.framework {
             baseName = "YMusicApp"
             isStatic = false
-            // Escape hatch for Xcode < 26 only (the Xcode build phase passes it there): Compose MP 1.11.1's
-            // ui-uikit references the iOS 26 UIViewLayoutRegion, absent from older SDKs. It hides every
-            // other undefined symbol too, so a missing library becomes a launch crash.
-            if (providers.gradleProperty("iosAllowUndefined").orNull == "true") {
-                logger.warn(
-                    "w: -PiosAllowUndefined=true: YMusicApp links with -undefined dynamic_lookup; a missing " +
-                        "symbol crashes at runtime instead of failing the link. Only for Xcode < 26.",
-                )
-                linkerOpts("-undefined", "dynamic_lookup")
-            }
             linkerOpts("-framework", "MediaPlayer")
             linkerOpts("-framework", "LocalAuthentication")
             // sqliter's Apple cinterop klib carries no -lsqlite3; SQLDelight's linkSqlite adds it only to
