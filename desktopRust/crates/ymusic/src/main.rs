@@ -25,6 +25,7 @@ mod downloads_view;
 mod elevated_dialog;
 mod equalizer;
 mod fallback_art;
+mod fatal_alert;
 mod feed;
 mod feedback_view;
 mod file_rename;
@@ -141,6 +142,7 @@ fn main() {
     }
     let data_dir_setup = crate::data_files::prepare_data_dir(&data_dir);
     let log_setup = crate::telemetry::logger(&data_dir);
+    crate::fatal_alert::install_startup_hook();
     let log = log_setup.log.clone();
     match data_dir_setup {
         Ok(setup) => setup.report(&data_dir, &log.fork("data-dir")),
@@ -367,7 +369,7 @@ fn main() {
             icon: window_icon,
             ..Default::default()
         };
-        cx.open_window(options, |window, cx| {
+        let opened = cx.open_window(options, |window, cx| {
             crate::desktop::install_pin_button(window, cx, &log.fork("pin"));
             crate::desktop::hide_titlebar_separator(window);
             crate::desktop::remember_main_window(window);
@@ -376,8 +378,17 @@ fn main() {
                 None => Launch::shell(window, cx),
             });
             cx.new(|cx| gpui_kit::base::Root::new(launch, window, cx).bg(transparent_black()))
-        })
-        .expect("open main window");
+        });
+        if let Err(error) = opened {
+            let code = "R90048";
+            log.capture_error(&format!("{code} the main window did not open"), error.as_ref());
+            crate::telemetry::disarm_exit_marker(&log);
+            let message = crate::fatal_alert::message(code, &format!("{error:#}"));
+            ym_common::log::stderr_line(format_args!("{message}"));
+            crate::fatal_alert::show_once(&message);
+            std::process::exit(1);
+        }
+        crate::fatal_alert::main_window_opened();
         #[cfg(target_os = "linux")]
         crate::video_surface::follow_render_device(log.fork("video"));
         crate::desktop::activate_app(cx);
