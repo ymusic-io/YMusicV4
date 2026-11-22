@@ -1469,6 +1469,18 @@ impl Tray {
     }
 }
 
+/// ksni's service loop panics once its D-Bus connection closes after every handle is gone (a
+/// `select!` with both branches disabled), as at quit; an explicit shutdown ends it first.
+#[cfg(target_os = "linux")]
+impl Drop for Tray {
+    fn drop(&mut self) {
+        let handle = self.handle.lock().ok().and_then(|mut handle| handle.take());
+        if let Some(handle) = handle {
+            drop(handle.shutdown());
+        }
+    }
+}
+
 /// GNOME on Wayland leaves decorations to the app: a client-decorated window draws its own title
 /// bar here; its border and resize edges are Root's frame. A fullscreen window has no bar.
 #[cfg(target_os = "linux")]
