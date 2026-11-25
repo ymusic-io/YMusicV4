@@ -181,6 +181,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
@@ -277,6 +278,7 @@ fun LibraryScreen(graph: AppGraph, coordinator: PlaybackCoordinator) {
                 previousSongs = songs
                 LibraryContent(songs, store.childBuckets(null).isNotEmpty())
             }
+            .flowOn(Dispatchers.Default)
     }.collectAsStateWithLifecycle(initialValue = null)
 
     // App-level so a scan survives leaving the Library screen and still notifies on completion.
