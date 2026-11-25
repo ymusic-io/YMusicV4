@@ -325,7 +325,7 @@ fun MiniPlayer(
                     .background(DesignColors.SurfaceDim)
                     .onSizeChanged { colH = it.height },
             ) {
-                MiniProgress(progress, Modifier.fillMaxWidth().height(4.dp))
+                MiniProgress({ progress }, Modifier.fillMaxWidth().height(4.dp))
                 Row(
                     Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -404,10 +404,12 @@ internal fun MiniArtTile(
 }
 
 @Composable
-internal fun MiniProgress(progress: Progress, modifier: Modifier = Modifier) {
-    val duration = progress.durationMs
+internal fun MiniProgress(progress: () -> Progress, modifier: Modifier = Modifier) {
     LinearProgressIndicator(
-        progress = { if (duration > 0) progress.positionMs.toFloat() / duration else 0f },
+        progress = {
+            val current = progress()
+            if (current.durationMs > 0) current.positionMs.toFloat() / current.durationMs else 0f
+        },
         modifier = modifier.a11ySilent(),
         color = DesignColors.Accent,
         trackColor = Color.Transparent,
