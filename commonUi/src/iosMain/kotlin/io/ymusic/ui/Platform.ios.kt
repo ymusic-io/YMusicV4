@@ -12,8 +12,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import platform.UIKit.UIApplication
 
 internal actual val platformUsesTouch: Boolean = true
@@ -30,7 +28,7 @@ internal actual val KeyEvent.isLongPress: Boolean get() = false
 
 actual fun Modifier.a11yActionLabel(label: String?): Modifier =
     if (label.isNullOrEmpty()) this
-    else this.semantics { contentDescription = label }
+    else contentDescriptionLabel(label)
 
 internal actual fun Modifier.a11ySlider(
     label: String?,
