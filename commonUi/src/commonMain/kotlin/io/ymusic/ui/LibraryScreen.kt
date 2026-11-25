@@ -422,7 +422,7 @@ fun LibraryScreen(graph: AppGraph, coordinator: PlaybackCoordinator) {
                     } else if (tabRowReplacement != null) {
                         tabRowReplacement()
                     } else {
-                        LibraryTabRow(tab, tabDrag, onSelect = selectTab)
+                        LibraryTabRow(tab, { tabDrag }, onSelect = selectTab)
                     }
                     HorizontalDivider(color = DesignColors.Divider)
                 }
@@ -1722,7 +1722,7 @@ internal fun LibraryChip(label: String, selected: Boolean, icon: ImageVector? = 
 
 /** The Library's tab row — the shared [UnderlineTabRow] (2dp sliding underline) with text labels. */
 @Composable
-private fun LibraryTabRow(selected: LibraryTab, dragProgress: Float, onSelect: (LibraryTab) -> Unit) {
+private fun LibraryTabRow(selected: LibraryTab, dragProgress: () -> Float, onSelect: (LibraryTab) -> Unit) {
     UnderlineTabRow(selected, LibraryTab.entries, dragProgress, onSelect) { t, active ->
         TabLabel(stringResource(t.label), active)
     }
