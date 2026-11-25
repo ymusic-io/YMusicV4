@@ -668,7 +668,6 @@ private fun PortraitNowPlaying(
     val status by player.status.collectAsStateWithLifecycle()
     val progress by player.progress.collectAsStateWithLifecycle()
     val queue by player.queue.collectAsStateWithLifecycle()
-    val sleepMs by player.sleepTimerMs.collectAsStateWithLifecycle()
     val current = queue.currentItem
 
     // Everything under the video scrolls as one list; once the meta/seek/transport block (item 0)
@@ -698,7 +697,7 @@ private fun PortraitNowPlaying(
             .windowInsetsPadding(WindowInsets.navigationBars)
             .then(if (desktopLayoutHole) Modifier.background(Color.Transparent) else Modifier),
     ) {
-        PlayerTopBar(coordinator, sleepMs, onClose)
+        PlayerTopBar(coordinator, onClose)
 
         // Video surface — the shell's shared container; each engine shows/hides its own picture.
         // Black: HW overlay letterbox is transparent, so this fill is the bars.
@@ -815,7 +814,6 @@ private fun LandscapeNowPlaying(
     val status by player.status.collectAsStateWithLifecycle()
     val progress by player.progress.collectAsStateWithLifecycle()
     val queue by player.queue.collectAsStateWithLifecycle()
-    val sleepMs by player.sleepTimerMs.collectAsStateWithLifecycle()
     val current = queue.currentItem
     SideEffect { VideoOverlayNative.armed = true }
     LaunchedEffect(Unit) { VideoOverlayNative.show() }
@@ -850,7 +848,7 @@ private fun LandscapeNowPlaying(
                     .windowInsetsPadding(WindowInsets.navigationBars)
                     .background(DesignColors.Surface),
             ) {
-                PlayerTopBar(coordinator, sleepMs, onClose)
+                PlayerTopBar(coordinator, onClose)
                 val queueListState = rememberLazyListState()
                 val locateCurrent = rememberLocateCurrent(queueListState, queue.currentIndex, indexOffset = 0)
                 QueueHeader(coordinator, queue.currentIndex, queue.displayTotal, queue.shuffle, queue.loopMode, locateCurrent)
@@ -1072,7 +1070,6 @@ private fun BoxScope.FullscreenVideoControls(
     val iconSize = 24.dp * scale
     val hitSize = 40.dp * scale
     val density = LocalDensity.current
-    val sleepMs by player.sleepTimerMs.collectAsStateWithLifecycle()
     VideoOverlayChrome(coordinator, status, current, isFullscreen = true)
 
     var scrubMs by remember { mutableStateOf<Long?>(null) }
@@ -1132,7 +1129,7 @@ private fun BoxScope.FullscreenVideoControls(
             EqualizerAction(coordinator, OverlayInk, iconSize, hitSize)
             SponsorBlockToggle(coordinator, sponsorBlock, offTint = OverlayInk, iconSize = iconSize, hitSize = hitSize)
             DownloadAction(coordinator, tint = OverlayInk, iconSize = iconSize, hitSize = hitSize)
-            PlayerSleepTimerButton(coordinator, sleepMs, offTint = OverlayInk, iconSize = iconSize, hitSize = hitSize)
+            PlayerSleepTimerButton(coordinator, offTint = OverlayInk, iconSize = iconSize, hitSize = hitSize)
             ShareAction(current, OverlayInk, iconSize, hitSize)
         }
     }
@@ -1550,7 +1547,7 @@ private fun BoxScope.PlaybackErrorText(
 
 /** chevron-down · [right:] download · sponsorblock · sleep timer · quality chip · ⋮ (reload + tracks). */
 @Composable
-private fun PlayerTopBar(coordinator: PlaybackCoordinator, sleepMs: Long?, onClose: () -> Unit) {
+private fun PlayerTopBar(coordinator: PlaybackCoordinator, onClose: () -> Unit) {
     val player = coordinator.player
     Row(
         // Paddings/gaps shave the ActionIcon hit-inset (8dp) so the glyphs keep the bar's metrics.
@@ -1564,7 +1561,7 @@ private fun PlayerTopBar(coordinator: PlaybackCoordinator, sleepMs: Long?, onClo
         Box(Modifier.weight(1f))
         DownloadAction(coordinator)
         SponsorBlockToggle(coordinator, rememberSponsorBlockState(coordinator))
-        PlayerSleepTimerButton(coordinator, sleepMs)
+        PlayerSleepTimerButton(coordinator)
         qualityChoices(player)?.let { choices ->
             QualityChip(choices.label, choices.options, choices.selectedId) { player.selectVideoQuality(it) }
         }
@@ -1644,16 +1641,17 @@ private fun SponsorBlockToggle(
     )
 }
 
-/** [SleepTimerButton] driving the player, remembering the last minutes chosen. */
+/** [SleepTimerButton] driving the player, remembering the last minutes chosen. It reads the remaining time itself:
+ *  that ticks every second while a timer runs. */
 @Composable
 internal fun PlayerSleepTimerButton(
     coordinator: PlaybackCoordinator,
-    sleepMs: Long?,
     offTint: Color = DesignColors.InkMuted,
     iconSize: Dp = 24.dp,
     hitSize: Dp = 40.dp,
 ) {
     val player = coordinator.player
+    val sleepMs by player.sleepTimerMs.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val sleepAfterCurrent by player.sleepAfterCurrent.collectAsStateWithLifecycle()
     val settings = coordinator.graph.settings
