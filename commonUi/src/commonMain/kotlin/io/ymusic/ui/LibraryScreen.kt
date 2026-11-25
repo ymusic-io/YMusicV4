@@ -210,6 +210,15 @@ private class LibraryContent(
     val isEmpty get() = songs.isEmpty() && !hasBuckets
 }
 
+/** This list, with [previous]'s instance when equal, else [previous]'s equal elements in place of fresh copies:
+ *  rows skip by identity, so a reload that changed a few rows recomposes only those. */
+private fun <T> List<T>.reusing(previous: List<T>?, id: (T) -> Any): List<T> {
+    if (previous == null) return this
+    if (this == previous) return previous
+    val byId = previous.associateBy(id)
+    return map { fresh -> byId[id(fresh)]?.takeIf { it == fresh } ?: fresh }
+}
+
 /** A song's "Show in folder" action, provided by [LibraryScreen] over its tabs — jumps to the
  *  Folders tab and opens the song's bucket. Null outside the Library tabs (e.g. the search screen),
  *  which hides the menu item. */
@@ -254,6 +263,7 @@ fun LibraryScreen(graph: AppGraph, coordinator: PlaybackCoordinator) {
     }
 
     val content by remember(store) {
+        var previousSongs: List<MediaStoreItem>? = null
         merge(store.itemsChanges(), store.bucketsChanges())
             .onStart { emit(Unit) }
             .conflate()
@@ -263,7 +273,9 @@ fun LibraryScreen(graph: AppGraph, coordinator: PlaybackCoordinator) {
                 delay(200)
                 // childBuckets(null) (roots only, indexed) — NOT allBuckets(), which loads every
                 // bucket row (145k on a Downloads scan) just to test non-empty and stalls the UI.
-                LibraryContent(store.allItems(), store.childBuckets(null).isNotEmpty())
+                val songs = store.allItems().reusing(previousSongs) { it.id }
+                previousSongs = songs
+                LibraryContent(songs, store.childBuckets(null).isNotEmpty())
             }
     }.collectAsStateWithLifecycle(initialValue = null)
 
@@ -608,8 +620,8 @@ private fun FoldersTab(
             path = emptyList()
             return@LaunchedEffect
         }
-        folders = store.childBuckets(currentId)
-        items = store.itemsInBucket(currentId)
+        folders = store.childBuckets(currentId).reusing(folders) { it.id }
+        items = store.itemsInBucket(currentId).reusing(items) { it.id }
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -636,13 +648,14 @@ private fun FoldersTab(
             }
         }
         val sort = rememberSortState("folders", settings)
-        val sortedFolders = sort.sort(children, folderSortOptions)
+        val sortedFolders by remember(children, sort) { derivedStateOf { sort.sort(children, folderSortOptions) } }
         // While selecting, folders stay in place but don't open: that would end the selection.
         val foldersInert = songSelection.active
-        val sortedItems = sort.sort(items, songSortOptions)
-        val songIds = sortedItems.map { it.id }
+        val sortedItems by remember(items, sort) { derivedStateOf { sort.sort(items, songSortOptions) } }
+        val currentSortedItems by rememberUpdatedState(sortedItems)
+        val songIds = remember(sortedItems) { sortedItems.map { it.id } }
         // Keyed on membership: a re-sort keeps what Select all restores.
-        val songIdSet = songIds.toSet()
+        val songIdSet = remember(items) { items.mapTo(HashSet()) { it.id } }
         LaunchedEffect(songIdSet) {
             songSelection.retain(songIdSet)
             songSelection.forgetSelectAll()
@@ -770,7 +783,7 @@ private fun FoldersTab(
                             Row(Modifier.bleedGridPadding()) {
                                 group.forEach { i ->
                                     Box(Modifier.weight(1f)) {
-                                        SongRow(sortedItems[i], coordinator, songSelection) { coordinator.playLocal(sortedItems, i) }
+                                        SongRow(sortedItems[i], coordinator, songSelection) { coordinator.playLocal(currentSortedItems, i) }
                                     }
                                 }
                                 repeat(songsPerRow - group.size) { Spacer(Modifier.weight(1f)) }
@@ -789,7 +802,7 @@ private fun FoldersTab(
                             ) { openFolder(bucket) }
                         }
                         itemsIndexed(sortedItems, key = { _, s -> s.id }) { index, song ->
-                            SongRow(song, coordinator, songSelection) { coordinator.playLocal(sortedItems, index) }
+                            SongRow(song, coordinator, songSelection) { coordinator.playLocal(currentSortedItems, index) }
                         }
                     }
                 }
@@ -1785,6 +1798,8 @@ internal fun SongList(
 ) {
     val listState = rememberLazyListState()
     val gridState = rememberLazyGridState()
+    val songIds = remember(songs) { songs.map { it.id } }
+    val currentSongs by rememberUpdatedState(songs)
     TrackScroll { listState.canScrollBackward || gridState.canScrollBackward }
     BoxWithConstraints(modifier.fillMaxSize()) {
         // Same min-width sizing as the Folders tab's songs: as many columns as keep each song
@@ -1792,7 +1807,7 @@ internal fun SongList(
         val layoutWidth = railStableWidth(maxWidth)
         val asGrid = layoutWidth >= LibraryGridMinWidth
         if (selection != null) {
-            MultiSelectionEffects(selection, songs.map { it.id }) { index ->
+            MultiSelectionEffects(selection, songIds) { index ->
                 val item = index + if (header != null) 1 else 0
                 if (asGrid) {
                     if (gridState.layoutInfo.visibleItemsInfo.none { it.index == item }) gridState.scrollToItem(item)
@@ -1810,14 +1825,14 @@ internal fun SongList(
             ) {
                 if (header != null) item(span = { GridItemSpan(maxLineSpan) }) { header() }
                 items(songs.size, key = { songs[it].id }) { index ->
-                    SongRow(songs[index], coordinator, selection) { coordinator.playLocal(songs, index) }
+                    SongRow(songs[index], coordinator, selection) { coordinator.playLocal(currentSongs, index) }
                 }
             }
         } else {
             LazyColumn(Modifier.fillMaxSize().itemList(), state = listState, contentPadding = PaddingValues(bottom = LocalMiniPlayerInset.current)) {
                 if (header != null) item { header() }
                 itemsIndexed(songs, key = { _, s -> s.id }) { index, song ->
-                    SongRow(song, coordinator, selection) { coordinator.playLocal(songs, index) }
+                    SongRow(song, coordinator, selection) { coordinator.playLocal(currentSongs, index) }
                 }
             }
         }
