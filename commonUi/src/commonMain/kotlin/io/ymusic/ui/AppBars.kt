@@ -60,7 +60,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -841,15 +840,8 @@ internal fun SwipeDownDismissBox(
     drag.stiffnessPx = with(density) { RubberPeekStiffness.toPx() }
     val defaultCommit = with(density) { DismissDragDistance.toPx() }
     drag.commitPx = defaultCommit
-    val peekY = peek.value
-    SideEffect { onPeek(peekY) }
-    val fullPeek = (
-        if (drag.maxMovePx > 0f) drag.maxMovePx
-        else weightedRubberPeek(drag.commitPx, drag.stiffnessPx)
-        ).coerceAtLeast(1f)
-    val topShadow = (peekY / fullPeek).coerceIn(0f, 1f)
-    val shadowAlpha = if (restingShadow) 0.10f + 0.08f * topShadow else 0.16f * topShadow
-    val showShadow = restingShadow || topShadow > 0.01f
+    val currentOnPeek by rememberUpdatedState(onPeek)
+    LaunchedEffect(peek) { snapshotFlow { peek.value }.collect { currentOnPeek(it) } }
 
     val gestures = if (enabled) {
         Modifier
@@ -882,22 +874,31 @@ internal fun SwipeDownDismissBox(
         Modifier
     }
     Box(modifier.then(gestures)) {
-        Box(Modifier.fillMaxWidth().graphicsLayer { translationY = peekY }) {
-            if (showShadow) {
-                Box(
-                    Modifier
-                        .align(Alignment.TopStart)
-                        .offset(y = (-8).dp)
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .background(
-                            Brush.verticalGradient(
-                                0f to Color.Transparent,
-                                1f to Color.Black.copy(alpha = shadowAlpha),
-                            ),
+        // The peek is read in the layer and draw phases only: a drag or settle animates without recomposing.
+        Box(
+            Modifier.fillMaxWidth()
+                .graphicsLayer { translationY = peek.value }
+                .drawBehind {
+                    val fullPeek = (
+                        if (drag.maxMovePx > 0f) drag.maxMovePx
+                        else weightedRubberPeek(drag.commitPx, drag.stiffnessPx)
+                        ).coerceAtLeast(1f)
+                    val topShadow = (peek.value / fullPeek).coerceIn(0f, 1f)
+                    if (!restingShadow && topShadow <= 0.01f) return@drawBehind
+                    val shadowAlpha = if (restingShadow) 0.10f + 0.08f * topShadow else 0.16f * topShadow
+                    val shadowHeight = 8.dp.roundToPx().toFloat()
+                    drawRect(
+                        Brush.verticalGradient(
+                            0f to Color.Transparent,
+                            1f to Color.Black.copy(alpha = shadowAlpha),
+                            startY = -shadowHeight,
+                            endY = 0f,
                         ),
-                )
-            }
+                        topLeft = Offset(0f, -shadowHeight),
+                        size = Size(size.width, shadowHeight),
+                    )
+                },
+        ) {
             content()
         }
     }
