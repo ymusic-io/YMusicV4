@@ -45,6 +45,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -184,7 +185,7 @@ fun DownloadsScreen(graph: AppGraph, coordinator: PlaybackCoordinator) {
         return
     }
 
-    val visible = tasks.filter { it.state != DownloadState.CANCELED }
+    val visible = remember(tasks) { tasks.filter { it.state != DownloadState.CANCELED } }
     if (visible.isEmpty()) {
         CenteredBox {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -201,8 +202,8 @@ fun DownloadsScreen(graph: AppGraph, coordinator: PlaybackCoordinator) {
 
     var filter by rememberSaveable { mutableStateOf(DownloadFilter.ALL) }
     // Added order only, never state: a task changing state must keep its slot.
-    val ordered = visible.sortedByDescending { it.createdAt }
-    val shown = ordered.filter { filter.matches(it.state) }
+    val shown = remember(visible, filter) { visible.sortedByDescending { it.createdAt }.filter { filter.matches(it.state) } }
+    val currentShown by rememberUpdatedState(shown)
     val running = visible.any { it.state.isActive }
     val paused = visible.any { it.state == DownloadState.PAUSED }
 
@@ -248,12 +249,14 @@ fun DownloadsScreen(graph: AppGraph, coordinator: PlaybackCoordinator) {
     }
 
     val multiSelection = rememberMultiSelection<String>()
-    val visibleIds = visible.mapTo(HashSet()) { it.id }
-    val shownIds = shown.map { it.id }
+    val visibleIds = remember(visible) { visible.mapTo(HashSet()) { it.id } }
+    val shownIds = remember(shown) { shown.map { it.id } }
+    val currentShownIds by rememberUpdatedState(shownIds)
     LaunchedEffect(shownIds) { naturalHeights.keys.retainAll(shownIds.toSet()) }
     LaunchedEffect(visibleIds) { multiSelection.retain(visibleIds) }
     LaunchedEffect(shownIds) { multiSelection.forgetSelectAll() }
-    val selection = multiSelection.selected intersect visibleIds
+    val selected = multiSelection.selected
+    val selection = remember(selected, visibleIds) { selected intersect visibleIds }
     val selecting = selection.isNotEmpty()
     val endSelection = { multiSelection.end() }
     val keyboardMode = LocalInputModeManager.current.inputMode == InputMode.Keyboard
@@ -262,7 +265,7 @@ fun DownloadsScreen(graph: AppGraph, coordinator: PlaybackCoordinator) {
         val gridIndex = index + 1
         if (gridState.layoutInfo.visibleItemsInfo.none { it.index == gridIndex }) gridState.scrollToItem(gridIndex)
     }
-    val selectedTasks = visible.filter { it.id in selection }
+    val selectedTasks = remember(visible, selection) { visible.filter { it.id in selection } }
     val deletableItems = rememberDeletableItems(graph, selectedTasks)
     var confirming by remember { mutableStateOf<SelectionConfirm?>(null) }
     confirming?.let { pending ->
@@ -366,8 +369,9 @@ fun DownloadsScreen(graph: AppGraph, coordinator: PlaybackCoordinator) {
                     modifier = Modifier.animateItem().layout { measurable, constraints ->
                         val rowMinHeight = if (columns > 1) {
                             val rowStart = index / columns * columns
-                            val rowEnd = minOf(rowStart + columns, shown.size)
-                            (rowStart until rowEnd).maxOf { naturalHeights[shown[it].id] ?: 0 }
+                            val ids = currentShownIds
+                            val rowEnd = minOf(rowStart + columns, ids.size)
+                            (rowStart until rowEnd).maxOf { naturalHeights[ids[it]] ?: 0 }
                         } else {
                             0
                         }
@@ -384,7 +388,7 @@ fun DownloadsScreen(graph: AppGraph, coordinator: PlaybackCoordinator) {
                     requestFocus = multiSelection.focusTarget == task.id,
                     onFocusRequested = multiSelection::focusHandled,
                     onRetry = { retry(task) },
-                    onPlay = { scope.launch { coordinator.playDownloads(shown, task.id) } },
+                    onPlay = { scope.launch { coordinator.playDownloads(currentShown, task.id) } },
                     onRevealLibrary = if (store != null) ({
                         scope.launch {
                             // Resolve the folder from the file itself, not the current download-location
@@ -756,17 +760,20 @@ private fun completedFileActions(graph: AppGraph, task: DownloadTask, service: D
         }
     }
     val item = libraryItem
-    val fileUri = task.fileUri
-    return CompletedFileActions(
-        addToPlaylist = if (item != null && songActions != null) ({ songActions.addToPlaylist(item) }) else null,
-        share = LocalShareYoutube.current?.let { share -> { share(YtFeedItem.KIND_VIDEO, task.videoId) } },
-        rename = if (graph.fileRenaming != null && fileUri != null && task.state == DownloadState.COMPLETED) onRename else null,
-        deleteFile = if (item != null && songActions?.canDelete == true) {
-            { songActions.requestDelete(item) { service.remove(task.id) } }
-        } else {
-            null
-        },
-    )
+    val share = LocalShareYoutube.current
+    val canRename = graph.fileRenaming != null && task.fileUri != null && task.state == DownloadState.COMPLETED
+    return remember(item, songActions, share, canRename, onRename, service, task) {
+        CompletedFileActions(
+            addToPlaylist = if (item != null && songActions != null) ({ songActions.addToPlaylist(item) }) else null,
+            share = share?.let { { it(YtFeedItem.KIND_VIDEO, task.videoId) } },
+            rename = if (canRename) onRename else null,
+            deleteFile = if (item != null && songActions?.canDelete == true) {
+                { songActions.requestDelete(item) { service.remove(task.id) } }
+            } else {
+                null
+            },
+        )
+    }
 }
 
 /** Renames a completed download's file in place, then re-points its task and its Library row at the new uri. */

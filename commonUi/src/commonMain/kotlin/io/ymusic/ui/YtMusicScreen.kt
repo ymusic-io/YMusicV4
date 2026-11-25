@@ -123,7 +123,7 @@ fun YtMusicScreen(
         // The tab row is pinned under the app bar and elevates with it (one continuous surface),
         // exactly like Library's — the shell app bar drops its own bottom shadow for this section.
         ElevatedBarColumn {
-            YtMusicTabRow(tabs, tab, tabDrag) { tab = it }
+            YtMusicTabRow(tabs, tab, { tabDrag }) { tab = it }
             HorizontalDivider(color = DesignColors.Divider)
         }
         SwipeTabSwitcher(
@@ -181,7 +181,7 @@ fun YtMusicScreen(
 /** The music tab row — the shared [UnderlineTabRow] (2dp sliding underline) with text labels, the
  *  same treatment as Library's. */
 @Composable
-private fun YtMusicTabRow(tabs: List<YtMusicTab>, selected: YtMusicTab, dragProgress: Float, onSelect: (YtMusicTab) -> Unit) {
+private fun YtMusicTabRow(tabs: List<YtMusicTab>, selected: YtMusicTab, dragProgress: () -> Float, onSelect: (YtMusicTab) -> Unit) {
     UnderlineTabRow(selected, tabs, dragProgress, onSelect) { t, active ->
         TabLabel(stringResource(t.label), active)
     }

@@ -47,6 +47,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -729,13 +730,14 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedSection(
     val ladder = section.collapsedRows.ifEmpty { COLLAPSED_ROWS_BY_COLUMNS }
     val collapsedCount = columns * ladder[(columns - 1).coerceAtMost(ladder.lastIndex)].coerceAtLeast(1)
     val shown = if (expanded) section.items else section.items.take(collapsedCount)
+    val keys = feedItemKeys(sectionIndex, shown)
     if (columns == 1) {
-        items(shown.size) { i ->
+        items(shown.size, key = { keys[it] }) { i ->
             val item = shown[i]
             FeedListItem(
                 item,
                 actions = itemActions(item, coordinator),
-                onClick = itemClick(item, section, coordinator, onOpen, onPlayItem),
+                onClick = rememberItemClick(item, section, coordinator, onOpen, onPlayItem),
                 modifier = moreFocus.item(firstIndex + i).then(sectionFocus.item(i)),
                 wide = wide,
                 compactTitle = compactTitle,
@@ -743,7 +745,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedSection(
         }
     } else {
         val rows = shown.chunked(columns)
-        items(rows.size) { r ->
+        items(rows.size, key = { "row:${keys[it * columns]}" }) { r ->
             Row(
                 // Margin/gutter minus the inset each card re-adds around itself as the hover's
                 // breathing room — visual metrics stay margin/gutter exactly. Rows sit a full
@@ -763,7 +765,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedSection(
                     FeedGridCard(
                         item,
                         actions = itemActions(item, coordinator),
-                        onClick = itemClick(item, section, coordinator, onOpen, onPlayItem),
+                        onClick = rememberItemClick(item, section, coordinator, onOpen, onPlayItem),
                         modifier = Modifier.weight(1f).then(moreFocus.item(firstIndex + position)).then(sectionFocus.item(position)),
                         inset = metrics.inset,
                     )
@@ -781,6 +783,17 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedSection(
 
 /** Keyed, so a focused toggle keeps its node (and focus) when the rows above it come and go. */
 private fun showMoreKey(sectionIndex: Int) = "show-more:$sectionIndex"
+
+/** One lazy key per item: a feed can list the same video twice, and a repeated key crashes the list. */
+private fun feedItemKeys(sectionIndex: Int, items: List<YtFeedItem>): List<String> {
+    val seen = HashMap<String, Int>()
+    return items.map { item ->
+        val key = "item:$sectionIndex:${item.kind}:${item.id}"
+        val repeat = seen[key] ?: 0
+        seen[key] = repeat + 1
+        if (repeat == 0) key else "$key#$repeat"
+    }
+}
 
 /** A collapsible section's "Show more (N)" / "Show less": expanding focuses the first revealed item,
  *  collapsing keeps focus on the toggle. */
@@ -803,25 +816,38 @@ private fun SectionToggle(section: YtSection, collapsedCount: Int, expanded: Boo
     focus.Settle(loading = false, count = section.items.size, controlShown = true)
 }
 
-private fun itemClick(
+/** An item's tap, the same instance across recompositions: a page appended to [section] copies it, and the row must
+ *  still skip. */
+@Composable
+private fun rememberItemClick(
     item: YtFeedItem,
     section: YtSection,
     coordinator: PlaybackCoordinator,
     onOpen: ((YtFeedItem) -> Unit)?,
     onPlayItem: ((YtFeedItem) -> Unit)?,
-): (() -> Unit)? = when (item.kind) {
-    YtFeedItem.KIND_VIDEO -> ({
-        when {
-            onPlayItem != null -> onPlayItem(item)
-            section.playMode == YtSection.PLAY_QUEUE -> {
-                val videos = section.items.filter { it.kind == YtFeedItem.KIND_VIDEO }
-                coordinator.playAll(videos, startIndex = videos.indexOfFirst { it.id == item.id }.coerceAtLeast(0))
-            }
-            else -> coordinator.playNow(item)
+): (() -> Unit)? {
+    val currentSection by rememberUpdatedState(section)
+    val currentOnOpen by rememberUpdatedState(onOpen)
+    val currentOnPlayItem by rememberUpdatedState(onPlayItem)
+    val opens = onOpen != null
+    return remember(item, coordinator, opens) {
+        when (item.kind) {
+            YtFeedItem.KIND_VIDEO -> ({
+                val play = currentOnPlayItem
+                val playSection = currentSection
+                when {
+                    play != null -> play(item)
+                    playSection.playMode == YtSection.PLAY_QUEUE -> {
+                        val videos = playSection.items.filter { it.kind == YtFeedItem.KIND_VIDEO }
+                        coordinator.playAll(videos, startIndex = videos.indexOfFirst { it.id == item.id }.coerceAtLeast(0))
+                    }
+                    else -> coordinator.playNow(item)
+                }
+            })
+            YtFeedItem.KIND_PLAYLIST, YtFeedItem.KIND_CHANNEL, YtFeedItem.KIND_TAG -> if (opens) ({ currentOnOpen?.invoke(item) }) else null
+            else -> null
         }
-    })
-    YtFeedItem.KIND_PLAYLIST, YtFeedItem.KIND_CHANNEL, YtFeedItem.KIND_TAG -> onOpen?.let { { it(item) } }
-    else -> null
+    }
 }
 
 /** Overflow "Remove from playlist" on the viewer's own playlist (items carrying a removeToken). */
@@ -839,44 +865,48 @@ private fun itemActions(item: YtFeedItem, coordinator: PlaybackCoordinator): Ite
     val removeFromYtPlaylist = LocalRemoveFromYtPlaylist.current
     val share = LocalShareYoutube.current
     val subscribe = if (item.kind == YtFeedItem.KIND_CHANNEL) rememberChannelSubscriber(coordinator) else null
-    return ItemActions(
-        if (item.kind == YtFeedItem.KIND_VIDEO) {
-            buildList {
-                add(stringResource(Res.string.menu_play_single) to { coordinator.playSingle(item) })
-                add(stringResource(Res.string.menu_start_radio) to { coordinator.playNow(item) })
-                add(stringResource(Res.string.queue_next) to { coordinator.playNext(item) })
-                add(stringResource(Res.string.queue_last) to { coordinator.playLater(item) })
-                if (ytPlaylists != null) {
-                    add(stringResource(Res.string.menu_add_to_playlist) to { ytPlaylists.addToPlaylist(item.id) })
-                }
-                if (downloadLauncher != null && !item.live) {
-                    add(stringResource(Res.string.cd_download) to { downloadLauncher.launch(item) })
-                }
-                if (share != null) add(stringResource(Res.string.cd_share) to { share(item.kind, item.id) })
-                if (removeFromYtPlaylist != null && item.removeToken != null) {
-                    add(stringResource(Res.string.menu_remove_from_playlist) to { removeFromYtPlaylist(item) })
-                }
-                if (removeFromTopTracks != null) {
-                    add(stringResource(Res.string.menu_remove) to { removeFromTopTracks(item) })
-                }
-                // Kept last: quickest to reach with a screen reader (#340).
-                if (downloadLauncher != null && !item.live && quickPreset != null) {
-                    add(stringResource(Res.string.quick_download_menu, quickPreset.label()) to { downloadLauncher.quickLaunch(item) })
-                }
+    val entries = if (item.kind == YtFeedItem.KIND_VIDEO) {
+        buildList {
+            add(stringResource(Res.string.menu_play_single) to { coordinator.playSingle(item) })
+            add(stringResource(Res.string.menu_start_radio) to { coordinator.playNow(item) })
+            add(stringResource(Res.string.queue_next) to { coordinator.playNext(item) })
+            add(stringResource(Res.string.queue_last) to { coordinator.playLater(item) })
+            if (ytPlaylists != null) {
+                add(stringResource(Res.string.menu_add_to_playlist) to { ytPlaylists.addToPlaylist(item.id) })
             }
-        } else {
-            buildList {
-                val channelId = (item.channelId ?: item.id).takeIf { item.kind == YtFeedItem.KIND_CHANNEL }
-                if (channelId != null && subscribe != null) {
-                    add(stringResource(Res.string.subscribe) to { subscribe(channelId, true) })
-                    add(stringResource(Res.string.unsubscribe) to { subscribe(channelId, false) })
-                }
-                if (share != null && youtubeShareLink(item.kind, item.id) != null) {
-                    add(stringResource(Res.string.cd_share) to { share(item.kind, item.id) })
-                }
+            if (downloadLauncher != null && !item.live) {
+                add(stringResource(Res.string.cd_download) to { downloadLauncher.launch(item) })
             }
-        },
-    )
+            if (share != null) add(stringResource(Res.string.cd_share) to { share(item.kind, item.id) })
+            if (removeFromYtPlaylist != null && item.removeToken != null) {
+                add(stringResource(Res.string.menu_remove_from_playlist) to { removeFromYtPlaylist(item) })
+            }
+            if (removeFromTopTracks != null) {
+                add(stringResource(Res.string.menu_remove) to { removeFromTopTracks(item) })
+            }
+            // Kept last: quickest to reach with a screen reader (#340).
+            if (downloadLauncher != null && !item.live && quickPreset != null) {
+                add(stringResource(Res.string.quick_download_menu, quickPreset.label()) to { downloadLauncher.quickLaunch(item) })
+            }
+        }
+    } else {
+        buildList {
+            val channelId = (item.channelId ?: item.id).takeIf { item.kind == YtFeedItem.KIND_CHANNEL }
+            if (channelId != null && subscribe != null) {
+                add(stringResource(Res.string.subscribe) to { subscribe(channelId, true) })
+                add(stringResource(Res.string.unsubscribe) to { subscribe(channelId, false) })
+            }
+            if (share != null && youtubeShareLink(item.kind, item.id) != null) {
+                add(stringResource(Res.string.cd_share) to { share(item.kind, item.id) })
+            }
+        }
+    }
+    // Keyed by everything the entries capture (a new capture joins the keys): equal inputs hand back the same instance,
+    // so the row can skip.
+    val labels = entries.map { it.first }
+    return remember(item, coordinator, downloadLauncher, quickPreset, removeFromTopTracks, ytPlaylists, removeFromYtPlaylist, share, subscribe, labels) {
+        ItemActions(entries)
+    }
 }
 
 /** A channel row's Subscribe / Unsubscribe, reported by snackbar; null while signed out. */
@@ -887,19 +917,21 @@ private fun rememberChannelSubscriber(coordinator: PlaybackCoordinator): ((chann
     val graph = coordinator.graph
     val scope = rememberCoroutineScope()
     val snackbar = LocalSnackbar.current
-    return { channelId, subscribe ->
-        scope.launch {
-            val log = graph.logger?.fork("channel-subscribe", mapOf("channelId" to channelId))
-            val message = try {
-                graph.engines.subscribeChannel(channelId, subscribe, log)
-                getString(if (subscribe) Res.string.subscribed else Res.string.unsubscribed)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Throwable) {
-                log?.log(Logger.Level.WARN, "subscribe from a channel row failed", error)
-                errorText(error.errorCode() ?: "E20161").load()
+    return remember(graph, scope, snackbar) {
+        { channelId, subscribe ->
+            scope.launch {
+                val log = graph.logger?.fork("channel-subscribe", mapOf("channelId" to channelId))
+                val message = try {
+                    graph.engines.subscribeChannel(channelId, subscribe, log)
+                    getString(if (subscribe) Res.string.subscribed else Res.string.unsubscribed)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Throwable) {
+                    log?.log(Logger.Level.WARN, "subscribe from a channel row failed", error)
+                    errorText(error.errorCode() ?: "E20161").load()
+                }
+                snackbar(message)
             }
-            snackbar(message)
         }
     }
 }

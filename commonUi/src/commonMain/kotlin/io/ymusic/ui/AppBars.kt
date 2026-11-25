@@ -60,7 +60,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -270,7 +269,7 @@ internal fun ElevatedBarColumn(bottomShadow: Boolean = true, content: @Composabl
 /**
  * The shared section tab row (design: a 2dp accent underline that slides AND stretches between tabs).
  * A single indicator reads each tab's (offset, width) via [onGloballyPositioned] and animates, so it
- * glides rather than snapping; [dragProgress] (−1..1 from the content swipe) leans it toward the
+ * glides rather than snapping; [dragProgress] (−1..1 from the content swipe, read per frame) leans it toward the
  * neighbour in the drag direction. The row scrolls when the tabs overflow. [label] renders one tab's
  * content (text or icon) given its active state; a null [selected] draws no underline. Sit it inside an [ElevatedBarColumn] + a
  * [HorizontalDivider] so it reads as one continuous surface with the app bar (see Library / YT Music).
@@ -279,7 +278,7 @@ internal fun ElevatedBarColumn(bottomShadow: Boolean = true, content: @Composabl
 internal fun <T : Any> UnderlineTabRow(
     selected: T?,
     entries: List<T>,
-    dragProgress: Float,
+    dragProgress: () -> Float,
     onSelect: (T) -> Unit,
     label: @Composable (tab: T, active: Boolean) -> Unit,
 ) {
@@ -325,26 +324,33 @@ internal fun <T : Any> UnderlineTabRow(
                     ) { label(t, active) }
                 }
             }
-            // Interpolate toward the neighbour in the drag direction so the underline follows the swipe;
-            // at rest (dragProgress 0) it sits on the selected tab. animateDpAsState smooths the
-            // hand-off when the drag releases or commits.
-            val cur = selected?.let { bounds[it] }
-            val i = entries.indexOf(selected)
-            val neighbor = bounds[entries[(i + if (dragProgress > 0f) 1 else -1).coerceIn(0, entries.lastIndex)]]
-            val frac = abs(dragProgress) * TabIndicatorDragTravel
-            val targetX = if (cur != null && neighbor != null) lerp(cur.first, neighbor.first, frac) else cur?.first ?: 0.dp
-            val targetWidth = if (cur != null && neighbor != null) lerp(cur.second, neighbor.second, frac) else cur?.second ?: 0.dp
-            val indicatorX by animateDpAsState(targetX, label = "tabIndicatorX")
-            val indicatorWidth by animateDpAsState(targetWidth, label = "tabIndicatorWidth")
-            Box(
-                Modifier
-                    .offset(x = indicatorX)
-                    .width(indicatorWidth)
-                    .height(2.dp)
-                    .background(DesignColors.Accent),
-            )
+            UnderlineTabIndicator(selected, entries, bounds, dragProgress)
         }
     }
+}
+
+/** [UnderlineTabRow]'s underline, its own scope: a swipe's per-frame [dragProgress] recomposes only this. */
+@Composable
+private fun <T : Any> UnderlineTabIndicator(selected: T?, entries: List<T>, bounds: Map<T, Pair<Dp, Dp>>, dragProgress: () -> Float) {
+    // Interpolate toward the neighbour in the drag direction so the underline follows the swipe;
+    // at rest (dragProgress 0) it sits on the selected tab. animateDpAsState smooths the
+    // hand-off when the drag releases or commits.
+    val drag = dragProgress()
+    val cur = selected?.let { bounds[it] }
+    val i = entries.indexOf(selected)
+    val neighbor = bounds[entries[(i + if (drag > 0f) 1 else -1).coerceIn(0, entries.lastIndex)]]
+    val frac = abs(drag) * TabIndicatorDragTravel
+    val targetX = if (cur != null && neighbor != null) lerp(cur.first, neighbor.first, frac) else cur?.first ?: 0.dp
+    val targetWidth = if (cur != null && neighbor != null) lerp(cur.second, neighbor.second, frac) else cur?.second ?: 0.dp
+    val indicatorX by animateDpAsState(targetX, label = "tabIndicatorX")
+    val indicatorWidth by animateDpAsState(targetWidth, label = "tabIndicatorWidth")
+    Box(
+        Modifier
+            .offset(x = indicatorX)
+            .width(indicatorWidth)
+            .height(2.dp)
+            .background(DesignColors.Accent),
+    )
 }
 
 /** A text tab label for [UnderlineTabRow] — accent + semibold when active, faint otherwise. */
@@ -569,7 +575,7 @@ internal fun ChannelTabRow(tabs: List<YtPageTab>, activeUrl: String?, onSelect: 
     // The page was opened by a link that matches a tab → highlight it; opened by any other link
     // (e.g. a bare channel item) → fall back to the server's selected flag.
     val selected = tabs.firstOrNull { it.url != null && it.url == activeUrl } ?: tabs.firstOrNull { it.selected }
-    UnderlineTabRow(selected, tabs, dragProgress = 0f, onSelect) { tab, active ->
+    UnderlineTabRow(selected, tabs, dragProgress = { 0f }, onSelect) { tab, active ->
         TabLabel(tab.title, active)
     }
 }
@@ -834,15 +840,8 @@ internal fun SwipeDownDismissBox(
     drag.stiffnessPx = with(density) { RubberPeekStiffness.toPx() }
     val defaultCommit = with(density) { DismissDragDistance.toPx() }
     drag.commitPx = defaultCommit
-    val peekY = peek.value
-    SideEffect { onPeek(peekY) }
-    val fullPeek = (
-        if (drag.maxMovePx > 0f) drag.maxMovePx
-        else weightedRubberPeek(drag.commitPx, drag.stiffnessPx)
-        ).coerceAtLeast(1f)
-    val topShadow = (peekY / fullPeek).coerceIn(0f, 1f)
-    val shadowAlpha = if (restingShadow) 0.10f + 0.08f * topShadow else 0.16f * topShadow
-    val showShadow = restingShadow || topShadow > 0.01f
+    val currentOnPeek by rememberUpdatedState(onPeek)
+    LaunchedEffect(peek) { snapshotFlow { peek.value }.collect { currentOnPeek(it) } }
 
     val gestures = if (enabled) {
         Modifier
@@ -875,22 +874,31 @@ internal fun SwipeDownDismissBox(
         Modifier
     }
     Box(modifier.then(gestures)) {
-        Box(Modifier.fillMaxWidth().graphicsLayer { translationY = peekY }) {
-            if (showShadow) {
-                Box(
-                    Modifier
-                        .align(Alignment.TopStart)
-                        .offset(y = (-8).dp)
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .background(
-                            Brush.verticalGradient(
-                                0f to Color.Transparent,
-                                1f to Color.Black.copy(alpha = shadowAlpha),
-                            ),
+        // The peek is read in the layer and draw phases only: a drag or settle animates without recomposing.
+        Box(
+            Modifier.fillMaxWidth()
+                .graphicsLayer { translationY = peek.value }
+                .drawBehind {
+                    val fullPeek = (
+                        if (drag.maxMovePx > 0f) drag.maxMovePx
+                        else weightedRubberPeek(drag.commitPx, drag.stiffnessPx)
+                        ).coerceAtLeast(1f)
+                    val topShadow = (peek.value / fullPeek).coerceIn(0f, 1f)
+                    if (!restingShadow && topShadow <= 0.01f) return@drawBehind
+                    val shadowAlpha = if (restingShadow) 0.10f + 0.08f * topShadow else 0.16f * topShadow
+                    val shadowHeight = 8.dp.roundToPx().toFloat()
+                    drawRect(
+                        Brush.verticalGradient(
+                            0f to Color.Transparent,
+                            1f to Color.Black.copy(alpha = shadowAlpha),
+                            startY = -shadowHeight,
+                            endY = 0f,
                         ),
-                )
-            }
+                        topLeft = Offset(0f, -shadowHeight),
+                        size = Size(size.width, shadowHeight),
+                    )
+                },
+        ) {
             content()
         }
     }

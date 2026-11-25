@@ -26,7 +26,7 @@ internal actual val KeyEvent.isLongPress: Boolean get() = false
 
 actual fun Modifier.a11yActionLabel(label: String?): Modifier =
     if (label.isNullOrEmpty()) this
-    else this.semantics { text = AnnotatedString(label) }
+    else textLabel(label)
 
 // No progressBarRangeInfo: the bridge fires a value change, spoken as a bare number, on every tick.
 @OptIn(ExperimentalComposeUiApi::class)

@@ -45,6 +45,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -412,7 +413,7 @@ private fun ColumnScope.RailMiniCollapsed(
             Modifier.size(RailCollapsedTile).clip(RailThumbnailShape),
             coverOnly = true,
         )
-        MiniProgress(progress, Modifier.fillMaxWidth().padding(top = DesignSpacing.Space4).height(DesignSpacing.Space2))
+        MiniProgress({ progress }, Modifier.fillMaxWidth().padding(top = DesignSpacing.Space4).height(DesignSpacing.Space2))
     }
     Box(Modifier.align(Alignment.CenterHorizontally)) { RailPlayPause(coordinator, status.showsPause()) }
 }
@@ -427,6 +428,7 @@ private fun RailMiniExpanded(
 ) {
     val status by coordinator.player.status.collectAsStateWithLifecycle()
     val progress by coordinator.player.progress.collectAsStateWithLifecycle()
+    val isLive by remember { derivedStateOf { progress.isLive } }
     Column(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().clickable(onClick = onExpand)) {
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RailThumbnailShape)) {
@@ -439,13 +441,13 @@ private fun RailMiniExpanded(
                     tint = Color.White,
                 )
             }
-            MiniProgress(progress, Modifier.fillMaxWidth().padding(top = DesignSpacing.Space4).height(DesignSpacing.Space2))
+            MiniProgress({ progress }, Modifier.fillMaxWidth().padding(top = DesignSpacing.Space4).height(DesignSpacing.Space2))
             Row(
                 Modifier.padding(top = DesignSpacing.Space8),
                 horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space8),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (progress.isLive) LiveBadge(RailLiveBadgeTextSize)
+                if (isLive) LiveBadge(RailLiveBadgeTextSize)
                 Text(
                     item.displayTitle,
                     style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Ink),

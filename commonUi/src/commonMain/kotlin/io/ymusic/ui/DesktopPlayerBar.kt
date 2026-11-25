@@ -238,7 +238,6 @@ private fun BarPlayPause(coordinator: PlaybackCoordinator, status: PlaybackStatu
 private fun BarSideControls(coordinator: PlaybackCoordinator, sleep: Boolean) {
     val player = coordinator.player
     val config by player.config.collectAsStateWithLifecycle()
-    val sleepMs by player.sleepTimerMs.collectAsStateWithLifecycle()
     var eqOpen by remember { mutableStateOf(false) }
     var speedOpen by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -250,7 +249,7 @@ private fun BarSideControls(coordinator: PlaybackCoordinator, sleep: Boolean) {
             tint = if (config.speed != 1f || config.pitchFactor != 1f) DesignColors.Accent else DesignColors.InkMuted,
             onClick = { speedOpen = true },
         )
-        if (sleep) PlayerSleepTimerButton(coordinator, sleepMs)
+        if (sleep) PlayerSleepTimerButton(coordinator)
         val volume = config.volume
         Icon(
             when {

@@ -325,7 +325,7 @@ fun MiniPlayer(
                     .background(DesignColors.SurfaceDim)
                     .onSizeChanged { colH = it.height },
             ) {
-                MiniProgress(progress, Modifier.fillMaxWidth().height(4.dp))
+                MiniProgress({ progress }, Modifier.fillMaxWidth().height(4.dp))
                 Row(
                     Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -404,10 +404,12 @@ internal fun MiniArtTile(
 }
 
 @Composable
-internal fun MiniProgress(progress: Progress, modifier: Modifier = Modifier) {
-    val duration = progress.durationMs
+internal fun MiniProgress(progress: () -> Progress, modifier: Modifier = Modifier) {
     LinearProgressIndicator(
-        progress = { if (duration > 0) progress.positionMs.toFloat() / duration else 0f },
+        progress = {
+            val current = progress()
+            if (current.durationMs > 0) current.positionMs.toFloat() / current.durationMs else 0f
+        },
         modifier = modifier.a11ySilent(),
         color = DesignColors.Accent,
         trackColor = Color.Transparent,
@@ -633,7 +635,7 @@ private fun FullscreenVideo(graph: AppGraph, coordinator: PlaybackCoordinator, o
             BufferingIndicator(status)
             AutoHidingOverlay {
                 FullscreenVideoControls(
-                    coordinator, status, progress, current,
+                    coordinator, status, { progress }, current,
                     sponsorBlock = sponsorBlock,
                     fillScreen = fillScreen,
                     onToggleFill = { graph.videoFillScreen.value = !graph.videoFillScreen.value },
@@ -666,7 +668,6 @@ private fun PortraitNowPlaying(
     val status by player.status.collectAsStateWithLifecycle()
     val progress by player.progress.collectAsStateWithLifecycle()
     val queue by player.queue.collectAsStateWithLifecycle()
-    val sleepMs by player.sleepTimerMs.collectAsStateWithLifecycle()
     val current = queue.currentItem
 
     // Everything under the video scrolls as one list; once the meta/seek/transport block (item 0)
@@ -696,7 +697,7 @@ private fun PortraitNowPlaying(
             .windowInsetsPadding(WindowInsets.navigationBars)
             .then(if (desktopLayoutHole) Modifier.background(Color.Transparent) else Modifier),
     ) {
-        PlayerTopBar(coordinator, sleepMs, onClose)
+        PlayerTopBar(coordinator, onClose)
 
         // Video surface — the shell's shared container; each engine shows/hides its own picture.
         // Black: HW overlay letterbox is transparent, so this fill is the bars.
@@ -718,7 +719,7 @@ private fun PortraitNowPlaying(
                 BufferingIndicator(status)
                 AutoHidingOverlay {
                     VideoOverlayControls(
-                        coordinator, status, progress, current,
+                        coordinator, status, { progress }, current,
                         onToggleFullscreen = onFullscreen,
                     )
                 }
@@ -813,7 +814,6 @@ private fun LandscapeNowPlaying(
     val status by player.status.collectAsStateWithLifecycle()
     val progress by player.progress.collectAsStateWithLifecycle()
     val queue by player.queue.collectAsStateWithLifecycle()
-    val sleepMs by player.sleepTimerMs.collectAsStateWithLifecycle()
     val current = queue.currentItem
     SideEffect { VideoOverlayNative.armed = true }
     LaunchedEffect(Unit) { VideoOverlayNative.show() }
@@ -836,7 +836,7 @@ private fun LandscapeNowPlaying(
                 ) {
                     BufferingIndicator(status)
                     AutoHidingOverlay {
-                        VideoOverlayControls(coordinator, status, progress, current, onToggleFullscreen = onFullscreen)
+                        VideoOverlayControls(coordinator, status, { progress }, current, onToggleFullscreen = onFullscreen)
                     }
                     status.error?.let { PlaybackErrorText(graph, it, VideoOverlayNative.showing) }
                     PlayerCaptionOverlay(graph, player, VideoOverlayNative.showing)
@@ -848,7 +848,7 @@ private fun LandscapeNowPlaying(
                     .windowInsetsPadding(WindowInsets.navigationBars)
                     .background(DesignColors.Surface),
             ) {
-                PlayerTopBar(coordinator, sleepMs, onClose)
+                PlayerTopBar(coordinator, onClose)
                 val queueListState = rememberLazyListState()
                 val locateCurrent = rememberLocateCurrent(queueListState, queue.currentIndex, indexOffset = 0)
                 QueueHeader(coordinator, queue.currentIndex, queue.displayTotal, queue.shuffle, queue.loopMode, locateCurrent)
@@ -1011,7 +1011,7 @@ private fun BoxScope.BufferingIndicator(
 private fun BoxScope.VideoOverlayControls(
     coordinator: PlaybackCoordinator,
     status: PlaybackStatus,
-    progress: io.ymusic.player.Progress,
+    progress: () -> Progress,
     current: PlayableItem?,
     onToggleFullscreen: () -> Unit,
 ) {
@@ -1030,7 +1030,7 @@ private fun BoxScope.VideoOverlayControls(
             horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space4),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OverlayTimeLabel(player, progress, scrubMs)
+            OverlayTimeLabel(player, progress, { scrubMs })
             Box(Modifier.weight(1f))
             CaptionToggle(player, coordinator.graph.settings, offTint = OverlayInk, iconSize = iconSize, hitSize = hitSize)
             ActionIcon(
@@ -1055,7 +1055,7 @@ private fun BoxScope.VideoOverlayControls(
 private fun BoxScope.FullscreenVideoControls(
     coordinator: PlaybackCoordinator,
     status: PlaybackStatus,
-    progress: io.ymusic.player.Progress,
+    progress: () -> Progress,
     current: PlayableItem?,
     sponsorBlock: SponsorBlockState,
     fillScreen: Boolean,
@@ -1070,7 +1070,6 @@ private fun BoxScope.FullscreenVideoControls(
     val iconSize = 24.dp * scale
     val hitSize = 40.dp * scale
     val density = LocalDensity.current
-    val sleepMs by player.sleepTimerMs.collectAsStateWithLifecycle()
     VideoOverlayChrome(coordinator, status, current, isFullscreen = true)
 
     var scrubMs by remember { mutableStateOf<Long?>(null) }
@@ -1082,7 +1081,7 @@ private fun BoxScope.FullscreenVideoControls(
             .padding(start = DesignSpacing.Space8 * scale, end = DesignSpacing.Space8 * scale, bottom = DesignSpacing.Space8),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            OverlayTimeLabel(player, progress, scrubMs, Modifier.weight(1f).padding(start = DesignSpacing.Space8 * scale))
+            OverlayTimeLabel(player, progress, { scrubMs }, Modifier.weight(1f).padding(start = DesignSpacing.Space8 * scale))
             qualityChoices(player)?.let { choices ->
                 QualityChip(
                     choices.label,
@@ -1130,7 +1129,7 @@ private fun BoxScope.FullscreenVideoControls(
             EqualizerAction(coordinator, OverlayInk, iconSize, hitSize)
             SponsorBlockToggle(coordinator, sponsorBlock, offTint = OverlayInk, iconSize = iconSize, hitSize = hitSize)
             DownloadAction(coordinator, tint = OverlayInk, iconSize = iconSize, hitSize = hitSize)
-            PlayerSleepTimerButton(coordinator, sleepMs, offTint = OverlayInk, iconSize = iconSize, hitSize = hitSize)
+            PlayerSleepTimerButton(coordinator, offTint = OverlayInk, iconSize = iconSize, hitSize = hitSize)
             ShareAction(current, OverlayInk, iconSize, hitSize)
         }
     }
@@ -1234,16 +1233,18 @@ private val VideoRotation.label: StringResource
 /** Glyphs and labels over the video. */
 private val OverlayInk = Color(0xFFEEEEEE)
 
-/** "position / duration" over the video; [scrubMs] stands in for the position while the seek bar is dragged. */
+/** "position / duration" over the video; [scrubMs] stands in for the position while the seek bar is dragged. Both are
+ *  read here, the leaf: they change several times a second. */
 @Composable
 private fun OverlayTimeLabel(
     player: io.ymusic.player.Player,
-    progress: io.ymusic.player.Progress,
-    scrubMs: Long?,
+    progress: () -> Progress,
+    scrubMs: () -> Long?,
     modifier: Modifier = Modifier,
 ) {
     val scale = LocalVideoOverlayScale.current
-    val labelProgress = scrubMs?.let { progress.copy(positionMs = it) } ?: progress
+    val current = progress()
+    val labelProgress = scrubMs()?.let { current.copy(positionMs = it) } ?: current
     val overlayStyle = TextStyle(fontSize = 10.sp * scale, fontWeight = FontWeight.Bold, color = OverlayInk)
     Row(
         modifier,
@@ -1254,20 +1255,20 @@ private fun OverlayTimeLabel(
             Text(it, style = overlayStyle, maxLines = 1, modifier = Modifier.a11ySilent())
             Text(" / ", style = overlayStyle, maxLines = 1, modifier = Modifier.a11ySilent())
         }
-        DurationLabel(player, progress, overlayStyle)
+        DurationLabel(player, current, overlayStyle)
     }
 }
 
 @Composable
 private fun OverlaySeekSlider(
     player: io.ymusic.player.Player,
-    progress: io.ymusic.player.Progress,
+    progress: () -> Progress,
     onScrubMs: (Long?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     SeekSlider(
         player,
-        progress,
+        progress(),
         trackColor = Color.White.copy(alpha = 0.32f),
         bufferedColor = Color.White.copy(alpha = 0.55f),
         onScrubMs = onScrubMs,
@@ -1548,7 +1549,7 @@ private fun BoxScope.PlaybackErrorText(
 
 /** chevron-down · [right:] download · sponsorblock · sleep timer · quality chip · ⋮ (reload + tracks). */
 @Composable
-private fun PlayerTopBar(coordinator: PlaybackCoordinator, sleepMs: Long?, onClose: () -> Unit) {
+private fun PlayerTopBar(coordinator: PlaybackCoordinator, onClose: () -> Unit) {
     val player = coordinator.player
     Row(
         // Paddings/gaps shave the ActionIcon hit-inset (8dp) so the glyphs keep the bar's metrics.
@@ -1562,7 +1563,7 @@ private fun PlayerTopBar(coordinator: PlaybackCoordinator, sleepMs: Long?, onClo
         Box(Modifier.weight(1f))
         DownloadAction(coordinator)
         SponsorBlockToggle(coordinator, rememberSponsorBlockState(coordinator))
-        PlayerSleepTimerButton(coordinator, sleepMs)
+        PlayerSleepTimerButton(coordinator)
         qualityChoices(player)?.let { choices ->
             QualityChip(choices.label, choices.options, choices.selectedId) { player.selectVideoQuality(it) }
         }
@@ -1642,16 +1643,17 @@ private fun SponsorBlockToggle(
     )
 }
 
-/** [SleepTimerButton] driving the player, remembering the last minutes chosen. */
+/** [SleepTimerButton] driving the player, remembering the last minutes chosen. It reads the remaining time itself:
+ *  that ticks every second while a timer runs. */
 @Composable
 internal fun PlayerSleepTimerButton(
     coordinator: PlaybackCoordinator,
-    sleepMs: Long?,
     offTint: Color = DesignColors.InkMuted,
     iconSize: Dp = 24.dp,
     hitSize: Dp = 40.dp,
 ) {
     val player = coordinator.player
+    val sleepMs by player.sleepTimerMs.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val sleepAfterCurrent by player.sleepAfterCurrent.collectAsStateWithLifecycle()
     val settings = coordinator.graph.settings
@@ -2084,6 +2086,7 @@ internal fun SeekSlider(
     val skipSegments by player.skipSegments.collectAsStateWithLifecycle()
     val queue by player.queue.collectAsStateWithLifecycle()
     val streamed = queue.currentItem !is PlayableItem.LocalMedia
+    val skipFractions = remember(skipSegments, durationMs) { skipSegmentFractions(skipSegments, durationMs) }
     MediaLtr {
         SlimSeekBar(
             fraction = if (durationMs > 0) progress.positionMs.toFloat() / durationMs else 0f,
@@ -2093,7 +2096,7 @@ internal fun SeekSlider(
             onSeek = { f -> player.seekTo((f * durationMs).toLong()) },
             onScrub = { f -> onScrubMs?.invoke(if (f == null || durationMs <= 0) null else (f * durationMs).toLong()) },
             trackColor = trackColor,
-            skipFractions = skipSegmentFractions(skipSegments, durationMs),
+            skipFractions = skipFractions,
             modifier = modifier.fillMaxWidth(),
             a11y = seekBarA11y(progress),
         )

@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -45,6 +46,7 @@ import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.Window
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.ymusic.imageloader.AsyncImage
+import io.ymusic.player.Player
 import io.ymusic.player.isPlaying
 import io.ymusic.ui.AppGraph
 import io.ymusic.ui.SlimSeekBar
@@ -172,9 +174,7 @@ private enum class TrayEdge { Top, Bottom, Left, Right }
 private fun MiniPlayerContent(graph: AppGraph, onOpenApp: () -> Unit, onClose: () -> Unit) {
     val player = graph.player
     val status by player.status.collectAsStateWithLifecycle()
-    val progress by player.progress.collectAsStateWithLifecycle()
     val queue by player.queue.collectAsStateWithLifecycle()
-    val skipSegments by player.skipSegments.collectAsStateWithLifecycle()
     val item = queue.currentItem
     val playing = status.state.isPlaying()
 
@@ -226,47 +226,7 @@ private fun MiniPlayerContent(graph: AppGraph, onOpenApp: () -> Unit, onClose: (
 
         Spacer(Modifier.height(6.dp))
 
-        val durationMs = progress.durationMs
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                progress.progressLabel.orEmpty(),
-                fontSize = 10.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.clearAndSetSemantics {},
-            )
-            SlimSeekBar(
-                fraction = if (durationMs > 0) (progress.positionMs.toFloat() / durationMs) else 0f,
-                enabled = progress.seekable && durationMs > 0,
-                onSeek = { f -> player.seekTo((f * durationMs).toLong()) },
-                trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                skipFractions = skipSegmentFractions(skipSegments, durationMs),
-                modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                fillColor = MaterialTheme.colorScheme.primary,
-                thumbColor = MaterialTheme.colorScheme.primary,
-                thumbSize = 10.dp,
-                barHeight = 22.dp,
-                thumbShadow = 0.dp,
-                a11y = seekBarA11y(progress),
-            )
-            Text(
-                if (progress.durationIsLive) {
-                    stringResource(Res.string.badge_live)
-                } else {
-                    progress.durationLabel ?: "--:--"
-                },
-                fontSize = 10.sp,
-                color = if (progress.highlightDuration) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                modifier = if (progress.durationIsLive && progress.seekable) {
-                    Modifier.clickable(role = Role.Button) { player.seekTo(durationMs.coerceAtLeast(0L)) }
-                } else {
-                    Modifier.clearAndSetSemantics {}
-                },
-            )
-        }
+        TrayProgressRow(player)
 
         Spacer(Modifier.height(2.dp))
 
@@ -294,6 +254,55 @@ private fun MiniPlayerContent(graph: AppGraph, onOpenApp: () -> Unit, onClose: (
                 Icon(Icons.Default.SkipNext, null, Modifier.size(20.dp))
             }
         }
+    }
+}
+
+/** The position row, its own scope: the playhead ticks several times a second while playing. */
+@Composable
+private fun TrayProgressRow(player: Player) {
+    val progress by player.progress.collectAsStateWithLifecycle()
+    val skipSegments by player.skipSegments.collectAsStateWithLifecycle()
+    val durationMs = progress.durationMs
+    val skipFractions = remember(skipSegments, durationMs) { skipSegmentFractions(skipSegments, durationMs) }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            progress.progressLabel.orEmpty(),
+            fontSize = 10.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+        SlimSeekBar(
+            fraction = if (durationMs > 0) (progress.positionMs.toFloat() / durationMs) else 0f,
+            enabled = progress.seekable && durationMs > 0,
+            onSeek = { f -> player.seekTo((f * durationMs).toLong()) },
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+            skipFractions = skipFractions,
+            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+            fillColor = MaterialTheme.colorScheme.primary,
+            thumbColor = MaterialTheme.colorScheme.primary,
+            thumbSize = 10.dp,
+            barHeight = 22.dp,
+            thumbShadow = 0.dp,
+            a11y = seekBarA11y(progress),
+        )
+        Text(
+            if (progress.durationIsLive) {
+                stringResource(Res.string.badge_live)
+            } else {
+                progress.durationLabel ?: "--:--"
+            },
+            fontSize = 10.sp,
+            color = if (progress.highlightDuration) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            modifier = if (progress.durationIsLive && progress.seekable) {
+                Modifier.clickable(role = Role.Button) { player.seekTo(durationMs.coerceAtLeast(0L)) }
+            } else {
+                Modifier.clearAndSetSemantics {}
+            },
+        )
     }
 }
 
