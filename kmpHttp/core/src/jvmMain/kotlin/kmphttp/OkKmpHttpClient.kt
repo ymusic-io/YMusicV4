@@ -146,6 +146,9 @@ class OkKmpHttpClient : KmpHttpClient {
         }
     }
 
+    override fun newWebSocket(request: Request, listener: WebSocketListener): WebSocket =
+        clientFor(defaultRedirectOptions).newWebSocket(request, listener)
+
     override fun newBuilder(): Builder {
         return Builder(this)
     }

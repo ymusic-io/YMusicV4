@@ -26,6 +26,14 @@ interface KmpHttpClient {
         timeout: Duration? = defaultExecuteTimeout
     ): Response
 
+    /**
+     * Opens a web socket to [request]'s url (`ws:`/`wss:` or `http:`/`https:`); its headers go on
+     * the upgrade request. Connecting is asynchronous: [listener] hears the outcome. A client
+     * without web socket support throws [UnsupportedOperationException].
+     */
+    fun newWebSocket(request: Request, listener: WebSocketListener): WebSocket =
+        throw UnsupportedOperationException("${this::class.simpleName} has no web socket support")
+
     fun newBuilder(): BaseBuilder<out KmpHttpClient>
 
     abstract class BaseBuilder<T : KmpHttpClient> {

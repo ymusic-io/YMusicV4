@@ -24,6 +24,9 @@ import platform.Foundation.NSURLSessionResponseCancel
 import platform.Foundation.NSURLSessionResponseDisposition
 import platform.Foundation.NSURLSessionTask
 import platform.Foundation.NSURLSessionTaskDelegateProtocol
+import platform.Foundation.NSURLSessionWebSocketCloseCode
+import platform.Foundation.NSURLSessionWebSocketDelegateProtocol
+import platform.Foundation.NSURLSessionWebSocketTask
 import platform.darwin.NSObject
 
 /** Domain of the substituted [NSError] for a server-trust rejection our own SslConfig issued. */
@@ -37,7 +40,7 @@ class ForwardingUrlSessionDataTaskDelegate(
     private val onBecomeInvalid: (session: NSURLSession, didBecomeInvalidWithError: NSError?) -> Unit,
     private val onReceiveChallenge: AuthChallengeHandler? = null,
 ) : NSObject(), NSURLSessionDataDelegateProtocol,
-    NSURLSessionTaskDelegateProtocol {
+    NSURLSessionTaskDelegateProtocol, NSURLSessionWebSocketDelegateProtocol {
 
     private val lock = SynchronizedObject()
     private val callbacks = mutableMapOf<String?, NSURLSessionDataDelegateProtocol>()
@@ -129,6 +132,21 @@ class ForwardingUrlSessionDataTaskDelegate(
                 didCompleteWithError = effectiveError
             )
         }
+    }
+
+    override fun URLSession(session: NSURLSession, webSocketTask: NSURLSessionWebSocketTask, didOpenWithProtocol: String?) {
+        val callback = synchronized(lock) { callbacks[webSocketTask.taskDescription] } as? NSURLSessionWebSocketDelegateProtocol
+        callback?.URLSession(session, webSocketTask = webSocketTask, didOpenWithProtocol = didOpenWithProtocol)
+    }
+
+    override fun URLSession(
+        session: NSURLSession,
+        webSocketTask: NSURLSessionWebSocketTask,
+        didCloseWithCode: NSURLSessionWebSocketCloseCode,
+        reason: NSData?,
+    ) {
+        val callback = synchronized(lock) { callbacks[webSocketTask.taskDescription] } as? NSURLSessionWebSocketDelegateProtocol
+        callback?.URLSession(session, webSocketTask = webSocketTask, didCloseWithCode = didCloseWithCode, reason = reason)
     }
 
     override fun URLSession(session: NSURLSession, didBecomeInvalidWithError: NSError?) {

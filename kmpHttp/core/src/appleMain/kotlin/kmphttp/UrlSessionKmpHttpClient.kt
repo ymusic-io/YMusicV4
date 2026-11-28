@@ -9,6 +9,7 @@ import kmphttp.internal.AsyncSourceInputStream
 import kmphttp.internal.ForwardingUrlSessionDataTaskDelegate
 import kmphttp.internal.KMPHTTP_ERROR_EXCEPTION_KEY
 import kmphttp.internal.SuspendCondition
+import kmphttp.internal.UrlSessionWebSocket
 import kmphttp.internal.http.BridgeInterceptor
 import kmphttp.internal.http.FollowUpInterceptor
 import kmphttp.internal.http.RecoverableIOException
@@ -20,9 +21,12 @@ import kotlinx.atomicfu.locks.synchronized
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.UnsafeNumber
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okio.Buffer
 import okio.IOException
@@ -192,6 +196,69 @@ class UrlSessionKmpHttpClient(builder: Builder) : KmpHttpClient {
     }
 
     override fun newBuilder(): Builder = Builder(this)
+
+    /**
+     * An `NSURLSessionWebSocketTask` on this client's session (its TLS config applies). The upgrade
+     * carries [request]'s headers plus the cookie jar's cookies and the default User-Agent, as the
+     * built-in bridge would; interceptors do not run for it.
+     */
+    override fun newWebSocket(request: Request, listener: WebSocketListener): WebSocket {
+        check(!released.load()) { "This instance is invalidated." }
+        val taskDesc = taskIdGenerator.incrementAndGet().toString()
+        val sentRequestAtMillis = currentTimeMillis()
+        lateinit var upgrade: Request
+        val socket = UrlSessionWebSocket(
+            request,
+            listener,
+            buildOpenResponse = { httpResponse: NSHTTPURLResponse ->
+                val code = httpResponse.statusCode.toInt()
+                ResponseBuilder()
+                    .request(upgrade)
+                    .protocol(Protocol.HTTP_1_1)
+                    .code(code)
+                    .message(httpStatusMessage(code))
+                    .headers(httpResponse.toHeaders())
+                    .body(ResponseBody.EMPTY)
+                    .sentRequestAtMillis(sentRequestAtMillis)
+                    .receivedResponseAtMillis(currentTimeMillis())
+                    .build()
+            },
+            onFinished = { forwardingDelegate.unregister(taskDesc) },
+        )
+        forwardingDelegate.register(taskDesc, socket.delegate)
+        // The cookie jar is suspend; the socket queues what is sent before its task exists.
+        CoroutineScope(defaultDispatcher).launch {
+            upgrade = request.newBuilder().apply {
+                val cookies = try {
+                    cookieJar.loadForRequest(request.url)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    socket.failToStart(e)
+                    return@launch
+                }
+                if (cookies.isNotEmpty()) header("Cookie", cookies.joinToString("; ") { "${it.name}=${it.value}" })
+                if (request.header("User-Agent") == null) header("User-Agent", userAgent)
+            }.build()
+            val urlRequest = NSMutableURLRequest.requestWithURL(NSURL(string = upgrade.url.toWebSocketUrl())).apply {
+                setCachePolicy(NSURLRequestReloadIgnoringLocalCacheData)
+                for ((name, value) in upgrade.headers) setValue(value, forHTTPHeaderField = name)
+            }
+            val task = urlSession.webSocketTaskWithRequest(urlRequest)
+            task.taskDescription = taskDesc
+            socket.start(task)
+        }
+        return socket
+    }
+
+    private fun HttpUrl.toWebSocketUrl(): String {
+        val text = toString()
+        return when {
+            text.startsWith("https:") -> "wss:" + text.removePrefix("https:")
+            text.startsWith("http:") -> "ws:" + text.removePrefix("http:")
+            else -> text
+        }
+    }
 
     private suspend fun executeNetwork(request: Request): Response {
         urlSessionFailure?.let { throw IOException("URL session invalidated", it) }
@@ -602,7 +669,7 @@ private val TRANSPORT_NSURL_ERRORS: Set<Long> = setOf(
 ).map { it.toLong() }.toSet()
 
 @OptIn(UnsafeNumber::class)
-private fun NSError.toIOException(): IOException {
+internal fun NSError.toIOException(): IOException {
     // An engine-attached Kotlin exception (e.g. the SslException born at a trust rejection)
     // propagates as-is — type, message, and birth-site stack intact.
     (userInfo?.get(KMPHTTP_ERROR_EXCEPTION_KEY) as? IOException)?.let { return it }
