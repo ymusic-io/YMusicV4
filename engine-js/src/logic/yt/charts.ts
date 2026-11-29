@@ -16,9 +16,19 @@ import type { WireFeedPage } from "./wire";
 /** youtube.com/music. */
 const MUSIC_CHANNEL_ID = "UC-9-kyTW8ZkZNDHQJ6FgpwQ";
 
+/** Regions where youtube.com/music has no shelves at all; they get [FALLBACK_GL]'s page. */
+const EMPTY_MUSIC_PAGE_GLS = ["AM"];
+const FALLBACK_GL = "US";
+
+function chartsGl(gl: string): string {
+  return EMPTY_MUSIC_PAGE_GLS.indexOf(gl.toUpperCase()) >= 0 ? FALLBACK_GL : gl;
+}
+
 /** The channel's Home shelves, in YouTube's order; its header and tabs are not part of the page. */
-async function musicChannelPage(log: JsLogger): Promise<WireFeedPage> {
-  const page = collectPage(await innertubeJson("browse", { "browseId": MUSIC_CHANNEL_ID }, log));
+async function musicChannelPage(gl: string, log: JsLogger): Promise<WireFeedPage> {
+  const page = collectPage(
+    await innertubeJson("browse", { "browseId": MUSIC_CHANNEL_ID }, log, gl),
+  );
   const sections = page["sections"].filter((section) => section["items"].length > 0);
   if (sections.length === 0)
     throw JsEngineErrorImpl.parse("yt/trending: youtube.com/music listed no shelves");
@@ -58,12 +68,13 @@ async function readCachedPage(key: string): Promise<CachedCharts | null> {
  *  region's cached page, marked with the failure's code, when there is one; only a cold cache throws. */
 export async function trendingMusicPage(log?: JsLogger, refresh = false): Promise<WireFeedPage> {
   const locale = await effectiveLocale();
-  const key = "home_" + locale.hl + "_" + locale.gl;
+  const gl = chartsGl(locale.gl);
+  const key = "home_" + locale.hl + "_" + gl;
   const cached = await readCachedPage(key);
   if (cached !== null && cached.fresh && !refresh) return cached.page;
   let page: WireFeedPage;
   try {
-    page = await musicChannelPage(log ?? jsLogger("yt/trending"));
+    page = await musicChannelPage(gl, log ?? jsLogger("yt/trending"));
   } catch (e) {
     if (cached === null) throw e;
     console.warn("yt charts refresh failed, serving the stale page:", e);
