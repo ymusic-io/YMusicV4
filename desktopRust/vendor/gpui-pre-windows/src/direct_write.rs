@@ -581,9 +581,16 @@ impl DirectWriteState {
             }
             if right_to_left {
                 // A right-to-left line starts at the layout's right edge, so it needs a finite one.
-                let mut metrics = DWRITE_TEXT_METRICS::default();
-                text_layout.GetMetrics(&mut metrics)?;
-                text_layout.SetMaxWidth(metrics.widthIncludingTrailingWhitespace)?;
+                // Summed from clusters: GetMetrics reports NaN for an unbounded right-to-left
+                // layout on some Windows builds, and SetMaxWidth rejects NaN.
+                let mut clusters = vec![DWRITE_CLUSTER_METRICS::default(); text_wide.len()];
+                let mut cluster_count = 0u32;
+                text_layout.GetClusterMetrics(Some(&mut clusters), &mut cluster_count)?;
+                let line_width = clusters[..cluster_count as usize]
+                    .iter()
+                    .map(|cluster| cluster.width)
+                    .sum();
+                text_layout.SetMaxWidth(line_width)?;
             }
 
             let mut runs = Vec::new();
