@@ -709,10 +709,34 @@ private fun AppRoot(
                 (layers.lastOrNull() as? AppLayer.Search)?.session?.editing = true
             }
         }
+        // YT Music keeps its own search; every other section hands voice to Discover's YouTube search.
+        val voiceSearch: () -> Unit = {
+            graph.pip.nowPlayingOpen.value = false
+            nowPlayingPeeking = false
+            val target = if (section == AppSection.YtMusic) AppSection.YtMusic else AppSection.Discover
+            onSection(target)
+            val stack = sectionLayers.getOrPut(target) { mutableStateListOf() }
+            val existing = stack.indexOfFirst { it is AppLayer.Search }
+            val layer = if (existing >= 0) {
+                stack.removeAt(existing) as AppLayer.Search
+            } else if (target == AppSection.YtMusic) {
+                AppLayer.Search(SearchSession.music(graph, scope))
+            } else {
+                AppLayer.Search(SearchSession.youtube(graph, scope))
+            }
+            layer.session.editing = true
+            layer.session.voicePending = true
+            stack.add(layer)
+        }
         val latestHotkeySearch by rememberUpdatedState(hotkeySearch)
+        val latestVoiceSearch by rememberUpdatedState(voiceSearch)
         DisposableEffect(Unit) {
             GlobalShortcutActions.openSearch = { latestHotkeySearch() }
-            onDispose { GlobalShortcutActions.openSearch = {} }
+            GlobalShortcutActions.voiceSearch = { latestVoiceSearch() }
+            onDispose {
+                GlobalShortcutActions.openSearch = {}
+                GlobalShortcutActions.voiceSearch = {}
+            }
         }
         // The "Search "q" online" hand-off: jump to Discover and run q as a YouTube search there,
         // reusing Discover's single search layer (its stack, not Library's).

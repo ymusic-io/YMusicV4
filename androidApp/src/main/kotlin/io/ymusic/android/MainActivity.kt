@@ -62,6 +62,7 @@ import io.ymusic.ui.DesignColors
 import io.ymusic.ui.DesignSpacing
 import io.ymusic.ui.DialogSecondaryButton
 import io.ymusic.ui.ElevatedBarDialog
+import io.ymusic.ui.GlobalShortcutActions
 import io.ymusic.ui.IncomingLinks
 import io.ymusic.ui.LinkAction
 import io.ymusic.ui.YMusicTheme
@@ -789,6 +790,13 @@ class MainActivity : FragmentActivity() {
             ratio < 1 / 2.35f -> Rational(100, 235)
             else -> Rational(size.width, size.height)
         }
+    }
+
+    // A TV hands its remote's voice key here, and by default on to the Assistant: keep it in the app.
+    override fun onSearchRequested(): Boolean {
+        if (!AndroidInputMode.isTelevision) return super.onSearchRequested()
+        GlobalShortcutActions.voiceSearch()
+        return true
     }
 
     override fun onNewIntent(intent: Intent) {
