@@ -656,9 +656,9 @@ private fun RectThumb(
     }
 }
 
-/** The narrowest a grid card may render — the column count is however many of these fit. A TV screen is 960dp wide
- *  and its dp is already scaled for viewing across the room: its minimum fits four columns beside the open rail. */
-val GRID_CARD_MIN_WIDTH: Dp get() = if (platformIsTelevision) 150.dp else 270.dp
+/** The narrowest a grid card may render — the column count is however many of these fit. A TV's 1200dp screen
+ *  (see the app's TV density) fits four columns beside the open rail. */
+val GRID_CARD_MIN_WIDTH: Dp get() = if (platformIsTelevision) 200.dp else 270.dp
 
 /** The hover/ripple's breathing room inside a grid card; grid gaps subtract it (2× between cards). */
 val GRID_CARD_INSET = 8.dp
