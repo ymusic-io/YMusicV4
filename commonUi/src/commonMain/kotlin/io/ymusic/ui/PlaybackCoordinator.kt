@@ -293,8 +293,9 @@ class PlaybackCoordinator(
      * item, a different item or a queue replaced since all start again.
      */
     private inline fun startOnce(request: QueueRequest, start: () -> Unit) {
-        // A TV goes straight to the full-screen player, as TV apps do.
+        // A TV goes straight to the full-screen video, as TV apps do.
         if (platformIsTelevision) {
+            graph.nowPlayingQueueShown.value = false
             graph.pip.fullscreenRequested.value = true
             graph.pip.nowPlayingOpen.value = true
         }
