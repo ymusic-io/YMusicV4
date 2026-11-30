@@ -1,8 +1,8 @@
-//! Now Playing, laid out like the JVM desktop app. Wide (W > H and W >= 640): the video on the left
-//! with overlay controls, the queue pane on the right (`clamp(0.3W, 320, 480)`) under its top bar.
-//! Narrow: top bar, video full width, title, then the queue.
-//! Full screen (a full-screen window) is the wide layout whatever the window's shape, or with the
-//! queue hidden the video alone; the window full screen by itself (F11) keeps the layout above.
+//! Now Playing, laid out like the JVM desktop app. Landscape (W > H and W >= 640): the video on the left
+//! with overlay controls, the queue pane on the right (`clamp(0.3W, 320, 480)`) under its top bar, or
+//! with the queue hidden the video alone. Narrow: top bar, video full width, title, then the queue.
+//! Full screen (a full-screen window) keeps the landscape layout; a portrait one is the video alone,
+//! without the queue toggle. The window full screen by itself (F11) keeps the layout above.
 //! The video box is painted by `video_layer`: a native view behind the window on macOS, CPU pictures elsewhere.
 
 use std::cell::Cell;
@@ -84,6 +84,7 @@ const OVERLAY_SLEEP: usize = 17;
 const OVERLAY_SHARE: usize = 18;
 const OVERLAY_SIGN_IN: usize = 19;
 const OVERLAY_RETRY: usize = 20;
+const OVERLAY_CLOSE: usize = 21;
 const MENU_CAPTIONS: u8 = 1;
 const MENU_QUALITY: u8 = 2;
 const MENU_MORE: u8 = 4;
@@ -166,13 +167,15 @@ pub struct NowPlaying {
     keyboard_in_controls: Cell<bool>,
     /// Now Playing's full screen, in a full-screen window; the window alone (F11) leaves this off.
     fullscreen: bool,
-    /// Full screen keeps the wide layout's queue pane; entering full screen starts without it.
-    fullscreen_queue: bool,
+    /// The JVM `nowPlayingQueueShown`: landscape shows the queue beside the video, in full screen too.
+    queue_shown: bool,
+    /// The window was landscape at the last render: wider than tall, and at least 640 wide.
+    landscape: bool,
     /// The window has been seen full screen since Now Playing's full screen began: every OS confirms
     /// it a frame or more after the request, and only a window that left it ends this mode.
     fullscreen_confirmed: bool,
-    /// The JVM `videoFillScreen`: full screen takes the whole screen as the picture; never saved, off
-    /// whenever full screen ends or shows the queue.
+    /// The JVM `videoFillScreen`: the video alone takes its whole box as the picture; never saved, off
+    /// whenever another layout shows.
     video_fill: bool,
     _subscriptions: Vec<Subscription>,
     _controls_timer: Task<()>,
@@ -451,7 +454,8 @@ impl NowPlaying {
             overlay_focus: FocusList::new(None),
             keyboard_in_controls: Cell::new(false),
             fullscreen: false,
-            fullscreen_queue: false,
+            queue_shown: true,
+            landscape: false,
             fullscreen_confirmed: false,
             video_fill: false,
             live_rows: Default::default(),
@@ -612,7 +616,7 @@ impl NowPlaying {
         }
     }
 
-    /// Enters full screen without the queue, or leaves it together with the window's.
+    /// Enters full screen, or leaves it together with the window's.
     fn toggle_fullscreen(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.fullscreen {
             self.end_fullscreen();
@@ -621,7 +625,6 @@ impl NowPlaying {
             }
         } else {
             self.fullscreen = true;
-            self.fullscreen_queue = false;
             if !window.is_fullscreen() {
                 window.toggle_fullscreen();
             }
@@ -633,20 +636,17 @@ impl NowPlaying {
     fn end_fullscreen(&mut self) {
         self.fullscreen = false;
         self.fullscreen_confirmed = false;
-        self.video_fill = false;
     }
 
-    fn toggle_fullscreen_queue(&mut self, cx: &mut Context<Self>) {
-        self.fullscreen_queue = !self.fullscreen_queue;
-        if self.fullscreen_queue {
-            self.video_fill = false;
-        }
+    fn toggle_queue(&mut self, cx: &mut Context<Self>) {
+        self.queue_shown = !self.queue_shown;
         self.show_controls(cx);
     }
 
-    /// Full screen as the video alone, with its own controls layout.
-    fn video_only_fullscreen(&self) -> bool {
-        self.fullscreen && !self.fullscreen_queue
+    /// The video alone, with its own controls layout: landscape with the queue hidden, or a portrait
+    /// full screen.
+    fn video_only(&self) -> bool {
+        if self.landscape { !self.queue_shown } else { self.fullscreen }
     }
 
     fn render_play_button(
@@ -836,7 +836,7 @@ impl NowPlaying {
             .text_color(rgb(OVERLAY_INK))
             .when_some(elapsed, |row, elapsed| row.child(elapsed))
             .child(total);
-        let video_only = self.video_only_fullscreen();
+        let video_only = self.video_only();
         let quality = video_only
             .then(|| self.quality_chip(Some(self.overlay_focus.handle(OVERLAY_QUALITY, cx)), Some(scale), cx))
             .flatten()
@@ -850,8 +850,8 @@ impl NowPlaying {
             .when_some(self.caption_button(glyph, hit, cx), |row, button| {
                 row.child(self.overlay_focus.wrap_for(OVERLAY_CAPTIONS, &self.caption_focus, button, cx))
             })
-            .when(fullscreen, |row| {
-                let queue = self.fullscreen_queue;
+            .when(self.landscape, |row| {
+                let queue = self.queue_shown;
                 let toggle = sized_action_icon(
                     "np-queue-toggle",
                     auto_mirrored(MaterialIcon::QueueMusicOutlined),
@@ -864,7 +864,7 @@ impl NowPlaying {
                         OVERLAY_QUEUE,
                         on_video(toggle, cx)
                             .when(queue, |button| button.text_color(cx.theme().primary))
-                            .on_click(cx.listener(|view, _, _, cx| view.toggle_fullscreen_queue(cx))),
+                            .on_click(cx.listener(|view, _, _, cx| view.toggle_queue(cx))),
                         cx,
                     ),
                 )
@@ -942,20 +942,56 @@ impl NowPlaying {
             .block_mouse_except_scroll();
 
         let artist = self.artist_line(STOP_CHANNEL_OVERLAY, current, cx);
-        let title = v_flex()
+        let closes = video_only && !fullscreen;
+        let close = closes.then(|| {
+            self.overlay_focus.button(
+                OVERLAY_CLOSE,
+                on_video(
+                    sized_action_icon(
+                        "np-overlay-close",
+                        MaterialIcon::KeyboardArrowDown,
+                        t(Str::CdMinimize),
+                        glyph,
+                        hit,
+                    ),
+                    cx,
+                )
+                .on_click(cx.listener(|_, _, _, cx| cx.emit(NowPlayingEvent::Close))),
+                cx,
+            )
+        });
+        let title = h_flex()
             .absolute()
             .top_0()
             .left_0()
             .right_0()
-            .items_start()
-            .px(px(16. * scale))
+            .items_center()
+            .pl(px(if closes { 4. } else { 16. } * scale))
+            .pr(px(16. * scale))
             .pt(px(11. * scale))
-            .child(div().max_w_full().text_size(px(13.5 * scale)).font_bold().truncate().child(current.title.clone()))
-            .when_some(artist, |column, artist| {
-                column.child(
-                    artist.max_w_full().pt(px(3. * scale)).text_size(px(11. * scale)).text_color(rgb(OVERLAY_ARTIST)),
-                )
-            });
+            .children(close)
+            .child(
+                v_flex()
+                    .min_w_0()
+                    .items_start()
+                    .child(
+                        div()
+                            .max_w_full()
+                            .text_size(px(13.5 * scale))
+                            .font_bold()
+                            .truncate()
+                            .child(current.title.clone()),
+                    )
+                    .when_some(artist, |column, artist| {
+                        column.child(
+                            artist
+                                .max_w_full()
+                                .pt(px(3. * scale))
+                                .text_size(px(11. * scale))
+                                .text_color(rgb(OVERLAY_ARTIST)),
+                        )
+                    }),
+            );
 
         div()
             .absolute()
@@ -1259,7 +1295,7 @@ impl NowPlaying {
 
     /// The bottom strip the video controls take while they show, at the overlay's scale.
     fn controls_strip(&self) -> f32 {
-        let strip = if self.video_only_fullscreen() { FULLSCREEN_CONTROLS_STRIP } else { CONTROLS_STRIP };
+        let strip = if self.video_only() { FULLSCREEN_CONTROLS_STRIP } else { CONTROLS_STRIP };
         strip * overlay_scale(self.video_box.get())
     }
 
@@ -2066,18 +2102,22 @@ impl Render for NowPlaying {
             }
         }
         let Some(current) = self.playback.read(cx).current().cloned() else { return div().into_any_element() };
-        if self.video_only_fullscreen() {
+        let viewport = window.viewport_size();
+        let (width, height) = (f32::from(viewport.width), f32::from(viewport.height));
+        self.landscape = width > height && width >= 640.;
+        if !self.video_only() {
+            self.video_fill = false;
+        }
+        if self.video_only() {
             return div()
                 .size_full()
                 .capture_key_down(cx.listener(Self::key_shows_controls))
                 .child(self.render_video(&current, true, cx))
                 .into_any_element();
         }
-        let viewport = window.viewport_size();
-        let (width, height) = (f32::from(viewport.width), f32::from(viewport.height));
         let theme = cx.theme().clone();
         let top_bar = self.cached_part(PanePart::TopBar, window, cx);
-        if self.fullscreen || (width > height && width >= 640.) {
+        if self.landscape {
             let pane = (0.3 * width).clamp(320., 480.).min(width / 2.);
             let queue = self.cached_part(PanePart::Queue { large: pane >= 380. }, window, cx);
             let video = self.render_video(&current, true, cx);

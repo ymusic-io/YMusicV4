@@ -184,6 +184,7 @@ import io.ymusic.ui.resources.cd_fill_video
 import io.ymusic.ui.resources.cd_fit_video
 import io.ymusic.ui.resources.cd_forward10
 import io.ymusic.ui.resources.cd_fullscreen
+import io.ymusic.ui.resources.cd_hide_queue
 import io.ymusic.ui.resources.cd_more
 import io.ymusic.ui.resources.cd_next
 import io.ymusic.ui.resources.cd_pause
@@ -196,6 +197,7 @@ import io.ymusic.ui.resources.cd_rewind10
 import io.ymusic.ui.resources.cd_screen_rotation
 import io.ymusic.ui.resources.cd_scroll_to_now_playing
 import io.ymusic.ui.resources.cd_share
+import io.ymusic.ui.resources.cd_show_queue
 import io.ymusic.ui.resources.cd_shuffle
 import io.ymusic.ui.resources.download_audio_track
 import io.ymusic.ui.resources.download_quality
@@ -423,8 +425,9 @@ internal fun MiniProgress(progress: () -> Progress, modifier: Modifier = Modifie
  * Full Now Playing (design/final/now-playing.html). Layout follows the window's shape:
  * portrait/tablet = the top-bar · video · meta · seek · transport · queue column; landscape
  * (width > height, from [SideBySideMinWidth]) = the split — video fills the left with the controls
- * overlaid on it, and a fixed right pane carries the top bar and the queue. Full screen overrides
- * both: video only, edge to edge, with the auto-hiding overlay.
+ * overlaid on it, and a fixed right pane carries the top bar and the queue; its queue toggle leaves the
+ * video alone, edge to edge. Full screen hides the system bars and keeps the landscape layout; in
+ * portrait it is the video alone, without the queue toggle.
  */
 private val LocalOpenChannel = staticCompositionLocalOf<(url: String, title: String) -> Unit> { { _, _ -> } }
 
@@ -446,9 +449,13 @@ fun NowPlayingScreen(
         fullscreen = true
         graph.pip.fullscreenRequested.value = false
     }
+    var queueShown by graph.nowPlayingQueueShown
+    if (fullscreen) {
+        SyncImmersiveSystemBars(immersive = true)
+        SyncSensorRotation(graph.videoRotation.value)
+    }
     DisposableEffect(fullscreen) {
         graph.pip.videoFullscreen.value = fullscreen
-        if (!fullscreen) graph.videoFillScreen.value = false
         onDispose {
             graph.pip.videoFullscreen.value = false
             graph.videoFillScreen.value = false
@@ -475,9 +482,26 @@ fun NowPlayingScreen(
     val shell = @Composable {
         BoxWithConstraints {
             val wide = maxWidth > maxHeight
+            val landscape = wide && maxWidth >= SideBySideMinWidth
+            val toggleFullscreen = { fullscreen = !fullscreen }
+            val toggleQueue = { queueShown = !queueShown }
             when {
-                fullscreen -> FullscreenVideo(graph, coordinator, onExit = { fullscreen = false })
-                wide && maxWidth >= SideBySideMinWidth -> LandscapeNowPlaying(graph, coordinator, onClose, onFullscreen = { fullscreen = true })
+                landscape && queueShown -> LandscapeNowPlaying(
+                    graph,
+                    coordinator,
+                    onClose,
+                    fullscreen = fullscreen,
+                    onToggleFullscreen = toggleFullscreen,
+                    onHideQueue = toggleQueue,
+                )
+                landscape || fullscreen -> VideoOnlyNowPlaying(
+                    graph,
+                    coordinator,
+                    fullscreen = fullscreen,
+                    onToggleFullscreen = toggleFullscreen,
+                    onShowQueue = if (landscape) toggleQueue else null,
+                    onClose = if (fullscreen) null else onClose,
+                )
                 else -> PortraitNowPlaying(
                     graph,
                     coordinator,
@@ -610,9 +634,19 @@ private fun ArtistLine(current: PlayableItem?, status: PlaybackStatus, style: Te
     )
 }
 
-/** The video alone, edge to edge, with the auto-hiding overlay; its full-screen button exits. */
+/**
+ * The video alone, edge to edge, with the auto-hiding overlay: landscape with the queue hidden, and full screen in
+ * portrait. [onShowQueue] null leaves out the queue toggle, [onClose] null the close button.
+ */
 @Composable
-private fun FullscreenVideo(graph: AppGraph, coordinator: PlaybackCoordinator, onExit: () -> Unit) {
+private fun VideoOnlyNowPlaying(
+    graph: AppGraph,
+    coordinator: PlaybackCoordinator,
+    fullscreen: Boolean,
+    onToggleFullscreen: () -> Unit,
+    onShowQueue: (() -> Unit)?,
+    onClose: (() -> Unit)?,
+) {
     val player = coordinator.player
     val status by player.status.collectAsStateWithLifecycle()
     val progress by player.progress.collectAsStateWithLifecycle()
@@ -621,9 +655,10 @@ private fun FullscreenVideo(graph: AppGraph, coordinator: PlaybackCoordinator, o
 
     SideEffect { VideoOverlayNative.armed = true }
     LaunchedEffect(Unit) { VideoOverlayNative.show() }
-    SyncImmersiveSystemBars(immersive = true)
+    DisposableEffect(Unit) {
+        onDispose { graph.videoFillScreen.value = false }
+    }
     val rotation by graph.videoRotation
-    SyncSensorRotation(rotation)
     val fillScreen by graph.videoFillScreen
     var controlsStrip by remember { mutableStateOf<Dp?>(null) }
     // Out here: the overlay leaves composition while hidden, and a reload on every show pops the button in late.
@@ -637,21 +672,26 @@ private fun FullscreenVideo(graph: AppGraph, coordinator: PlaybackCoordinator, o
             fill = fillScreen,
             settings = graph.settings,
         )
-        VideoOverlayHost(Modifier.fillMaxSize()) {
+        VideoOverlayHost(
+            Modifier.fillMaxSize().then(if (fullscreen) Modifier else Modifier.windowInsetsPadding(WindowInsets.navigationBars)),
+        ) {
             BufferingIndicator(status)
             AutoHidingOverlay {
-                FullscreenVideoControls(
+                VideoOnlyControls(
                     coordinator, status, { progress }, current,
                     sponsorBlock = sponsorBlock,
+                    fullscreen = fullscreen,
                     fillScreen = fillScreen,
                     onToggleFill = { graph.videoFillScreen.value = !graph.videoFillScreen.value },
                     rotation = rotation,
-                    onSelectRotation = if (rotationLockSupported) {
+                    onSelectRotation = if (fullscreen && rotationLockSupported) {
                         { graph.videoRotation.value = it }
                     } else {
                         null
                     },
-                    onExit = onExit,
+                    onToggleFullscreen = onToggleFullscreen,
+                    onShowQueue = onShowQueue,
+                    onClose = onClose,
                     onStripHeight = { controlsStrip = it },
                 )
             }
@@ -814,7 +854,9 @@ private fun LandscapeNowPlaying(
     graph: AppGraph,
     coordinator: PlaybackCoordinator,
     onClose: () -> Unit,
-    onFullscreen: () -> Unit,
+    fullscreen: Boolean,
+    onToggleFullscreen: () -> Unit,
+    onHideQueue: () -> Unit,
 ) {
     val player = coordinator.player
     val status by player.status.collectAsStateWithLifecycle()
@@ -842,7 +884,12 @@ private fun LandscapeNowPlaying(
                 ) {
                     BufferingIndicator(status)
                     AutoHidingOverlay {
-                        VideoOverlayControls(coordinator, status, { progress }, current, onToggleFullscreen = onFullscreen)
+                        VideoOverlayControls(
+                            coordinator, status, { progress }, current,
+                            onToggleFullscreen = onToggleFullscreen,
+                            fullscreen = fullscreen,
+                            onHideQueue = onHideQueue,
+                        )
                     }
                     status.error?.let { PlaybackErrorText(graph, it, VideoOverlayNative.showing) }
                     PlayerCaptionOverlay(graph, player, VideoOverlayNative.showing)
@@ -1012,7 +1059,10 @@ private fun BoxScope.BufferingIndicator(
     )
 }
 
-/** The controls drawn over the video: landscape always, portrait once the inline controls scroll away or can't fit. */
+/**
+ * The controls drawn over the video: landscape beside the queue, portrait once the inline controls scroll away or
+ * can't fit. [onHideQueue] adds the queue toggle, shown on.
+ */
 @Composable
 private fun BoxScope.VideoOverlayControls(
     coordinator: PlaybackCoordinator,
@@ -1020,12 +1070,14 @@ private fun BoxScope.VideoOverlayControls(
     progress: () -> Progress,
     current: PlayableItem?,
     onToggleFullscreen: () -> Unit,
+    fullscreen: Boolean = false,
+    onHideQueue: (() -> Unit)? = null,
 ) {
     val player = coordinator.player
     val scale = LocalVideoOverlayScale.current
     val iconSize = 24.dp * scale
     val hitSize = 40.dp * scale
-    VideoOverlayChrome(coordinator, status, current, isFullscreen = false)
+    VideoOverlayChrome(coordinator, status, current, isFullscreen = fullscreen)
 
     var scrubMs by remember { mutableStateOf<Long?>(null) }
     Column(
@@ -1039,36 +1091,33 @@ private fun BoxScope.VideoOverlayControls(
             OverlayTimeLabel(player, progress, { scrubMs })
             Box(Modifier.weight(1f))
             CaptionToggle(player, coordinator.graph.settings, offTint = OverlayInk, iconSize = iconSize, hitSize = hitSize)
-            ActionIcon(
-                Icons.Default.Fullscreen,
-                stringResource(Res.string.cd_fullscreen),
-                iconSize = iconSize,
-                hitSize = hitSize,
-                tint = OverlayInk,
-                onClick = onToggleFullscreen,
-            )
+            if (onHideQueue != null) QueueToggle(shown = true, iconSize, hitSize, onHideQueue)
+            FullscreenToggle(fullscreen, iconSize, hitSize, onToggleFullscreen)
         }
         OverlaySeekSlider(player, progress, onScrubMs = { scrubMs = it })
     }
 }
 
 /**
- * Full screen's controls: the shared chrome over three bottom rows — time with the picture controls, the
+ * The video-only controls: the shared chrome over three bottom rows — time with the picture controls, the
  * full-width seek bar, then the player actions, scrolling sideways when a narrow screen can't fit them.
  * [onStripHeight] reports how far the rows reach up from the bottom edge, for captions and errors.
  */
 @Composable
-private fun BoxScope.FullscreenVideoControls(
+private fun BoxScope.VideoOnlyControls(
     coordinator: PlaybackCoordinator,
     status: PlaybackStatus,
     progress: () -> Progress,
     current: PlayableItem?,
     sponsorBlock: SponsorBlockState,
+    fullscreen: Boolean,
     fillScreen: Boolean,
     onToggleFill: () -> Unit,
     rotation: VideoRotation,
     onSelectRotation: ((VideoRotation) -> Unit)?,
-    onExit: () -> Unit,
+    onToggleFullscreen: () -> Unit,
+    onShowQueue: (() -> Unit)?,
+    onClose: (() -> Unit)?,
     onStripHeight: (Dp) -> Unit,
 ) {
     val player = coordinator.player
@@ -1076,7 +1125,7 @@ private fun BoxScope.FullscreenVideoControls(
     val iconSize = 24.dp * scale
     val hitSize = 40.dp * scale
     val density = LocalDensity.current
-    VideoOverlayChrome(coordinator, status, current, isFullscreen = true)
+    VideoOverlayChrome(coordinator, status, current, isFullscreen = fullscreen, onClose = onClose)
 
     var scrubMs by remember { mutableStateOf<Long?>(null) }
     Column(
@@ -1101,6 +1150,7 @@ private fun BoxScope.FullscreenVideoControls(
             }
             CaptionToggle(player, coordinator.graph.settings, offTint = OverlayInk, iconSize = iconSize, hitSize = hitSize)
             if (onSelectRotation != null) RotationMenuButton(rotation, onSelectRotation, iconSize, hitSize)
+            if (onShowQueue != null) QueueToggle(shown = false, iconSize, hitSize, onShowQueue)
             if (!showsAudioOnly(player)) {
                 ActionIcon(
                     if (fillScreen) Icons.Default.FitScreen else Icons.Default.CropFree,
@@ -1111,14 +1161,7 @@ private fun BoxScope.FullscreenVideoControls(
                     onClick = onToggleFill,
                 )
             }
-            ActionIcon(
-                Icons.Default.FullscreenExit,
-                stringResource(Res.string.cd_exit_fullscreen),
-                iconSize = iconSize,
-                hitSize = hitSize,
-                tint = OverlayInk,
-                onClick = onExit,
-            )
+            FullscreenToggle(fullscreen, iconSize, hitSize, onToggleFullscreen)
         }
         OverlaySeekSlider(
             player,
@@ -1141,34 +1184,49 @@ private fun BoxScope.FullscreenVideoControls(
     }
 }
 
-/** Scrim, title and artist, and the transport: what every video overlay layout shares. */
+/** Scrim, title and artist, and the transport: what every video overlay layout shares. [onClose] puts a close
+ *  button before the title, for a layout without the top bar. */
 @Composable
 private fun BoxScope.VideoOverlayChrome(
     coordinator: PlaybackCoordinator,
     status: PlaybackStatus,
     current: PlayableItem?,
     isFullscreen: Boolean,
+    onClose: (() -> Unit)? = null,
 ) {
     val scale = LocalVideoOverlayScale.current
     Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.24f)))
 
-    Column(
+    Row(
         Modifier.align(Alignment.TopStart)
             .then(if (isFullscreen) Modifier.keepBelowStatusBar() else Modifier)
-            .padding(start = 16.dp * scale, end = 16.dp * scale, top = 11.dp * scale),
+            .padding(start = if (onClose != null) 4.dp * scale else 16.dp * scale, end = 16.dp * scale, top = 11.dp * scale),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            current?.displayTitle.orEmpty(),
-            style = TextStyle(fontSize = 13.5.sp * scale, fontWeight = FontWeight.Bold, color = Color.White),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        ArtistLine(
-            current,
-            status,
-            TextStyle(fontSize = 11.sp * scale, color = Color(0xFFDADADA)),
-            Modifier.padding(top = 3.dp * scale),
-        )
+        if (onClose != null) {
+            ActionIcon(
+                Icons.Default.KeyboardArrowDown,
+                stringResource(Res.string.cd_close),
+                iconSize = 24.dp * scale,
+                hitSize = 40.dp * scale,
+                tint = Color.White,
+                onClick = onClose,
+            )
+        }
+        Column {
+            Text(
+                current?.displayTitle.orEmpty(),
+                style = TextStyle(fontSize = 13.5.sp * scale, fontWeight = FontWeight.Bold, color = Color.White),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            ArtistLine(
+                current,
+                status,
+                TextStyle(fontSize = 11.sp * scale, color = Color(0xFFDADADA)),
+                Modifier.padding(top = 3.dp * scale),
+            )
+        }
     }
 
     Box(Modifier.align(Alignment.Center)) {
@@ -1182,6 +1240,30 @@ private fun BoxScope.VideoOverlayChrome(
             scale = scale,
         )
     }
+}
+
+@Composable
+private fun QueueToggle(shown: Boolean, iconSize: Dp, hitSize: Dp, onClick: () -> Unit) {
+    ActionIcon(
+        Icons.AutoMirrored.Outlined.QueueMusic,
+        stringResource(if (shown) Res.string.cd_hide_queue else Res.string.cd_show_queue),
+        iconSize = iconSize,
+        hitSize = hitSize,
+        tint = if (shown) DesignColors.Accent else OverlayInk,
+        onClick = onClick,
+    )
+}
+
+@Composable
+private fun FullscreenToggle(fullscreen: Boolean, iconSize: Dp, hitSize: Dp, onClick: () -> Unit) {
+    ActionIcon(
+        if (fullscreen) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
+        stringResource(if (fullscreen) Res.string.cd_exit_fullscreen else Res.string.cd_fullscreen),
+        iconSize = iconSize,
+        hitSize = hitSize,
+        tint = OverlayInk,
+        onClick = onClick,
+    )
 }
 
 /** Opens a menu holding the video in landscape or portrait, or letting it rotate freely; its glyph shows the mode. */

@@ -426,8 +426,11 @@ class AppGraph(
         }
     }
 
-    /** Fullscreen only: stretch the picture to the hole. Mini / Now Playing always fit. */
+    /** Video-only Now Playing: stretch the picture to the hole. The other layouts always fit. */
     val videoFillScreen = mutableStateOf(false)
+
+    /** Landscape Now Playing shows the queue beside the video, in full screen too; kept while the app runs. */
+    val nowPlayingQueueShown = mutableStateOf(true)
 
     /** Fullscreen only: how the video follows the phone's rotation, regardless of the system lock. */
     val videoRotation = mutableStateOf(VideoRotation.Free)
