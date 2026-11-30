@@ -936,7 +936,7 @@ class Player {
     return typeof minted === "string" ? minted : u8ToB64url(asU8(minted));
   }
 
-  /** Quality token + audio-only flag, applied together. Audio-only pins Auto and rests C. */
+  /** Quality token + audio-only flag, applied together. Audio-only rests C; live audio-only pins tiny. */
   setQuality(quality: string, audioOnly: boolean): void {
     /* tiny (144p) is reserved for the fake-144p SABR inject; it is not a playable rung. */
     let q = String(quality || "") || ymQuality() || "auto";
@@ -946,9 +946,10 @@ class Player {
     setYmQuality(q);
     setAudioOnly(!!audioOnly);
     if (audioOnly) {
-      /* Live: real tiny + rest decoder. VOD: auto-auto, fake 144p via SABR. */
+      /* Live: real tiny + rest decoder. VOD: fake 144p via SABR under the user's own range — base.js
+         rebuilds the MediaSource when the range changes, so leaving audio-only must find it as it was. */
       if (isYmLive()) pinPlaybackQuality(player, this.player, "auto", "tiny");
-      else pinPlaybackQuality(player, this.player, "auto", "auto");
+      else pinPlaybackQuality(player, this.player, q, q);
       __mseRestVideo(1);
     } else {
       __mseRestVideo(0);
