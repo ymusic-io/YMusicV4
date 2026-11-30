@@ -5,6 +5,7 @@ import android.app.KeyguardManager
 import android.app.PictureInPictureParams
 import android.content.ActivityNotFoundException
 import android.content.ContentResolver
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -91,6 +92,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import projectcommon.error.TechnicalException
 import java.lang.ref.WeakReference
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource as resString
 
 /**
@@ -551,6 +553,14 @@ class MainActivity : FragmentActivity() {
         pendingPermission = null
     }
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        val config = newBase.resources.configuration
+        if (config.uiMode and Configuration.UI_MODE_TYPE_MASK == Configuration.UI_MODE_TYPE_TELEVISION) {
+            applyOverrideConfiguration(Configuration().apply { densityDpi = (config.densityDpi * TV_DENSITY_SCALE).roundToInt() })
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState != null && savedInstanceState.containsKey(STATE_FOLDER_PICK_WRITABLE) && !folderPicks.waiting) {
@@ -919,6 +929,9 @@ private fun NotificationRequiredDialog(onAllow: () -> Unit) {
 /** What browsing storage by path needs; only used up to Android 10, where these still cover all shared storage. */
 /** Saved while a folder picker is open: the pick's `writable`, to apply its result if the process dies meanwhile. */
 private const val STATE_FOLDER_PICK_WRITABLE = "folderPickWritable"
+
+/** A TV reports a 960×540dp screen, where the phone-sized UI looks like a tablet blown up; this widens it to 1200dp. */
+private const val TV_DENSITY_SCALE = 0.8f
 
 private val STORAGE_PERMISSIONS = arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE)
 

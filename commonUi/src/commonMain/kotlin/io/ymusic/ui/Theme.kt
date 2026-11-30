@@ -313,9 +313,19 @@ fun YMusicTheme(palette: DesignPalette, content: @Composable () -> Unit) {
         SyncSystemBars(palette.isDark)
         MaterialTheme(colorScheme = scheme) {
             // No root Surface sets it, so an uncolored Text would fall back to black in dark theme.
-            CompositionLocalProvider(LocalContentColor provides palette.Ink) { AccentRipple(palette.Accent, content) }
+            CompositionLocalProvider(LocalContentColor provides palette.Ink) {
+                AccentRipple(palette.Accent) { TvFocus(palette, content) }
+            }
         }
     }
+}
+
+/** A TV marks the focused control with a ring as well as the ripple's faint focus fill. */
+@Composable
+private fun TvFocus(palette: DesignPalette, content: @Composable () -> Unit) {
+    if (!platformIsTelevision) return content()
+    val indication = remember(palette) { TvFocusIndication(androidx.compose.material3.ripple(), palette.InkStrong, palette.Surface) }
+    CompositionLocalProvider(androidx.compose.foundation.LocalIndication provides indication, content = content)
 }
 
 /** Every hover/press background renders in the accent (at the ripple's own alphas). */
