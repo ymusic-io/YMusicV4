@@ -12,6 +12,9 @@ import kotlin.concurrent.Volatile
 object GlobalShortcutActions {
     @Volatile var openSearch: () -> Unit = {}
 
+    /** A TV remote's voice key: search, already listening. */
+    @Volatile var voiceSearch: () -> Unit = {}
+
     @Volatile var toggleShortcutsHelp: () -> Unit = {}
 
     @Volatile var toggleNavDrawer: () -> Unit = {}

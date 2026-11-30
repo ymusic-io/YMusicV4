@@ -111,6 +111,9 @@ class SearchSession(
     var submitted by mutableStateOf<String?>(null)
     var editing by mutableStateOf(true)
     var filterParams by mutableStateOf<String?>(null)
+
+    /** Starts voice input once the screen shows; the screen clears it. */
+    internal var voicePending by mutableStateOf(false)
     val listState = LazyListState()
     val pager = Pager(scope, logger = log) { continuation ->
         onSearch(
@@ -252,6 +255,13 @@ fun SearchScreen(
                 graph.player.setVoiceDucked(false)
             }
         }
+    }
+
+    LaunchedEffect(s.voicePending) {
+        if (!s.voicePending) return@LaunchedEffect
+        s.voicePending = false
+        val listen = graph.speechToText ?: return@LaunchedEffect
+        if (voiceStatus != VoiceStatus.Listening) toggleVoice(listen)
     }
 
     fun LazyListScope.historyRows(entries: List<String>, label: (String) -> AnnotatedString) {

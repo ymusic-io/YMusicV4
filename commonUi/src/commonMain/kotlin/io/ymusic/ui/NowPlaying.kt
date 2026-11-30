@@ -439,7 +439,13 @@ fun NowPlayingScreen(
     onOpenChannel: (url: String, title: String) -> Unit = { _, _ -> },
     onLogin: () -> Unit = {},
 ) {
-    var fullscreen by remember { mutableStateOf(false) }
+    var fullscreen by remember { mutableStateOf(graph.pip.fullscreenRequested.value) }
+    val fullscreenRequested by graph.pip.fullscreenRequested.collectAsStateWithLifecycle()
+    LaunchedEffect(fullscreenRequested) {
+        if (!fullscreenRequested) return@LaunchedEffect
+        fullscreen = true
+        graph.pip.fullscreenRequested.value = false
+    }
     DisposableEffect(fullscreen) {
         graph.pip.videoFullscreen.value = fullscreen
         if (!fullscreen) graph.videoFillScreen.value = false

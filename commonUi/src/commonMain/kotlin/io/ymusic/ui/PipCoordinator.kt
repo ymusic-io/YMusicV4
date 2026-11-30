@@ -19,6 +19,9 @@ class PipCoordinator(
 ) {
     val nowPlayingOpen = MutableStateFlow(false)
     val videoFullscreen = MutableStateFlow(false)
+
+    /** Opens Now Playing straight in full screen; Now Playing clears it. */
+    val fullscreenRequested = MutableStateFlow(false)
     val inPip = MutableStateFlow(false)
 
     /** True while AudioOnly is forced for background — not the user's choice, so never persisted. */

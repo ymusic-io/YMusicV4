@@ -1080,8 +1080,8 @@ internal fun rankMusicFirst(items: List<YtFeedItem>): List<YtFeedItem> {
 internal enum class FeedLayout { SquareList, WideList, Grid }
 
 /** Where the grid starts: two [GRID_CARD_MIN_WIDTH] cards fit at the compact margin and gutter. */
-internal val FEED_GRID_MIN_WIDTH: androidx.compose.ui.unit.Dp =
-    GRID_CARD_MIN_WIDTH * 2 + DesignSpacing.Space8 + DesignSpacing.MarginCompact * 2
+internal val FEED_GRID_MIN_WIDTH: androidx.compose.ui.unit.Dp
+    get() = GRID_CARD_MIN_WIDTH * 2 + DesignSpacing.Space8 + DesignSpacing.MarginCompact * 2
 
 /** The ONE place the feed breakpoints live: square list under 320dp, 16:9 list below
  *  [FEED_GRID_MIN_WIDTH], then the grid ([gridColumnsFor] columns). */
