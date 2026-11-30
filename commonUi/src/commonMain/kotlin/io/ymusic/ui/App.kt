@@ -377,6 +377,8 @@ private fun AppRoot(
             mutableStateOf(graph.settings.flow(AppSettings.railExpanded).value.toBooleanStrictOrNull())
         }
         var usesRail by remember { mutableStateOf(false) }
+        // Held above the shell: a TV drops the shell under Now Playing, and Back must find the rail as it was left.
+        val tvRailFocused = remember { mutableStateOf(false) }
         if (catalogue == null) {
             LaunchedEffect(section) {
                 if (section == AppSection.Catalogue) onSection(AppSection.Discover)
@@ -977,6 +979,7 @@ private fun AppRoot(
                                     onSelect = selectSection,
                                 ),
                                 expanded = railExpanded,
+                                tvRailFocused = tvRailFocused,
                                 onToggle = {
                                     val expanded = !railExpanded
                                     railToggled = expanded

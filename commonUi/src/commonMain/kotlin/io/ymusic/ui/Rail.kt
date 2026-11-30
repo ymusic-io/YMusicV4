@@ -44,6 +44,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -181,6 +182,8 @@ internal class RailContent(
 internal fun AppRail(
     rail: RailContent,
     expanded: Boolean,
+    /** Whether a TV's rail holds focus; owned by the caller so it outlives this composable. */
+    tvRailFocused: MutableState<Boolean>,
     onToggle: () -> Unit,
     coordinator: PlaybackCoordinator,
     surface: (@Composable (Modifier) -> Unit)?,
@@ -191,7 +194,7 @@ internal fun AppRail(
 ) {
     // A TV opens the rail while it holds focus. It closes only once focus reaches the content: expanding swaps the
     // focused item for its expanded twin, and that momentary loss must not collapse it again.
-    var railFocused by remember { mutableStateOf(false) }
+    var railFocused by tvRailFocused
 
     @Suppress("NAME_SHADOWING")
     val expanded = if (platformIsTelevision) railFocused else expanded
