@@ -257,13 +257,7 @@ fn arrows<E: InteractiveElement>(element: E, sideways: bool) -> E {
 fn on_menu_key<E: InteractiveElement>(slot: &Rc<Slot>, menu: Option<FocusHandle>, element: E) -> E {
     let slot = slot.clone();
     on_arrows(element).on_key_down(move |event: &KeyDownEvent, window, cx| {
-        let modifiers = &event.keystroke.modifiers;
-        let pressed = match event.keystroke.key.as_str() {
-            "f10" => modifiers.shift,
-            "menu" => !modifiers.shift,
-            _ => false,
-        };
-        if !pressed || modifiers.platform || modifiers.control || modifiers.alt || !slot.handle.is_focused(window) {
+        if !is_menu_key(&event.keystroke) || !slot.handle.is_focused(window) {
             return;
         }
         if let Some(menu) = &menu {
@@ -271,6 +265,17 @@ fn on_menu_key<E: InteractiveElement>(slot: &Rc<Slot>, menu: Option<FocusHandle>
             cx.stop_propagation();
         }
     })
+}
+
+/// Shift+F10 or the Menu key: what opens the focused control's context menu.
+pub fn is_menu_key(keystroke: &Keystroke) -> bool {
+    let modifiers = &keystroke.modifiers;
+    let pressed = match keystroke.key.as_str() {
+        "f10" => modifiers.shift,
+        "menu" => !modifiers.shift,
+        _ => false,
+    };
+    pressed && !modifiers.platform && !modifiers.control && !modifiers.alt
 }
 
 /// Opens the dropdown menu of the button tracking `menu`, as Enter on it would, leaving focus where it
