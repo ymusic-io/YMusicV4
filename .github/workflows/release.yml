@@ -203,6 +203,47 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  # The static iOS device libav :mse links (ffmpeg-build scripts/build-ios.sh); no simulator slice.
+  ffmpeg-ios:
+    name: ffmpeg ios-arm64
+    runs-on: macos-26
+    steps:
+      - id: cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ffmpeg-build/out/ios-arm64
+          key: ffmpeg-ios-arm64-${{ env.FFMPEG_BUILD_REF }}
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: ${{ env.FFMPEG_BUILD_REPO }}
+          ref: ${{ env.FFMPEG_BUILD_REF }}
+          path: ffmpeg-build
+          submodules: recursive
+          fetch-depth: 1
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        working-directory: ffmpeg-build
+        run: |
+          brew install nasm automake autoconf libtool pkg-config meson ninja
+          scripts/build-ios.sh iphoneos
+
+      - if: steps.cache.outputs.cache-hit != 'true' && env.SAVE_CACHE == 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ffmpeg-build/out/ios-arm64
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: Hand the pack on
+        run: tar -cf ffmpeg-ios-arm64.tar -C ffmpeg-build/out ios-arm64
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ffmpeg-ios-arm64
+          path: ffmpeg-ios-arm64.tar
+          retention-days: 7
+          if-no-files-found: error
+
   # In the desktop packages' ubuntu:22.04 container, so the libav it builds needs glibc 2.35 too.
   ffmpeg-linux:
     name: ffmpeg ${{ matrix.slug }}
@@ -1121,6 +1162,68 @@ jobs:
           path: dist/debug
           if-no-files-found: error
 
+  # The iOS app as an UNSIGNED .ipa for sideloading (AltStore Classic re-signs it with the user's Apple ID).
+  # The Xcode build phase runs Gradle for the YMusicApp framework, so this job needs Java and Node like the
+  # test job.
+  ios:
+    needs: ffmpeg-ios
+    runs-on: macos-26
+    env:
+      # Whether to open secrets.enc (a tag, and the repo has its passphrase); the passphrase itself goes to
+      # the Restore secrets step alone.
+      HAS_SECRETS: ${{ startsWith(github.ref, 'refs/tags/') && secrets.SECRETS_PASSPHRASE != '' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: YMusicV4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ffmpeg-ios-arm64
+          path: ffmpeg-packs
+      - name: Unpack the ffmpeg pack
+        run: mkdir -p ffmpeg-build/out && tar -xf ffmpeg-packs/ffmpeg-ios-arm64.tar -C ffmpeg-build/out
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      # No Gradle cache, as in the test job: a Kotlin/Native set of its own would crowd out the desktop builds'.
+      - uses: gradle/actions/setup-gradle@0b6dd653ba04f4f93bf581ec31e66cbd7dcb644d # v4
+        with:
+          cache-disabled: true
+
+      # secrets.enc → secrets.properties: the service url and the remote-bundle key. Off a tag the app runs
+      # on its compiled-in defaults.
+      - name: Restore secrets
+        if: env.HAS_SECRETS == 'true'
+        working-directory: YMusicV4
+        env:
+          SECRETS_PASSPHRASE: ${{ secrets.SECRETS_PASSPHRASE }}
+        run: ./decrypt.sh
+
+      - name: Build the app
+        working-directory: YMusicV4/iosApp
+        run: >-
+          xcodebuild -project iosApp.xcodeproj -target iosApp -configuration Release
+          -sdk iphoneos -arch arm64 build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+
+      - name: Pack the ipa
+        run: |
+          set -euo pipefail
+          app=YMusicV4/iosApp/build/Release-iphoneos/iosApp.app
+          [ -x "$app/iosApp" ] && [ -d "$app/Frameworks/YMusicApp.framework" ] || { echo "incomplete app at $app" >&2; exit 1; }
+          mkdir -p ipa/Payload dist
+          cp -R "$app" ipa/Payload/
+          (cd ipa && zip -qry ../dist/YMusic.ipa Payload)
+          ls -l dist
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ios-ipa
+          path: dist/YMusic.ipa
+          if-no-files-found: error
+
   # Every module's JVM tests; JUnit aborts any test past 30 s (root build.gradle.kts).
   test:
     needs: ffmpeg-macos
@@ -1256,7 +1359,7 @@ jobs:
   # reviewed and published by hand. Off a tag it stops after collecting the files: a dry run of the
   # asset names.
   release:
-    needs: [android, macos, windows-setup, linux, test, compat]
+    needs: [android, macos, windows-setup, linux, ios, test, compat]
     runs-on: ubuntu-24.04
     env:
       # Whether to open secrets.enc (a tag, and the repo has its passphrase); the passphrase itself goes to
@@ -1293,6 +1396,7 @@ jobs:
           cp "$(one 'artifacts/linux-arm64-packages/*.deb')" "release/YMusic-$version-linux-arm64.deb"
           cp "$(one 'artifacts/linux-x86_64-packages/*.AppImage')" "release/YMusic-$version-linux-x86_64.AppImage"
           cp "$(one 'artifacts/linux-arm64-packages/*.AppImage')" "release/YMusic-$version-linux-arm64.AppImage"
+          cp "$(one 'artifacts/ios-ipa/*.ipa')" "release/YMusic-$version-ios.ipa"
           cp "$(one 'artifacts/js-bundles/engine.*.js')" "$(one 'artifacts/js-bundles/player.*.js')" release/
           (cd release && sha256sum * > SHA256SUMS)
           ls -l release
@@ -1418,6 +1522,7 @@ jobs:
           macos="$(links 'Apple Silicon' macos-arm64.dmg Intel macos-intel.dmg)"
           windows="$(links x64 windows-x64-setup.exe arm64 windows-arm64-setup.exe)"
           linux="$(links 'x86_64 .deb' linux-x86_64.deb 'arm64 .deb' linux-arm64.deb 'x86_64 AppImage' linux-x86_64.AppImage 'arm64 AppImage' linux-arm64.AppImage)"
+          ios="$(links 'AltStore .ipa' ios.ipa)"
           cat > "$notes" <<EOF
           > [!CAUTION]
           > **Only install YMusic from trusted sources:** [ymusic.io](https://ymusic.io) or [GitHub Releases](https://github.com/ymusic-io/YMusicV4/releases). Anyone can build a modified copy — bad actors can ship a fake app that steals your Google account credentials when you sign in.
@@ -1428,6 +1533,7 @@ jobs:
           | macOS | $macos |
           | Windows | $windows |
           | Linux | $linux |
+          | iOS (sideload) | $ios |
 
           EOF
           if [[ "$TAG" != prerelease-* ]]; then
