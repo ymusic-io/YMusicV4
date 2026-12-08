@@ -55,6 +55,9 @@ interface Player {
     /** SponsorBlock ranges for the current item; empty when none are armed. */
     val skipSegments: StateFlow<List<SkipSegment>>
 
+    /** [setRateLocked]: the engines play at speed 1 and pitch 1, whatever [config] holds. */
+    val rateLocked: StateFlow<Boolean>
+
     /** Replace the queue and load [playIndex]. An empty [items] clears and stops. [queueId] becomes
      *  [QueueState.queueId] — pass a saved queue's id to resume it as the same queue; null mints one.
      *  [source] grows the queue past [items] (see [QueueSource]). [origin] labels it in the log. */
@@ -73,6 +76,10 @@ interface Player {
 
     /** Append (or insert at [at]) without interrupting playback. */
     fun add(items: List<PlayableItem>, at: Int? = null)
+
+    /** Prepares the item an auto-advance plays now, not only near the current item's end: for a next
+     *  item known well ahead. Holds until the current item changes, the next item changing included. */
+    fun preloadNext()
 
     /** Insert right after the current item. */
     fun addToPlayNext(items: List<PlayableItem>)
@@ -144,6 +151,13 @@ interface Player {
 
     /** Last applied playback speed. Write pushes [PlaybackConfig]; not a flow. */
     var speed: Float
+
+    /** While [locked], the engines play at speed 1 and pitch 1 without touching [config]: its speed and
+     *  pitch apply again once unlocked. */
+    fun setRateLocked(locked: Boolean)
+
+    /** A multiplier on the engines' volume, 0..1, for fades: apart from [config]'s volume and ducking, and not saved. */
+    fun setFadeGain(gain: Float)
 
     fun setPitch(pitch: Float)
 

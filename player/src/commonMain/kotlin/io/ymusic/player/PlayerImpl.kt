@@ -45,6 +45,9 @@ internal class PlayerImpl(
     /** Next queue index ([QueueController.peekNext]); [prepareNextArmed] once preload (or skip) ran. */
     private var prepareNextIndex: Int? = null
     private var prepareNextArmed = false
+
+    /** [preloadNext] was asked during this load generation: no [PRELOAD_LEAD_MS] wait. */
+    private var preloadNowGeneration = -1
     private var queueOrigin = QueueOrigin.Unknown
     private var lastChange = QueueChange.Load
 
@@ -103,15 +106,19 @@ internal class PlayerImpl(
         set(value) { _config.value = value }
 
     private var ducked = false
+    private var fadeGain = 1f
     private var voiceDucked = false
     private var videoHidden = false
+
+    private val _rateLocked = MutableStateFlow(false)
+    override val rateLocked: StateFlow<Boolean> = _rateLocked.asStateFlow()
 
     /** [PlayableItem.loudnessScale] of the item last handed to an engine. */
     private var loudnessScale = 1f
 
-    /** What the engines apply: [currentConfig] with the audio effects flattened while they are off
-     *  and the volume lowered while [ducked] or [voiceDucked] and scaled by [loudnessScale] under
-     *  [PlaybackConfig.stableVolume], plus [videoHidden]. */
+    /** What the engines apply: [currentConfig] with the audio effects flattened while they are off,
+     *  speed and pitch 1 while [rateLocked], and the volume lowered while [ducked] or [voiceDucked], times
+     *  [fadeGain], and scaled by [loudnessScale] under [PlaybackConfig.stableVolume], plus [videoHidden]. */
     private val engineConfig: PlaybackConfig
         get() = currentConfig.let {
             if (it.inAppAudioFx) {
@@ -120,8 +127,10 @@ internal class PlayerImpl(
                 it.copy(eqBands = List(10) { 0f }, bassBoostDb = 0f, virtualizer = 1f, preampDb = 0f)
             }
         }.let {
+            if (_rateLocked.value) it.copy(speed = 1f, pitchFactor = 1f) else it
+        }.let {
             val duck = minOf(if (ducked) DUCK_VOLUME else 1f, if (voiceDucked) VOICE_DUCK_VOLUME else 1f)
-            it.copy(volume = it.volume * duck)
+            it.copy(volume = it.volume * duck * fadeGain)
         }
             .let { it.copy(volume = it.volume * (if (it.stableVolume) loudnessScale else 1f), videoHidden = videoHidden) }
 
@@ -171,6 +180,12 @@ internal class PlayerImpl(
         if (released) return
         controller.add(items, at)
         publishQueue()
+    }
+
+    override fun preloadNext() {
+        if (released) return
+        preloadNowGeneration = loadGeneration
+        maybePreloadNext()
     }
 
     override fun addToPlayNext(items: List<PlayableItem>) {
@@ -386,6 +401,19 @@ internal class PlayerImpl(
         set(value) = pushConfig(currentConfig.copy(speed = value.coerceIn(0.25f, 4f)))
 
     override fun setPitch(pitch: Float) = pushConfig(currentConfig.copy(pitchFactor = pitch.coerceIn(0.5f, 2f)))
+
+    override fun setFadeGain(gain: Float) {
+        val clamped = gain.coerceIn(0f, 1f)
+        if (fadeGain == clamped) return
+        fadeGain = clamped
+        _currentEngine.value?.setConfig(engineConfig)
+    }
+
+    override fun setRateLocked(locked: Boolean) {
+        if (_rateLocked.value == locked) return
+        _rateLocked.value = locked
+        _currentEngine.value?.setConfig(engineConfig)
+    }
 
     override fun setEqBands(bands: List<Float>) {
         val ten = (bands + List(10) { 0f }).take(10).map { it.coerceIn(-12f, 12f) }
@@ -627,7 +655,7 @@ internal class PlayerImpl(
         }
     }
 
-    /** UniPlayer: last 10s, playing, not buffering, not live, not loop-one — cue the next engine. */
+    /** UniPlayer: last 10s (any time after [preloadNext]), playing, not buffering, not live, not loop-one — cue the next engine. */
     private fun maybePreloadNext() {
         if (released || prepareNextArmed) return
         val nextIndex = prepareNextIndex ?: return
@@ -646,7 +674,8 @@ internal class PlayerImpl(
         val p = engine.progress.value
         val dur = p.durationMs
         if (dur <= 0L) return
-        if (p.positionMs > dur || contentEndMs(dur) - p.positionMs > PRELOAD_LEAD_MS) return
+        val early = preloadNowGeneration == loadGeneration
+        if (!early && (p.positionMs > dur || contentEndMs(dur) - p.positionMs > PRELOAD_LEAD_MS)) return
         val nextItem = controller.state.items.getOrNull(nextIndex) ?: return
         val nextEngine = engineFor(nextItem, create = true) ?: run {
             prepareNextArmed = true

@@ -145,7 +145,8 @@ fun connectMediaSession(
     scope.launch {
         var last: MediaSessionState? = null
         var lastAtMs = 0L
-        combine(player.status, player.queue, player.progress, player.config, localArtwork) { status, queue, progress, config, art ->
+        val speed = combine(player.config, player.rateLocked) { config, locked -> if (locked) 1f else config.speed }
+        combine(player.status, player.queue, player.progress, speed, localArtwork) { status, queue, progress, speed, art ->
             val item = queue.currentItem
             val video = item as? PlayableItem.YtMedia
             MediaSessionState(
@@ -157,7 +158,7 @@ fun connectMediaSession(
                 playing = status.state.isPlaying(),
                 positionMs = progress.positionMs,
                 durationMs = progress.durationMs.takeIf { it > 0 },
-                speed = config.speed,
+                speed = speed,
                 hasItem = item != null,
             )
         }.collect { state ->
