@@ -49,6 +49,15 @@ R32003 - ymusic account service refused with a reason this build doesn't know (Y
 R32004 - ymusic account service answered success with a body that is not JSON, or the body broke off (HttpYmusicAccountApi answer; the JVM E93004)
 R32005 - ymusic account service success body lacks what the contract promises (HttpYmusicAccountApi parse; the JVM E93005)
 R32006 - ymusic account: a ymusicAccount.* setting could not be saved to app.db (logged; the state in memory stands)
+R33001 - ymix service answered an error status whose body is not a JSON reason (HttpYmixApi answer; the JVM E94001)
+R33002 - ymix service answered an error status with no `error` reason (HttpYmixApi answer; the JVM E94002)
+R33003 - ymix service refused with a reason this build doesn't know (YmixRefusal; the JVM E94003)
+R33004 - ymix service answered success with a body that is not JSON, or the body broke off (HttpYmixApi answer; the JVM E94004)
+R33005 - ymix service success body lacks what the contract promises (HttpYmixApi parse; the JVM E94005)
+R33006 - a ymix live channel message is not JSON or lacks what the contract promises; skipped, logged (YmixRoom on_message; the JVM E94006)
+R33008 - ymix billing: a /v1/billing answer (products, a verified Google purchase) lacks what the contract promises (HttpYmixApi parse; the JVM E94008)
+R33009 - ymix: the ymix.enabled setting could not be saved to app.db (logged; the answer holds for this run, the next launch asks again)
+R33010 - ymix room: the live channel stopped on a failure that is neither the network (an I/O failure, a gateway answering for the service) nor one of the session's own refusals, and carries no code of its own, or on a panic; the room shows it with Try again (YmixRoom::connection; Kotlin E94012)
 R40001 D ffmpeg: no ffmpeg binary found (YMUSIC_FFMPEG, beside the executable, the dev build)
 R40002 D ffmpeg: the ffmpeg binary could not be started
 R40003 D ffmpeg: a metadata or image run passed its timeout and was killed
