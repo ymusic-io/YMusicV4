@@ -776,7 +776,33 @@
     <string name="ymusic_account_resend_in">Επαναποστολή σε %1$s</string>
     <string name="ymusic_account_show_password">Εμφάνιση κωδικού</string>
     <string name="ymusic_account_hide_password">Απόκρυψη κωδικού</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">Σύνδεση</string>
+    <string name="ymix_your_account">Ο λογαριασμός σας</string>
     <string name="ymix_global">Παγκόσμιο</string>
+    <string name="ymix_listening">%1$s ακροατές</string>
+    <string name="ymix_connecting">Σύνδεση…</string>
+    <string name="ymix_joining">Σύνδεση στο %1$s</string>
+    <string name="ymix_offline_title">Είσαι εκτός σύνδεσης</string>
+    <string name="ymix_offline_body">Το δωμάτιο παίζει ζωντανά, οπότε το ymix χρειάζεται σύνδεση.</string>
+    <string name="ymix_try_again">Δοκίμασε ξανά</string>
+    <string name="ymix_retrying_in">Νέα προσπάθεια σε %1$s</string>
+    <string name="ymix_reconnecting">Επανασύνδεση… οι ψήφοι περιμένουν να επιστρέψεις</string>
+    <string name="ymix_nothing_playing">Δεν παίζει ακόμη τίποτα σε αυτό το δωμάτιο</string>
+    <string name="ymix_listen_live">Ακρόαση ζωντανά</string>
+    <string name="ymix_back_to_live">Επιστροφή στο ζωντανό</string>
+    <string name="ymix_nominate_song">Πρότεινε ένα τραγούδι</string>
+    <string name="ymix_nominate">Πρόταση</string>
+    <string name="ymix_up_next_locked_in">ΕΠΟΜΕΝΟ · ΚΛΕΙΔΩΘΗΚΕ</string>
+    <string name="ymix_up_next">ΕΠΟΜΕΝΟ</string>
+    <string name="ymix_in_time">σε %1$s</string>
+    <string name="ymix_next_in">Επόμενο σε %1$s</string>
+    <string name="ymix_leading_locks_in">ΠΡΟΗΓΕΙΤΑΙ · ΚΛΕΙΔΩΝΕΙ ΣΕ %1$s</string>
+    <string name="ymix_locked_in">Κλειδώθηκε</string>
+    <string name="ymix_tab_ranking">Κατάταξη</string>
+    <string name="ymix_tab_chat">Συνομιλία</string>
+    <string name="ymix_ranking">Κατάταξη</string>
+    <string name="ymix_rank_empty">Δεν υπάρχουν ψήφοι ακόμη. Βρείτε ένα τραγούδι και γίνετε οι πρώτοι.</string>
     <string name="ymix_free_ticket_ready">Το δωρεάν εισιτήριο είναι έτοιμο</string>
     <string name="ymix_free_ticket_refill">+1 δωρεάν σε %1$s</string>
     <string name="ymix_history_tickets">Ιστορικό εισιτηρίων</string>
@@ -796,7 +822,46 @@
     <string name="ymix_purchase_ended">Έληξε</string>
     <string name="ymix_purchase_refunded">Επιστράφηκε</string>
     <string name="ymix_purchases_note">Αγοράστηκε στο Google Play. Για επιστροφή χρημάτων άνοιξε την παραγγελία στο Google Play.</string>
+    <string name="ymix_listen_only_hint">Μπορείτε να ακούτε εδώ. Οι ψήφοι μετρούν στο Παγκόσμιο και στο δωμάτιο της χώρας σας.</string>
+    <string name="ymix_vote">Ψηφίστε</string>
+    <string name="ymix_voted">Ψηφίσατε</string>
+    <string name="ymix_sign_in_hint">Διαλέξτε τι θα παίξει μετά. Όλοι παίρνουν ένα δωρεάν εισιτήριο κάθε 10 λεπτά.</string>
     <string name="ymix_sign_in_to_vote">Συνδεθείτε για να ψηφίσετε</string>
+    <string name="ymix_nominate_search">Αναζήτηση τραγουδιών</string>
+    <string name="ymix_nothing_found">Δεν βρέθηκε τίποτα.</string>
+    <string name="ymix_playing_now">Παίζει τώρα</string>
+    <string name="ymix_nominate_voting_in">Ψηφοφορία στο %1$s</string>
+    <string name="ymix_nominate_ticket_ready">το δωρεάν εισιτήριο είναι έτοιμο</string>
+    <string name="ymix_nominate_ticket_in">επόμενο δωρεάν εισιτήριο σε %1$s</string>
+    <string name="ymix_nominate_only_fit">εμφανίζονται μόνο τραγούδια 2–10 λεπτών</string>
+    <string name="ymix_rank_in">#%1$d στο %2$s</string>
+    <string name="ymix_cooldown_box">%1$dλ</string>
+    <string name="ymix_rooms_title">Δωμάτια</string>
+    <string name="ymix_rooms_hint">Ακούστε σε οποιοδήποτε δωμάτιο. Μπορείτε να ψηφίσετε στο Παγκόσμιο και στο δωμάτιο της χώρας σας.</string>
+    <string name="ymix_rooms_other">ΑΛΛΑ ΔΩΜΑΤΙΑ · ΜΟΝΟ ΑΚΡΟΑΣΗ</string>
+    <string name="ymix_your_country">Η ΧΩΡΑ ΣΑΣ</string>
+    <string name="ymix_current_room">Τρέχον δωμάτιο</string>
+    <string name="ymix_listen_only">Μόνο ακρόαση</string>
+    <string name="ymix_cannot_vote_in_room">Δεν μπορείς να ψηφίσεις στο δωμάτιο %1$s</string>
+    <string name="ymix_no_ticket_title">Τελείωσαν τα εισιτήριά σας</string>
+    <string name="ymix_no_ticket_body">Το δωρεάν εισιτήριό σας επιστρέφει 10 λεπτά αφού το χρησιμοποιήσετε.</string>
+    <string name="ymix_next_free_ticket">ΕΠΟΜΕΝΟ ΔΩΡΕΑΝ ΕΙΣΙΤΗΡΙΟ ΣΕ</string>
+    <string name="ymix_no_ticket_wait">Θα περιμένω</string>
+    <string name="ymix_chat_empty">Δεν υπάρχουν μηνύματα ακόμη.</string>
+    <string name="ymix_chat_input">Πείτε κάτι στο δωμάτιο</string>
+    <string name="ymix_chat_send">Αποστολή</string>
+    <string name="ymix_chat_hint">1 μήνυμα ανά 3 δευτερόλεπτα · οι σύνδεσμοι αφαιρούνται</string>
+    <string name="ymix_chat_options">Επιλογές μηνύματος</string>
+    <string name="ymix_chat_report">Αναφορά μηνύματος</string>
+    <string name="ymix_chat_block">Αποκλεισμός του χρήστη %1$s</string>
+    <string name="ymix_chat_reported">Έγινε αναφορά. Το μήνυμα είναι κρυφό για εσάς.</string>
+    <string name="ymix_reported">Έγινε αναφορά του μηνύματος.</string>
+    <string name="ymix_blocked">Ο χρήστης %1$s αποκλείστηκε. Δεν θα βλέπετε τα μηνύματά του.</string>
+    <string name="ymix_chat_now">τώρα</string>
+    <string name="ymix_chat_minutes_ago">%1$d λεπτά</string>
+    <string name="ymix_chat_hours_ago">%1$d ώ.</string>
+    <string name="ymix_chat_days_ago">%1$d ημ.</string>
+    <string name="ymix_chat_muted">Δεν μπορείτε να στείλετε μήνυμα στη συνομιλία αυτή τη στιγμή.</string>
     <string name="ymix_error_unknown_room">Αυτό το δωμάτιο δεν υπάρχει.</string>
     <string name="ymix_error_signed_out">Αποσυνδεθήκατε. Συνδεθείτε ξανά για να ψηφίσετε.</string>
     <string name="ymix_error_no_ticket">Τελείωσαν τα εισιτήριά σας.</string>
@@ -820,9 +885,33 @@
     <string name="ymix_error_unknown_message">Αυτό το μήνυμα δεν υπάρχει πια.</string>
     <string name="ymix_error_too_many">Έχετε στείλει πάρα πολλές αναφορές αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα.</string>
     <string name="ymix_error_unavailable">Το ymix δεν μπορεί να το ελέγξει αυτή τη στιγμή. Δοκιμάστε ξανά σε λίγο.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">κέρδισε με %1$s ψήφο</item>
+        <item quantity="other">κέρδισε με %1$s ψήφους</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">%1$s ψήφος</item>
+        <item quantity="other">%1$s ψήφοι</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">%1$s εισιτήριο</item>
         <item quantity="other">%1$s εισιτήρια</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">απομένει %1$d εισιτήριο</item>
+        <item quantity="other">απομένουν %1$d εισιτήρια</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">Ξανά διαθέσιμο σε %1$d λεπτό</item>
+        <item quantity="other">Ξανά διαθέσιμο σε %1$d λεπτά</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">Ψηφίστε, %1$s ψήφος</item>
+        <item quantity="other">Ψηφίστε, %1$s ψήφοι</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">Ψηφίσατε, %1$s ψήφος</item>
+        <item quantity="other">Ψηφίσατε, %1$s ψήφοι</item>
     </plurals>
     <string name="ymix_store_pending">Η αγορά σας εκκρεμεί. Θα ολοκληρωθεί μόλις το Google Play επιβεβαιώσει την πληρωμή.</string>
     <string name="ymix_store_confirming">Επιβεβαίωση της αγοράς σας…</string>
@@ -831,6 +920,7 @@
     <string name="ymix_store_error_billing_unavailable">Οι αγορές δεν μπορούν να επιβεβαιωθούν αυτή τη στιγμή. Αν πληρώσατε, η αγορά θα προστεθεί την επόμενη φορά που θα ανοίξετε την εφαρμογή.</string>
     <string name="ymix_store_error_play_unavailable">Οι αγορές μέσω Google Play δεν είναι διαθέσιμες σε αυτή τη συσκευή.</string>
     <string name="ymix_store_get_more">Περισσότερα</string>
+    <string name="ymix_store_get_tickets">Αποκτήστε εισιτήρια</string>
     <string name="ymix_store_email_nudge">Προσθέστε ένα email για να προστατέψετε τις αγορές σας. Χωρίς αυτό, αν ξεχάσετε τον κωδικό, χάνετε αυτόν τον λογαριασμό και τα εισιτήριά του.</string>
     <string name="ymix_store_empty">Δεν υπάρχει τίποτα προς πώληση αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα.</string>
     <string name="ymix_tier_silver">Ασημένιο</string>
@@ -841,6 +931,7 @@
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Με οποιαδήποτε αγορά εισιτηρίων ή καφέ υποστηρίζετε το YMusic και γίνεστε %1$s, κάτι που σας ανοίγει τη συνομιλία του ymix.</string>
     <string name="ymix_chat_premium_title">Η συνομιλία είναι για υποστηρικτές Premium</string>
+    <string name="ymix_chat_premium_body">Με οποιαδήποτε αγορά εισιτηρίων ή καφέ γίνεστε Premium και υποστηρίζετε το YMusic. Η συνομιλία μόνο για υποστηρικτές κρατά μακριά τα bots.</string>
     <string name="ymix_badge_silver_donor">Ασημένιος δωρητής</string>
     <string name="ymix_badge_gold_donor">Χρυσός δωρητής</string>
     <string name="ymix_badge_platinum_donor">Πλατινένιος δωρητής</string>
@@ -855,6 +946,22 @@
         <item quantity="other">%1$d καφέδες τον μήνα</item>
     </plurals>
     <string name="ymix_buy_on_android">Παρακαλώ αγοράστε το στην εφαρμογή YMusic για Android</string>
+    <string name="ymix_vote_more">Ψηφίστε με περισσότερα εισιτήρια</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">%1$d δικές σας</item>
+        <item quantity="other">%1$d δικές σας</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">εισιτήριο · έχετε %1$s</item>
+        <item quantity="other">εισιτήρια · έχετε %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">Ψηφίστε με %1$d εισιτήριο</item>
+        <item quantity="other">Ψηφίστε με %1$d εισιτήρια</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">Πατήστε ένα πλαίσιο ψήφου: +1 εισιτήριο · κρατήστε το πατημένο: επιλέξτε πόσα</string>
+    <string name="ymix_vote_hint_many_pointer">Κάντε κλικ σε ένα πλαίσιο ψήφου: +1 εισιτήριο · δεξί κλικ: επιλέξτε πόσα</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">Έχετε %1$s εισιτήριο</item>
         <item quantity="other">Έχετε %1$s εισιτήρια</item>
@@ -872,6 +979,7 @@
         <item quantity="one">Ευχαριστούμε που υποστηρίζετε το YMusic! Προστέθηκε %1$d εισιτήριο.</item>
         <item quantity="other">Ευχαριστούμε που υποστηρίζετε το YMusic! Προστέθηκαν %1$d εισιτήρια.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">Με τα εισιτήρια υποστηρίζετε την ανάπτυξη του YMusic. Είναι ένα ευχαριστώ για να διασκεδάσετε στο ymix.</string>
     <string name="ymix_store_purchase_blocked">Οι αγορές έχουν τεθεί σε παύση για αυτόν τον λογαριασμό.</string>
     <string name="ymix_error_refund_blocked">Η ψηφοφορία έχει τεθεί σε παύση για αυτόν τον λογαριασμό μετά από επιστροφή χρημάτων για μια αγορά.</string>
 </resources>

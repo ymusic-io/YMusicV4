@@ -334,6 +334,9 @@ class AppGraph(
     /** The player's live mode for [ymixRoom]. */
     val ymixLive: YmixLive? by lazy { ymixRoom?.let { YmixLive(player, it, processScope, logger) } }
 
+    /** The votes cast on [ymixRoom], shared by every place that shows its ranking. */
+    internal val ymixVotes: YmixVotes? by lazy { ymixRoom?.let { YmixVotes(it, processScope) } }
+
     /** Sign-in state, one per process; probes the login on first use. */
     internal val account by lazy { AccountController(this, processScope) }
 

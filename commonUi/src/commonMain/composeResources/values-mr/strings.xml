@@ -776,7 +776,33 @@
     <string name="ymusic_account_resend_in">%1$s मध्ये पुन्हा पाठवा</string>
     <string name="ymusic_account_show_password">पासवर्ड दाखवा</string>
     <string name="ymusic_account_hide_password">पासवर्ड लपवा</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">साइन इन करा</string>
+    <string name="ymix_your_account">तुमचे खाते</string>
     <string name="ymix_global">ग्लोबल</string>
+    <string name="ymix_listening">%1$s जण ऐकत आहेत</string>
+    <string name="ymix_connecting">कनेक्ट होत आहे…</string>
+    <string name="ymix_joining">%1$s मध्ये सामील होत आहे</string>
+    <string name="ymix_offline_title">तुम्ही ऑफलाइन आहात</string>
+    <string name="ymix_offline_body">रूम लाइव्ह वाजते, म्हणून ymix ला कनेक्शन हवे.</string>
+    <string name="ymix_try_again">पुन्हा प्रयत्न करा</string>
+    <string name="ymix_retrying_in">%1$s मध्ये पुन्हा प्रयत्न</string>
+    <string name="ymix_reconnecting">पुन्हा कनेक्ट होत आहे… तुम्ही परत येईपर्यंत मते थांबतील</string>
+    <string name="ymix_nothing_playing">या रूममध्ये अजून काही वाजत नाही</string>
+    <string name="ymix_listen_live">लाइव्ह ऐका</string>
+    <string name="ymix_back_to_live">लाइव्हवर परत जा</string>
+    <string name="ymix_nominate_song">गाणे नामांकित करा</string>
+    <string name="ymix_nominate">नामांकित करा</string>
+    <string name="ymix_up_next_locked_in">पुढील गाणे · लॉक झाले</string>
+    <string name="ymix_up_next">पुढील गाणे</string>
+    <string name="ymix_in_time">%1$s मध्ये</string>
+    <string name="ymix_next_in">पुढील %1$s मध्ये</string>
+    <string name="ymix_leading_locks_in">आघाडीवर · %1$s मध्ये लॉक होईल</string>
+    <string name="ymix_locked_in">लॉक झाले</string>
+    <string name="ymix_tab_ranking">रँकिंग</string>
+    <string name="ymix_tab_chat">चॅट</string>
+    <string name="ymix_ranking">रँकिंग</string>
+    <string name="ymix_rank_empty">अजून मते नाहीत. एक गाणे शोधा आणि सर्वात आधी मत द्या.</string>
     <string name="ymix_free_ticket_ready">मोफत तिकीट तयार आहे</string>
     <string name="ymix_free_ticket_refill">+1 मोफत %1$s मध्ये</string>
     <string name="ymix_history_tickets">तिकीट इतिहास</string>
@@ -796,7 +822,46 @@
     <string name="ymix_purchase_ended">संपले</string>
     <string name="ymix_purchase_refunded">परतावा दिला</string>
     <string name="ymix_purchases_note">Google Play वर खरेदी केले. परताव्यासाठी Google Play मध्ये ऑर्डर उघडा.</string>
+    <string name="ymix_listen_only_hint">तुम्ही येथे ऐकू शकता. मते ग्लोबलमध्ये आणि तुमच्या देशाच्या रूममध्ये मोजली जातात.</string>
+    <string name="ymix_vote">मत द्या</string>
+    <string name="ymix_voted">मत दिले</string>
+    <string name="ymix_sign_in_hint">पुढे काय वाजेल ते निवडा. प्रत्येकाला दर 10 मिनिटांनी एक मोफत तिकीट मिळते.</string>
     <string name="ymix_sign_in_to_vote">मत देण्यासाठी साइन इन करा</string>
+    <string name="ymix_nominate_search">गाणी शोधा</string>
+    <string name="ymix_nothing_found">काहीही सापडले नाही.</string>
+    <string name="ymix_playing_now">आता वाजत आहे</string>
+    <string name="ymix_nominate_voting_in">%1$s मध्ये मतदान</string>
+    <string name="ymix_nominate_ticket_ready">मोफत तिकीट तयार आहे</string>
+    <string name="ymix_nominate_ticket_in">पुढील मोफत तिकीट %1$s मध्ये</string>
+    <string name="ymix_nominate_only_fit">फक्त 2–10 मिनिटांची गाणी दाखवली जातात</string>
+    <string name="ymix_rank_in">%2$s मध्ये #%1$d</string>
+    <string name="ymix_cooldown_box">%1$dमि</string>
+    <string name="ymix_rooms_title">रूम</string>
+    <string name="ymix_rooms_hint">कोणत्याही रूममध्ये ऐका. तुम्ही ग्लोबलमध्ये आणि तुमच्या देशाच्या रूममध्ये मत देऊ शकता.</string>
+    <string name="ymix_rooms_other">इतर रूम · फक्त ऐकण्यासाठी</string>
+    <string name="ymix_your_country">तुमचा देश</string>
+    <string name="ymix_current_room">सध्याची रूम</string>
+    <string name="ymix_listen_only">फक्त ऐकण्यासाठी</string>
+    <string name="ymix_cannot_vote_in_room">तुम्ही %1$s रूममध्ये मत देऊ शकत नाही</string>
+    <string name="ymix_no_ticket_title">तुमची तिकिटे संपली</string>
+    <string name="ymix_no_ticket_body">तुमचे मोफत तिकीट वापरल्यानंतर 10 मिनिटांनी परत येते.</string>
+    <string name="ymix_next_free_ticket">पुढील मोफत तिकीट</string>
+    <string name="ymix_no_ticket_wait">मी वाट पाहीन</string>
+    <string name="ymix_chat_empty">अजून संदेश नाहीत.</string>
+    <string name="ymix_chat_input">रूमला काहीतरी सांगा</string>
+    <string name="ymix_chat_send">पाठवा</string>
+    <string name="ymix_chat_hint">दर 3 सेकंदांनी 1 संदेश · लिंक काढल्या जातात</string>
+    <string name="ymix_chat_options">संदेश पर्याय</string>
+    <string name="ymix_chat_report">संदेशाची तक्रार करा</string>
+    <string name="ymix_chat_block">%1$s ला ब्लॉक करा</string>
+    <string name="ymix_chat_reported">तक्रार केली. तुमच्यासाठी लपवले.</string>
+    <string name="ymix_reported">संदेशाची तक्रार केली.</string>
+    <string name="ymix_blocked">%1$s ब्लॉक आहे. तुम्हाला त्यांचे संदेश दिसणार नाहीत.</string>
+    <string name="ymix_chat_now">आत्ता</string>
+    <string name="ymix_chat_minutes_ago">%1$d मिनिटे</string>
+    <string name="ymix_chat_hours_ago">%1$d तास</string>
+    <string name="ymix_chat_days_ago">%1$d दिवस</string>
+    <string name="ymix_chat_muted">सध्या तुम्ही चॅटमध्ये संदेश पाठवू शकत नाही.</string>
     <string name="ymix_error_unknown_room">ही रूम अस्तित्वात नाही.</string>
     <string name="ymix_error_signed_out">तुम्ही साइन आउट झालात. मत देण्यासाठी पुन्हा साइन इन करा.</string>
     <string name="ymix_error_no_ticket">तुमची तिकिटे संपली.</string>
@@ -820,9 +885,33 @@
     <string name="ymix_error_unknown_message">तो संदेश आता नाही.</string>
     <string name="ymix_error_too_many">सध्या तुम्ही खूप तक्रारी पाठवल्या आहेत. नंतर पुन्हा प्रयत्न करा.</string>
     <string name="ymix_error_unavailable">ymix सध्या हे तपासू शकत नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">%1$s मताने जिंकले</item>
+        <item quantity="other">%1$s मतांनी जिंकले</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">%1$s मत</item>
+        <item quantity="other">%1$s मते</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">%1$s तिकीट</item>
         <item quantity="other">%1$s तिकिटे</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">%1$d तिकीट उरले</item>
+        <item quantity="other">%1$d तिकिटे उरली</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">%1$d मिनिटात पुन्हा उपलब्ध</item>
+        <item quantity="other">%1$d मिनिटांत पुन्हा उपलब्ध</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">मत द्या, %1$s मत</item>
+        <item quantity="other">मत द्या, %1$s मते</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">मत दिले, %1$s मत</item>
+        <item quantity="other">मत दिले, %1$s मते</item>
     </plurals>
     <string name="ymix_store_pending">तुमची खरेदी प्रलंबित आहे. Google Play ने पेमेंटची पुष्टी केल्यावर ती पूर्ण होईल.</string>
     <string name="ymix_store_confirming">तुमच्या खरेदीची पुष्टी करत आहे…</string>
@@ -831,6 +920,7 @@
     <string name="ymix_store_error_billing_unavailable">सध्या खरेदीची पुष्टी करता येत नाही. तुम्ही पैसे भरले असल्यास, पुढच्या वेळी ॲप उघडल्यावर ती जोडली जाईल.</string>
     <string name="ymix_store_error_play_unavailable">या डिव्हाइसवर Google Play खरेदी उपलब्ध नाही.</string>
     <string name="ymix_store_get_more">आणखी मिळवा</string>
+    <string name="ymix_store_get_tickets">तिकिटे मिळवा</string>
     <string name="ymix_store_email_nudge">तुमच्या खरेदी सुरक्षित ठेवण्यासाठी ईमेल जोडा. ईमेलशिवाय पासवर्ड विसरल्यास हे खाते आणि त्यातील तिकिटे गमावली जातील.</string>
     <string name="ymix_store_empty">सध्या विक्रीसाठी काहीही नाही. नंतर पुन्हा प्रयत्न करा.</string>
     <string name="ymix_tier_silver">सिल्व्हर</string>
@@ -841,6 +931,7 @@
     <string name="ymix_premium">प्रीमियम</string>
     <string name="ymix_premium_pitch">कोणतीही तिकिटे किंवा कॉफी खरेदी केल्याने YMusic ला पाठिंबा मिळतो आणि तुम्ही %1$s बनता, ज्यामुळे ymix चॅट खुले होते.</string>
     <string name="ymix_chat_premium_title">चॅट प्रीमियम समर्थकांसाठी आहे</string>
+    <string name="ymix_chat_premium_body">कोणतीही तिकिटे किंवा कॉफी खरेदी केल्याने तुम्ही प्रीमियम बनता आणि YMusic ला पाठिंबा मिळतो. चॅट फक्त समर्थकांसाठी ठेवल्याने बॉट दूर राहतात.</string>
     <string name="ymix_badge_silver_donor">सिल्व्हर देणगीदार</string>
     <string name="ymix_badge_gold_donor">गोल्ड देणगीदार</string>
     <string name="ymix_badge_platinum_donor">प्लॅटिनम देणगीदार</string>
@@ -855,6 +946,22 @@
         <item quantity="other">दरमहा %1$d कॉफी</item>
     </plurals>
     <string name="ymix_buy_on_android">कृपया हे YMusic Android ॲपमध्ये खरेदी करा</string>
+    <string name="ymix_vote_more">जास्त तिकिटांनी मत द्या</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">त्यापैकी %1$d तुमचे</item>
+        <item quantity="other">त्यापैकी %1$d तुमचे</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">तिकीट · तुमच्याकडे %1$s आहेत</item>
+        <item quantity="other">तिकिटे · तुमच्याकडे %1$s आहेत</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">%1$d तिकिटाने मत द्या</item>
+        <item quantity="other">%1$d तिकिटांनी मत द्या</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">मत बॉक्सवर टॅप करा: +1 तिकीट · दाबून ठेवा: किती ते निवडा</string>
+    <string name="ymix_vote_hint_many_pointer">मत बॉक्सवर क्लिक करा: +1 तिकीट · राइट-क्लिक करा: किती ते निवडा</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">तुमच्याकडे %1$s तिकीट आहे</item>
         <item quantity="other">तुमच्याकडे %1$s तिकिटे आहेत</item>
@@ -872,6 +979,7 @@
         <item quantity="one">YMusic ला पाठिंबा दिल्याबद्दल धन्यवाद! %1$d तिकीट जोडले.</item>
         <item quantity="other">YMusic ला पाठिंबा दिल्याबद्दल धन्यवाद! %1$d तिकिटे जोडली.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">तिकिटे घेतल्याने YMusic च्या विकासाला पाठिंबा मिळतो. ती ymix मध्ये मजा करण्यासाठी धन्यवादाची भेट आहेत.</string>
     <string name="ymix_store_purchase_blocked">या खात्यासाठी खरेदी तात्पुरती थांबवली आहे.</string>
     <string name="ymix_error_refund_blocked">परतावा मिळालेल्या खरेदीनंतर या खात्यासाठी मतदान तात्पुरते थांबवले आहे.</string>
 </resources>

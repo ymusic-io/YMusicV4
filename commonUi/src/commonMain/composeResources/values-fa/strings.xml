@@ -776,7 +776,33 @@
     <string name="ymusic_account_resend_in">ارسال دوباره تا %1$s دیگر</string>
     <string name="ymusic_account_show_password">نمایش رمز</string>
     <string name="ymusic_account_hide_password">پنهان کردن رمز</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">ورود</string>
+    <string name="ymix_your_account">حساب شما</string>
     <string name="ymix_global">جهانی</string>
+    <string name="ymix_listening">%1$s شنونده</string>
+    <string name="ymix_connecting">در حال اتصال…</string>
+    <string name="ymix_joining">در حال پیوستن به %1$s</string>
+    <string name="ymix_offline_title">آفلاین هستید</string>
+    <string name="ymix_offline_body">اتاق زنده پخش می‌شود، پس ymix به اتصال نیاز دارد.</string>
+    <string name="ymix_try_again">دوباره امتحان کنید</string>
+    <string name="ymix_retrying_in">تلاش دوباره تا %1$s دیگر</string>
+    <string name="ymix_reconnecting">در حال اتصال دوباره… رأی‌ها تا بازگشت شما صبر می‌کنند</string>
+    <string name="ymix_nothing_playing">هنوز چیزی در این اتاق پخش نمی‌شود</string>
+    <string name="ymix_listen_live">گوش دادن زنده</string>
+    <string name="ymix_back_to_live">بازگشت به پخش زنده</string>
+    <string name="ymix_nominate_song">یک آهنگ پیشنهاد دهید</string>
+    <string name="ymix_nominate">پیشنهاد</string>
+    <string name="ymix_up_next_locked_in">بعدی · قفل شد</string>
+    <string name="ymix_up_next">بعدی</string>
+    <string name="ymix_in_time">%1$s دیگر</string>
+    <string name="ymix_next_in">بعدی %1$s دیگر</string>
+    <string name="ymix_leading_locks_in">پیشتاز · %1$s دیگر قفل می‌شود</string>
+    <string name="ymix_locked_in">قفل شد</string>
+    <string name="ymix_tab_ranking">رتبه‌بندی</string>
+    <string name="ymix_tab_chat">گفتگو</string>
+    <string name="ymix_ranking">رتبه‌بندی</string>
+    <string name="ymix_rank_empty">هنوز رأیی نیست. آهنگی پیدا کنید و اولین نفر باشید.</string>
     <string name="ymix_free_ticket_ready">بلیت رایگان آماده است</string>
     <string name="ymix_free_ticket_refill">+1 رایگان تا %1$s دیگر</string>
     <string name="ymix_history_tickets">سابقهٔ بلیت‌ها</string>
@@ -796,7 +822,46 @@
     <string name="ymix_purchase_ended">پایان‌یافته</string>
     <string name="ymix_purchase_refunded">بازپرداخت‌شده</string>
     <string name="ymix_purchases_note">از Google Play خریداری شده. برای درخواست بازپرداخت، سفارش را در Google Play باز کنید.</string>
+    <string name="ymix_listen_only_hint">می‌توانید اینجا گوش دهید. رأی‌ها در اتاق جهانی و اتاق کشور شما شمرده می‌شوند.</string>
+    <string name="ymix_vote">رأی بده</string>
+    <string name="ymix_voted">رأی دادید</string>
+    <string name="ymix_sign_in_hint">انتخاب کنید چه چیزی بعداً پخش شود. هر کس هر ۱۰ دقیقه یک بلیت رایگان می‌گیرد.</string>
     <string name="ymix_sign_in_to_vote">برای رأی دادن وارد شوید</string>
+    <string name="ymix_nominate_search">جستجوی آهنگ</string>
+    <string name="ymix_nothing_found">چیزی پیدا نشد.</string>
+    <string name="ymix_playing_now">در حال پخش</string>
+    <string name="ymix_nominate_voting_in">رأی‌گیری در %1$s</string>
+    <string name="ymix_nominate_ticket_ready">بلیت رایگان آماده است</string>
+    <string name="ymix_nominate_ticket_in">بلیت رایگان بعدی %1$s دیگر</string>
+    <string name="ymix_nominate_only_fit">فقط آهنگ‌های ۲ تا ۱۰ دقیقه‌ای نمایش داده می‌شوند</string>
+    <string name="ymix_rank_in">#%1$d در %2$s</string>
+    <string name="ymix_cooldown_box">%1$dد</string>
+    <string name="ymix_rooms_title">اتاق‌ها</string>
+    <string name="ymix_rooms_hint">در هر اتاقی گوش دهید. می‌توانید در اتاق جهانی و اتاق کشور خود رأی بدهید.</string>
+    <string name="ymix_rooms_other">اتاق‌های دیگر · فقط گوش دادن</string>
+    <string name="ymix_your_country">کشور شما</string>
+    <string name="ymix_current_room">اتاق فعلی</string>
+    <string name="ymix_listen_only">فقط گوش دادن</string>
+    <string name="ymix_cannot_vote_in_room">نمی‌توانید در اتاق %1$s رأی دهید</string>
+    <string name="ymix_no_ticket_title">بلیت‌هایتان تمام شد</string>
+    <string name="ymix_no_ticket_body">بلیت رایگان شما ۱۰ دقیقه پس از استفاده برمی‌گردد.</string>
+    <string name="ymix_next_free_ticket">بلیت رایگان بعدی تا</string>
+    <string name="ymix_no_ticket_wait">صبر می‌کنم</string>
+    <string name="ymix_chat_empty">هنوز پیامی نیست.</string>
+    <string name="ymix_chat_input">چیزی به اتاق بگویید</string>
+    <string name="ymix_chat_send">ارسال</string>
+    <string name="ymix_chat_hint">هر ۳ ثانیه ۱ پیام · پیوندها حذف می‌شوند</string>
+    <string name="ymix_chat_options">گزینه‌های پیام</string>
+    <string name="ymix_chat_report">گزارش پیام</string>
+    <string name="ymix_chat_block">مسدود کردن %1$s</string>
+    <string name="ymix_chat_reported">گزارش شد. برای شما پنهان شد.</string>
+    <string name="ymix_reported">پیام گزارش شد.</string>
+    <string name="ymix_blocked">%1$s مسدود شد. پیام‌هایش را نخواهید دید.</string>
+    <string name="ymix_chat_now">اکنون</string>
+    <string name="ymix_chat_minutes_ago">%1$d دقیقه</string>
+    <string name="ymix_chat_hours_ago">%1$d ساعت</string>
+    <string name="ymix_chat_days_ago">%1$d روز</string>
+    <string name="ymix_chat_muted">اکنون نمی‌توانید در گفتگو پیام بفرستید.</string>
     <string name="ymix_error_unknown_room">این اتاق وجود ندارد.</string>
     <string name="ymix_error_signed_out">از حساب خارج شدید. برای رأی دادن دوباره وارد شوید.</string>
     <string name="ymix_error_no_ticket">بلیت‌هایتان تمام شد.</string>
@@ -820,9 +885,33 @@
     <string name="ymix_error_unknown_message">آن پیام دیگر وجود ندارد.</string>
     <string name="ymix_error_too_many">اکنون گزارش‌های زیادی فرستاده‌اید. بعداً دوباره تلاش کنید.</string>
     <string name="ymix_error_unavailable">ymix اکنون نمی‌تواند این را بررسی کند. کمی بعد دوباره تلاش کنید.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">با %1$s رأی برنده شد</item>
+        <item quantity="other">با %1$s رأی برنده شد</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">%1$s رأی</item>
+        <item quantity="other">%1$s رأی</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">%1$s بلیت</item>
         <item quantity="other">%1$s بلیت</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">%1$d بلیت باقی مانده</item>
+        <item quantity="other">%1$d بلیت باقی مانده</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">%1$d دقیقه دیگر دوباره در دسترس است</item>
+        <item quantity="other">%1$d دقیقه دیگر دوباره در دسترس است</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">رأی بده، %1$s رأی</item>
+        <item quantity="other">رأی بده، %1$s رأی</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">رأی دادید، %1$s رأی</item>
+        <item quantity="other">رأی دادید، %1$s رأی</item>
     </plurals>
     <string name="ymix_store_pending">خرید شما در انتظار است. پس از تأیید پرداخت توسط Google Play انجام می‌شود.</string>
     <string name="ymix_store_confirming">در حال تأیید خرید شما…</string>
@@ -831,6 +920,7 @@
     <string name="ymix_store_error_billing_unavailable">اکنون امکان تأیید خریدها نیست. اگر پرداخت کرده‌اید، دفعه بعد که برنامه را باز کنید اضافه می‌شود.</string>
     <string name="ymix_store_error_play_unavailable">خرید از Google Play در این دستگاه در دسترس نیست.</string>
     <string name="ymix_store_get_more">دریافت بیشتر</string>
+    <string name="ymix_store_get_tickets">دریافت بلیت</string>
     <string name="ymix_store_email_nudge">برای محافظت از خریدهایتان یک ایمیل اضافه کنید. بدون ایمیل، فراموش کردن گذرواژه یعنی از دست دادن این حساب و بلیت‌هایش.</string>
     <string name="ymix_store_empty">فعلاً چیزی برای فروش نیست. بعداً دوباره امتحان کنید.</string>
     <string name="ymix_tier_silver">نقره‌ای</string>
@@ -841,6 +931,7 @@
     <string name="ymix_premium">پریمیوم</string>
     <string name="ymix_premium_pitch">خرید هر بلیت یا یک قهوه از YMusic حمایت می‌کند و شما را عضو %1$s می‌کند که گفتگوی ymix را برایتان باز می‌کند.</string>
     <string name="ymix_chat_premium_title">گفتگو برای حامیان پریمیوم است</string>
+    <string name="ymix_chat_premium_body">خرید هر بلیت یا یک قهوه شما را عضو پریمیوم می‌کند و از YMusic حمایت می‌کند. محدود کردن گفتگو به حامیان، ربات‌ها را دور نگه می‌دارد.</string>
     <string name="ymix_badge_silver_donor">حامی نقره‌ای</string>
     <string name="ymix_badge_gold_donor">حامی طلایی</string>
     <string name="ymix_badge_platinum_donor">حامی پلاتینیوم</string>
@@ -855,6 +946,22 @@
         <item quantity="other">%1$d قهوه در ماه</item>
     </plurals>
     <string name="ymix_buy_on_android">لطفاً آن را در برنامه اندروید YMusic بخرید</string>
+    <string name="ymix_vote_more">رأی با بلیت‌های بیشتر</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">%1$d تای آن‌ها از شماست</item>
+        <item quantity="other">%1$d تای آن‌ها از شماست</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">بلیت · شما %1$s دارید</item>
+        <item quantity="other">بلیت · شما %1$s دارید</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">رأی با %1$d بلیت</item>
+        <item quantity="other">رأی با %1$d بلیت</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">روی کادر رأی بزنید: +۱ بلیت · نگه دارید: تعداد را انتخاب کنید</string>
+    <string name="ymix_vote_hint_many_pointer">روی کادر رأی کلیک کنید: +۱ بلیت · کلیک راست: تعداد را انتخاب کنید</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">%1$s بلیت دارید</item>
         <item quantity="other">%1$s بلیت دارید</item>
@@ -872,6 +979,7 @@
         <item quantity="one">از حمایت شما از YMusic سپاسگزاریم! %1$d بلیت اضافه شد.</item>
         <item quantity="other">از حمایت شما از YMusic سپاسگزاریم! %1$d بلیت اضافه شد.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">گرفتن بلیت از توسعه‌ی YMusic حمایت می‌کند. بلیت‌ها هدیه‌ای برای تشکر هستند تا در ymix خوش بگذرانید.</string>
     <string name="ymix_store_purchase_blocked">خرید برای این حساب موقتاً متوقف شده است.</string>
     <string name="ymix_error_refund_blocked">رأی دادن برای این حساب پس از بازپرداخت یک خرید موقتاً متوقف شده است.</string>
 </resources>

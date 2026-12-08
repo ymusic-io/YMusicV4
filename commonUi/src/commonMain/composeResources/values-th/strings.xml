@@ -763,7 +763,33 @@
     <string name="ymusic_account_resend_in">ส่งอีกครั้งใน %1$s</string>
     <string name="ymusic_account_show_password">แสดงรหัสผ่าน</string>
     <string name="ymusic_account_hide_password">ซ่อนรหัสผ่าน</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">เข้าสู่ระบบ</string>
+    <string name="ymix_your_account">บัญชีของคุณ</string>
     <string name="ymix_global">ทั่วโลก</string>
+    <string name="ymix_listening">%1$s กำลังฟัง</string>
+    <string name="ymix_connecting">กำลังเชื่อมต่อ…</string>
+    <string name="ymix_joining">กำลังเข้าห้อง %1$s</string>
+    <string name="ymix_offline_title">คุณออฟไลน์อยู่</string>
+    <string name="ymix_offline_body">ห้องเล่นแบบสด ymix จึงต้องใช้การเชื่อมต่อ</string>
+    <string name="ymix_try_again">ลองอีกครั้ง</string>
+    <string name="ymix_retrying_in">ลองใหม่ใน %1$s</string>
+    <string name="ymix_reconnecting">กำลังเชื่อมต่อใหม่… การโหวตจะรอจนกว่าคุณจะกลับมา</string>
+    <string name="ymix_nothing_playing">ยังไม่มีเพลงเล่นอยู่ในห้องนี้</string>
+    <string name="ymix_listen_live">ฟังสด</string>
+    <string name="ymix_back_to_live">กลับไปที่สด</string>
+    <string name="ymix_nominate_song">เสนอชื่อเพลง</string>
+    <string name="ymix_nominate">เสนอชื่อ</string>
+    <string name="ymix_up_next_locked_in">ถัดไป · ล็อกแล้ว</string>
+    <string name="ymix_up_next">ถัดไป</string>
+    <string name="ymix_in_time">ใน %1$s</string>
+    <string name="ymix_next_in">ถัดไปใน %1$s</string>
+    <string name="ymix_leading_locks_in">นำอยู่ · ล็อกใน %1$s</string>
+    <string name="ymix_locked_in">ล็อกแล้ว</string>
+    <string name="ymix_tab_ranking">อันดับ</string>
+    <string name="ymix_tab_chat">แชท</string>
+    <string name="ymix_ranking">อันดับ</string>
+    <string name="ymix_rank_empty">ยังไม่มีโหวต ลองค้นหาเพลงแล้วเป็นคนแรก</string>
     <string name="ymix_free_ticket_ready">ตั๋วฟรีพร้อมแล้ว</string>
     <string name="ymix_free_ticket_refill">+1 ฟรีใน %1$s</string>
     <string name="ymix_history_tickets">ประวัติตั๋ว</string>
@@ -783,7 +809,46 @@
     <string name="ymix_purchase_ended">สิ้นสุดแล้ว</string>
     <string name="ymix_purchase_refunded">คืนเงินแล้ว</string>
     <string name="ymix_purchases_note">ซื้อใน Google Play หากต้องการขอคืนเงิน ให้เปิดคำสั่งซื้อใน Google Play</string>
+    <string name="ymix_listen_only_hint">คุณฟังได้ที่นี่ โหวตจะนับในห้องทั่วโลกและห้องของประเทศที่คุณอยู่</string>
+    <string name="ymix_vote">โหวต</string>
+    <string name="ymix_voted">โหวตแล้ว</string>
+    <string name="ymix_sign_in_hint">เลือกเพลงที่จะเล่นถัดไป ทุกคนได้ตั๋วฟรีทุก 10 นาที</string>
     <string name="ymix_sign_in_to_vote">เข้าสู่ระบบเพื่อโหวต</string>
+    <string name="ymix_nominate_search">ค้นหาเพลง</string>
+    <string name="ymix_nothing_found">ไม่พบรายการ</string>
+    <string name="ymix_playing_now">กำลังเล่น</string>
+    <string name="ymix_nominate_voting_in">โหวตใน %1$s</string>
+    <string name="ymix_nominate_ticket_ready">ตั๋วฟรีพร้อมแล้ว</string>
+    <string name="ymix_nominate_ticket_in">ตั๋วฟรีใบถัดไปใน %1$s</string>
+    <string name="ymix_nominate_only_fit">แสดงเฉพาะเพลงยาว 2–10 นาที</string>
+    <string name="ymix_rank_in">#%1$d ใน %2$s</string>
+    <string name="ymix_cooldown_box">%1$d น.</string>
+    <string name="ymix_rooms_title">ห้อง</string>
+    <string name="ymix_rooms_hint">ฟังได้ในทุกห้อง คุณโหวตได้ในห้องทั่วโลกและห้องของประเทศที่คุณอยู่</string>
+    <string name="ymix_rooms_other">ห้องอื่น · ฟังอย่างเดียว</string>
+    <string name="ymix_your_country">ประเทศของคุณ</string>
+    <string name="ymix_current_room">ห้องปัจจุบัน</string>
+    <string name="ymix_listen_only">ฟังอย่างเดียว</string>
+    <string name="ymix_cannot_vote_in_room">คุณโหวตในห้อง %1$s ไม่ได้</string>
+    <string name="ymix_no_ticket_title">ตั๋วของคุณหมดแล้ว</string>
+    <string name="ymix_no_ticket_body">ตั๋วฟรีของคุณจะกลับมา 10 นาทีหลังจากใช้</string>
+    <string name="ymix_next_free_ticket">ตั๋วฟรีใบถัดไปใน</string>
+    <string name="ymix_no_ticket_wait">ฉันจะรอ</string>
+    <string name="ymix_chat_empty">ยังไม่มีข้อความ</string>
+    <string name="ymix_chat_input">พูดอะไรสักอย่างกับห้อง</string>
+    <string name="ymix_chat_send">ส่ง</string>
+    <string name="ymix_chat_hint">1 ข้อความทุก 3 วินาที · ลิงก์จะถูกลบ</string>
+    <string name="ymix_chat_options">ตัวเลือกข้อความ</string>
+    <string name="ymix_chat_report">รายงานข้อความ</string>
+    <string name="ymix_chat_block">บล็อก %1$s</string>
+    <string name="ymix_chat_reported">รายงานแล้ว ซ่อนจากคุณแล้ว</string>
+    <string name="ymix_reported">รายงานข้อความแล้ว</string>
+    <string name="ymix_blocked">บล็อก %1$s แล้ว คุณจะไม่เห็นข้อความของผู้ใช้นี้</string>
+    <string name="ymix_chat_now">ตอนนี้</string>
+    <string name="ymix_chat_minutes_ago">%1$d นาที</string>
+    <string name="ymix_chat_hours_ago">%1$d ชม.</string>
+    <string name="ymix_chat_days_ago">%1$d วัน</string>
+    <string name="ymix_chat_muted">ตอนนี้คุณโพสต์ในแชทไม่ได้</string>
     <string name="ymix_error_unknown_room">ไม่มีห้องนี้</string>
     <string name="ymix_error_signed_out">คุณถูกออกจากระบบ เข้าสู่ระบบอีกครั้งเพื่อโหวต</string>
     <string name="ymix_error_no_ticket">ตั๋วของคุณหมดแล้ว</string>
@@ -807,8 +872,26 @@
     <string name="ymix_error_unknown_message">ข้อความนั้นหายไปแล้ว</string>
     <string name="ymix_error_too_many">ตอนนี้คุณรายงานมากเกินไป ลองอีกครั้งในภายหลัง</string>
     <string name="ymix_error_unavailable">ตอนนี้ ymix ตรวจสอบไม่ได้ ลองอีกครั้งในอีกสักครู่</string>
+    <plurals name="ymix_won_with">
+        <item quantity="other">ชนะด้วย %1$s โหวต</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="other">%1$s โหวต</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="other">%1$s ตั๋ว</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="other">เหลือตั๋ว %1$d ใบ</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="other">โหวตได้อีกครั้งใน %1$d นาที</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="other">โหวต %1$s โหวต</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="other">โหวตแล้ว %1$s โหวต</item>
     </plurals>
     <string name="ymix_store_pending">การซื้อของคุณอยู่ระหว่างรอดำเนินการ จะเสร็จสมบูรณ์เมื่อ Google Play ยืนยันการชำระเงิน</string>
     <string name="ymix_store_confirming">กำลังยืนยันการซื้อ…</string>
@@ -817,6 +900,7 @@
     <string name="ymix_store_error_billing_unavailable">ยืนยันการซื้อไม่ได้ในขณะนี้ หากคุณชำระเงินแล้ว ระบบจะเพิ่มให้เมื่อเปิดแอปครั้งถัดไป</string>
     <string name="ymix_store_error_play_unavailable">อุปกรณ์นี้ไม่รองรับการซื้อผ่าน Google Play</string>
     <string name="ymix_store_get_more">รับเพิ่ม</string>
+    <string name="ymix_store_get_tickets">รับตั๋ว</string>
     <string name="ymix_store_email_nudge">เพิ่มอีเมลเพื่อปกป้องสิ่งที่คุณซื้อ หากไม่มีอีเมล การลืมรหัสผ่านหมายถึงการเสียบัญชีนี้และตั๋วทั้งหมดในบัญชี</string>
     <string name="ymix_store_empty">ตอนนี้ยังไม่มีสินค้าวางขาย ลองใหม่ภายหลัง</string>
     <string name="ymix_tier_silver">เงิน</string>
@@ -827,6 +911,7 @@
     <string name="ymix_premium">พรีเมียม</string>
     <string name="ymix_premium_pitch">การซื้อตั๋วหรือกาแฟใดๆ ช่วยสนับสนุน YMusic และทำให้คุณเป็น %1$s ซึ่งเปิดแชท ymix ให้คุณ</string>
     <string name="ymix_chat_premium_title">แชทสำหรับผู้สนับสนุนพรีเมียม</string>
+    <string name="ymix_chat_premium_body">การซื้อตั๋วหรือกาแฟใดๆ ทำให้คุณเป็นพรีเมียมและช่วยสนับสนุน YMusic การเปิดแชทให้เฉพาะผู้สนับสนุนช่วยกันบอทออกไป</string>
     <string name="ymix_badge_silver_donor">ผู้บริจาคระดับเงิน</string>
     <string name="ymix_badge_gold_donor">ผู้บริจาคระดับทอง</string>
     <string name="ymix_badge_platinum_donor">ผู้บริจาคระดับแพลตินัม</string>
@@ -839,6 +924,19 @@
         <item quantity="other">กาแฟ %1$d แก้วต่อเดือน</item>
     </plurals>
     <string name="ymix_buy_on_android">โปรดซื้อในแอป YMusic บน Android</string>
+    <string name="ymix_vote_more">โหวตด้วยตั๋วหลายใบ</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="other">เป็นของคุณ %1$d</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="other">ตั๋ว · คุณมี %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="other">โหวตด้วยตั๋ว %1$d ใบ</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">แตะช่องโหวต: +1 ตั๋ว · กดค้าง: เลือกจำนวน</string>
+    <string name="ymix_vote_hint_many_pointer">คลิกช่องโหวต: +1 ตั๋ว · คลิกขวา: เลือกจำนวน</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="other">คุณมีตั๋ว %1$s ใบ</item>
     </plurals>
@@ -853,6 +951,7 @@
     <plurals name="ymix_store_thanks_added">
         <item quantity="other">ขอบคุณที่สนับสนุน YMusic! เพิ่มตั๋ว %1$d ใบแล้ว</item>
     </plurals>
+    <string name="ymix_no_ticket_support">การรับตั๋วช่วยสนับสนุนการพัฒนา YMusic ตั๋วคือคำขอบคุณไว้สนุกใน ymix</string>
     <string name="ymix_store_purchase_blocked">การซื้อถูกพักไว้สำหรับบัญชีนี้</string>
     <string name="ymix_error_refund_blocked">การโหวตถูกพักไว้สำหรับบัญชีนี้หลังจากมีการคืนเงินการซื้อ</string>
 </resources>

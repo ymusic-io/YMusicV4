@@ -776,7 +776,33 @@
     <string name="ymusic_account_resend_in">Dib u dir %1$s kadib</string>
     <string name="ymusic_account_show_password">Tus furaha</string>
     <string name="ymusic_account_hide_password">Qari furaha</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">Gal</string>
+    <string name="ymix_your_account">Akoonkaaga</string>
     <string name="ymix_global">Caalami</string>
+    <string name="ymix_listening">%1$s ayaa dhegeysanaya</string>
+    <string name="ymix_connecting">Waa lagu xirayaa…</string>
+    <string name="ymix_joining">Ku biiraya %1$s</string>
+    <string name="ymix_offline_title">Khadka kama jirtid</string>
+    <string name="ymix_offline_body">Qolku si toos ah ayuu u garaacaa, markaa ymix waxay u baahan tahay xiriir.</string>
+    <string name="ymix_try_again">Isku day mar kale</string>
+    <string name="ymix_retrying_in">Mar kale %1$s kadib</string>
+    <string name="ymix_reconnecting">Dib ayaa loo xirayaa… codadku way sugayaan ilaa aad soo noqoto</string>
+    <string name="ymix_nothing_playing">Qolkan wax lagu ciyaarayo ma jiraan wali</string>
+    <string name="ymix_listen_live">Si toos ah u dhegeyso</string>
+    <string name="ymix_back_to_live">Ku noqo toos ah</string>
+    <string name="ymix_nominate_song">Soo jeedi hees</string>
+    <string name="ymix_nominate">Soo jeedi</string>
+    <string name="ymix_up_next_locked_in">MIDKA XIGA · LA XIRAY</string>
+    <string name="ymix_up_next">MIDKA XIGA</string>
+    <string name="ymix_in_time">%1$s kadib</string>
+    <string name="ymix_next_in">Midka xiga %1$s kadib</string>
+    <string name="ymix_leading_locks_in">HORE U MARAYA · WAA LA XIRAYAA %1$s KADIB</string>
+    <string name="ymix_locked_in">La xiray</string>
+    <string name="ymix_tab_ranking">Kaalmaynta</string>
+    <string name="ymix_tab_chat">Sheeg</string>
+    <string name="ymix_ranking">Kaalmaynta</string>
+    <string name="ymix_rank_empty">Cod ma jiro wali. Hel hees oo noqo kan ugu horreeya.</string>
     <string name="ymix_free_ticket_ready">Tigidhka bilaashka ah waa diyaar</string>
     <string name="ymix_free_ticket_refill">+1 bilaash %1$s kadib</string>
     <string name="ymix_history_tickets">Taariikhda tigidhada</string>
@@ -796,7 +822,46 @@
     <string name="ymix_purchase_ended">Dhammaaday</string>
     <string name="ymix_purchase_refunded">La celiyay</string>
     <string name="ymix_purchases_note">Laga iibsaday Google Play. Si aad lacag celin u codsato, ka fur dalabka Google Play.</string>
+    <string name="ymix_listen_only_hint">Halkan waad dhegeysan kartaa. Codadku waxay ka dhaqmaan Caalami iyo qolka dalkaaga.</string>
+    <string name="ymix_vote">Codee</string>
+    <string name="ymix_voted">La codeeyay</string>
+    <string name="ymix_sign_in_hint">Dooro waxa xiga ee la ciyaarayo. Qof walba wuxuu helaa tigidh bilaash ah 10 daqiiqo kasta.</string>
     <string name="ymix_sign_in_to_vote">Gal si aad u codayso</string>
+    <string name="ymix_nominate_search">Raadi hees</string>
+    <string name="ymix_nothing_found">Waxba lama helin.</string>
+    <string name="ymix_playing_now">Hadda waa la ciyaarayaa</string>
+    <string name="ymix_nominate_voting_in">Codaynta %1$s</string>
+    <string name="ymix_nominate_ticket_ready">tigidhka bilaashka ah waa diyaar</string>
+    <string name="ymix_nominate_ticket_in">tigidhka bilaashka ah ee xiga %1$s kadib</string>
+    <string name="ymix_nominate_only_fit">heesaha 2–10 daqiiqo oo keliya ayaa la muujinayaa</string>
+    <string name="ymix_rank_in">#%1$d gudaha %2$s</string>
+    <string name="ymix_cooldown_box">%1$dd</string>
+    <string name="ymix_rooms_title">Qolal</string>
+    <string name="ymix_rooms_hint">Ka dhegeyso qol kasta. Waxaad ka codayn kartaa Caalami iyo qolka dalkaaga.</string>
+    <string name="ymix_rooms_other">QOLAL KALE · DHEGEYSI KALIYA</string>
+    <string name="ymix_your_country">DALKAAGA</string>
+    <string name="ymix_current_room">Qolka hadda</string>
+    <string name="ymix_listen_only">Dhegeysi kaliya</string>
+    <string name="ymix_cannot_vote_in_room">Kuma codeyn kartid qolka %1$s</string>
+    <string name="ymix_no_ticket_title">Tigidhadaadii way dhammaadeen</string>
+    <string name="ymix_no_ticket_body">Tigidhkaaga bilaashka ah wuu soo laabtaa 10 daqiiqo ka dib marka aad isticmaasho.</string>
+    <string name="ymix_next_free_ticket">TIGIDHKA BILAASHKA AH EE XIGA</string>
+    <string name="ymix_no_ticket_wait">Waan sugayaa</string>
+    <string name="ymix_chat_empty">Fariin ma jirto wali.</string>
+    <string name="ymix_chat_input">Qolka wax u sheeg</string>
+    <string name="ymix_chat_send">Dir</string>
+    <string name="ymix_chat_hint">1 fariin 3 ilbiriqsi kasta · xiriiriyeyaasha waa la saaraa</string>
+    <string name="ymix_chat_options">Xulashooyinka fariinta</string>
+    <string name="ymix_chat_report">Soo sheeg fariinta</string>
+    <string name="ymix_chat_block">Xir %1$s</string>
+    <string name="ymix_chat_reported">La soo sheegay. Adiga laguu qariyay.</string>
+    <string name="ymix_reported">Fariinta waa la soo sheegay.</string>
+    <string name="ymix_blocked">%1$s waa la xiray. Fariimihiisa ma arki doontid.</string>
+    <string name="ymix_chat_now">hadda</string>
+    <string name="ymix_chat_minutes_ago">%1$d daqiiqo</string>
+    <string name="ymix_chat_hours_ago">%1$d saac</string>
+    <string name="ymix_chat_days_ago">%1$d maalin</string>
+    <string name="ymix_chat_muted">Hadda ma qori kartid sheekeysiga.</string>
     <string name="ymix_error_unknown_room">Qolkan ma jiro.</string>
     <string name="ymix_error_signed_out">Waa laga saaray. Mar kale gal si aad u codayso.</string>
     <string name="ymix_error_no_ticket">Tigidhadaadii way dhammaadeen.</string>
@@ -820,9 +885,33 @@
     <string name="ymix_error_unknown_message">Fariintaas way tagtay.</string>
     <string name="ymix_error_too_many">Hadda waxaad soo dirtay warbixino aad u badan. Isku day mar dambe.</string>
     <string name="ymix_error_unavailable">ymix hadda ma hubin karo taas. Isku day mar kale daqiiqad ka dib.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">wuxuu ku guuleystay %1$s cod</item>
+        <item quantity="other">wuxuu ku guuleystay %1$s cod</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">%1$s cod</item>
+        <item quantity="other">%1$s cod</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">%1$s tigidh</item>
         <item quantity="other">%1$s tigidh</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">%1$d tigidh ayaa haray</item>
+        <item quantity="other">%1$d tigidh ayaa haray</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">Mar kale ayuu diyaar noqonayaa %1$d daqiiqo kadib</item>
+        <item quantity="other">Mar kale ayuu diyaar noqonayaa %1$d daqiiqo kadib</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">Codee, %1$s cod</item>
+        <item quantity="other">Codee, %1$s cod</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">La codeeyay, %1$s cod</item>
+        <item quantity="other">La codeeyay, %1$s cod</item>
     </plurals>
     <string name="ymix_store_pending">Iibsashadaadu waa sugitaan. Way dhammaystirmaysaa marka Google Play xaqiijiyo lacag bixinta.</string>
     <string name="ymix_store_confirming">Waa la xaqiijinayaa iibsashadaada…</string>
@@ -831,6 +920,7 @@
     <string name="ymix_store_error_billing_unavailable">Iibsashooyinka hadda lama xaqiijin karo. Haddii aad lacag bixisay, waa lagu darayaa marka xigta ee aad furto barnaamijka.</string>
     <string name="ymix_store_error_play_unavailable">Iibsashada Google Play lagama heli karo qalabkan.</string>
     <string name="ymix_store_get_more">Hel wax dheeraad ah</string>
+    <string name="ymix_store_get_tickets">Hel tigidh</string>
     <string name="ymix_store_email_nudge">Ku dar iimayl si aad u ilaaliso iibsashooyinkaaga. La'aantiis, haddii aad illowdo furahaaga sirta ah waxaad lumin doontaa akoonkan iyo tigidhadiisa.</string>
     <string name="ymix_store_empty">Hadda waxba lama iibinayo. Isku day mar dambe.</string>
     <string name="ymix_tier_silver">Lacag</string>
@@ -841,6 +931,7 @@
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Iibsashada tigidh kasta ama qaxwo waxay taageertaa YMusic waxayna kaa dhigaysaa %1$s, taas oo kuu furaysa sheekeysiga ymix.</string>
     <string name="ymix_chat_premium_title">Sheekeysigu waa taageerayaasha Premium</string>
+    <string name="ymix_chat_premium_body">Iibsashada tigidh kasta ama qaxwo waxay kaa dhigaysaa Premium waxayna taageertaa YMusic. In sheekeysiga loo xaddido taageerayaasha waxay ka ilaalisaa botyada.</string>
     <string name="ymix_badge_silver_donor">Deeq-bixiye Lacag</string>
     <string name="ymix_badge_gold_donor">Deeq-bixiye Dahab</string>
     <string name="ymix_badge_platinum_donor">Deeq-bixiye Platinum</string>
@@ -855,6 +946,22 @@
         <item quantity="other">%1$d qaxwo bishii</item>
     </plurals>
     <string name="ymix_buy_on_android">Ka iibso barnaamijka YMusic ee Android</string>
+    <string name="ymix_vote_more">U codee tigidh badan</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">%1$d ka mid ah adigaa leh</item>
+        <item quantity="other">%1$d ka mid ah adigaa leh</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">tigidh · waxaad haysaa %1$s</item>
+        <item quantity="other">tigidh · waxaad haysaa %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">U codee %1$d tigidh</item>
+        <item quantity="other">U codee %1$d tigidh</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">Taabo sanduuqa codka: +1 tigidh · hay: dooro intee</string>
+    <string name="ymix_vote_hint_many_pointer">Guji sanduuqa codka: +1 tigidh · midigta guji: dooro intee</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">Waxaad haysataa %1$s tigidh</item>
         <item quantity="other">Waxaad haysataa %1$s tigidh</item>
@@ -872,6 +979,7 @@
         <item quantity="one">Waad ku mahadsan tahay taageerada YMusic! %1$d tigidh ayaa lagu daray.</item>
         <item quantity="other">Waad ku mahadsan tahay taageerada YMusic! %1$d tigidh ayaa lagu daray.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">Helitaanka tigidhada waxay taageertaa horumarinta YMusic. Waa mahadcelin aad ugu raaxaysato ymix.</string>
     <string name="ymix_store_purchase_blocked">Iibsashada waa laga hakiyay akoonkan.</string>
     <string name="ymix_error_refund_blocked">Codeynta waa laga hakiyay akoonkan ka dib iibsasho lacagteeda la celiyay.</string>
 </resources>

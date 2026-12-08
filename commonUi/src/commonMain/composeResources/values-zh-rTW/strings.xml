@@ -763,7 +763,33 @@
     <string name="ymusic_account_resend_in">%1$s 後可重新傳送</string>
     <string name="ymusic_account_show_password">顯示密碼</string>
     <string name="ymusic_account_hide_password">隱藏密碼</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">登入</string>
+    <string name="ymix_your_account">你的帳號</string>
     <string name="ymix_global">全球</string>
+    <string name="ymix_listening">%1$s 人正在聆聽</string>
+    <string name="ymix_connecting">連線中…</string>
+    <string name="ymix_joining">正在加入%1$s</string>
+    <string name="ymix_offline_title">你已離線</string>
+    <string name="ymix_offline_body">房間是直播的，所以 ymix 需要網路連線。</string>
+    <string name="ymix_try_again">重試</string>
+    <string name="ymix_retrying_in">%1$s 後重試</string>
+    <string name="ymix_reconnecting">正在重新連線… 回來後即可投票</string>
+    <string name="ymix_nothing_playing">這個房間尚未播放任何內容</string>
+    <string name="ymix_listen_live">收聽直播</string>
+    <string name="ymix_back_to_live">回到直播</string>
+    <string name="ymix_nominate_song">提名一首歌</string>
+    <string name="ymix_nominate">提名</string>
+    <string name="ymix_up_next_locked_in">下一首 · 已鎖定</string>
+    <string name="ymix_up_next">下一首</string>
+    <string name="ymix_in_time">%1$s 後</string>
+    <string name="ymix_next_in">%1$s 後播放下一首</string>
+    <string name="ymix_leading_locks_in">領先 · %1$s 後鎖定</string>
+    <string name="ymix_locked_in">已鎖定</string>
+    <string name="ymix_tab_ranking">排行榜</string>
+    <string name="ymix_tab_chat">聊天</string>
+    <string name="ymix_ranking">排行榜</string>
+    <string name="ymix_rank_empty">目前還沒有投票。找一首歌，成為第一位投票的人。</string>
     <string name="ymix_free_ticket_ready">免費票券已就緒</string>
     <string name="ymix_free_ticket_refill">%1$s 後免費 +1</string>
     <string name="ymix_history_tickets">票券紀錄</string>
@@ -783,7 +809,46 @@
     <string name="ymix_purchase_ended">已結束</string>
     <string name="ymix_purchase_refunded">已退款</string>
     <string name="ymix_purchases_note">在 Google Play 購買。如需退款，請在 Google Play 中開啟該訂單。</string>
+    <string name="ymix_listen_only_hint">你可以在這裡收聽。投票會計入全球房間和你所在國家的房間。</string>
+    <string name="ymix_vote">投票</string>
+    <string name="ymix_voted">已投票</string>
+    <string name="ymix_sign_in_hint">選擇接下來播放什麼。每個人每 10 分鐘可獲得一張免費票券。</string>
     <string name="ymix_sign_in_to_vote">登入後即可投票</string>
+    <string name="ymix_nominate_search">搜尋歌曲</string>
+    <string name="ymix_nothing_found">找不到任何內容。</string>
+    <string name="ymix_playing_now">正在播放</string>
+    <string name="ymix_nominate_voting_in">在 %1$s 投票</string>
+    <string name="ymix_nominate_ticket_ready">免費票券已就緒</string>
+    <string name="ymix_nominate_ticket_in">下一張免費票券在 %1$s 後</string>
+    <string name="ymix_nominate_only_fit">僅顯示長度 2–10 分鐘的歌曲</string>
+    <string name="ymix_rank_in">%2$s 第 %1$d 名</string>
+    <string name="ymix_cooldown_box">%1$d分</string>
+    <string name="ymix_rooms_title">房間</string>
+    <string name="ymix_rooms_hint">你可以在任何房間收聽。你可以在全球房間和你所在國家的房間投票。</string>
+    <string name="ymix_rooms_other">其他房間 · 僅供收聽</string>
+    <string name="ymix_your_country">你的國家</string>
+    <string name="ymix_current_room">目前的房間</string>
+    <string name="ymix_listen_only">僅供收聽</string>
+    <string name="ymix_cannot_vote_in_room">你無法在%1$s房間投票</string>
+    <string name="ymix_no_ticket_title">你的票券用完了</string>
+    <string name="ymix_no_ticket_body">免費票券會在使用 10 分鐘後恢復。</string>
+    <string name="ymix_next_free_ticket">下一張免費票券將在以下時間後到來</string>
+    <string name="ymix_no_ticket_wait">我再等等</string>
+    <string name="ymix_chat_empty">目前還沒有訊息。</string>
+    <string name="ymix_chat_input">對房間說點什麼吧</string>
+    <string name="ymix_chat_send">傳送</string>
+    <string name="ymix_chat_hint">每 3 秒 1 則訊息 · 連結會被移除</string>
+    <string name="ymix_chat_options">訊息選項</string>
+    <string name="ymix_chat_report">檢舉訊息</string>
+    <string name="ymix_chat_block">封鎖 %1$s</string>
+    <string name="ymix_chat_reported">已檢舉。該訊息已對你隱藏。</string>
+    <string name="ymix_reported">訊息已檢舉。</string>
+    <string name="ymix_blocked">已封鎖 %1$s。你將不會看到對方的訊息。</string>
+    <string name="ymix_chat_now">剛剛</string>
+    <string name="ymix_chat_minutes_ago">%1$d 分鐘</string>
+    <string name="ymix_chat_hours_ago">%1$d 小時</string>
+    <string name="ymix_chat_days_ago">%1$d 天</string>
+    <string name="ymix_chat_muted">你目前無法在聊天中發言。</string>
     <string name="ymix_error_unknown_room">這個房間不存在。</string>
     <string name="ymix_error_signed_out">你已登出。請重新登入後投票。</string>
     <string name="ymix_error_no_ticket">你的票券用完了。</string>
@@ -807,8 +872,26 @@
     <string name="ymix_error_unknown_message">該訊息已不存在。</string>
     <string name="ymix_error_too_many">你目前的檢舉過多。請稍後再試。</string>
     <string name="ymix_error_unavailable">ymix 目前無法檢查此項。請稍後再試。</string>
+    <plurals name="ymix_won_with">
+        <item quantity="other">以 %1$s 票獲勝</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="other">%1$s 票</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="other">%1$s 張票</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="other">還剩 %1$d 張票券</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="other">%1$d 分鐘後可再次投票</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="other">投票，%1$s 票</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="other">已投票，%1$s 票</item>
     </plurals>
     <string name="ymix_store_pending">你的購買正在處理中，Google Play 確認付款後即可完成。</string>
     <string name="ymix_store_confirming">正在確認你的購買…</string>
@@ -817,6 +900,7 @@
     <string name="ymix_store_error_billing_unavailable">目前無法確認購買。如果你已付款，下次開啟應用程式時就會入帳。</string>
     <string name="ymix_store_error_play_unavailable">這部裝置不支援 Google Play 購買。</string>
     <string name="ymix_store_get_more">取得更多</string>
+    <string name="ymix_store_get_tickets">取得票券</string>
     <string name="ymix_store_email_nudge">新增電子郵件以保護你的購買。沒有電子郵件的話，一旦忘記密碼，這個帳號和其中的票券都會遺失。</string>
     <string name="ymix_store_empty">目前沒有可購買的項目，請稍後再試。</string>
     <string name="ymix_tier_silver">白銀</string>
@@ -827,6 +911,7 @@
     <string name="ymix_premium">高級會員</string>
     <string name="ymix_premium_pitch">購買任何票券或一杯咖啡即可支持 YMusic，並成為%1$s，解鎖 ymix 聊天。</string>
     <string name="ymix_chat_premium_title">聊天僅限高級會員</string>
+    <string name="ymix_chat_premium_body">購買任何票券或一杯咖啡即可成為高級會員並支持 YMusic。聊天只開放給支持者，可以擋住機器人。</string>
     <string name="ymix_badge_silver_donor">白銀贊助者</string>
     <string name="ymix_badge_gold_donor">黃金贊助者</string>
     <string name="ymix_badge_platinum_donor">鉑金贊助者</string>
@@ -839,6 +924,19 @@
         <item quantity="other">每月 %1$d 杯咖啡</item>
     </plurals>
     <string name="ymix_buy_on_android">請在 YMusic Android 應用程式中購買</string>
+    <string name="ymix_vote_more">用更多票券投票</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="other">其中 %1$d 票是你的</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="other">張票券 · 你有 %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="other">投 %1$d 張票券</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">點按投票框：+1 張票券 · 長按：選擇張數</string>
+    <string name="ymix_vote_hint_many_pointer">點擊投票框：+1 張票券 · 按右鍵：選擇張數</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="other">你有 %1$s 張票</item>
     </plurals>
@@ -853,6 +951,7 @@
     <plurals name="ymix_store_thanks_added">
         <item quantity="other">感謝你支持 YMusic！已新增 %1$d 張票券。</item>
     </plurals>
+    <string name="ymix_no_ticket_support">取得票券可以支持 YMusic 的開發。票券是一份謝意，拿去 ymix 裡玩吧。</string>
     <string name="ymix_store_purchase_blocked">此帳號的購買已暫停。</string>
     <string name="ymix_error_refund_blocked">由於一筆購買已退款，此帳號的投票已暫停。</string>
 </resources>

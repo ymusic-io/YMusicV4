@@ -763,7 +763,33 @@
     <string name="ymusic_account_resend_in">%1$s 後に再送</string>
     <string name="ymusic_account_show_password">パスワードを表示</string>
     <string name="ymusic_account_hide_password">パスワードを隠す</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">ログイン</string>
+    <string name="ymix_your_account">アカウント</string>
     <string name="ymix_global">グローバル</string>
+    <string name="ymix_listening">%1$s人が視聴中</string>
+    <string name="ymix_connecting">接続中…</string>
+    <string name="ymix_joining">%1$s に参加中</string>
+    <string name="ymix_offline_title">オフラインです</string>
+    <string name="ymix_offline_body">ルームはライブで再生されるため、ymix には接続が必要です。</string>
+    <string name="ymix_try_again">再試行</string>
+    <string name="ymix_retrying_in">%1$s 後に再試行</string>
+    <string name="ymix_reconnecting">再接続中… 戻るまで投票は待機します</string>
+    <string name="ymix_nothing_playing">このルームではまだ何も再生されていません</string>
+    <string name="ymix_listen_live">ライブで聴く</string>
+    <string name="ymix_back_to_live">ライブに戻る</string>
+    <string name="ymix_nominate_song">曲をノミネート</string>
+    <string name="ymix_nominate">ノミネート</string>
+    <string name="ymix_up_next_locked_in">次に再生 · 確定済み</string>
+    <string name="ymix_up_next">次に再生</string>
+    <string name="ymix_in_time">あと%1$s</string>
+    <string name="ymix_next_in">次まであと%1$s</string>
+    <string name="ymix_leading_locks_in">首位 · %1$s後に確定</string>
+    <string name="ymix_locked_in">確定済み</string>
+    <string name="ymix_tab_ranking">ランキング</string>
+    <string name="ymix_tab_chat">チャット</string>
+    <string name="ymix_ranking">ランキング</string>
+    <string name="ymix_rank_empty">まだ投票がありません。曲を見つけて最初に投票しましょう。</string>
     <string name="ymix_free_ticket_ready">無料チケットの準備完了</string>
     <string name="ymix_free_ticket_refill">+1 無料まで %1$s</string>
     <string name="ymix_history_tickets">チケット履歴</string>
@@ -783,7 +809,46 @@
     <string name="ymix_purchase_ended">終了</string>
     <string name="ymix_purchase_refunded">払い戻し済み</string>
     <string name="ymix_purchases_note">Google Play で購入しました。払い戻しは Google Play の注文からリクエストしてください。</string>
+    <string name="ymix_listen_only_hint">ここでは聴くことができます。投票はグローバルと、いまいる国のルームで有効です。</string>
+    <string name="ymix_vote">投票</string>
+    <string name="ymix_voted">投票済み</string>
+    <string name="ymix_sign_in_hint">次に流れる曲を選びましょう。無料チケットは10分ごとに全員に配られます。</string>
     <string name="ymix_sign_in_to_vote">投票するにはログインしてください</string>
+    <string name="ymix_nominate_search">曲を検索</string>
+    <string name="ymix_nothing_found">見つかりませんでした。</string>
+    <string name="ymix_playing_now">再生中</string>
+    <string name="ymix_nominate_voting_in">%1$sで投票</string>
+    <string name="ymix_nominate_ticket_ready">無料チケットの準備完了</string>
+    <string name="ymix_nominate_ticket_in">次の無料チケットまで%1$s</string>
+    <string name="ymix_nominate_only_fit">2〜10分の曲のみ表示</string>
+    <string name="ymix_rank_in">%2$sで%1$d位</string>
+    <string name="ymix_cooldown_box">%1$d分</string>
+    <string name="ymix_rooms_title">ルーム</string>
+    <string name="ymix_rooms_hint">どのルームでも聴けます。投票できるのはグローバルと、いまいる国のルームです。</string>
+    <string name="ymix_rooms_other">その他のルーム · 視聴のみ</string>
+    <string name="ymix_your_country">あなたの国</string>
+    <string name="ymix_current_room">現在のルーム</string>
+    <string name="ymix_listen_only">視聴のみ</string>
+    <string name="ymix_cannot_vote_in_room">%1$s のルームでは投票できません</string>
+    <string name="ymix_no_ticket_title">チケットがなくなりました</string>
+    <string name="ymix_no_ticket_body">無料チケットは、使ってから10分後に戻ります。</string>
+    <string name="ymix_next_free_ticket">次の無料チケットまで</string>
+    <string name="ymix_no_ticket_wait">待つ</string>
+    <string name="ymix_chat_empty">まだメッセージがありません。</string>
+    <string name="ymix_chat_input">ルームに一言どうぞ</string>
+    <string name="ymix_chat_send">送信</string>
+    <string name="ymix_chat_hint">3秒に1件まで · リンクは削除されます</string>
+    <string name="ymix_chat_options">メッセージのオプション</string>
+    <string name="ymix_chat_report">メッセージを報告</string>
+    <string name="ymix_chat_block">%1$sをブロック</string>
+    <string name="ymix_chat_reported">報告しました。あなたには表示されません。</string>
+    <string name="ymix_reported">メッセージを報告しました。</string>
+    <string name="ymix_blocked">%1$sをブロックしました。このユーザーのメッセージは表示されません。</string>
+    <string name="ymix_chat_now">今</string>
+    <string name="ymix_chat_minutes_ago">%1$d分</string>
+    <string name="ymix_chat_hours_ago">%1$d時間</string>
+    <string name="ymix_chat_days_ago">%1$d日</string>
+    <string name="ymix_chat_muted">現在チャットに投稿できません。</string>
     <string name="ymix_error_unknown_room">このルームは存在しません。</string>
     <string name="ymix_error_signed_out">ログアウトされました。投票するには、もう一度ログインしてください。</string>
     <string name="ymix_error_no_ticket">チケットがなくなりました。</string>
@@ -807,8 +872,26 @@
     <string name="ymix_error_unknown_message">そのメッセージは削除されました。</string>
     <string name="ymix_error_too_many">現在、報告が多すぎます。しばらくしてからもう一度お試しください。</string>
     <string name="ymix_error_unavailable">現在ymixでは確認できません。しばらくしてからもう一度お試しください。</string>
+    <plurals name="ymix_won_with">
+        <item quantity="other">%1$s票で勝利</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="other">%1$s票</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="other">チケット %1$s 枚</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="other">残り%1$d枚</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="other">%1$d分後に再び投票できます</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="other">投票、%1$s票</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="other">投票済み、%1$s票</item>
     </plurals>
     <string name="ymix_store_pending">購入は保留中です。Google Playで支払いが確認されると完了します。</string>
     <string name="ymix_store_confirming">購入を確認しています…</string>
@@ -817,6 +900,7 @@
     <string name="ymix_store_error_billing_unavailable">現在、購入を確認できません。支払い済みの場合は、次回アプリを開いたときに追加されます。</string>
     <string name="ymix_store_error_play_unavailable">このデバイスではGoogle Playでの購入を利用できません。</string>
     <string name="ymix_store_get_more">さらに入手</string>
+    <string name="ymix_store_get_tickets">チケットを入手</string>
     <string name="ymix_store_email_nudge">購入を守るためにメールアドレスを追加してください。未登録のままパスワードを忘れると、このアカウントとチケットを失います。</string>
     <string name="ymix_store_empty">現在販売中のものはありません。しばらくしてからもう一度お試しください。</string>
     <string name="ymix_tier_silver">シルバー</string>
@@ -827,6 +911,7 @@
     <string name="ymix_premium">プレミアム</string>
     <string name="ymix_premium_pitch">チケットやコーヒーを購入するとYMusicの応援になり、%1$sになってymixのチャットが使えるようになります。</string>
     <string name="ymix_chat_premium_title">チャットはプレミアムサポーター専用です</string>
+    <string name="ymix_chat_premium_body">チケットやコーヒーを購入するとプレミアムになり、YMusicの応援にもなります。チャットをサポーター限定にすることでボットを防いでいます。</string>
     <string name="ymix_badge_silver_donor">シルバーサポーター</string>
     <string name="ymix_badge_gold_donor">ゴールドサポーター</string>
     <string name="ymix_badge_platinum_donor">プラチナサポーター</string>
@@ -839,6 +924,19 @@
         <item quantity="other">毎月コーヒー%1$d杯</item>
     </plurals>
     <string name="ymix_buy_on_android">YMusicのAndroidアプリで購入してください</string>
+    <string name="ymix_vote_more">チケットを増やして投票</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="other">うち %1$d 票はあなた</item>
+    </plurals>
+    <string name="ymix_rank_short">%1$d位</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="other">枚 · 所持 %1$s 枚</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="other">チケット %1$d 枚で投票</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">投票ボックスをタップ: チケット+1枚 · 長押し: 枚数を選択</string>
+    <string name="ymix_vote_hint_many_pointer">投票ボックスをクリック: チケット+1枚 · 右クリック: 枚数を選択</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="other">チケットを%1$s枚持っています</item>
     </plurals>
@@ -853,6 +951,7 @@
     <plurals name="ymix_store_thanks_added">
         <item quantity="other">YMusicを応援していただきありがとうございます！チケットが%1$d枚追加されました。</item>
     </plurals>
+    <string name="ymix_no_ticket_support">チケットの入手はYMusicの開発を支えます。ymixで楽しんでいただくためのお礼です。</string>
     <string name="ymix_store_purchase_blocked">このアカウントでは購入が一時停止されています。</string>
     <string name="ymix_error_refund_blocked">返金された購入があるため、このアカウントでは投票が一時停止されています。</string>
 </resources>

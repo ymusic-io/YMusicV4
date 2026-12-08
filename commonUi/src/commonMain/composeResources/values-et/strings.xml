@@ -776,7 +776,33 @@
     <string name="ymusic_account_resend_in">Uuesti %1$s pärast</string>
     <string name="ymusic_account_show_password">Näita parooli</string>
     <string name="ymusic_account_hide_password">Peida parool</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">Logi sisse</string>
+    <string name="ymix_your_account">Sinu konto</string>
     <string name="ymix_global">Ülemaailmne</string>
+    <string name="ymix_listening">%1$s kuulab</string>
+    <string name="ymix_connecting">Ühendamine…</string>
+    <string name="ymix_joining">Liitumine: %1$s</string>
+    <string name="ymix_offline_title">Oled võrguühenduseta</string>
+    <string name="ymix_offline_body">Tuba mängib otse, seega vajab ymix ühendust.</string>
+    <string name="ymix_try_again">Proovi uuesti</string>
+    <string name="ymix_retrying_in">Uus katse %1$s pärast</string>
+    <string name="ymix_reconnecting">Taasühendamine… hääled ootavad, kuni oled tagasi</string>
+    <string name="ymix_nothing_playing">Selles toas ei mängi veel midagi</string>
+    <string name="ymix_listen_live">Kuula otse</string>
+    <string name="ymix_back_to_live">Tagasi otseeetrisse</string>
+    <string name="ymix_nominate_song">Esita lugu</string>
+    <string name="ymix_nominate">Esita</string>
+    <string name="ymix_up_next_locked_in">JÄRGMINE · LUKUSTATUD</string>
+    <string name="ymix_up_next">JÄRGMINE</string>
+    <string name="ymix_in_time">%1$s pärast</string>
+    <string name="ymix_next_in">Järgmine %1$s pärast</string>
+    <string name="ymix_leading_locks_in">EDETABELI TIPUS · LUKUSTUB %1$s PÄRAST</string>
+    <string name="ymix_locked_in">Lukustatud</string>
+    <string name="ymix_tab_ranking">Edetabel</string>
+    <string name="ymix_tab_chat">Vestlus</string>
+    <string name="ymix_ranking">Edetabel</string>
+    <string name="ymix_rank_empty">Hääli veel pole. Leia lugu ja ole esimene.</string>
     <string name="ymix_free_ticket_ready">Tasuta pilet on valmis</string>
     <string name="ymix_free_ticket_refill">+1 tasuta %1$s pärast</string>
     <string name="ymix_history_tickets">Piletite ajalugu</string>
@@ -796,7 +822,46 @@
     <string name="ymix_purchase_ended">Lõppenud</string>
     <string name="ymix_purchase_refunded">Tagasi makstud</string>
     <string name="ymix_purchases_note">Ostetud Google Plays. Tagasimakse küsimiseks ava tellimus Google Plays.</string>
+    <string name="ymix_listen_only_hint">Siin saad kuulata. Hääled loetakse ülemaailmses toas ja sinu riigi toas.</string>
+    <string name="ymix_vote">Hääleta</string>
+    <string name="ymix_voted">Hääletatud</string>
+    <string name="ymix_sign_in_hint">Vali, mis järgmisena mängib. Igaüks saab iga 10 minuti tagant tasuta pileti.</string>
     <string name="ymix_sign_in_to_vote">Hääletamiseks logi sisse</string>
+    <string name="ymix_nominate_search">Otsi lugusid</string>
+    <string name="ymix_nothing_found">Midagi ei leitud.</string>
+    <string name="ymix_playing_now">Praegu mängib</string>
+    <string name="ymix_nominate_voting_in">Hääletamine toas %1$s</string>
+    <string name="ymix_nominate_ticket_ready">tasuta pilet on valmis</string>
+    <string name="ymix_nominate_ticket_in">järgmine tasuta pilet %1$s pärast</string>
+    <string name="ymix_nominate_only_fit">näidatakse ainult 2–10 min lugusid</string>
+    <string name="ymix_rank_in">#%1$d toas %2$s</string>
+    <string name="ymix_cooldown_box">%1$dm</string>
+    <string name="ymix_rooms_title">Toad</string>
+    <string name="ymix_rooms_hint">Kuula mis tahes toas. Hääletada saad ülemaailmses toas ja oma riigi toas.</string>
+    <string name="ymix_rooms_other">MUUD TOAD · AINULT KUULAMINE</string>
+    <string name="ymix_your_country">SINU RIIK</string>
+    <string name="ymix_current_room">Praegune tuba</string>
+    <string name="ymix_listen_only">Ainult kuulamine</string>
+    <string name="ymix_cannot_vote_in_room">Toas %1$s ei saa sa hääletada</string>
+    <string name="ymix_no_ticket_title">Sul on piletid otsas</string>
+    <string name="ymix_no_ticket_body">Sinu tasuta pilet tuleb tagasi 10 minutit pärast kasutamist.</string>
+    <string name="ymix_next_free_ticket">JÄRGMINE TASUTA PILET</string>
+    <string name="ymix_no_ticket_wait">Ootan</string>
+    <string name="ymix_chat_empty">Sõnumeid veel pole.</string>
+    <string name="ymix_chat_input">Ütle toale midagi</string>
+    <string name="ymix_chat_send">Saada</string>
+    <string name="ymix_chat_hint">1 sõnum iga 3 sekundi järel · lingid eemaldatakse</string>
+    <string name="ymix_chat_options">Sõnumi valikud</string>
+    <string name="ymix_chat_report">Teata sõnumist</string>
+    <string name="ymix_chat_block">Blokeeri %1$s</string>
+    <string name="ymix_chat_reported">Teatatud. Peidetud sinu eest.</string>
+    <string name="ymix_reported">Sõnumist teatatud.</string>
+    <string name="ymix_blocked">%1$s on blokeeritud. Sa ei näe tema sõnumeid.</string>
+    <string name="ymix_chat_now">praegu</string>
+    <string name="ymix_chat_minutes_ago">%1$d min</string>
+    <string name="ymix_chat_hours_ago">%1$d h</string>
+    <string name="ymix_chat_days_ago">%1$d p</string>
+    <string name="ymix_chat_muted">Praegu ei saa sa vestlusesse kirjutada.</string>
     <string name="ymix_error_unknown_room">Seda tuba pole olemas.</string>
     <string name="ymix_error_signed_out">Sind logiti välja. Hääletamiseks logi uuesti sisse.</string>
     <string name="ymix_error_no_ticket">Sul on piletid otsas.</string>
@@ -820,9 +885,33 @@
     <string name="ymix_error_unknown_message">See sõnum on kadunud.</string>
     <string name="ymix_error_too_many">Oled praegu teatanud liiga palju. Proovi hiljem uuesti.</string>
     <string name="ymix_error_unavailable">ymix ei saa seda praegu kontrollida. Proovi hetke pärast uuesti.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">võitis %1$s häälega</item>
+        <item quantity="other">võitis %1$s häälega</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">%1$s hääl</item>
+        <item quantity="other">%1$s häält</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">%1$s pilet</item>
         <item quantity="other">%1$s piletit</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">%1$d pilet alles</item>
+        <item quantity="other">%1$d piletit alles</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">Uuesti saadaval %1$d minuti pärast</item>
+        <item quantity="other">Uuesti saadaval %1$d minuti pärast</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">Hääleta, %1$s hääl</item>
+        <item quantity="other">Hääleta, %1$s häält</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">Hääletatud, %1$s hääl</item>
+        <item quantity="other">Hääletatud, %1$s häält</item>
     </plurals>
     <string name="ymix_store_pending">Sinu ost on ootel. See viiakse lõpule, kui Google Play makse kinnitab.</string>
     <string name="ymix_store_confirming">Ostu kinnitamine…</string>
@@ -831,6 +920,7 @@
     <string name="ymix_store_error_billing_unavailable">Oste ei saa praegu kinnitada. Kui maksid, lisatakse ost järgmisel korral, kui rakenduse avad.</string>
     <string name="ymix_store_error_play_unavailable">Google Play oste pole selles seadmes saadaval.</string>
     <string name="ymix_store_get_more">Hangi veel</string>
+    <string name="ymix_store_get_tickets">Hangi pileteid</string>
     <string name="ymix_store_email_nudge">Lisa e-post, et oma oste kaitsta. Ilma selleta tähendab unustatud parool selle konto ja selle piletite kaotamist.</string>
     <string name="ymix_store_empty">Praegu pole midagi müügil. Proovi hiljem uuesti.</string>
     <string name="ymix_tier_silver">Hõbe</string>
@@ -841,6 +931,7 @@
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Iga piletite või kohvi ost toetab YMusicut ja sinust saab %1$s, mis avab sulle ymixi vestluse.</string>
     <string name="ymix_chat_premium_title">Vestlus on Premium-toetajatele</string>
+    <string name="ymix_chat_premium_body">Iga piletite või kohvi ostuga saad Premiumi ja toetad YMusicut. Kui vestlus on ainult toetajatele, jäävad robotid välja.</string>
     <string name="ymix_badge_silver_donor">Hõbetoetaja</string>
     <string name="ymix_badge_gold_donor">Kuldtoetaja</string>
     <string name="ymix_badge_platinum_donor">Plaatinatoetaja</string>
@@ -855,6 +946,22 @@
         <item quantity="other">%1$d kohvi kuus</item>
     </plurals>
     <string name="ymix_buy_on_android">Palun osta see YMusicu Androidi rakenduses</string>
+    <string name="ymix_vote_more">Hääleta rohkemate piletitega</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">%1$d neist sinu omad</item>
+        <item quantity="other">%1$d neist sinu omad</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">pilet · sul on %1$s</item>
+        <item quantity="other">piletit · sul on %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">Hääleta %1$d piletiga</item>
+        <item quantity="other">Hääleta %1$d piletiga</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">Puuduta hääleruutu: +1 pilet · hoia all: vali mitu</string>
+    <string name="ymix_vote_hint_many_pointer">Klõpsa hääleruudul: +1 pilet · paremklõps: vali mitu</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">Sul on %1$s pilet</item>
         <item quantity="other">Sul on %1$s piletit</item>
@@ -872,6 +979,7 @@
         <item quantity="one">Aitäh, et toetad YMusicut! Lisatud %1$d pilet.</item>
         <item quantity="other">Aitäh, et toetad YMusicut! Lisatud %1$d piletit.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">Piletite hankimine toetab YMusicu arendust. Need on tänutäheks, et saaksid ymixis lõbutseda.</string>
     <string name="ymix_store_purchase_blocked">Ostud on selle konto jaoks peatatud.</string>
     <string name="ymix_error_refund_blocked">Hääletamine on selle konto jaoks pärast tagasimakstud ostu peatatud.</string>
 </resources>

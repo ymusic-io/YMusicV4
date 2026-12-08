@@ -960,7 +960,33 @@
     <string name="ymusic_account_resend_in">إعادة الإرسال خلال %1$s</string>
     <string name="ymusic_account_show_password">إظهار كلمة المرور</string>
     <string name="ymusic_account_hide_password">إخفاء كلمة المرور</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">تسجيل الدخول</string>
+    <string name="ymix_your_account">حسابك</string>
     <string name="ymix_global">عالمي</string>
+    <string name="ymix_listening">%1$s يستمعون</string>
+    <string name="ymix_connecting">جارٍ الاتصال…</string>
+    <string name="ymix_joining">جارٍ الانضمام إلى %1$s</string>
+    <string name="ymix_offline_title">أنت غير متصل</string>
+    <string name="ymix_offline_body">تُبث الغرفة مباشرة، لذا يحتاج ymix إلى اتصال.</string>
+    <string name="ymix_try_again">حاول مرة أخرى</string>
+    <string name="ymix_retrying_in">إعادة المحاولة خلال %1$s</string>
+    <string name="ymix_reconnecting">جارٍ إعادة الاتصال… التصويت ينتظر عودتك</string>
+    <string name="ymix_nothing_playing">لا يتم تشغيل أي شيء في هذه الغرفة بعد</string>
+    <string name="ymix_listen_live">استمع مباشرةً</string>
+    <string name="ymix_back_to_live">العودة إلى البث المباشر</string>
+    <string name="ymix_nominate_song">رشّح أغنية</string>
+    <string name="ymix_nominate">رشّح</string>
+    <string name="ymix_up_next_locked_in">التالي · مقفل</string>
+    <string name="ymix_up_next">التالي</string>
+    <string name="ymix_in_time">خلال %1$s</string>
+    <string name="ymix_next_in">التالي خلال %1$s</string>
+    <string name="ymix_leading_locks_in">في الصدارة · يُقفل خلال %1$s</string>
+    <string name="ymix_locked_in">مقفل</string>
+    <string name="ymix_tab_ranking">الترتيب</string>
+    <string name="ymix_tab_chat">الدردشة</string>
+    <string name="ymix_ranking">الترتيب</string>
+    <string name="ymix_rank_empty">لا توجد أصوات بعد. اعثر على أغنية وكن الأول.</string>
     <string name="ymix_free_ticket_ready">التذكرة المجانية جاهزة</string>
     <string name="ymix_free_ticket_refill">+1 مجانية خلال %1$s</string>
     <string name="ymix_history_tickets">سجل التذاكر</string>
@@ -980,7 +1006,46 @@
     <string name="ymix_purchase_ended">انتهى</string>
     <string name="ymix_purchase_refunded">مُستردّ</string>
     <string name="ymix_purchases_note">تم الشراء من Google Play. لطلب استرداد، افتح الطلب في Google Play.</string>
+    <string name="ymix_listen_only_hint">يمكنك الاستماع هنا. تُحتسب الأصوات في الغرفة العالمية وفي غرفة بلدك.</string>
+    <string name="ymix_vote">صوّت</string>
+    <string name="ymix_voted">تم التصويت</string>
+    <string name="ymix_sign_in_hint">اختر ما سيُشغَّل بعد ذلك. يحصل الجميع على تذكرة مجانية كل 10 دقائق.</string>
     <string name="ymix_sign_in_to_vote">سجّل الدخول للتصويت</string>
+    <string name="ymix_nominate_search">ابحث عن أغانٍ</string>
+    <string name="ymix_nothing_found">لم يتم العثور على شيء.</string>
+    <string name="ymix_playing_now">قيد التشغيل الآن</string>
+    <string name="ymix_nominate_voting_in">التصويت في %1$s</string>
+    <string name="ymix_nominate_ticket_ready">التذكرة المجانية جاهزة</string>
+    <string name="ymix_nominate_ticket_in">التذكرة المجانية التالية خلال %1$s</string>
+    <string name="ymix_nominate_only_fit">تظهر فقط الأغاني التي مدتها 2–10 دقائق</string>
+    <string name="ymix_rank_in">#%1$d في %2$s</string>
+    <string name="ymix_cooldown_box">%1$dد</string>
+    <string name="ymix_rooms_title">الغرف</string>
+    <string name="ymix_rooms_hint">استمع في أي غرفة. يمكنك التصويت في الغرفة العالمية وفي غرفة بلدك.</string>
+    <string name="ymix_rooms_other">غرف أخرى · للاستماع فقط</string>
+    <string name="ymix_your_country">بلدك</string>
+    <string name="ymix_current_room">الغرفة الحالية</string>
+    <string name="ymix_listen_only">للاستماع فقط</string>
+    <string name="ymix_cannot_vote_in_room">لا يمكنك التصويت في غرفة %1$s</string>
+    <string name="ymix_no_ticket_title">نفدت تذاكرك</string>
+    <string name="ymix_no_ticket_body">تعود تذكرتك المجانية بعد 10 دقائق من استخدامها.</string>
+    <string name="ymix_next_free_ticket">التذكرة المجانية التالية خلال</string>
+    <string name="ymix_no_ticket_wait">سأنتظر</string>
+    <string name="ymix_chat_empty">لا توجد رسائل بعد.</string>
+    <string name="ymix_chat_input">قل شيئًا للغرفة</string>
+    <string name="ymix_chat_send">إرسال</string>
+    <string name="ymix_chat_hint">رسالة واحدة كل 3 ثوانٍ · تتم إزالة الروابط</string>
+    <string name="ymix_chat_options">خيارات الرسالة</string>
+    <string name="ymix_chat_report">الإبلاغ عن الرسالة</string>
+    <string name="ymix_chat_block">حظر %1$s</string>
+    <string name="ymix_chat_reported">تم الإبلاغ. أُخفيت عنك.</string>
+    <string name="ymix_reported">تم الإبلاغ عن الرسالة.</string>
+    <string name="ymix_blocked">تم حظر %1$s. لن ترى رسائله.</string>
+    <string name="ymix_chat_now">الآن</string>
+    <string name="ymix_chat_minutes_ago">%1$d د</string>
+    <string name="ymix_chat_hours_ago">%1$d س</string>
+    <string name="ymix_chat_days_ago">%1$d ي</string>
+    <string name="ymix_chat_muted">لا يمكنك المشاركة في الدردشة الآن.</string>
     <string name="ymix_error_unknown_room">هذه الغرفة غير موجودة.</string>
     <string name="ymix_error_signed_out">تم تسجيل خروجك. سجّل الدخول مرة أخرى للتصويت.</string>
     <string name="ymix_error_no_ticket">نفدت تذاكرك.</string>
@@ -1004,6 +1069,22 @@
     <string name="ymix_error_unknown_message">تلك الرسالة لم تعد موجودة.</string>
     <string name="ymix_error_too_many">أرسلت عددًا كبيرًا جدًا من البلاغات الآن. حاول مرة أخرى لاحقًا.</string>
     <string name="ymix_error_unavailable">لا يستطيع ymix التحقق من ذلك الآن. حاول مرة أخرى بعد قليل.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="zero">فازت بـ %1$s صوت</item>
+        <item quantity="one">فازت بصوت واحد (%1$s)</item>
+        <item quantity="two">فازت بصوتين (%1$s)</item>
+        <item quantity="few">فازت بـ %1$s أصوات</item>
+        <item quantity="many">فازت بـ %1$s صوتًا</item>
+        <item quantity="other">فازت بـ %1$s صوت</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="zero">%1$s صوت</item>
+        <item quantity="one">صوت واحد (%1$s)</item>
+        <item quantity="two">صوتان (%1$s)</item>
+        <item quantity="few">%1$s أصوات</item>
+        <item quantity="many">%1$s صوتًا</item>
+        <item quantity="other">%1$s صوت</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="zero">%1$s تذكرة</item>
         <item quantity="one">تذكرة واحدة (%1$s)</item>
@@ -1012,6 +1093,38 @@
         <item quantity="many">%1$s تذكرة</item>
         <item quantity="other">%1$s تذكرة</item>
     </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="zero">%1$d تذكرة متبقية</item>
+        <item quantity="one">تذكرة واحدة متبقية (%1$d)</item>
+        <item quantity="two">تذكرتان متبقيتان (%1$d)</item>
+        <item quantity="few">%1$d تذاكر متبقية</item>
+        <item quantity="many">%1$d تذكرة متبقية</item>
+        <item quantity="other">%1$d تذكرة متبقية</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="zero">متاح مجددًا خلال %1$d دقيقة</item>
+        <item quantity="one">متاح مجددًا خلال دقيقة واحدة (%1$d)</item>
+        <item quantity="two">متاح مجددًا خلال دقيقتين (%1$d)</item>
+        <item quantity="few">متاح مجددًا خلال %1$d دقائق</item>
+        <item quantity="many">متاح مجددًا خلال %1$d دقيقة</item>
+        <item quantity="other">متاح مجددًا خلال %1$d دقيقة</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="zero">صوّت، %1$s صوت</item>
+        <item quantity="one">صوّت، صوت واحد (%1$s)</item>
+        <item quantity="two">صوّت، صوتان (%1$s)</item>
+        <item quantity="few">صوّت، %1$s أصوات</item>
+        <item quantity="many">صوّت، %1$s صوتًا</item>
+        <item quantity="other">صوّت، %1$s صوت</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="zero">تم التصويت، %1$s صوت</item>
+        <item quantity="one">تم التصويت، صوت واحد (%1$s)</item>
+        <item quantity="two">تم التصويت، صوتان (%1$s)</item>
+        <item quantity="few">تم التصويت، %1$s أصوات</item>
+        <item quantity="many">تم التصويت، %1$s صوتًا</item>
+        <item quantity="other">تم التصويت، %1$s صوت</item>
+    </plurals>
     <string name="ymix_store_pending">عملية الشراء قيد الانتظار. ستكتمل بمجرد أن يؤكد Google Play الدفع.</string>
     <string name="ymix_store_confirming">جارٍ تأكيد عملية الشراء…</string>
     <string name="ymix_store_error_invalid_purchase">تعذّر على Google Play تأكيد عملية الشراء هذه.</string>
@@ -1019,6 +1132,7 @@
     <string name="ymix_store_error_billing_unavailable">يتعذّر تأكيد عمليات الشراء الآن. إذا كنت قد دفعت، فستُضاف في المرة القادمة التي تفتح فيها التطبيق.</string>
     <string name="ymix_store_error_play_unavailable">عمليات الشراء عبر Google Play غير متاحة على هذا الجهاز.</string>
     <string name="ymix_store_get_more">احصل على المزيد</string>
+    <string name="ymix_store_get_tickets">احصل على تذاكر</string>
     <string name="ymix_store_email_nudge">أضف بريدًا إلكترونيًا لحماية مشترياتك. بدونه، نسيان كلمة المرور يعني فقدان هذا الحساب وتذاكره.</string>
     <string name="ymix_store_empty">لا يوجد شيء للبيع حاليًا. حاول لاحقًا.</string>
     <string name="ymix_tier_silver">فضي</string>
@@ -1029,6 +1143,7 @@
     <string name="ymix_premium">بريميوم</string>
     <string name="ymix_premium_pitch">شراء أي تذاكر أو قهوة يدعم YMusic ويمنحك عضوية %1$s التي تفتح لك دردشة ymix.</string>
     <string name="ymix_chat_premium_title">الدردشة لداعمي بريميوم</string>
+    <string name="ymix_chat_premium_body">شراء أي تذاكر أو قهوة يمنحك عضوية بريميوم ويدعم YMusic. حصر الدردشة على الداعمين يُبعد الروبوتات.</string>
     <string name="ymix_badge_silver_donor">متبرع فضي</string>
     <string name="ymix_badge_gold_donor">متبرع ذهبي</string>
     <string name="ymix_badge_platinum_donor">متبرع بلاتيني</string>
@@ -1051,6 +1166,34 @@
         <item quantity="other">%1$d قهوة شهريًا</item>
     </plurals>
     <string name="ymix_buy_on_android">يُرجى الشراء من تطبيق YMusic على Android</string>
+    <string name="ymix_vote_more">صوّت بتذاكر أكثر</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="zero">%1$d منها لك</item>
+        <item quantity="one">%1$d منها لك</item>
+        <item quantity="two">%1$d منها لك</item>
+        <item quantity="few">%1$d منها لك</item>
+        <item quantity="many">%1$d منها لك</item>
+        <item quantity="other">%1$d منها لك</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="zero">تذكرة · لديك %1$s</item>
+        <item quantity="one">تذكرة · لديك %1$s</item>
+        <item quantity="two">تذكرتان · لديك %1$s</item>
+        <item quantity="few">تذاكر · لديك %1$s</item>
+        <item quantity="many">تذكرة · لديك %1$s</item>
+        <item quantity="other">تذكرة · لديك %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="zero">صوّت بـ %1$d تذكرة</item>
+        <item quantity="one">صوّت بتذكرة (%1$d)</item>
+        <item quantity="two">صوّت بتذكرتين (%1$d)</item>
+        <item quantity="few">صوّت بـ %1$d تذاكر</item>
+        <item quantity="many">صوّت بـ %1$d تذكرة</item>
+        <item quantity="other">صوّت بـ %1$d تذكرة</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">اضغط على مربع التصويت: +1 تذكرة · اضغط مطولاً: اختر العدد</string>
+    <string name="ymix_vote_hint_many_pointer">انقر على مربع التصويت: +1 تذكرة · انقر بزر الماوس الأيمن: اختر العدد</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="zero">لديك %1$s تذكرة</item>
         <item quantity="one">لديك تذكرة واحدة (%1$s)</item>
@@ -1080,6 +1223,7 @@
         <item quantity="many">شكرًا لدعمك YMusic! تمت إضافة %1$d تذكرة.</item>
         <item quantity="other">شكرًا لدعمك YMusic! تمت إضافة %1$d تذكرة.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">الحصول على التذاكر يدعم تطوير YMusic. إنها هدية شكر لتستمتع بها في ymix.</string>
     <string name="ymix_store_purchase_blocked">عمليات الشراء متوقفة مؤقتًا لهذا الحساب.</string>
     <string name="ymix_error_refund_blocked">التصويت متوقف مؤقتًا لهذا الحساب بعد استرداد مبلغ عملية شراء.</string>
 </resources>

@@ -34,6 +34,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -66,9 +67,10 @@ internal fun AppLogo(size: Dp, modifier: Modifier = Modifier) {
 }
 
 /** The sections the app's navigation lists, on both the drawer and the rail. */
-internal fun listedSections(showCatalogue: Boolean, guest: Boolean, showDonate: Boolean): List<AppSection> =
+internal fun listedSections(showCatalogue: Boolean, guest: Boolean, showDonate: Boolean, showYmix: Boolean = false): List<AppSection> =
     AppSection.entries
         .filter { it != AppSection.Catalogue || showCatalogue }
+        .filter { it != AppSection.Ymix || showYmix }
         .filter { it != AppSection.PlayAgain || !guest }
         .filter { it != AppSection.Donate || showDonate }
 
@@ -79,6 +81,8 @@ fun AppDrawer(
     appVersion: String?,
     onSelect: (AppSection) -> Unit,
     showCatalogue: Boolean = false,
+    /** Lists ymix: the build has a ymix service and it last answered that ymix is on. */
+    showYmix: Boolean = false,
     guest: Boolean = false,
     /** The updater: "Check for update" is highlighted while it has an update waiting. */
     updates: AppUpdates? = null,
@@ -105,7 +109,7 @@ fun AppDrawer(
             val updateWaiting = updateStatus is AppUpdateStatus.Offered
             DrawerHeader(appVersion, premium, onCheckUpdate, updateWaiting, websiteUrl)
             HorizontalDivider(color = DesignColors.Divider)
-            val listed = listedSections(showCatalogue, guest, showDonate)
+            val listed = listedSections(showCatalogue, guest, showDonate, showYmix)
             // Keyed on open: Material3's drawer keeps its content composed while closed.
             val activeItemFocus = remember { FocusRequester() }
             LaunchedEffect(open) {
@@ -214,7 +218,7 @@ internal fun DrawerItem(
     focusRequester: FocusRequester? = null,
     iconStart: Dp = DrawerIconStart,
     onClick: () -> Unit,
-) = DrawerRow(section.icon, stringResource(section.label), active, focusRequester, iconStart, onClick)
+) = DrawerRow(section.icon, stringResource(section.label), active, focusRequester, iconStart, onClick, brandMark = section == AppSection.Ymix)
 
 @Composable
 private fun DrawerRow(
@@ -224,6 +228,8 @@ private fun DrawerRow(
     focusRequester: FocusRequester?,
     iconStart: Dp,
     onClick: () -> Unit,
+    /** The label is the ymix mark, drawn as the ymix screen's title is. */
+    brandMark: Boolean = false,
 ) {
     val scheme = androidx.compose.material3.MaterialTheme.colorScheme
     val focusMod = if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier
@@ -256,11 +262,18 @@ private fun DrawerRow(
                 active -> TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onPrimaryContainer)
                 else -> TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkStrong)
             }
-            Text(label, style = labelStyle, modifier = Modifier.weight(1f))
+            if (brandMark) {
+                Box(Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = label }) { YmixMark(DrawerBrandSize) }
+            } else {
+                Text(label, style = labelStyle, modifier = Modifier.weight(1f))
+            }
         }
     }
 }
 
 private val DrawerSheetWidth = 300.dp
+
+/** The ymix mark in a drawer row: a little over the labels' 14.5sp, as its Black weight reads smaller. */
+private val DrawerBrandSize = 16.sp
 internal val DrawerIconSize = DesignSpacing.Space24
 private val DrawerIconStart = 20.dp

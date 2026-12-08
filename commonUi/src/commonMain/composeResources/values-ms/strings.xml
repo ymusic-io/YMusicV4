@@ -763,7 +763,33 @@
     <string name="ymusic_account_resend_in">Hantar semula dalam %1$s</string>
     <string name="ymusic_account_show_password">Tunjukkan kata laluan</string>
     <string name="ymusic_account_hide_password">Sembunyikan kata laluan</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">Log masuk</string>
+    <string name="ymix_your_account">Akaun anda</string>
     <string name="ymix_global">Global</string>
+    <string name="ymix_listening">%1$s sedang mendengar</string>
+    <string name="ymix_connecting">Menyambung…</string>
+    <string name="ymix_joining">Menyertai %1$s</string>
+    <string name="ymix_offline_title">Anda di luar talian</string>
+    <string name="ymix_offline_body">Bilik dimainkan secara langsung, jadi ymix memerlukan sambungan.</string>
+    <string name="ymix_try_again">Cuba lagi</string>
+    <string name="ymix_retrying_in">Cuba lagi dalam %1$s</string>
+    <string name="ymix_reconnecting">Menyambung semula… undian menunggu sehingga anda kembali</string>
+    <string name="ymix_nothing_playing">Belum ada apa-apa dimainkan di bilik ini</string>
+    <string name="ymix_listen_live">Dengar secara langsung</string>
+    <string name="ymix_back_to_live">Kembali ke langsung</string>
+    <string name="ymix_nominate_song">Calonkan lagu</string>
+    <string name="ymix_nominate">Calonkan</string>
+    <string name="ymix_up_next_locked_in">SETERUSNYA · DIKUNCI</string>
+    <string name="ymix_up_next">SETERUSNYA</string>
+    <string name="ymix_in_time">dalam %1$s</string>
+    <string name="ymix_next_in">Seterusnya dalam %1$s</string>
+    <string name="ymix_leading_locks_in">MEMIMPIN · DIKUNCI DALAM %1$s</string>
+    <string name="ymix_locked_in">Dikunci</string>
+    <string name="ymix_tab_ranking">Kedudukan</string>
+    <string name="ymix_tab_chat">Sembang</string>
+    <string name="ymix_ranking">Kedudukan</string>
+    <string name="ymix_rank_empty">Belum ada undi. Cari lagu dan jadilah yang pertama.</string>
     <string name="ymix_free_ticket_ready">Tiket percuma sedia</string>
     <string name="ymix_free_ticket_refill">+1 percuma dalam %1$s</string>
     <string name="ymix_history_tickets">Sejarah tiket</string>
@@ -783,7 +809,46 @@
     <string name="ymix_purchase_ended">Tamat</string>
     <string name="ymix_purchase_refunded">Dibayar balik</string>
     <string name="ymix_purchases_note">Dibeli di Google Play. Untuk meminta bayaran balik, buka pesanan dalam Google Play.</string>
+    <string name="ymix_listen_only_hint">Anda boleh mendengar di sini. Undi dikira dalam Global dan dalam bilik negara anda.</string>
+    <string name="ymix_vote">Undi</string>
+    <string name="ymix_voted">Diundi</string>
+    <string name="ymix_sign_in_hint">Pilih apa yang dimainkan seterusnya. Setiap orang mendapat tiket percuma setiap 10 minit.</string>
     <string name="ymix_sign_in_to_vote">Log masuk untuk mengundi</string>
+    <string name="ymix_nominate_search">Cari lagu</string>
+    <string name="ymix_nothing_found">Tiada hasil.</string>
+    <string name="ymix_playing_now">Sedang dimainkan</string>
+    <string name="ymix_nominate_voting_in">Mengundi dalam %1$s</string>
+    <string name="ymix_nominate_ticket_ready">tiket percuma sedia</string>
+    <string name="ymix_nominate_ticket_in">tiket percuma seterusnya dalam %1$s</string>
+    <string name="ymix_nominate_only_fit">hanya lagu 2–10 min ditunjukkan</string>
+    <string name="ymix_rank_in">#%1$d dalam %2$s</string>
+    <string name="ymix_cooldown_box">%1$dm</string>
+    <string name="ymix_rooms_title">Bilik</string>
+    <string name="ymix_rooms_hint">Dengar dalam mana-mana bilik. Anda boleh mengundi dalam Global dan dalam bilik negara anda.</string>
+    <string name="ymix_rooms_other">BILIK LAIN · MENDENGAR SAHAJA</string>
+    <string name="ymix_your_country">NEGARA ANDA</string>
+    <string name="ymix_current_room">Bilik semasa</string>
+    <string name="ymix_listen_only">Mendengar sahaja</string>
+    <string name="ymix_cannot_vote_in_room">Anda tidak boleh mengundi dalam bilik %1$s</string>
+    <string name="ymix_no_ticket_title">Tiket anda sudah habis</string>
+    <string name="ymix_no_ticket_body">Tiket percuma anda kembali 10 minit selepas digunakan.</string>
+    <string name="ymix_next_free_ticket">TIKET PERCUMA SETERUSNYA DALAM</string>
+    <string name="ymix_no_ticket_wait">Saya akan tunggu</string>
+    <string name="ymix_chat_empty">Belum ada mesej.</string>
+    <string name="ymix_chat_input">Katakan sesuatu kepada bilik</string>
+    <string name="ymix_chat_send">Hantar</string>
+    <string name="ymix_chat_hint">1 mesej setiap 3 saat · pautan dialih keluar</string>
+    <string name="ymix_chat_options">Pilihan mesej</string>
+    <string name="ymix_chat_report">Laporkan mesej</string>
+    <string name="ymix_chat_block">Sekat %1$s</string>
+    <string name="ymix_chat_reported">Dilaporkan. Disembunyikan untuk anda.</string>
+    <string name="ymix_reported">Mesej dilaporkan.</string>
+    <string name="ymix_blocked">%1$s disekat. Anda tidak akan melihat mesejnya.</string>
+    <string name="ymix_chat_now">sekarang</string>
+    <string name="ymix_chat_minutes_ago">%1$d min</string>
+    <string name="ymix_chat_hours_ago">%1$d j</string>
+    <string name="ymix_chat_days_ago">%1$d h</string>
+    <string name="ymix_chat_muted">Anda tidak boleh menghantar mesej dalam sembang sekarang.</string>
     <string name="ymix_error_unknown_room">Bilik ini tidak wujud.</string>
     <string name="ymix_error_signed_out">Anda telah dilog keluar. Log masuk semula untuk mengundi.</string>
     <string name="ymix_error_no_ticket">Tiket anda sudah habis.</string>
@@ -807,8 +872,26 @@
     <string name="ymix_error_unknown_message">Mesej itu sudah tiada.</string>
     <string name="ymix_error_too_many">Anda menghantar terlalu banyak laporan sekarang. Cuba lagi kemudian.</string>
     <string name="ymix_error_unavailable">ymix tidak dapat menyemaknya sekarang. Cuba lagi sebentar lagi.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="other">menang dengan %1$s undi</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="other">%1$s undi</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="other">%1$s tiket</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="other">%1$d tiket tinggal</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="other">Tersedia semula dalam %1$d minit</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="other">Undi, %1$s undi</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="other">Diundi, %1$s undi</item>
     </plurals>
     <string name="ymix_store_pending">Pembelian anda belum selesai. Ia akan diproses sebaik sahaja Google Play mengesahkan pembayaran.</string>
     <string name="ymix_store_confirming">Mengesahkan pembelian anda…</string>
@@ -817,6 +900,7 @@
     <string name="ymix_store_error_billing_unavailable">Pembelian tidak dapat disahkan sekarang. Jika anda sudah membayar, ia akan ditambah apabila anda membuka aplikasi lain kali.</string>
     <string name="ymix_store_error_play_unavailable">Pembelian Google Play tidak tersedia pada peranti ini.</string>
     <string name="ymix_store_get_more">Dapatkan lagi</string>
+    <string name="ymix_store_get_tickets">Dapatkan tiket</string>
     <string name="ymix_store_email_nudge">Tambah e-mel untuk melindungi pembelian anda. Tanpanya, jika terlupa kata laluan, anda akan kehilangan akaun ini dan tiketnya.</string>
     <string name="ymix_store_empty">Tiada apa-apa untuk dijual sekarang. Cuba lagi nanti.</string>
     <string name="ymix_tier_silver">Perak</string>
@@ -827,6 +911,7 @@
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Membeli sebarang tiket atau secawan kopi menyokong YMusic dan menjadikan anda %1$s, yang membuka sembang ymix.</string>
     <string name="ymix_chat_premium_title">Sembang untuk penyokong Premium</string>
+    <string name="ymix_chat_premium_body">Membeli sebarang tiket atau secawan kopi menjadikan anda Premium dan menyokong YMusic. Mengehadkan sembang kepada penyokong menghalang bot.</string>
     <string name="ymix_badge_silver_donor">Penderma Perak</string>
     <string name="ymix_badge_gold_donor">Penderma Emas</string>
     <string name="ymix_badge_platinum_donor">Penderma Platinum</string>
@@ -839,6 +924,19 @@
         <item quantity="other">%1$d kopi sebulan</item>
     </plurals>
     <string name="ymix_buy_on_android">Sila beli dalam aplikasi YMusic Android</string>
+    <string name="ymix_vote_more">Mengundi dengan lebih banyak tiket</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="other">%1$d daripadanya milik anda</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="other">tiket · anda ada %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="other">Undi dengan %1$d tiket</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">Ketik kotak undi: +1 tiket · tekan lama: pilih jumlahnya</string>
+    <string name="ymix_vote_hint_many_pointer">Klik kotak undi: +1 tiket · klik kanan: pilih jumlahnya</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="other">Anda ada %1$s tiket</item>
     </plurals>
@@ -853,6 +951,7 @@
     <plurals name="ymix_store_thanks_added">
         <item quantity="other">Terima kasih kerana menyokong YMusic! %1$d tiket ditambah.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">Mendapatkan tiket menyokong pembangunan YMusic. Tiket ialah tanda terima kasih untuk berseronok di ymix.</string>
     <string name="ymix_store_purchase_blocked">Pembelian dijeda untuk akaun ini.</string>
     <string name="ymix_error_refund_blocked">Pengundian dijeda untuk akaun ini selepas pembelian yang dibayar balik.</string>
 </resources>

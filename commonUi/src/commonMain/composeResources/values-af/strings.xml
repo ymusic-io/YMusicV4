@@ -776,7 +776,33 @@
     <string name="ymusic_account_resend_in">Stuur weer oor %1$s</string>
     <string name="ymusic_account_show_password">Wys wagwoord</string>
     <string name="ymusic_account_hide_password">Versteek wagwoord</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">Meld aan</string>
+    <string name="ymix_your_account">Jou rekening</string>
     <string name="ymix_global">Wêreldwyd</string>
+    <string name="ymix_listening">%1$s luister</string>
+    <string name="ymix_connecting">Koppel tans…</string>
+    <string name="ymix_joining">Sluit by %1$s aan</string>
+    <string name="ymix_offline_title">Jy is vanlyn</string>
+    <string name="ymix_offline_body">Die kamer speel regstreeks, so ymix het ’n verbinding nodig.</string>
+    <string name="ymix_try_again">Probeer weer</string>
+    <string name="ymix_retrying_in">Probeer weer oor %1$s</string>
+    <string name="ymix_reconnecting">Herkoppel… stemme wag tot jy terug is</string>
+    <string name="ymix_nothing_playing">Niks speel nog in hierdie kamer nie</string>
+    <string name="ymix_listen_live">Luister lewendig</string>
+    <string name="ymix_back_to_live">Terug na lewendig</string>
+    <string name="ymix_nominate_song">Nomineer 'n liedjie</string>
+    <string name="ymix_nominate">Nomineer</string>
+    <string name="ymix_up_next_locked_in">VOLGENDE · VERGRENDEL</string>
+    <string name="ymix_up_next">VOLGENDE</string>
+    <string name="ymix_in_time">oor %1$s</string>
+    <string name="ymix_next_in">Volgende oor %1$s</string>
+    <string name="ymix_leading_locks_in">LEI · SLUIT OOR %1$s</string>
+    <string name="ymix_locked_in">Vergrendel</string>
+    <string name="ymix_tab_ranking">Ranglys</string>
+    <string name="ymix_tab_chat">Klets</string>
+    <string name="ymix_ranking">Ranglys</string>
+    <string name="ymix_rank_empty">Nog geen stemme nie. Vind 'n liedjie en wees die eerste.</string>
     <string name="ymix_free_ticket_ready">Gratis kaartjie gereed</string>
     <string name="ymix_free_ticket_refill">+1 gratis oor %1$s</string>
     <string name="ymix_history_tickets">Kaartjiegeskiedenis</string>
@@ -796,7 +822,46 @@
     <string name="ymix_purchase_ended">Verval</string>
     <string name="ymix_purchase_refunded">Terugbetaal</string>
     <string name="ymix_purchases_note">Gekoop op Google Play. Om ’n terugbetaling te vra, maak die bestelling in Google Play oop.</string>
+    <string name="ymix_listen_only_hint">Jy kan hier luister. Stemme tel in Wêreldwyd en in die kamer vir jou land.</string>
+    <string name="ymix_vote">Stem</string>
+    <string name="ymix_voted">Gestem</string>
+    <string name="ymix_sign_in_hint">Kies wat volgende speel. Almal kry elke 10 minute 'n gratis kaartjie.</string>
     <string name="ymix_sign_in_to_vote">Meld aan om te stem</string>
+    <string name="ymix_nominate_search">Soek liedjies</string>
+    <string name="ymix_nothing_found">Niks gevind nie.</string>
+    <string name="ymix_playing_now">Speel nou</string>
+    <string name="ymix_nominate_voting_in">Stem in %1$s</string>
+    <string name="ymix_nominate_ticket_ready">gratis kaartjie gereed</string>
+    <string name="ymix_nominate_ticket_in">volgende gratis kaartjie oor %1$s</string>
+    <string name="ymix_nominate_only_fit">net liedjies van 2–10 min word gewys</string>
+    <string name="ymix_rank_in">#%1$d in %2$s</string>
+    <string name="ymix_cooldown_box">%1$dm</string>
+    <string name="ymix_rooms_title">Kamers</string>
+    <string name="ymix_rooms_hint">Luister in enige kamer. Jy kan stem in Wêreldwyd en in die kamer vir jou land.</string>
+    <string name="ymix_rooms_other">ANDER KAMERS · SLEGS LUISTER</string>
+    <string name="ymix_your_country">JOU LAND</string>
+    <string name="ymix_current_room">Huidige kamer</string>
+    <string name="ymix_listen_only">Slegs luister</string>
+    <string name="ymix_cannot_vote_in_room">Jy kan nie in die %1$s-kamer stem nie</string>
+    <string name="ymix_no_ticket_title">Jou kaartjies is op</string>
+    <string name="ymix_no_ticket_body">Jou gratis kaartjie kom 10 minute nadat jy dit gebruik het terug.</string>
+    <string name="ymix_next_free_ticket">VOLGENDE GRATIS KAARTJIE OOR</string>
+    <string name="ymix_no_ticket_wait">Ek sal wag</string>
+    <string name="ymix_chat_empty">Nog geen boodskappe nie.</string>
+    <string name="ymix_chat_input">Sê iets vir die kamer</string>
+    <string name="ymix_chat_send">Stuur</string>
+    <string name="ymix_chat_hint">1 boodskap elke 3 sekondes · skakels word verwyder</string>
+    <string name="ymix_chat_options">Boodskapopsies</string>
+    <string name="ymix_chat_report">Rapporteer boodskap</string>
+    <string name="ymix_chat_block">Blokkeer %1$s</string>
+    <string name="ymix_chat_reported">Gerapporteer. Vir jou versteek.</string>
+    <string name="ymix_reported">Boodskap gerapporteer.</string>
+    <string name="ymix_blocked">%1$s is geblokkeer. Jy sal nie hul boodskappe sien nie.</string>
+    <string name="ymix_chat_now">nou</string>
+    <string name="ymix_chat_minutes_ago">%1$d min</string>
+    <string name="ymix_chat_hours_ago">%1$d u.</string>
+    <string name="ymix_chat_days_ago">%1$d d.</string>
+    <string name="ymix_chat_muted">Jy kan nou nie in die klets plaas nie.</string>
     <string name="ymix_error_unknown_room">Hierdie kamer bestaan nie.</string>
     <string name="ymix_error_signed_out">Jy is afgemeld. Meld weer aan om te stem.</string>
     <string name="ymix_error_no_ticket">Jou kaartjies is op.</string>
@@ -820,9 +885,33 @@
     <string name="ymix_error_unknown_message">Daardie boodskap is weg.</string>
     <string name="ymix_error_too_many">Jy het nou te veel verslae gestuur. Probeer later weer.</string>
     <string name="ymix_error_unavailable">ymix kan dit nou nie nagaan nie. Probeer weer oor 'n oomblik.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">het met %1$s stem gewen</item>
+        <item quantity="other">het met %1$s stemme gewen</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">%1$s stem</item>
+        <item quantity="other">%1$s stemme</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">%1$s kaartjie</item>
         <item quantity="other">%1$s kaartjies</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">%1$d kaartjie oor</item>
+        <item quantity="other">%1$d kaartjies oor</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">Weer beskikbaar oor %1$d minuut</item>
+        <item quantity="other">Weer beskikbaar oor %1$d minute</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">Stem, %1$s stem</item>
+        <item quantity="other">Stem, %1$s stemme</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">Gestem, %1$s stem</item>
+        <item quantity="other">Gestem, %1$s stemme</item>
     </plurals>
     <string name="ymix_store_pending">Jou aankoop is hangende. Dit gaan deur sodra Google Play die betaling bevestig.</string>
     <string name="ymix_store_confirming">Bevestig tans jou aankoop…</string>
@@ -831,6 +920,7 @@
     <string name="ymix_store_error_billing_unavailable">Aankope kan nie nou bevestig word nie. As jy betaal het, word dit bygevoeg die volgende keer dat jy die app oopmaak.</string>
     <string name="ymix_store_error_play_unavailable">Google Play-aankope is nie op hierdie toestel beskikbaar nie.</string>
     <string name="ymix_store_get_more">Kry meer</string>
+    <string name="ymix_store_get_tickets">Kry kaartjies</string>
     <string name="ymix_store_email_nudge">Voeg 'n e-pos by om jou aankope te beskerm. Daarsonder beteken 'n vergete wagwoord dat jy hierdie rekening en sy kaartjies verloor.</string>
     <string name="ymix_store_empty">Niks is tans te koop nie. Probeer later weer.</string>
     <string name="ymix_tier_silver">Silwer</string>
@@ -841,6 +931,7 @@
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Enige aankoop van kaartjies of 'n koffie ondersteun YMusic en maak jou %1$s, wat die ymix-klets vir jou oopmaak.</string>
     <string name="ymix_chat_premium_title">Klets is vir Premium-ondersteuners</string>
+    <string name="ymix_chat_premium_body">Enige aankoop van kaartjies of 'n koffie maak jou Premium en ondersteun YMusic. Omdat net ondersteuners kan klets, bly bots uit.</string>
     <string name="ymix_badge_silver_donor">Silwerskenker</string>
     <string name="ymix_badge_gold_donor">Goudskenker</string>
     <string name="ymix_badge_platinum_donor">Platinumskenker</string>
@@ -855,6 +946,22 @@
         <item quantity="other">%1$d koffies per maand</item>
     </plurals>
     <string name="ymix_buy_on_android">Koop dit asseblief in die YMusic Android-app</string>
+    <string name="ymix_vote_more">Stem met meer kaartjies</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">%1$d daarvan joune</item>
+        <item quantity="other">%1$d daarvan joune</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">kaartjie · jy het %1$s</item>
+        <item quantity="other">kaartjies · jy het %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">Stem %1$d kaartjie</item>
+        <item quantity="other">Stem %1$d kaartjies</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">Tik 'n stemblokkie: +1 kaartjie · hou dit: kies hoeveel</string>
+    <string name="ymix_vote_hint_many_pointer">Klik 'n stemblokkie: +1 kaartjie · regsklik: kies hoeveel</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">Jy het %1$s kaartjie</item>
         <item quantity="other">Jy het %1$s kaartjies</item>
@@ -872,6 +979,7 @@
         <item quantity="one">Dankie dat jy YMusic ondersteun! %1$d kaartjie bygevoeg.</item>
         <item quantity="other">Dankie dat jy YMusic ondersteun! %1$d kaartjies bygevoeg.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">Kaartjies kry ondersteun YMusic se ontwikkeling. Hulle is 'n dankie om mee pret te hê in ymix.</string>
     <string name="ymix_store_purchase_blocked">Aankope is vir hierdie rekening onderbreek.</string>
     <string name="ymix_error_refund_blocked">Stem is vir hierdie rekening onderbreek ná 'n terugbetaalde aankoop.</string>
 </resources>

@@ -776,7 +776,33 @@
     <string name="ymusic_account_resend_in">Berriro bidaltzeko: %1$s</string>
     <string name="ymusic_account_show_password">Erakutsi pasahitza</string>
     <string name="ymusic_account_hide_password">Ezkutatu pasahitza</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">Hasi saioa</string>
+    <string name="ymix_your_account">Zure kontua</string>
     <string name="ymix_global">Globala</string>
+    <string name="ymix_listening">%1$s entzuten</string>
+    <string name="ymix_connecting">Konektatzen…</string>
+    <string name="ymix_joining">%1$s gelan sartzen</string>
+    <string name="ymix_offline_title">Konexiorik gabe zaude</string>
+    <string name="ymix_offline_body">Gela zuzenean jotzen da; beraz, ymix-ek konexioa behar du.</string>
+    <string name="ymix_try_again">Saiatu berriro</string>
+    <string name="ymix_retrying_in">Berriro saiatuko da %1$s barru</string>
+    <string name="ymix_reconnecting">Berriro konektatzen… botoek itxarongo dute itzuli arte</string>
+    <string name="ymix_nothing_playing">Gela honetan ez dago ezer jotzen oraindik</string>
+    <string name="ymix_listen_live">Entzun zuzenean</string>
+    <string name="ymix_back_to_live">Itzuli zuzenekora</string>
+    <string name="ymix_nominate_song">Proposatu abesti bat</string>
+    <string name="ymix_nominate">Proposatu</string>
+    <string name="ymix_up_next_locked_in">HURRENGOA · BLOKEATUTA</string>
+    <string name="ymix_up_next">HURRENGOA</string>
+    <string name="ymix_in_time">%1$s barru</string>
+    <string name="ymix_next_in">Hurrengoa %1$s barru</string>
+    <string name="ymix_leading_locks_in">LIDER · %1$s barru BLOKEATUKO DA</string>
+    <string name="ymix_locked_in">Blokeatuta</string>
+    <string name="ymix_tab_ranking">Sailkapena</string>
+    <string name="ymix_tab_chat">Txata</string>
+    <string name="ymix_ranking">Sailkapena</string>
+    <string name="ymix_rank_empty">Oraindik ez dago botorik. Bilatu abesti bat eta izan zaitez lehena.</string>
     <string name="ymix_free_ticket_ready">Doako txartela prest</string>
     <string name="ymix_free_ticket_refill">+1 doan %1$s barru</string>
     <string name="ymix_history_tickets">Txartelen historia</string>
@@ -796,7 +822,46 @@
     <string name="ymix_purchase_ended">Amaituta</string>
     <string name="ymix_purchase_refunded">Itzulita</string>
     <string name="ymix_purchases_note">Google Play-n erosia. Dirua itzultzeko, ireki eskaera Google Play-n.</string>
+    <string name="ymix_listen_only_hint">Hemen entzun dezakezu. Botoak Globalean eta zure herrialdeko gelan zenbatzen dira.</string>
+    <string name="ymix_vote">Bozkatu</string>
+    <string name="ymix_voted">Bozkatuta</string>
+    <string name="ymix_sign_in_hint">Aukeratu zer jo hurrengo. Denek doako txartel bat jasotzen dute 10 minuturo.</string>
     <string name="ymix_sign_in_to_vote">Hasi saioa bozkatzeko</string>
+    <string name="ymix_nominate_search">Bilatu abestiak</string>
+    <string name="ymix_nothing_found">Ez da ezer aurkitu.</string>
+    <string name="ymix_playing_now">Orain jotzen</string>
+    <string name="ymix_nominate_voting_in">%1$s gelan bozkatzen</string>
+    <string name="ymix_nominate_ticket_ready">doako txartela prest</string>
+    <string name="ymix_nominate_ticket_in">hurrengo doako txartela %1$s barru</string>
+    <string name="ymix_nominate_only_fit">2–10 min-ko abestiak bakarrik erakusten dira</string>
+    <string name="ymix_rank_in">#%1$d %2$s gelan</string>
+    <string name="ymix_cooldown_box">%1$dm</string>
+    <string name="ymix_rooms_title">Gelak</string>
+    <string name="ymix_rooms_hint">Entzun edozein gelatan. Globalean eta zure herrialdeko gelan bozka dezakezu.</string>
+    <string name="ymix_rooms_other">BESTE GELA BATZUK · ENTZUTEKO SOILIK</string>
+    <string name="ymix_your_country">ZURE HERRIALDEA</string>
+    <string name="ymix_current_room">Uneko gela</string>
+    <string name="ymix_listen_only">Entzuteko soilik</string>
+    <string name="ymix_cannot_vote_in_room">Ezin duzu %1$s gelan bozkatu</string>
+    <string name="ymix_no_ticket_title">Txartelak amaitu zaizkizu</string>
+    <string name="ymix_no_ticket_body">Zure doako txartela erabili eta 10 minutura itzultzen da.</string>
+    <string name="ymix_next_free_ticket">HURRENGO DOAKO TXARTELA</string>
+    <string name="ymix_no_ticket_wait">Itxarongo dut</string>
+    <string name="ymix_chat_empty">Oraindik ez dago mezurik.</string>
+    <string name="ymix_chat_input">Esan zerbait gelari</string>
+    <string name="ymix_chat_send">Bidali</string>
+    <string name="ymix_chat_hint">3 segundoko mezu 1 · estekak kentzen dira</string>
+    <string name="ymix_chat_options">Mezuaren aukerak</string>
+    <string name="ymix_chat_report">Salatu mezua</string>
+    <string name="ymix_chat_block">Blokeatu %1$s</string>
+    <string name="ymix_chat_reported">Salatuta. Zuretzat ezkutatuta.</string>
+    <string name="ymix_reported">Mezua salatu da.</string>
+    <string name="ymix_blocked">%1$s blokeatuta dago. Ez dituzu haren mezuak ikusiko.</string>
+    <string name="ymix_chat_now">orain</string>
+    <string name="ymix_chat_minutes_ago">%1$d min</string>
+    <string name="ymix_chat_hours_ago">%1$d h</string>
+    <string name="ymix_chat_days_ago">%1$d e</string>
+    <string name="ymix_chat_muted">Orain ezin duzu txatean idatzi.</string>
     <string name="ymix_error_unknown_room">Gela hau ez dago.</string>
     <string name="ymix_error_signed_out">Saioa itxi zaizu. Hasi saioa berriro bozkatzeko.</string>
     <string name="ymix_error_no_ticket">Txartelak amaitu zaizkizu.</string>
@@ -820,9 +885,33 @@
     <string name="ymix_error_unknown_message">Mezu hori desagertu da.</string>
     <string name="ymix_error_too_many">Salaketa gehiegi egin dituzu orain. Saiatu berriro geroago.</string>
     <string name="ymix_error_unavailable">ymix-ek ezin du hori egiaztatu orain. Saiatu berriro une batean.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">%1$s botorekin irabazi zuen</item>
+        <item quantity="other">%1$s botorekin irabazi zuen</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">%1$s boto</item>
+        <item quantity="other">%1$s boto</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">Txartel %1$s</item>
         <item quantity="other">%1$s txartel</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">txartel %1$d geratzen da</item>
+        <item quantity="other">%1$d txartel geratzen dira</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">%1$d minutu barru berriro erabilgarri</item>
+        <item quantity="other">%1$d minutu barru berriro erabilgarri</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">Bozkatu, %1$s boto</item>
+        <item quantity="other">Bozkatu, %1$s boto</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">Bozkatuta, %1$s boto</item>
+        <item quantity="other">Bozkatuta, %1$s boto</item>
     </plurals>
     <string name="ymix_store_pending">Zure erosketa zain dago. Google Play-k ordainketa berresten duenean osatuko da.</string>
     <string name="ymix_store_confirming">Zure erosketa berresten…</string>
@@ -831,6 +920,7 @@
     <string name="ymix_store_error_billing_unavailable">Ezin dira erosketak berretsi orain. Ordaindu baduzu, aplikazioa hurrengoan irekitzean gehituko da.</string>
     <string name="ymix_store_error_play_unavailable">Google Play-ko erosketak ez daude erabilgarri gailu honetan.</string>
     <string name="ymix_store_get_more">Lortu gehiago</string>
+    <string name="ymix_store_get_tickets">Lortu txartelak</string>
     <string name="ymix_store_email_nudge">Gehitu posta bat zure erosketak babesteko. Hura gabe, pasahitza ahazten baduzu, kontu hau eta bere txartelak galduko dituzu.</string>
     <string name="ymix_store_empty">Ez dago ezer salgai orain. Saiatu berriro geroago.</string>
     <string name="ymix_tier_silver">Zilarra</string>
@@ -841,6 +931,7 @@
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Txartelak edo kafe bat erosteak YMusic laguntzen du eta %1$s bihurtzen zaitu; horrela, ymix-eko txata irekiko zaizu.</string>
     <string name="ymix_chat_premium_title">Txata Premium laguntzaileentzat da</string>
+    <string name="ymix_chat_premium_body">Txartelak edo kafe bat erosteak Premium bihurtzen zaitu eta YMusic laguntzen du. Txata laguntzaileentzat soilik izateak botak kanpoan uzten ditu.</string>
     <string name="ymix_badge_silver_donor">Zilarrezko laguntzailea</string>
     <string name="ymix_badge_gold_donor">Urrezko laguntzailea</string>
     <string name="ymix_badge_platinum_donor">Platinozko laguntzailea</string>
@@ -855,6 +946,22 @@
         <item quantity="other">%1$d kafe hilean</item>
     </plurals>
     <string name="ymix_buy_on_android">Erosi ezazu YMusic Android aplikazioan</string>
+    <string name="ymix_vote_more">Bozkatu txartel gehiagorekin</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">%1$d zureak dira</item>
+        <item quantity="other">%1$d zureak dira</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">txartel · %1$s dituzu</item>
+        <item quantity="other">txartel · %1$s dituzu</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">Bozkatu txartel %1$d erabiliz</item>
+        <item quantity="other">Bozkatu %1$d txartel erabiliz</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">Sakatu boto-koadroa: +1 txartel · luze sakatu: aukeratu zenbat</string>
+    <string name="ymix_vote_hint_many_pointer">Egin klik boto-koadroan: +1 txartel · eskuineko klika: aukeratu zenbat</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">Txartel %1$s duzu</item>
         <item quantity="other">%1$s txartel dituzu</item>
@@ -872,6 +979,7 @@
         <item quantity="one">Eskerrik asko YMusic laguntzeagatik! %1$d txartel gehitu da.</item>
         <item quantity="other">Eskerrik asko YMusic laguntzeagatik! %1$d txartel gehitu dira.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">Txartelak lortzeak YMusicen garapena laguntzen du. Esker gisa dira, ymixen ondo pasatzeko.</string>
     <string name="ymix_store_purchase_blocked">Kontu honen erosketak etenda daude.</string>
     <string name="ymix_error_refund_blocked">Kontu honetan bozkatzea etenda dago itzulitako erosketa baten ondoren.</string>
 </resources>

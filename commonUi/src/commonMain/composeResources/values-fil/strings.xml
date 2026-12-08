@@ -776,7 +776,33 @@
     <string name="ymusic_account_resend_in">Maipapadala ulit sa %1$s</string>
     <string name="ymusic_account_show_password">Ipakita ang password</string>
     <string name="ymusic_account_hide_password">Itago ang password</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">Mag-sign in</string>
+    <string name="ymix_your_account">Iyong account</string>
     <string name="ymix_global">Global</string>
+    <string name="ymix_listening">%1$s ang nakikinig</string>
+    <string name="ymix_connecting">Kumokonekta…</string>
+    <string name="ymix_joining">Sumasali sa %1$s</string>
+    <string name="ymix_offline_title">Offline ka</string>
+    <string name="ymix_offline_body">Live tumutugtog ang room, kaya kailangan ng ymix ng koneksyon.</string>
+    <string name="ymix_try_again">Subukan ulit</string>
+    <string name="ymix_retrying_in">Susubukan ulit sa %1$s</string>
+    <string name="ymix_reconnecting">Kumokonekta ulit… maghihintay ang mga boto hanggang makabalik ka</string>
+    <string name="ymix_nothing_playing">Wala pang pinapatugtog sa room na ito</string>
+    <string name="ymix_listen_live">Makinig nang live</string>
+    <string name="ymix_back_to_live">Bumalik sa live</string>
+    <string name="ymix_nominate_song">Mag-nominate ng kanta</string>
+    <string name="ymix_nominate">Mag-nominate</string>
+    <string name="ymix_up_next_locked_in">SUSUNOD · NAKA-LOCK</string>
+    <string name="ymix_up_next">SUSUNOD</string>
+    <string name="ymix_in_time">sa loob ng %1$s</string>
+    <string name="ymix_next_in">Susunod sa loob ng %1$s</string>
+    <string name="ymix_leading_locks_in">NANGUNGUNA · LOLOCK SA LOOB NG %1$s</string>
+    <string name="ymix_locked_in">Naka-lock</string>
+    <string name="ymix_tab_ranking">Ranking</string>
+    <string name="ymix_tab_chat">Chat</string>
+    <string name="ymix_ranking">Ranking</string>
+    <string name="ymix_rank_empty">Wala pang boto. Maghanap ng kanta at maging una.</string>
     <string name="ymix_free_ticket_ready">Handa na ang libreng ticket</string>
     <string name="ymix_free_ticket_refill">+1 libre sa %1$s</string>
     <string name="ymix_history_tickets">History ng ticket</string>
@@ -796,7 +822,46 @@
     <string name="ymix_purchase_ended">Natapos</string>
     <string name="ymix_purchase_refunded">Na-refund</string>
     <string name="ymix_purchases_note">Binili sa Google Play. Para humingi ng refund, buksan ang order sa Google Play.</string>
+    <string name="ymix_listen_only_hint">Makakapakinig ka rito. Binibilang ang mga boto sa Global at sa room ng bansang kinaroroonan mo.</string>
+    <string name="ymix_vote">Bumoto</string>
+    <string name="ymix_voted">Nakaboto</string>
+    <string name="ymix_sign_in_hint">Piliin kung ano ang susunod na patutugtugin. Bawat isa ay nakakakuha ng libreng ticket kada 10 minuto.</string>
     <string name="ymix_sign_in_to_vote">Mag-sign in para bumoto</string>
+    <string name="ymix_nominate_search">Maghanap ng kanta</string>
+    <string name="ymix_nothing_found">Walang nakita.</string>
+    <string name="ymix_playing_now">Pinapatugtog ngayon</string>
+    <string name="ymix_nominate_voting_in">Pagboto sa %1$s</string>
+    <string name="ymix_nominate_ticket_ready">handa na ang libreng ticket</string>
+    <string name="ymix_nominate_ticket_in">susunod na libreng ticket sa loob ng %1$s</string>
+    <string name="ymix_nominate_only_fit">mga kantang 2–10 min lang ang ipinapakita</string>
+    <string name="ymix_rank_in">#%1$d sa %2$s</string>
+    <string name="ymix_cooldown_box">%1$dm</string>
+    <string name="ymix_rooms_title">Mga room</string>
+    <string name="ymix_rooms_hint">Makinig sa anumang room. Makakaboto ka sa Global at sa room ng bansang kinaroroonan mo.</string>
+    <string name="ymix_rooms_other">IBA PANG ROOM · PAKIKINIG LANG</string>
+    <string name="ymix_your_country">IYONG BANSA</string>
+    <string name="ymix_current_room">Kasalukuyang room</string>
+    <string name="ymix_listen_only">Pakikinig lang</string>
+    <string name="ymix_cannot_vote_in_room">Hindi ka puwedeng bumoto sa %1$s room</string>
+    <string name="ymix_no_ticket_title">Naubos na ang iyong mga ticket</string>
+    <string name="ymix_no_ticket_body">Babalik ang iyong libreng ticket 10 minuto matapos mo itong gamitin.</string>
+    <string name="ymix_next_free_ticket">SUSUNOD NA LIBRENG TICKET SA LOOB NG</string>
+    <string name="ymix_no_ticket_wait">Maghihintay ako</string>
+    <string name="ymix_chat_empty">Wala pang mensahe.</string>
+    <string name="ymix_chat_input">Magsabi ng kahit ano sa room</string>
+    <string name="ymix_chat_send">Ipadala</string>
+    <string name="ymix_chat_hint">1 mensahe kada 3 segundo · inaalis ang mga link</string>
+    <string name="ymix_chat_options">Mga opsyon sa mensahe</string>
+    <string name="ymix_chat_report">I-report ang mensahe</string>
+    <string name="ymix_chat_block">I-block si %1$s</string>
+    <string name="ymix_chat_reported">Na-report. Nakatago sa iyo.</string>
+    <string name="ymix_reported">Na-report ang mensahe.</string>
+    <string name="ymix_blocked">Na-block si %1$s. Hindi mo na makikita ang mga mensahe niya.</string>
+    <string name="ymix_chat_now">ngayon lang</string>
+    <string name="ymix_chat_minutes_ago">%1$d min</string>
+    <string name="ymix_chat_hours_ago">%1$d oras</string>
+    <string name="ymix_chat_days_ago">%1$d araw</string>
+    <string name="ymix_chat_muted">Hindi ka makapag-post sa chat ngayon.</string>
     <string name="ymix_error_unknown_room">Walang ganitong room.</string>
     <string name="ymix_error_signed_out">Na-sign out ka. Mag-sign in ulit para bumoto.</string>
     <string name="ymix_error_no_ticket">Naubos na ang iyong mga ticket.</string>
@@ -820,9 +885,33 @@
     <string name="ymix_error_unknown_message">Wala na ang mensaheng iyon.</string>
     <string name="ymix_error_too_many">Napakarami mo nang na-report ngayon. Subukan ulit mamaya.</string>
     <string name="ymix_error_unavailable">Hindi ito masuri ng ymix ngayon. Subukan ulit sa ilang sandali.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">nanalo na may %1$s boto</item>
+        <item quantity="other">nanalo na may %1$s boto</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">%1$s boto</item>
+        <item quantity="other">%1$s boto</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">%1$s ticket</item>
         <item quantity="other">%1$s ticket</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">%1$d ticket ang natitira</item>
+        <item quantity="other">%1$d ticket ang natitira</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">Puwede ulit sa loob ng %1$d minuto</item>
+        <item quantity="other">Puwede ulit sa loob ng %1$d minuto</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">Bumoto, %1$s boto</item>
+        <item quantity="other">Bumoto, %1$s boto</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">Nakaboto, %1$s boto</item>
+        <item quantity="other">Nakaboto, %1$s boto</item>
     </plurals>
     <string name="ymix_store_pending">Nakabinbin pa ang binili mo. Matutuloy ito kapag nakumpirma na ng Google Play ang bayad.</string>
     <string name="ymix_store_confirming">Kinukumpirma ang binili mo…</string>
@@ -831,6 +920,7 @@
     <string name="ymix_store_error_billing_unavailable">Hindi makumpirma ang mga pagbili ngayon. Kung nakapagbayad ka na, idaragdag ito sa susunod na pagbukas mo ng app.</string>
     <string name="ymix_store_error_play_unavailable">Hindi available ang mga pagbili sa Google Play sa device na ito.</string>
     <string name="ymix_store_get_more">Kumuha pa</string>
+    <string name="ymix_store_get_tickets">Kumuha ng ticket</string>
     <string name="ymix_store_email_nudge">Magdagdag ng email para protektahan ang mga binili mo. Kung wala nito, kapag nakalimutan mo ang password, mawawala ang account na ito at ang mga ticket nito.</string>
     <string name="ymix_store_empty">Walang mabibili sa ngayon. Subukan ulit mamaya.</string>
     <string name="ymix_tier_silver">Silver</string>
@@ -841,6 +931,7 @@
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Ang pagbili ng kahit anong ticket o kape ay sumusuporta sa YMusic at ginagawa kang %1$s, na nagbubukas ng ymix chat para sa iyo.</string>
     <string name="ymix_chat_premium_title">Para sa mga Premium supporter ang chat</string>
+    <string name="ymix_chat_premium_body">Ang pagbili ng kahit anong ticket o kape ay ginagawa kang Premium at sumusuporta sa YMusic. Dahil para lang sa mga supporter ang chat, nailalayo ang mga bot.</string>
     <string name="ymix_badge_silver_donor">Silver donor</string>
     <string name="ymix_badge_gold_donor">Gold donor</string>
     <string name="ymix_badge_platinum_donor">Platinum donor</string>
@@ -855,6 +946,22 @@
         <item quantity="other">%1$d kape kada buwan</item>
     </plurals>
     <string name="ymix_buy_on_android">Pakibili ito sa YMusic Android app</string>
+    <string name="ymix_vote_more">Bumoto gamit ang mas maraming ticket</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">%1$d sa mga iyon ay iyo</item>
+        <item quantity="other">%1$d sa mga iyon ay iyo</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">ticket · mayroon kang %1$s</item>
+        <item quantity="other">ticket · mayroon kang %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">Bumoto gamit ang %1$d ticket</item>
+        <item quantity="other">Bumoto gamit ang %1$d ticket</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">I-tap ang vote box: +1 ticket · pindutin nang matagal: piliin kung ilan</string>
+    <string name="ymix_vote_hint_many_pointer">I-click ang vote box: +1 ticket · right-click: piliin kung ilan</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">Mayroon kang %1$s ticket</item>
         <item quantity="other">Mayroon kang %1$s ticket</item>
@@ -872,6 +979,7 @@
         <item quantity="one">Salamat sa pagsuporta sa YMusic! Naidagdag ang %1$d ticket.</item>
         <item quantity="other">Salamat sa pagsuporta sa YMusic! Naidagdag ang %1$d ticket.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">Sinusuportahan ng pagkuha ng ticket ang pag-develop ng YMusic. Pasasalamat ang mga ito para mag-enjoy ka sa ymix.</string>
     <string name="ymix_store_purchase_blocked">Naka-pause ang mga pagbili para sa account na ito.</string>
     <string name="ymix_error_refund_blocked">Naka-pause ang pagboto para sa account na ito dahil sa isang na-refund na pagbili.</string>
 </resources>

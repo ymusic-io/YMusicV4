@@ -776,7 +776,33 @@
     <string name="ymusic_account_resend_in">Tuma tena baada ya %1$s</string>
     <string name="ymusic_account_show_password">Onyesha nenosiri</string>
     <string name="ymusic_account_hide_password">Ficha nenosiri</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">Ingia</string>
+    <string name="ymix_your_account">Akaunti yako</string>
     <string name="ymix_global">Dunia nzima</string>
+    <string name="ymix_listening">%1$s wanasikiliza</string>
+    <string name="ymix_connecting">Inaunganisha…</string>
+    <string name="ymix_joining">Unajiunga na %1$s</string>
+    <string name="ymix_offline_title">Huko mtandaoni</string>
+    <string name="ymix_offline_body">Chumba kinacheza moja kwa moja, kwa hivyo ymix inahitaji muunganisho.</string>
+    <string name="ymix_try_again">Jaribu tena</string>
+    <string name="ymix_retrying_in">Itajaribu tena baada ya %1$s</string>
+    <string name="ymix_reconnecting">Inaunganisha upya… kura zinasubiri urudi</string>
+    <string name="ymix_nothing_playing">Hakuna kinachochezwa bado katika chumba hiki</string>
+    <string name="ymix_listen_live">Sikiliza moja kwa moja</string>
+    <string name="ymix_back_to_live">Rudi moja kwa moja</string>
+    <string name="ymix_nominate_song">Pendekeza wimbo</string>
+    <string name="ymix_nominate">Pendekeza</string>
+    <string name="ymix_up_next_locked_in">INAYOFUATA · IMEFUNGWA</string>
+    <string name="ymix_up_next">INAYOFUATA</string>
+    <string name="ymix_in_time">baada ya %1$s</string>
+    <string name="ymix_next_in">Inayofuata baada ya %1$s</string>
+    <string name="ymix_leading_locks_in">INAONGOZA · INAFUNGWA BAADA YA %1$s</string>
+    <string name="ymix_locked_in">Imefungwa</string>
+    <string name="ymix_tab_ranking">Viwango</string>
+    <string name="ymix_tab_chat">Gumzo</string>
+    <string name="ymix_ranking">Viwango</string>
+    <string name="ymix_rank_empty">Bado hakuna kura. Tafuta wimbo na uwe wa kwanza.</string>
     <string name="ymix_free_ticket_ready">Tiketi ya bure iko tayari</string>
     <string name="ymix_free_ticket_refill">+1 bure baada ya %1$s</string>
     <string name="ymix_history_tickets">Historia ya tiketi</string>
@@ -796,7 +822,46 @@
     <string name="ymix_purchase_ended">Imeisha</string>
     <string name="ymix_purchase_refunded">Imerejeshwa</string>
     <string name="ymix_purchases_note">Imenunuliwa Google Play. Ili kuomba rejesho, fungua agizo kwenye Google Play.</string>
+    <string name="ymix_listen_only_hint">Unaweza kusikiliza hapa. Kura huhesabiwa katika Dunia nzima na katika chumba cha nchi uliyopo.</string>
+    <string name="ymix_vote">Piga kura</string>
+    <string name="ymix_voted">Umepiga kura</string>
+    <string name="ymix_sign_in_hint">Chagua kinachochezwa kinachofuata. Kila mtu hupata tiketi ya bure kila baada ya dakika 10.</string>
     <string name="ymix_sign_in_to_vote">Ingia ili upige kura</string>
+    <string name="ymix_nominate_search">Tafuta nyimbo</string>
+    <string name="ymix_nothing_found">Hakuna kilichopatikana.</string>
+    <string name="ymix_playing_now">Inachezwa sasa</string>
+    <string name="ymix_nominate_voting_in">Unapiga kura katika %1$s</string>
+    <string name="ymix_nominate_ticket_ready">tiketi ya bure iko tayari</string>
+    <string name="ymix_nominate_ticket_in">tiketi ya bure inayofuata baada ya %1$s</string>
+    <string name="ymix_nominate_only_fit">nyimbo za dak 2–10 pekee ndizo zinaonyeshwa</string>
+    <string name="ymix_rank_in">#%1$d katika %2$s</string>
+    <string name="ymix_cooldown_box">%1$dd</string>
+    <string name="ymix_rooms_title">Vyumba</string>
+    <string name="ymix_rooms_hint">Sikiliza katika chumba chochote. Unaweza kupiga kura katika Dunia nzima na katika chumba cha nchi uliyopo.</string>
+    <string name="ymix_rooms_other">VYUMBA VINGINE · KUSIKILIZA TU</string>
+    <string name="ymix_your_country">NCHI YAKO</string>
+    <string name="ymix_current_room">Chumba cha sasa</string>
+    <string name="ymix_listen_only">Kusikiliza tu</string>
+    <string name="ymix_cannot_vote_in_room">Huwezi kupiga kura katika chumba cha %1$s</string>
+    <string name="ymix_no_ticket_title">Tiketi zako zimeisha</string>
+    <string name="ymix_no_ticket_body">Tiketi yako ya bure hurudi dakika 10 baada ya kuitumia.</string>
+    <string name="ymix_next_free_ticket">TIKETI YA BURE INAYOFUATA BAADA YA</string>
+    <string name="ymix_no_ticket_wait">Nitasubiri</string>
+    <string name="ymix_chat_empty">Bado hakuna ujumbe.</string>
+    <string name="ymix_chat_input">Sema kitu kwa chumba</string>
+    <string name="ymix_chat_send">Tuma</string>
+    <string name="ymix_chat_hint">Ujumbe 1 kila sekunde 3 · viungo huondolewa</string>
+    <string name="ymix_chat_options">Chaguo za ujumbe</string>
+    <string name="ymix_chat_report">Ripoti ujumbe</string>
+    <string name="ymix_chat_block">Zuia %1$s</string>
+    <string name="ymix_chat_reported">Imeripotiwa. Imefichwa kwako.</string>
+    <string name="ymix_reported">Ujumbe umeripotiwa.</string>
+    <string name="ymix_blocked">%1$s amezuiwa. Hutaona ujumbe wake.</string>
+    <string name="ymix_chat_now">sasa hivi</string>
+    <string name="ymix_chat_minutes_ago">Dak %1$d</string>
+    <string name="ymix_chat_hours_ago">Saa %1$d</string>
+    <string name="ymix_chat_days_ago">Siku %1$d</string>
+    <string name="ymix_chat_muted">Huwezi kutuma ujumbe kwenye gumzo kwa sasa.</string>
     <string name="ymix_error_unknown_room">Chumba hiki hakipo.</string>
     <string name="ymix_error_signed_out">Umetolewa. Ingia tena ili upige kura.</string>
     <string name="ymix_error_no_ticket">Tiketi zako zimeisha.</string>
@@ -820,9 +885,33 @@
     <string name="ymix_error_unknown_message">Ujumbe huo haupo tena.</string>
     <string name="ymix_error_too_many">Umetuma ripoti nyingi sana kwa sasa. Jaribu tena baadaye.</string>
     <string name="ymix_error_unavailable">ymix haiwezi kukagua hilo kwa sasa. Jaribu tena baada ya muda mfupi.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">ilishinda kwa kura %1$s</item>
+        <item quantity="other">ilishinda kwa kura %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">kura %1$s</item>
+        <item quantity="other">kura %1$s</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">Tiketi %1$s</item>
         <item quantity="other">Tiketi %1$s</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">tiketi %1$d imebaki</item>
+        <item quantity="other">tiketi %1$d zimebaki</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">Itapatikana tena baada ya dakika %1$d</item>
+        <item quantity="other">Itapatikana tena baada ya dakika %1$d</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">Piga kura, kura %1$s</item>
+        <item quantity="other">Piga kura, kura %1$s</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">Umepiga kura, kura %1$s</item>
+        <item quantity="other">Umepiga kura, kura %1$s</item>
     </plurals>
     <string name="ymix_store_pending">Ununuzi wako unasubiri. Utakamilika Google Play itakapothibitisha malipo.</string>
     <string name="ymix_store_confirming">Inathibitisha ununuzi wako…</string>
@@ -831,6 +920,7 @@
     <string name="ymix_store_error_billing_unavailable">Ununuzi hauwezi kuthibitishwa kwa sasa. Ikiwa ulilipa, utaongezwa utakapofungua programu tena.</string>
     <string name="ymix_store_error_play_unavailable">Ununuzi wa Google Play haupatikani kwenye kifaa hiki.</string>
     <string name="ymix_store_get_more">Pata zaidi</string>
+    <string name="ymix_store_get_tickets">Pata tiketi</string>
     <string name="ymix_store_email_nudge">Ongeza barua pepe ili kulinda ununuzi wako. Bila hiyo, ukisahau nenosiri utapoteza akaunti hii na tiketi zake.</string>
     <string name="ymix_store_empty">Hakuna kinachouzwa kwa sasa. Jaribu tena baadaye.</string>
     <string name="ymix_tier_silver">Fedha</string>
@@ -841,6 +931,7 @@
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Kununua tiketi zozote au kahawa kunasaidia YMusic na kukufanya %1$s, jambo linalokufungulia gumzo la ymix.</string>
     <string name="ymix_chat_premium_title">Gumzo ni la wafadhili wa Premium</string>
+    <string name="ymix_chat_premium_body">Kununua tiketi zozote au kahawa kunakufanya Premium na kunasaidia YMusic. Kuweka gumzo kwa wafadhili pekee kunazuia boti.</string>
     <string name="ymix_badge_silver_donor">Mfadhili wa Fedha</string>
     <string name="ymix_badge_gold_donor">Mfadhili wa Dhahabu</string>
     <string name="ymix_badge_platinum_donor">Mfadhili wa Platinamu</string>
@@ -855,6 +946,22 @@
         <item quantity="other">Kahawa %1$d kwa mwezi</item>
     </plurals>
     <string name="ymix_buy_on_android">Tafadhali nunua kwenye programu ya YMusic ya Android</string>
+    <string name="ymix_vote_more">Piga kura kwa tiketi zaidi</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">%1$d kati yake ni zako</item>
+        <item quantity="other">%1$d kati yake ni zako</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">tiketi · unazo %1$s</item>
+        <item quantity="other">tiketi · unazo %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">Piga kura kwa tiketi %1$d</item>
+        <item quantity="other">Piga kura kwa tiketi %1$d</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">Gusa kisanduku cha kura: tiketi +1 · shikilia: chagua ngapi</string>
+    <string name="ymix_vote_hint_many_pointer">Bofya kisanduku cha kura: tiketi +1 · bofya kulia: chagua ngapi</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">Una tiketi %1$s</item>
         <item quantity="other">Una tiketi %1$s</item>
@@ -872,6 +979,7 @@
         <item quantity="one">Asante kwa kuisaidia YMusic! Tiketi %1$d imeongezwa.</item>
         <item quantity="other">Asante kwa kuisaidia YMusic! Tiketi %1$d zimeongezwa.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">Kupata tiketi kunasaidia maendeleo ya YMusic. Ni shukrani ili ufurahie nazo kwenye ymix.</string>
     <string name="ymix_store_purchase_blocked">Ununuzi umesitishwa kwa akaunti hii.</string>
     <string name="ymix_error_refund_blocked">Upigaji kura umesitishwa kwa akaunti hii baada ya ununuzi kurejeshewa pesa.</string>
 </resources>

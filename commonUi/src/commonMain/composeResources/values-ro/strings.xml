@@ -789,7 +789,33 @@
     <string name="ymusic_account_resend_in">Retrimitere în %1$s</string>
     <string name="ymusic_account_show_password">Arată parola</string>
     <string name="ymusic_account_hide_password">Ascunde parola</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">Conectează-te</string>
+    <string name="ymix_your_account">Contul tău</string>
     <string name="ymix_global">Global</string>
+    <string name="ymix_listening">%1$s ascultă</string>
+    <string name="ymix_connecting">Se conectează…</string>
+    <string name="ymix_joining">Intri în %1$s</string>
+    <string name="ymix_offline_title">Ești offline</string>
+    <string name="ymix_offline_body">Camera cântă live, așa că ymix are nevoie de conexiune.</string>
+    <string name="ymix_try_again">Încearcă din nou</string>
+    <string name="ymix_retrying_in">Nouă încercare în %1$s</string>
+    <string name="ymix_reconnecting">Se reconectează… voturile așteaptă să revii</string>
+    <string name="ymix_nothing_playing">Încă nu se redă nimic în această cameră</string>
+    <string name="ymix_listen_live">Ascultă live</string>
+    <string name="ymix_back_to_live">Înapoi la live</string>
+    <string name="ymix_nominate_song">Propune o melodie</string>
+    <string name="ymix_nominate">Propune</string>
+    <string name="ymix_up_next_locked_in">URMEAZĂ · BLOCAT</string>
+    <string name="ymix_up_next">URMEAZĂ</string>
+    <string name="ymix_in_time">în %1$s</string>
+    <string name="ymix_next_in">Urmează în %1$s</string>
+    <string name="ymix_leading_locks_in">ÎN FRUNTE · SE BLOCHEAZĂ ÎN %1$s</string>
+    <string name="ymix_locked_in">Blocat</string>
+    <string name="ymix_tab_ranking">Clasament</string>
+    <string name="ymix_tab_chat">Chat</string>
+    <string name="ymix_ranking">Clasament</string>
+    <string name="ymix_rank_empty">Încă nu sunt voturi. Găsește o melodie și fii primul.</string>
     <string name="ymix_free_ticket_ready">Bilet gratuit gata</string>
     <string name="ymix_free_ticket_refill">+1 gratuit în %1$s</string>
     <string name="ymix_history_tickets">Istoricul biletelor</string>
@@ -809,7 +835,46 @@
     <string name="ymix_purchase_ended">Încheiat</string>
     <string name="ymix_purchase_refunded">Rambursat</string>
     <string name="ymix_purchases_note">Cumpărat din Google Play. Pentru o rambursare, deschide comanda în Google Play.</string>
+    <string name="ymix_listen_only_hint">Aici poți asculta. Voturile contează în Global și în camera țării tale.</string>
+    <string name="ymix_vote">Votează</string>
+    <string name="ymix_voted">Votat</string>
+    <string name="ymix_sign_in_hint">Alege ce se redă în continuare. Toată lumea primește un bilet gratuit la fiecare 10 minute.</string>
     <string name="ymix_sign_in_to_vote">Conectează-te ca să votezi</string>
+    <string name="ymix_nominate_search">Caută melodii</string>
+    <string name="ymix_nothing_found">Nu s-a găsit nimic.</string>
+    <string name="ymix_playing_now">Se redă acum</string>
+    <string name="ymix_nominate_voting_in">Votezi în %1$s</string>
+    <string name="ymix_nominate_ticket_ready">bilet gratuit gata</string>
+    <string name="ymix_nominate_ticket_in">următorul bilet gratuit în %1$s</string>
+    <string name="ymix_nominate_only_fit">apar doar melodii de 2–10 min</string>
+    <string name="ymix_rank_in">#%1$d în %2$s</string>
+    <string name="ymix_cooldown_box">%1$dm</string>
+    <string name="ymix_rooms_title">Camere</string>
+    <string name="ymix_rooms_hint">Ascultă în orice cameră. Poți vota în Global și în camera țării tale.</string>
+    <string name="ymix_rooms_other">ALTE CAMERE · DOAR ASCULTARE</string>
+    <string name="ymix_your_country">ȚARA TA</string>
+    <string name="ymix_current_room">Camera curentă</string>
+    <string name="ymix_listen_only">Doar ascultare</string>
+    <string name="ymix_cannot_vote_in_room">Nu poți vota în camera %1$s</string>
+    <string name="ymix_no_ticket_title">Ai rămas fără bilete</string>
+    <string name="ymix_no_ticket_body">Biletul tău gratuit revine la 10 minute după ce îl folosești.</string>
+    <string name="ymix_next_free_ticket">URMĂTORUL BILET GRATUIT ÎN</string>
+    <string name="ymix_no_ticket_wait">Aștept</string>
+    <string name="ymix_chat_empty">Încă nu sunt mesaje.</string>
+    <string name="ymix_chat_input">Spune ceva camerei</string>
+    <string name="ymix_chat_send">Trimite</string>
+    <string name="ymix_chat_hint">1 mesaj la 3 secunde · linkurile sunt eliminate</string>
+    <string name="ymix_chat_options">Opțiuni mesaj</string>
+    <string name="ymix_chat_report">Raportează mesajul</string>
+    <string name="ymix_chat_block">Blochează pe %1$s</string>
+    <string name="ymix_chat_reported">Raportat. Ascuns pentru tine.</string>
+    <string name="ymix_reported">Mesaj raportat.</string>
+    <string name="ymix_blocked">%1$s este blocat. Nu îi vei mai vedea mesajele.</string>
+    <string name="ymix_chat_now">acum</string>
+    <string name="ymix_chat_minutes_ago">%1$d min</string>
+    <string name="ymix_chat_hours_ago">%1$d h</string>
+    <string name="ymix_chat_days_ago">%1$d z</string>
+    <string name="ymix_chat_muted">Momentan nu poți scrie în chat.</string>
     <string name="ymix_error_unknown_room">Această cameră nu există.</string>
     <string name="ymix_error_signed_out">Ai fost deconectat. Conectează-te din nou ca să votezi.</string>
     <string name="ymix_error_no_ticket">Ai rămas fără bilete.</string>
@@ -833,10 +898,40 @@
     <string name="ymix_error_unknown_message">Mesajul acela nu mai există.</string>
     <string name="ymix_error_too_many">Ai trimis prea multe raportări acum. Încearcă din nou mai târziu.</string>
     <string name="ymix_error_unavailable">ymix nu poate verifica asta momentan. Încearcă din nou peste un moment.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">a câștigat cu %1$s vot</item>
+        <item quantity="few">a câștigat cu %1$s voturi</item>
+        <item quantity="other">a câștigat cu %1$s de voturi</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">%1$s vot</item>
+        <item quantity="few">%1$s voturi</item>
+        <item quantity="other">%1$s de voturi</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">%1$s bilet</item>
         <item quantity="few">%1$s bilete</item>
         <item quantity="other">%1$s de bilete</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">a rămas %1$d bilet</item>
+        <item quantity="few">au rămas %1$d bilete</item>
+        <item quantity="other">au rămas %1$d de bilete</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">Disponibilă din nou în %1$d minut</item>
+        <item quantity="few">Disponibilă din nou în %1$d minute</item>
+        <item quantity="other">Disponibilă din nou în %1$d de minute</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">Votează, %1$s vot</item>
+        <item quantity="few">Votează, %1$s voturi</item>
+        <item quantity="other">Votează, %1$s de voturi</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">Votat, %1$s vot</item>
+        <item quantity="few">Votat, %1$s voturi</item>
+        <item quantity="other">Votat, %1$s de voturi</item>
     </plurals>
     <string name="ymix_store_pending">Achiziția ta este în așteptare. Se finalizează după ce Google Play confirmă plata.</string>
     <string name="ymix_store_confirming">Se confirmă achiziția…</string>
@@ -845,6 +940,7 @@
     <string name="ymix_store_error_billing_unavailable">Achizițiile nu pot fi confirmate acum. Dacă ai plătit, se adaugă data viitoare când deschizi aplicația.</string>
     <string name="ymix_store_error_play_unavailable">Achizițiile Google Play nu sunt disponibile pe acest dispozitiv.</string>
     <string name="ymix_store_get_more">Obține mai multe</string>
+    <string name="ymix_store_get_tickets">Obține bilete</string>
     <string name="ymix_store_email_nudge">Adaugă un e-mail ca să-ți protejezi achizițiile. Fără el, dacă uiți parola, pierzi acest cont și biletele lui.</string>
     <string name="ymix_store_empty">Momentan nu e nimic de vânzare. Încearcă mai târziu.</string>
     <string name="ymix_tier_silver">Argint</string>
@@ -855,6 +951,7 @@
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Orice achiziție de bilete sau o cafea susține YMusic și te face %1$s, ceea ce îți deschide chatul ymix.</string>
     <string name="ymix_chat_premium_title">Chatul e pentru susținătorii Premium</string>
+    <string name="ymix_chat_premium_body">Orice achiziție de bilete sau o cafea te face Premium și susține YMusic. Chatul rezervat susținătorilor ține boții departe.</string>
     <string name="ymix_badge_silver_donor">Donator Argint</string>
     <string name="ymix_badge_gold_donor">Donator Aur</string>
     <string name="ymix_badge_platinum_donor">Donator Platină</string>
@@ -871,6 +968,25 @@
         <item quantity="other">%1$d de cafele pe lună</item>
     </plurals>
     <string name="ymix_buy_on_android">Cumpără din aplicația YMusic pentru Android</string>
+    <string name="ymix_vote_more">Votează cu mai multe bilete</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">%1$d de la tine</item>
+        <item quantity="few">%1$d de la tine</item>
+        <item quantity="other">%1$d de la tine</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">bilet · ai %1$s</item>
+        <item quantity="few">bilete · ai %1$s</item>
+        <item quantity="other">de bilete · ai %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">Votează cu %1$d bilet</item>
+        <item quantity="few">Votează cu %1$d bilete</item>
+        <item quantity="other">Votează cu %1$d de bilete</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">Atinge o casetă de vot: +1 bilet · ține apăsat: alege câte</string>
+    <string name="ymix_vote_hint_many_pointer">Fă clic pe o casetă de vot: +1 bilet · clic dreapta: alege câte</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">Ai %1$s bilet</item>
         <item quantity="few">Ai %1$s bilete</item>
@@ -891,6 +1007,7 @@
         <item quantity="few">Mulțumim că susții YMusic! %1$d bilete adăugate.</item>
         <item quantity="other">Mulțumim că susții YMusic! %1$d de bilete adăugate.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">Cumpărând bilete susții dezvoltarea YMusic. Ele sunt un mulțumesc, ca să te distrezi în ymix.</string>
     <string name="ymix_store_purchase_blocked">Achizițiile sunt suspendate pentru acest cont.</string>
     <string name="ymix_error_refund_blocked">Votul este suspendat pentru acest cont după o achiziție rambursată.</string>
 </resources>

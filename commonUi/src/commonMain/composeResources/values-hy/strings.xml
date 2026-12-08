@@ -776,7 +776,33 @@
     <string name="ymusic_account_resend_in">Կրկին ուղարկել %1$s հետո</string>
     <string name="ymusic_account_show_password">Ցույց տալ գաղտնաբառը</string>
     <string name="ymusic_account_hide_password">Թաքցնել գաղտնաբառը</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">Մուտք գործել</string>
+    <string name="ymix_your_account">Ձեր հաշիվը</string>
     <string name="ymix_global">Համաշխարհային</string>
+    <string name="ymix_listening">Լսում է %1$s</string>
+    <string name="ymix_connecting">Միանում է…</string>
+    <string name="ymix_joining">Միանում ենք %1$s-ին</string>
+    <string name="ymix_offline_title">Դուք անցանց եք</string>
+    <string name="ymix_offline_body">Սենյակը հնչում է ուղիղ եթերում, ուստի ymix-ին կապ է պետք։</string>
+    <string name="ymix_try_again">Կրկին փորձել</string>
+    <string name="ymix_retrying_in">Կրկին փորձ %1$s հետո</string>
+    <string name="ymix_reconnecting">Վերամիացում… քվեները կսպասեն, մինչ վերադառնաք</string>
+    <string name="ymix_nothing_playing">Այս սենյակում դեռ ոչինչ չի նվագում</string>
+    <string name="ymix_listen_live">Լսել ուղիղ եթերով</string>
+    <string name="ymix_back_to_live">Վերադառնալ ուղիղ եթերին</string>
+    <string name="ymix_nominate_song">Առաջադրել երգ</string>
+    <string name="ymix_nominate">Առաջադրել</string>
+    <string name="ymix_up_next_locked_in">ՀԱՋՈՐԴԸ · ԿՈՂՊՎԱԾ Է</string>
+    <string name="ymix_up_next">ՀԱՋՈՐԴԸ</string>
+    <string name="ymix_in_time">%1$s հետո</string>
+    <string name="ymix_next_in">Հաջորդը %1$s հետո</string>
+    <string name="ymix_leading_locks_in">ԱՌԱՋԱՏԱՐ Է · ԿՈՂՊՎԻ %1$s հետո</string>
+    <string name="ymix_locked_in">Կողպված է</string>
+    <string name="ymix_tab_ranking">Վարկանիշ</string>
+    <string name="ymix_tab_chat">Չատ</string>
+    <string name="ymix_ranking">Վարկանիշ</string>
+    <string name="ymix_rank_empty">Ձայներ դեռ չկան։ Գտեք երգ և եղեք առաջինը։</string>
     <string name="ymix_free_ticket_ready">Անվճար տոմսը պատրաստ է</string>
     <string name="ymix_free_ticket_refill">+1 անվճար %1$s հետո</string>
     <string name="ymix_history_tickets">Տոմսերի պատմություն</string>
@@ -796,7 +822,46 @@
     <string name="ymix_purchase_ended">Ավարտված</string>
     <string name="ymix_purchase_refunded">Վերադարձված</string>
     <string name="ymix_purchases_note">Գնված Google Play-ում։ Վերադարձ խնդրելու համար բացեք պատվերը Google Play-ում։</string>
+    <string name="ymix_listen_only_hint">Այստեղ կարող եք լսել։ Ձայները հաշվվում են Համաշխարհային սենյակում և ձեր երկրի սենյակում։</string>
+    <string name="ymix_vote">Քվեարկել</string>
+    <string name="ymix_voted">Քվեարկվել է</string>
+    <string name="ymix_sign_in_hint">Ընտրեք՝ ինչ նվագի հաջորդը։ Յուրաքանչյուրը ստանում է անվճար տոմս ամեն 10 րոպեն մեկ։</string>
     <string name="ymix_sign_in_to_vote">Մուտք գործեք՝ քվեարկելու համար</string>
+    <string name="ymix_nominate_search">Որոնել երգեր</string>
+    <string name="ymix_nothing_found">Ոչինչ չի գտնվել։</string>
+    <string name="ymix_playing_now">Հիմա նվագում է</string>
+    <string name="ymix_nominate_voting_in">Քվեարկություն %1$s սենյակում</string>
+    <string name="ymix_nominate_ticket_ready">անվճար տոմսը պատրաստ է</string>
+    <string name="ymix_nominate_ticket_in">հաջորդ անվճար տոմսը %1$s հետո</string>
+    <string name="ymix_nominate_only_fit">ցուցադրվում են միայն 2–10 րոպեանոց երգեր</string>
+    <string name="ymix_rank_in">#%1$d %2$s սենյակում</string>
+    <string name="ymix_cooldown_box">%1$dր</string>
+    <string name="ymix_rooms_title">Սենյակներ</string>
+    <string name="ymix_rooms_hint">Լսեք ցանկացած սենյակում։ Կարող եք քվեարկել Համաշխարհային սենյակում և ձեր երկրի սենյակում։</string>
+    <string name="ymix_rooms_other">ԱՅԼ ՍԵՆՅԱԿՆԵՐ · ՄԻԱՅՆ ԼՍԵԼ</string>
+    <string name="ymix_your_country">ՁԵՐ ԵՐԿԻՐԸ</string>
+    <string name="ymix_current_room">Ընթացիկ սենյակ</string>
+    <string name="ymix_listen_only">Միայն լսել</string>
+    <string name="ymix_cannot_vote_in_room">Դուք չեք կարող քվեարկել %1$s սենյակում</string>
+    <string name="ymix_no_ticket_title">Ձեր տոմսերը վերջացել են</string>
+    <string name="ymix_no_ticket_body">Ձեր անվճար տոմսը վերադառնում է օգտագործումից 10 րոպե անց։</string>
+    <string name="ymix_next_free_ticket">ՀԱՋՈՐԴ ԱՆՎՃԱՐ ՏՈՄՍԸ</string>
+    <string name="ymix_no_ticket_wait">Կսպասեմ</string>
+    <string name="ymix_chat_empty">Հաղորդագրություններ դեռ չկան։</string>
+    <string name="ymix_chat_input">Ասեք ինչ-որ բան սենյակին</string>
+    <string name="ymix_chat_send">Ուղարկել</string>
+    <string name="ymix_chat_hint">1 հաղորդագրություն ամեն 3 վայրկյանը մեկ · հղումները հեռացվում են</string>
+    <string name="ymix_chat_options">Հաղորդագրության ընտրանքներ</string>
+    <string name="ymix_chat_report">Բողոքել հաղորդագրության մասին</string>
+    <string name="ymix_chat_block">Արգելափակել %1$s-ին</string>
+    <string name="ymix_chat_reported">Բողոքն ուղարկվել է։ Թաքցված է ձեզ համար։</string>
+    <string name="ymix_reported">Հաղորդագրության մասին բողոք է ուղարկվել։</string>
+    <string name="ymix_blocked">%1$s-ն արգելափակված է։ Դուք չեք տեսնի նրա հաղորդագրությունները։</string>
+    <string name="ymix_chat_now">հիմա</string>
+    <string name="ymix_chat_minutes_ago">%1$d րոպե</string>
+    <string name="ymix_chat_hours_ago">%1$d ժ</string>
+    <string name="ymix_chat_days_ago">%1$d օր</string>
+    <string name="ymix_chat_muted">Այս պահին չեք կարող գրել չատում։</string>
     <string name="ymix_error_unknown_room">Այս սենյակը գոյություն չունի։</string>
     <string name="ymix_error_signed_out">Դուք դուրս եկաք հաշվից։ Նորից մուտք գործեք՝ քվեարկելու համար։</string>
     <string name="ymix_error_no_ticket">Ձեր տոմսերը վերջացել են։</string>
@@ -820,9 +885,33 @@
     <string name="ymix_error_unknown_message">Այդ հաղորդագրությունն այլևս չկա։</string>
     <string name="ymix_error_too_many">Այս պահին չափազանց շատ բողոքներ եք ուղարկել։ Փորձեք ավելի ուշ։</string>
     <string name="ymix_error_unavailable">ymix-ն այս պահին չի կարող դա ստուգել։ Փորձեք մի պահ անց։</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">հաղթեց %1$s ձայնով</item>
+        <item quantity="other">հաղթեց %1$s ձայնով</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">%1$s ձայն</item>
+        <item quantity="other">%1$s ձայն</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">%1$s տոմս</item>
         <item quantity="other">%1$s տոմս</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">մնացել է %1$d տոմս</item>
+        <item quantity="other">մնացել է %1$d տոմս</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">Կրկին հասանելի կլինի %1$d րոպե հետո</item>
+        <item quantity="other">Կրկին հասանելի կլինի %1$d րոպե հետո</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">Քվեարկել, %1$s ձայն</item>
+        <item quantity="other">Քվեարկել, %1$s ձայն</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">Քվեարկվել է, %1$s ձայն</item>
+        <item quantity="other">Քվեարկվել է, %1$s ձայն</item>
     </plurals>
     <string name="ymix_store_pending">Ձեր գնումը սպասման մեջ է։ Այն կավարտվի, երբ Google Play-ը հաստատի վճարումը։</string>
     <string name="ymix_store_confirming">Ձեր գնումը հաստատվում է…</string>
@@ -831,6 +920,7 @@
     <string name="ymix_store_error_billing_unavailable">Գնումներն այս պահին հնարավոր չէ հաստատել։ Եթե վճարել եք, գնումը կավելացվի հավելվածը հաջորդ անգամ բացելիս։</string>
     <string name="ymix_store_error_play_unavailable">Google Play-ի գնումները հասանելի չեն այս սարքում։</string>
     <string name="ymix_store_get_more">Ստանալ ավելին</string>
+    <string name="ymix_store_get_tickets">Ստանալ տոմսեր</string>
     <string name="ymix_store_email_nudge">Ավելացրեք էլ. փոստ՝ ձեր գնումները պաշտպանելու համար։ Առանց դրա մոռացված գաղտնաբառը նշանակում է այս հաշվի և դրա տոմսերի կորուստ։</string>
     <string name="ymix_store_empty">Այս պահին վաճառքում ոչինչ չկա։ Փորձեք ավելի ուշ։</string>
     <string name="ymix_tier_silver">Արծաթ</string>
@@ -841,6 +931,7 @@
     <string name="ymix_premium">Պրեմիում</string>
     <string name="ymix_premium_pitch">Ցանկացած տոմսի կամ սուրճի գնումն աջակցում է YMusic-ին և ձեզ տալիս է %1$s կարգավիճակ, որը բացում է ymix-ի չատը։</string>
     <string name="ymix_chat_premium_title">Չատը Պրեմիում աջակիցների համար է</string>
+    <string name="ymix_chat_premium_body">Ցանկացած տոմսի կամ սուրճի գնումը ձեզ տալիս է Պրեմիում և աջակցում YMusic-ին։ Չատը միայն աջակիցների համար պահելը հեռու է պահում բոտերին։</string>
     <string name="ymix_badge_silver_donor">Արծաթ մակարդակի նվիրատու</string>
     <string name="ymix_badge_gold_donor">Ոսկի մակարդակի նվիրատու</string>
     <string name="ymix_badge_platinum_donor">Պլատին մակարդակի նվիրատու</string>
@@ -855,6 +946,22 @@
         <item quantity="other">%1$d սուրճ ամսական</item>
     </plurals>
     <string name="ymix_buy_on_android">Խնդրում ենք գնել YMusic Android հավելվածում</string>
+    <string name="ymix_vote_more">Քվեարկել ավելի շատ տոմսերով</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">դրանցից %1$d-ը ձերն է</item>
+        <item quantity="other">դրանցից %1$d-ը ձերն է</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">տոմս · ունեք %1$s</item>
+        <item quantity="other">տոմս · ունեք %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">Քվեարկել %1$d տոմսով</item>
+        <item quantity="other">Քվեարկել %1$d տոմսով</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">Հպեք քվեարկության վանդակին՝ +1 տոմս · պահեք՝ ընտրեք քանակը</string>
+    <string name="ymix_vote_hint_many_pointer">Սեղմեք քվեարկության վանդակին՝ +1 տոմս · աջ սեղմում՝ ընտրեք քանակը</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">Դուք ունեք %1$s տոմս</item>
         <item quantity="other">Դուք ունեք %1$s տոմս</item>
@@ -872,6 +979,7 @@
         <item quantity="one">Շնորհակալ ենք YMusic-ին աջակցելու համար։ Ավելացվեց %1$d տոմս։</item>
         <item quantity="other">Շնորհակալ ենք YMusic-ին աջակցելու համար։ Ավելացվեց %1$d տոմս։</item>
     </plurals>
+    <string name="ymix_no_ticket_support">Տոմսեր ստանալով՝ աջակցում եք YMusic-ի զարգացմանը։ Դրանք շնորհակալություն են՝ ymix-ում զվարճանալու համար։</string>
     <string name="ymix_store_purchase_blocked">Այս հաշվի համար գնումները կասեցված են։</string>
     <string name="ymix_error_refund_blocked">Այս հաշվի համար քվեարկությունը կասեցված է գնման գումարի վերադարձից հետո։</string>
 </resources>

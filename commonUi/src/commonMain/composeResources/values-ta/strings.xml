@@ -776,7 +776,33 @@
     <string name="ymusic_account_resend_in">%1$s இல் மீண்டும் அனுப்பலாம்</string>
     <string name="ymusic_account_show_password">கடவுச்சொல்லைக் காட்டு</string>
     <string name="ymusic_account_hide_password">கடவுச்சொல்லை மறை</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">உள்நுழை</string>
+    <string name="ymix_your_account">உங்கள் கணக்கு</string>
     <string name="ymix_global">உலகளாவிய</string>
+    <string name="ymix_listening">%1$s பேர் கேட்கிறார்கள்</string>
+    <string name="ymix_connecting">இணைக்கிறது…</string>
+    <string name="ymix_joining">%1$s இல் சேர்கிறது</string>
+    <string name="ymix_offline_title">நீங்கள் ஆஃப்லைனில் உள்ளீர்கள்</string>
+    <string name="ymix_offline_body">அறை நேரலையாக இயங்குவதால் ymix க்கு இணைப்பு தேவை.</string>
+    <string name="ymix_try_again">மீண்டும் முயலவும்</string>
+    <string name="ymix_retrying_in">%1$s இல் மீண்டும் முயலும்</string>
+    <string name="ymix_reconnecting">மீண்டும் இணைக்கிறது… நீங்கள் திரும்பும் வரை வாக்குகள் காத்திருக்கும்</string>
+    <string name="ymix_nothing_playing">இந்த அறையில் இன்னும் எதுவும் இயங்கவில்லை</string>
+    <string name="ymix_listen_live">நேரலையில் கேளுங்கள்</string>
+    <string name="ymix_back_to_live">நேரலைக்குத் திரும்பு</string>
+    <string name="ymix_nominate_song">ஒரு பாடலைப் பரிந்துரைக்கவும்</string>
+    <string name="ymix_nominate">பரிந்துரை</string>
+    <string name="ymix_up_next_locked_in">அடுத்தது · பூட்டப்பட்டது</string>
+    <string name="ymix_up_next">அடுத்தது</string>
+    <string name="ymix_in_time">%1$s இல்</string>
+    <string name="ymix_next_in">அடுத்தது %1$s இல்</string>
+    <string name="ymix_leading_locks_in">முன்னிலை · %1$s இல் பூட்டப்படும்</string>
+    <string name="ymix_locked_in">பூட்டப்பட்டது</string>
+    <string name="ymix_tab_ranking">தரவரிசை</string>
+    <string name="ymix_tab_chat">அரட்டை</string>
+    <string name="ymix_ranking">தரவரிசை</string>
+    <string name="ymix_rank_empty">இன்னும் வாக்குகள் இல்லை. ஒரு பாடலைக் கண்டுபிடித்து முதலில் வாக்களியுங்கள்.</string>
     <string name="ymix_free_ticket_ready">இலவச டிக்கெட் தயார்</string>
     <string name="ymix_free_ticket_refill">+1 இலவசம் %1$s இல்</string>
     <string name="ymix_history_tickets">டிக்கெட் வரலாறு</string>
@@ -796,7 +822,46 @@
     <string name="ymix_purchase_ended">முடிந்தது</string>
     <string name="ymix_purchase_refunded">திருப்பப்பட்டது</string>
     <string name="ymix_purchases_note">Google Play இல் வாங்கியது. பணத்திருப்பம் கேட்க Google Play இல் ஆர்டரைத் திறக்கவும்.</string>
+    <string name="ymix_listen_only_hint">நீங்கள் இங்கே கேட்கலாம். வாக்குகள் உலகளாவிய அறையிலும் உங்கள் நாட்டின் அறையிலும் கணக்கிடப்படும்.</string>
+    <string name="ymix_vote">வாக்களி</string>
+    <string name="ymix_voted">வாக்களித்தீர்கள்</string>
+    <string name="ymix_sign_in_hint">அடுத்து எது இயங்க வேண்டும் என்பதைத் தேர்ந்தெடுங்கள். ஒவ்வொருவருக்கும் 10 நிமிடங்களுக்கு ஒரு இலவச டிக்கெட் கிடைக்கும்.</string>
     <string name="ymix_sign_in_to_vote">வாக்களிக்க உள்நுழையுங்கள்</string>
+    <string name="ymix_nominate_search">பாடல்களைத் தேடு</string>
+    <string name="ymix_nothing_found">எதுவும் கிடைக்கவில்லை.</string>
+    <string name="ymix_playing_now">இப்போது இயங்குகிறது</string>
+    <string name="ymix_nominate_voting_in">%1$s இல் வாக்களிப்பு</string>
+    <string name="ymix_nominate_ticket_ready">இலவச டிக்கெட் தயார்</string>
+    <string name="ymix_nominate_ticket_in">அடுத்த இலவச டிக்கெட் %1$s இல்</string>
+    <string name="ymix_nominate_only_fit">2–10 நிமிட பாடல்கள் மட்டுமே காட்டப்படும்</string>
+    <string name="ymix_rank_in">%2$s இல் #%1$d</string>
+    <string name="ymix_cooldown_box">%1$dநி</string>
+    <string name="ymix_rooms_title">அறைகள்</string>
+    <string name="ymix_rooms_hint">எந்த அறையிலும் கேளுங்கள். உலகளாவிய அறையிலும் உங்கள் நாட்டின் அறையிலும் நீங்கள் வாக்களிக்கலாம்.</string>
+    <string name="ymix_rooms_other">பிற அறைகள் · கேட்க மட்டும்</string>
+    <string name="ymix_your_country">உங்கள் நாடு</string>
+    <string name="ymix_current_room">தற்போதைய அறை</string>
+    <string name="ymix_listen_only">கேட்க மட்டும்</string>
+    <string name="ymix_cannot_vote_in_room">%1$s அறையில் நீங்கள் வாக்களிக்க முடியாது</string>
+    <string name="ymix_no_ticket_title">உங்கள் டிக்கெட்டுகள் தீர்ந்துவிட்டன</string>
+    <string name="ymix_no_ticket_body">உங்கள் இலவச டிக்கெட் பயன்படுத்திய 10 நிமிடங்களுக்குப் பிறகு திரும்பும்.</string>
+    <string name="ymix_next_free_ticket">அடுத்த இலவச டிக்கெட்</string>
+    <string name="ymix_no_ticket_wait">நான் காத்திருக்கிறேன்</string>
+    <string name="ymix_chat_empty">இன்னும் செய்திகள் இல்லை.</string>
+    <string name="ymix_chat_input">அறைக்கு ஏதாவது சொல்லுங்கள்</string>
+    <string name="ymix_chat_send">அனுப்பு</string>
+    <string name="ymix_chat_hint">3 விநாடிக்கு 1 செய்தி · இணைப்புகள் நீக்கப்படும்</string>
+    <string name="ymix_chat_options">செய்தி விருப்பங்கள்</string>
+    <string name="ymix_chat_report">செய்தியைப் புகாரளி</string>
+    <string name="ymix_chat_block">%1$s ஐத் தடு</string>
+    <string name="ymix_chat_reported">புகாரளிக்கப்பட்டது. உங்களுக்காக மறைக்கப்பட்டது.</string>
+    <string name="ymix_reported">செய்தி புகாரளிக்கப்பட்டது.</string>
+    <string name="ymix_blocked">%1$s தடுக்கப்பட்டுள்ளார். அவரது செய்திகளை நீங்கள் பார்க்க மாட்டீர்கள்.</string>
+    <string name="ymix_chat_now">இப்போது</string>
+    <string name="ymix_chat_minutes_ago">%1$d நிமி</string>
+    <string name="ymix_chat_hours_ago">%1$d மணி</string>
+    <string name="ymix_chat_days_ago">%1$d நாள்</string>
+    <string name="ymix_chat_muted">இப்போது உங்களால் அரட்டையில் செய்தி அனுப்ப முடியாது.</string>
     <string name="ymix_error_unknown_room">இந்த அறை இல்லை.</string>
     <string name="ymix_error_signed_out">நீங்கள் வெளியேற்றப்பட்டீர்கள். வாக்களிக்க மீண்டும் உள்நுழையுங்கள்.</string>
     <string name="ymix_error_no_ticket">உங்கள் டிக்கெட்டுகள் தீர்ந்துவிட்டன.</string>
@@ -820,9 +885,33 @@
     <string name="ymix_error_unknown_message">அந்தச் செய்தி இப்போது இல்லை.</string>
     <string name="ymix_error_too_many">இப்போது நீங்கள் அதிகப் புகார்களை அனுப்பிவிட்டீர்கள். பின்னர் மீண்டும் முயலுங்கள்.</string>
     <string name="ymix_error_unavailable">ymix ஆல் இப்போது இதைச் சரிபார்க்க முடியவில்லை. சிறிது நேரம் கழித்து மீண்டும் முயலுங்கள்.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">%1$s வாக்குடன் வென்றது</item>
+        <item quantity="other">%1$s வாக்குகளுடன் வென்றது</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">%1$s வாக்கு</item>
+        <item quantity="other">%1$s வாக்குகள்</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">%1$s டிக்கெட்</item>
         <item quantity="other">%1$s டிக்கெட்டுகள்</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">%1$d டிக்கெட் மீதம்</item>
+        <item quantity="other">%1$d டிக்கெட்டுகள் மீதம்</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">%1$d நிமிடத்தில் மீண்டும் கிடைக்கும்</item>
+        <item quantity="other">%1$d நிமிடங்களில் மீண்டும் கிடைக்கும்</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">வாக்களி, %1$s வாக்கு</item>
+        <item quantity="other">வாக்களி, %1$s வாக்குகள்</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">வாக்களித்தீர்கள், %1$s வாக்கு</item>
+        <item quantity="other">வாக்களித்தீர்கள், %1$s வாக்குகள்</item>
     </plurals>
     <string name="ymix_store_pending">உங்கள் வாங்குதல் நிலுவையில் உள்ளது. Google Play கட்டணத்தை உறுதிசெய்ததும் அது நிறைவடையும்.</string>
     <string name="ymix_store_confirming">உங்கள் வாங்குதலை உறுதிப்படுத்துகிறது…</string>
@@ -831,6 +920,7 @@
     <string name="ymix_store_error_billing_unavailable">இப்போது வாங்குதல்களை உறுதிப்படுத்த முடியாது. நீங்கள் பணம் செலுத்தியிருந்தால், அடுத்த முறை பயன்பாட்டைத் திறக்கும்போது அது சேர்க்கப்படும்.</string>
     <string name="ymix_store_error_play_unavailable">இந்தச் சாதனத்தில் Google Play வாங்குதல்கள் கிடைக்கவில்லை.</string>
     <string name="ymix_store_get_more">மேலும் பெறு</string>
+    <string name="ymix_store_get_tickets">டிக்கெட்டுகளைப் பெறு</string>
     <string name="ymix_store_email_nudge">உங்கள் வாங்குதல்களைப் பாதுகாக்க மின்னஞ்சலைச் சேர்க்கவும். அது இல்லையென்றால், கடவுச்சொல்லை மறந்தால் இந்தக் கணக்கும் அதன் டிக்கெட்டுகளும் இழக்கப்படும்.</string>
     <string name="ymix_store_empty">இப்போது விற்பனைக்கு எதுவும் இல்லை. பிறகு மீண்டும் முயற்சிக்கவும்.</string>
     <string name="ymix_tier_silver">வெள்ளி</string>
@@ -841,6 +931,7 @@
     <string name="ymix_premium">பிரீமியம்</string>
     <string name="ymix_premium_pitch">ஏதேனும் டிக்கெட்டுகள் அல்லது ஒரு காபி வாங்குவது YMusic-ஐ ஆதரிக்கிறது, உங்களை %1$s ஆக்குகிறது; இதனால் ymix அரட்டை திறக்கும்.</string>
     <string name="ymix_chat_premium_title">அரட்டை பிரீமியம் ஆதரவாளர்களுக்கானது</string>
+    <string name="ymix_chat_premium_body">ஏதேனும் டிக்கெட்டுகள் அல்லது ஒரு காபி வாங்கினால் நீங்கள் பிரீமியம் ஆவீர்கள், YMusic-க்கும் ஆதரவு கிடைக்கும். அரட்டையை ஆதரவாளர்களுக்கு மட்டும் வைப்பது பாட்களைத் தடுக்கிறது.</string>
     <string name="ymix_badge_silver_donor">வெள்ளி நன்கொடையாளர்</string>
     <string name="ymix_badge_gold_donor">தங்க நன்கொடையாளர்</string>
     <string name="ymix_badge_platinum_donor">பிளாட்டினம் நன்கொடையாளர்</string>
@@ -855,6 +946,22 @@
         <item quantity="other">மாதம் %1$d காபிகள்</item>
     </plurals>
     <string name="ymix_buy_on_android">YMusic Android பயன்பாட்டில் வாங்குங்கள்</string>
+    <string name="ymix_vote_more">அதிக டிக்கெட்டுகளால் வாக்களி</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">அவற்றில் %1$d உங்களுடையவை</item>
+        <item quantity="other">அவற்றில் %1$d உங்களுடையவை</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">டிக்கெட் · உங்களிடம் %1$s</item>
+        <item quantity="other">டிக்கெட்டுகள் · உங்களிடம் %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">%1$d டிக்கெட்டால் வாக்களி</item>
+        <item quantity="other">%1$d டிக்கெட்டுகளால் வாக்களி</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">வாக்குப் பெட்டியைத் தட்டவும்: +1 டிக்கெட் · அழுத்திப் பிடிக்கவும்: எத்தனை என்று தேர்வு செய்யவும்</string>
+    <string name="ymix_vote_hint_many_pointer">வாக்குப் பெட்டியைக் கிளிக் செய்யவும்: +1 டிக்கெட் · வலது கிளிக்: எத்தனை என்று தேர்வு செய்யவும்</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">உங்களிடம் %1$s டிக்கெட் உள்ளது</item>
         <item quantity="other">உங்களிடம் %1$s டிக்கெட்டுகள் உள்ளன</item>
@@ -872,6 +979,7 @@
         <item quantity="one">YMusic-ஐ ஆதரித்ததற்கு நன்றி! %1$d டிக்கெட் சேர்க்கப்பட்டது.</item>
         <item quantity="other">YMusic-ஐ ஆதரித்ததற்கு நன்றி! %1$d டிக்கெட்டுகள் சேர்க்கப்பட்டன.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">டிக்கெட்டுகளைப் பெறுவது YMusic-இன் மேம்பாட்டை ஆதரிக்கிறது. அவை ymix-இல் மகிழ்வதற்கான ஒரு நன்றி.</string>
     <string name="ymix_store_purchase_blocked">இந்தக் கணக்கிற்கு வாங்குதல்கள் இடைநிறுத்தப்பட்டுள்ளன.</string>
     <string name="ymix_error_refund_blocked">பணம் திருப்பியளிக்கப்பட்ட வாங்குதலுக்குப் பிறகு இந்தக் கணக்கிற்கு வாக்களிப்பு இடைநிறுத்தப்பட்டுள்ளது.</string>
 </resources>

@@ -802,7 +802,33 @@
     <string name="ymusic_account_resend_in">Znovu za %1$s</string>
     <string name="ymusic_account_show_password">Zobrazit heslo</string>
     <string name="ymusic_account_hide_password">Skrýt heslo</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">Přihlásit se</string>
+    <string name="ymix_your_account">Váš účet</string>
     <string name="ymix_global">Globální</string>
+    <string name="ymix_listening">Poslouchá %1$s</string>
+    <string name="ymix_connecting">Připojování…</string>
+    <string name="ymix_joining">Připojování k %1$s</string>
+    <string name="ymix_offline_title">Jste offline</string>
+    <string name="ymix_offline_body">Místnost hraje živě, takže ymix potřebuje připojení.</string>
+    <string name="ymix_try_again">Zkusit znovu</string>
+    <string name="ymix_retrying_in">Další pokus za %1$s</string>
+    <string name="ymix_reconnecting">Znovu se připojuje… hlasování počká, až budete zpět</string>
+    <string name="ymix_nothing_playing">V této místnosti zatím nic nehraje</string>
+    <string name="ymix_listen_live">Poslouchat živě</string>
+    <string name="ymix_back_to_live">Zpět na živé vysílání</string>
+    <string name="ymix_nominate_song">Navrhnout skladbu</string>
+    <string name="ymix_nominate">Navrhnout</string>
+    <string name="ymix_up_next_locked_in">DALŠÍ · UZAMČENO</string>
+    <string name="ymix_up_next">DALŠÍ</string>
+    <string name="ymix_in_time">za %1$s</string>
+    <string name="ymix_next_in">Další za %1$s</string>
+    <string name="ymix_leading_locks_in">VEDE · UZAMKNE SE ZA %1$s</string>
+    <string name="ymix_locked_in">Uzamčeno</string>
+    <string name="ymix_tab_ranking">Pořadí</string>
+    <string name="ymix_tab_chat">Chat</string>
+    <string name="ymix_ranking">Pořadí</string>
+    <string name="ymix_rank_empty">Zatím žádné hlasy. Najděte skladbu a hlasujte jako první.</string>
     <string name="ymix_free_ticket_ready">Bezplatný tiket je připraven</string>
     <string name="ymix_free_ticket_refill">+1 zdarma za %1$s</string>
     <string name="ymix_history_tickets">Historie lístků</string>
@@ -822,7 +848,46 @@
     <string name="ymix_purchase_ended">Skončilo</string>
     <string name="ymix_purchase_refunded">Vráceno</string>
     <string name="ymix_purchases_note">Koupeno v Google Play. O vrácení peněz požádejte v objednávce v Google Play.</string>
+    <string name="ymix_listen_only_hint">Zde můžete poslouchat. Hlasy se počítají v Globální místnosti a v místnosti vaší země.</string>
+    <string name="ymix_vote">Hlasovat</string>
+    <string name="ymix_voted">Hlasováno</string>
+    <string name="ymix_sign_in_hint">Vyberte, co se bude hrát dál. Každý dostane bezplatný tiket každých 10 minut.</string>
     <string name="ymix_sign_in_to_vote">Pro hlasování se přihlaste</string>
+    <string name="ymix_nominate_search">Hledat skladby</string>
+    <string name="ymix_nothing_found">Nic nenalezeno.</string>
+    <string name="ymix_playing_now">Právě hraje</string>
+    <string name="ymix_nominate_voting_in">Hlasování v místnosti %1$s</string>
+    <string name="ymix_nominate_ticket_ready">bezplatný tiket je připraven</string>
+    <string name="ymix_nominate_ticket_in">další bezplatný tiket za %1$s</string>
+    <string name="ymix_nominate_only_fit">zobrazují se jen skladby 2–10 min</string>
+    <string name="ymix_rank_in">#%1$d v %2$s</string>
+    <string name="ymix_cooldown_box">%1$dm</string>
+    <string name="ymix_rooms_title">Místnosti</string>
+    <string name="ymix_rooms_hint">Poslouchejte v libovolné místnosti. Hlasovat můžete v Globální místnosti a v místnosti své země.</string>
+    <string name="ymix_rooms_other">DALŠÍ MÍSTNOSTI · POUZE POSLECH</string>
+    <string name="ymix_your_country">VAŠE ZEMĚ</string>
+    <string name="ymix_current_room">Aktuální místnost</string>
+    <string name="ymix_listen_only">Pouze poslech</string>
+    <string name="ymix_cannot_vote_in_room">V místnosti %1$s nemůžete hlasovat</string>
+    <string name="ymix_no_ticket_title">Došly vám tikety</string>
+    <string name="ymix_no_ticket_body">Váš bezplatný tiket se vrátí 10 minut po použití.</string>
+    <string name="ymix_next_free_ticket">DALŠÍ BEZPLATNÝ TIKET ZA</string>
+    <string name="ymix_no_ticket_wait">Počkám si</string>
+    <string name="ymix_chat_empty">Zatím žádné zprávy.</string>
+    <string name="ymix_chat_input">Napište něco do místnosti</string>
+    <string name="ymix_chat_send">Odeslat</string>
+    <string name="ymix_chat_hint">1 zpráva za 3 sekundy · odkazy se odstraňují</string>
+    <string name="ymix_chat_options">Možnosti zprávy</string>
+    <string name="ymix_chat_report">Nahlásit zprávu</string>
+    <string name="ymix_chat_block">Zablokovat uživatele %1$s</string>
+    <string name="ymix_chat_reported">Nahlášeno. Pro vás skryto.</string>
+    <string name="ymix_reported">Zpráva nahlášena.</string>
+    <string name="ymix_blocked">Uživatel %1$s je zablokován. Jeho zprávy neuvidíte.</string>
+    <string name="ymix_chat_now">právě teď</string>
+    <string name="ymix_chat_minutes_ago">%1$d min</string>
+    <string name="ymix_chat_hours_ago">%1$d h</string>
+    <string name="ymix_chat_days_ago">%1$d d</string>
+    <string name="ymix_chat_muted">Právě teď nemůžete psát do chatu.</string>
     <string name="ymix_error_unknown_room">Tato místnost neexistuje.</string>
     <string name="ymix_error_signed_out">Byli jste odhlášeni. Pro hlasování se přihlaste znovu.</string>
     <string name="ymix_error_no_ticket">Došly vám tikety.</string>
@@ -846,11 +911,47 @@
     <string name="ymix_error_unknown_message">Tato zpráva už neexistuje.</string>
     <string name="ymix_error_too_many">Právě teď jste odeslali příliš mnoho nahlášení. Zkuste to později.</string>
     <string name="ymix_error_unavailable">ymix to teď nemůže ověřit. Zkuste to za chvíli.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">vyhrála s %1$s hlasem</item>
+        <item quantity="few">vyhrála s %1$s hlasy</item>
+        <item quantity="many">vyhrála s %1$s hlasu</item>
+        <item quantity="other">vyhrála s %1$s hlasy</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">%1$s hlas</item>
+        <item quantity="few">%1$s hlasy</item>
+        <item quantity="many">%1$s hlasu</item>
+        <item quantity="other">%1$s hlasů</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">%1$s lístek</item>
         <item quantity="few">%1$s lístky</item>
         <item quantity="many">%1$s lístku</item>
         <item quantity="other">%1$s lístků</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">zbývá %1$d tiket</item>
+        <item quantity="few">zbývají %1$d tikety</item>
+        <item quantity="many">zbývá %1$d tiketu</item>
+        <item quantity="other">zbývá %1$d tiketů</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">Znovu dostupné za %1$d minutu</item>
+        <item quantity="few">Znovu dostupné za %1$d minuty</item>
+        <item quantity="many">Znovu dostupné za %1$d minuty</item>
+        <item quantity="other">Znovu dostupné za %1$d minut</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">Hlasovat, %1$s hlas</item>
+        <item quantity="few">Hlasovat, %1$s hlasy</item>
+        <item quantity="many">Hlasovat, %1$s hlasu</item>
+        <item quantity="other">Hlasovat, %1$s hlasů</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">Hlasováno, %1$s hlas</item>
+        <item quantity="few">Hlasováno, %1$s hlasy</item>
+        <item quantity="many">Hlasováno, %1$s hlasu</item>
+        <item quantity="other">Hlasováno, %1$s hlasů</item>
     </plurals>
     <string name="ymix_store_pending">Váš nákup čeká na vyřízení. Dokončí se, jakmile Google Play potvrdí platbu.</string>
     <string name="ymix_store_confirming">Potvrzování nákupu…</string>
@@ -859,6 +960,7 @@
     <string name="ymix_store_error_billing_unavailable">Nákupy teď nelze potvrdit. Pokud jste zaplatili, nákup se přidá při příštím otevření aplikace.</string>
     <string name="ymix_store_error_play_unavailable">Nákupy přes Google Play nejsou na tomto zařízení k dispozici.</string>
     <string name="ymix_store_get_more">Získat další</string>
+    <string name="ymix_store_get_tickets">Získat tikety</string>
     <string name="ymix_store_email_nudge">Přidejte e-mail, abyste ochránili své nákupy. Bez něj při zapomenutém hesle přijdete o tento účet i jeho tikety.</string>
     <string name="ymix_store_empty">Momentálně není nic na prodej. Zkuste to později.</string>
     <string name="ymix_tier_silver">Stříbro</string>
@@ -869,6 +971,7 @@
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Nákupem jakýchkoli lístků nebo kávy podpoříte YMusic a získáte status %1$s, který vám otevře chat v ymixu.</string>
     <string name="ymix_chat_premium_title">Chat je pro podporovatele s Premium</string>
+    <string name="ymix_chat_premium_body">Nákupem jakýchkoli lístků nebo kávy získáte Premium a podpoříte YMusic. Chat jen pro podporovatele drží boty venku.</string>
     <string name="ymix_badge_silver_donor">Stříbrný dárce</string>
     <string name="ymix_badge_gold_donor">Zlatý dárce</string>
     <string name="ymix_badge_platinum_donor">Platinový dárce</string>
@@ -887,6 +990,28 @@
         <item quantity="other">%1$d káv měsíčně</item>
     </plurals>
     <string name="ymix_buy_on_android">Kupte to prosím v aplikaci YMusic pro Android</string>
+    <string name="ymix_vote_more">Hlasovat s více tikety</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">%1$d z nich je váš</item>
+        <item quantity="few">%1$d z nich jsou vaše</item>
+        <item quantity="many">%1$d z nich je vašich</item>
+        <item quantity="other">%1$d z nich je vašich</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">tiket · máte %1$s</item>
+        <item quantity="few">tikety · máte %1$s</item>
+        <item quantity="many">tiketu · máte %1$s</item>
+        <item quantity="other">tiketů · máte %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">Hlasovat s %1$d tiketem</item>
+        <item quantity="few">Hlasovat se %1$d tikety</item>
+        <item quantity="many">Hlasovat s %1$d tiketu</item>
+        <item quantity="other">Hlasovat s %1$d tikety</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">Klepněte na pole hlasu: +1 tiket · podržte: vyberte kolik</string>
+    <string name="ymix_vote_hint_many_pointer">Klikněte na pole hlasu: +1 tiket · pravé tlačítko: vyberte kolik</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">Máte %1$s lístek</item>
         <item quantity="few">Máte %1$s lístky</item>
@@ -910,6 +1035,7 @@
         <item quantity="many">Děkujeme za podporu YMusicu! Přidáno %1$d lístku.</item>
         <item quantity="other">Děkujeme za podporu YMusicu! Přidáno %1$d lístků.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">Získáním lístků podpoříte vývoj YMusicu. Jsou poděkováním, abyste si užili ymix.</string>
     <string name="ymix_store_purchase_blocked">Nákupy jsou pro tento účet pozastaveny.</string>
     <string name="ymix_error_refund_blocked">Hlasování je pro tento účet pozastaveno po vrácení peněz za nákup.</string>
 </resources>

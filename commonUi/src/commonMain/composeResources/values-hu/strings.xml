@@ -776,7 +776,33 @@
     <string name="ymusic_account_resend_in">Újraküldés %1$s múlva</string>
     <string name="ymusic_account_show_password">Jelszó megjelenítése</string>
     <string name="ymusic_account_hide_password">Jelszó elrejtése</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">Bejelentkezés</string>
+    <string name="ymix_your_account">A fiókod</string>
     <string name="ymix_global">Globális</string>
+    <string name="ymix_listening">%1$s hallgatja</string>
+    <string name="ymix_connecting">Csatlakozás…</string>
+    <string name="ymix_joining">Csatlakozás: %1$s</string>
+    <string name="ymix_offline_title">Nincs internetkapcsolat</string>
+    <string name="ymix_offline_body">A szoba élőben szól, ezért a ymixnek kapcsolat kell.</string>
+    <string name="ymix_try_again">Újra</string>
+    <string name="ymix_retrying_in">Újrapróbálás %1$s múlva</string>
+    <string name="ymix_reconnecting">Újracsatlakozás… a szavazás megvárja, amíg visszatérsz</string>
+    <string name="ymix_nothing_playing">Ebben a szobában még nem szól semmi</string>
+    <string name="ymix_listen_live">Hallgatás élőben</string>
+    <string name="ymix_back_to_live">Vissza az élőhöz</string>
+    <string name="ymix_nominate_song">Dal jelölése</string>
+    <string name="ymix_nominate">Jelölés</string>
+    <string name="ymix_up_next_locked_in">KÖVETKEZŐ · ZÁROLVA</string>
+    <string name="ymix_up_next">KÖVETKEZŐ</string>
+    <string name="ymix_in_time">%1$s múlva</string>
+    <string name="ymix_next_in">Következő %1$s múlva</string>
+    <string name="ymix_leading_locks_in">ELÖL · %1$s MÚLVA ZÁRUL</string>
+    <string name="ymix_locked_in">Zárolva</string>
+    <string name="ymix_tab_ranking">Rangsor</string>
+    <string name="ymix_tab_chat">Csevegés</string>
+    <string name="ymix_ranking">Rangsor</string>
+    <string name="ymix_rank_empty">Még nincs szavazat. Keress egy dalt, és szavazz elsőként.</string>
     <string name="ymix_free_ticket_ready">Az ingyenes jegy kész</string>
     <string name="ymix_free_ticket_refill">+1 ingyen %1$s múlva</string>
     <string name="ymix_history_tickets">Jegyelőzmények</string>
@@ -796,7 +822,46 @@
     <string name="ymix_purchase_ended">Lejárt</string>
     <string name="ymix_purchase_refunded">Visszatérítve</string>
     <string name="ymix_purchases_note">Google Playen vásárolva. Visszatérítést a rendelésnél kérhetsz a Google Playen.</string>
+    <string name="ymix_listen_only_hint">Itt hallgathatsz. A szavazatok a Globális szobában és az országod szobájában számítanak.</string>
+    <string name="ymix_vote">Szavazok</string>
+    <string name="ymix_voted">Szavaztál</string>
+    <string name="ymix_sign_in_hint">Válaszd ki, mi szóljon következőként. Mindenki 10 percenként kap egy ingyenes jegyet.</string>
     <string name="ymix_sign_in_to_vote">Jelentkezz be a szavazáshoz</string>
+    <string name="ymix_nominate_search">Dalok keresése</string>
+    <string name="ymix_nothing_found">Nincs találat.</string>
+    <string name="ymix_playing_now">Most szól</string>
+    <string name="ymix_nominate_voting_in">Szavazás itt: %1$s</string>
+    <string name="ymix_nominate_ticket_ready">az ingyenes jegy kész</string>
+    <string name="ymix_nominate_ticket_in">következő ingyenes jegy %1$s múlva</string>
+    <string name="ymix_nominate_only_fit">csak a 2–10 perces dalok látszanak</string>
+    <string name="ymix_rank_in">#%1$d itt: %2$s</string>
+    <string name="ymix_cooldown_box">%1$dp</string>
+    <string name="ymix_rooms_title">Szobák</string>
+    <string name="ymix_rooms_hint">Bármelyik szobában hallgathatsz. Szavazni a Globális szobában és az országod szobájában tudsz.</string>
+    <string name="ymix_rooms_other">TÖBBI SZOBA · CSAK HALLGATÁS</string>
+    <string name="ymix_your_country">AZ ORSZÁGOD</string>
+    <string name="ymix_current_room">Jelenlegi szoba</string>
+    <string name="ymix_listen_only">Csak hallgatás</string>
+    <string name="ymix_cannot_vote_in_room">A(z) %1$s szobában nem szavazhatsz</string>
+    <string name="ymix_no_ticket_title">Elfogytak a jegyeid</string>
+    <string name="ymix_no_ticket_body">Az ingyenes jegyed a felhasználás után 10 perccel visszajön.</string>
+    <string name="ymix_next_free_ticket">KÖVETKEZŐ INGYENES JEGY</string>
+    <string name="ymix_no_ticket_wait">Várok</string>
+    <string name="ymix_chat_empty">Még nincs üzenet.</string>
+    <string name="ymix_chat_input">Írj valamit a szobának</string>
+    <string name="ymix_chat_send">Küldés</string>
+    <string name="ymix_chat_hint">3 másodpercenként 1 üzenet · a linkeket eltávolítjuk</string>
+    <string name="ymix_chat_options">Üzenet beállításai</string>
+    <string name="ymix_chat_report">Üzenet jelentése</string>
+    <string name="ymix_chat_block">%1$s letiltása</string>
+    <string name="ymix_chat_reported">Jelentve. Elrejtve előled.</string>
+    <string name="ymix_reported">Üzenet jelentve.</string>
+    <string name="ymix_blocked">%1$s le van tiltva. Nem látod az üzeneteit.</string>
+    <string name="ymix_chat_now">most</string>
+    <string name="ymix_chat_minutes_ago">%1$d perc</string>
+    <string name="ymix_chat_hours_ago">%1$d óra</string>
+    <string name="ymix_chat_days_ago">%1$d nap</string>
+    <string name="ymix_chat_muted">Jelenleg nem írhatsz a csevegésbe.</string>
     <string name="ymix_error_unknown_room">Ez a szoba nem létezik.</string>
     <string name="ymix_error_signed_out">Kijelentkeztettünk. Jelentkezz be újra a szavazáshoz.</string>
     <string name="ymix_error_no_ticket">Elfogytak a jegyeid.</string>
@@ -820,9 +885,33 @@
     <string name="ymix_error_unknown_message">Ez az üzenet már nincs meg.</string>
     <string name="ymix_error_too_many">Jelenleg túl sok jelentést küldtél. Próbáld újra később.</string>
     <string name="ymix_error_unavailable">Az ymix jelenleg nem tudja ezt ellenőrizni. Próbáld újra egy pillanat múlva.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">%1$s szavazattal nyert</item>
+        <item quantity="other">%1$s szavazattal nyert</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">%1$s szavazat</item>
+        <item quantity="other">%1$s szavazat</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">%1$s jegy</item>
         <item quantity="other">%1$s jegy</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">%1$d jegy maradt</item>
+        <item quantity="other">%1$d jegy maradt</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">%1$d perc múlva újra elérhető</item>
+        <item quantity="other">%1$d perc múlva újra elérhető</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">Szavazok, %1$s szavazat</item>
+        <item quantity="other">Szavazok, %1$s szavazat</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">Szavaztál, %1$s szavazat</item>
+        <item quantity="other">Szavaztál, %1$s szavazat</item>
     </plurals>
     <string name="ymix_store_pending">A vásárlásod függőben van. Akkor teljesül, amikor a Google Play megerősíti a fizetést.</string>
     <string name="ymix_store_confirming">Vásárlás megerősítése…</string>
@@ -831,6 +920,7 @@
     <string name="ymix_store_error_billing_unavailable">A vásárlások most nem erősíthetők meg. Ha fizettél, az alkalmazás következő megnyitásakor jóváírjuk.</string>
     <string name="ymix_store_error_play_unavailable">A Google Play-vásárlások nem érhetők el ezen az eszközön.</string>
     <string name="ymix_store_get_more">Továbbiak vásárlása</string>
+    <string name="ymix_store_get_tickets">Jegyek vásárlása</string>
     <string name="ymix_store_email_nudge">Adj meg egy e-mail-címet, hogy megvédd a vásárlásaidat. Enélkül egy elfelejtett jelszó miatt elveszíted ezt a fiókot és a jegyeit.</string>
     <string name="ymix_store_empty">Jelenleg semmi sincs eladó. Próbáld újra később.</string>
     <string name="ymix_tier_silver">Ezüst</string>
@@ -841,6 +931,7 @@
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Bármilyen jegy vagy kávé vásárlásával támogatod a YMusicot, és %1$s tag leszel, ami megnyitja neked a ymix csevegést.</string>
     <string name="ymix_chat_premium_title">A csevegés a Premium támogatóké</string>
+    <string name="ymix_chat_premium_body">Bármilyen jegy vagy kávé vásárlásával Premium tag leszel, és támogatod a YMusicot. Ha csak támogatók csevegnek, a botok kint maradnak.</string>
     <string name="ymix_badge_silver_donor">Ezüst adományozó</string>
     <string name="ymix_badge_gold_donor">Arany adományozó</string>
     <string name="ymix_badge_platinum_donor">Platina adományozó</string>
@@ -855,6 +946,22 @@
         <item quantity="other">%1$d kávé havonta</item>
     </plurals>
     <string name="ymix_buy_on_android">Kérjük, vásárold meg a YMusic Android-alkalmazásban</string>
+    <string name="ymix_vote_more">Szavazás több jeggyel</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">%1$d a tiéd</item>
+        <item quantity="other">%1$d a tiéd</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">jegy · %1$s van nálad</item>
+        <item quantity="other">jegy · %1$s van nálad</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">Szavazás %1$d jeggyel</item>
+        <item quantity="other">Szavazás %1$d jeggyel</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">Koppints a szavazódobozra: +1 jegy · tartsd nyomva: válaszd ki, mennyit</string>
+    <string name="ymix_vote_hint_many_pointer">Kattints a szavazódobozra: +1 jegy · jobb kattintás: válaszd ki, mennyit</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">%1$s jegyed van</item>
         <item quantity="other">%1$s jegyed van</item>
@@ -872,6 +979,7 @@
         <item quantity="one">Köszönjük, hogy támogatod a YMusicot! %1$d jegy hozzáadva.</item>
         <item quantity="other">Köszönjük, hogy támogatod a YMusicot! %1$d jegy hozzáadva.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">A jegyvásárlás a YMusic fejlesztését támogatja. A jegyek köszönetként járnak, hogy jól szórakozz velük a ymixben.</string>
     <string name="ymix_store_purchase_blocked">Ennél a fióknál a vásárlások szünetelnek.</string>
     <string name="ymix_error_refund_blocked">Ennél a fióknál a szavazás szünetel egy visszatérített vásárlás után.</string>
 </resources>

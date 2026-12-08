@@ -789,7 +789,33 @@
     <string name="ymusic_account_resend_in">שליחה חוזרת בעוד %1$s</string>
     <string name="ymusic_account_show_password">הצגת הסיסמה</string>
     <string name="ymusic_account_hide_password">הסתרת הסיסמה</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">כניסה</string>
+    <string name="ymix_your_account">החשבון שלך</string>
     <string name="ymix_global">גלובלי</string>
+    <string name="ymix_listening">%1$s מאזינים</string>
+    <string name="ymix_connecting">מתחבר…</string>
+    <string name="ymix_joining">מצטרפים ל%1$s</string>
+    <string name="ymix_offline_title">אין חיבור לאינטרנט</string>
+    <string name="ymix_offline_body">החדר מתנגן בשידור חי, ולכן ymix צריך חיבור.</string>
+    <string name="ymix_try_again">ניסיון נוסף</string>
+    <string name="ymix_retrying_in">ניסיון נוסף בעוד %1$s</string>
+    <string name="ymix_reconnecting">מתחברים מחדש… ההצבעות ממתינות עד שתחזרו</string>
+    <string name="ymix_nothing_playing">עדיין לא מתנגן דבר בחדר הזה</string>
+    <string name="ymix_listen_live">האזנה בשידור חי</string>
+    <string name="ymix_back_to_live">חזרה לשידור חי</string>
+    <string name="ymix_nominate_song">הצע שיר</string>
+    <string name="ymix_nominate">הצע</string>
+    <string name="ymix_up_next_locked_in">הבא בתור · ננעל</string>
+    <string name="ymix_up_next">הבא בתור</string>
+    <string name="ymix_in_time">בעוד %1$s</string>
+    <string name="ymix_next_in">הבא בעוד %1$s</string>
+    <string name="ymix_leading_locks_in">מוביל · ננעל בעוד %1$s</string>
+    <string name="ymix_locked_in">ננעל</string>
+    <string name="ymix_tab_ranking">דירוג</string>
+    <string name="ymix_tab_chat">צ'אט</string>
+    <string name="ymix_ranking">דירוג</string>
+    <string name="ymix_rank_empty">אין עדיין הצבעות. מצא שיר והיה הראשון.</string>
     <string name="ymix_free_ticket_ready">כרטיס חינם מוכן</string>
     <string name="ymix_free_ticket_refill">+1 חינם בעוד %1$s</string>
     <string name="ymix_history_tickets">היסטוריית כרטיסים</string>
@@ -809,7 +835,46 @@
     <string name="ymix_purchase_ended">הסתיים</string>
     <string name="ymix_purchase_refunded">הוחזר</string>
     <string name="ymix_purchases_note">נרכש ב-Google Play. לבקשת החזר, פתחו את ההזמנה ב-Google Play.</string>
+    <string name="ymix_listen_only_hint">אפשר להאזין כאן. הצבעות נספרות בגלובלי ובחדר של המדינה שבה אתה נמצא.</string>
+    <string name="ymix_vote">הצבעה</string>
+    <string name="ymix_voted">הצבעת</string>
+    <string name="ymix_sign_in_hint">בחר מה יתנגן אחר כך. כל אחד מקבל כרטיס חינם כל 10 דקות.</string>
     <string name="ymix_sign_in_to_vote">היכנס כדי להצביע</string>
+    <string name="ymix_nominate_search">חיפוש שירים</string>
+    <string name="ymix_nothing_found">לא נמצא דבר.</string>
+    <string name="ymix_playing_now">מתנגן עכשיו</string>
+    <string name="ymix_nominate_voting_in">הצבעה ב-%1$s</string>
+    <string name="ymix_nominate_ticket_ready">כרטיס חינם מוכן</string>
+    <string name="ymix_nominate_ticket_in">כרטיס החינם הבא בעוד %1$s</string>
+    <string name="ymix_nominate_only_fit">מוצגים רק שירים של 2–10 דקות</string>
+    <string name="ymix_rank_in">#%1$d ב-%2$s</string>
+    <string name="ymix_cooldown_box">%1$dד'</string>
+    <string name="ymix_rooms_title">חדרים</string>
+    <string name="ymix_rooms_hint">האזן בכל חדר. אפשר להצביע בגלובלי ובחדר של המדינה שבה אתה נמצא.</string>
+    <string name="ymix_rooms_other">חדרים אחרים · האזנה בלבד</string>
+    <string name="ymix_your_country">המדינה שלך</string>
+    <string name="ymix_current_room">החדר הנוכחי</string>
+    <string name="ymix_listen_only">האזנה בלבד</string>
+    <string name="ymix_cannot_vote_in_room">אי אפשר להצביע בחדר %1$s</string>
+    <string name="ymix_no_ticket_title">נגמרו לך הכרטיסים</string>
+    <string name="ymix_no_ticket_body">כרטיס החינם שלך חוזר 10 דקות אחרי שהשתמשת בו.</string>
+    <string name="ymix_next_free_ticket">כרטיס החינם הבא בעוד</string>
+    <string name="ymix_no_ticket_wait">אחכה</string>
+    <string name="ymix_chat_empty">אין עדיין הודעות.</string>
+    <string name="ymix_chat_input">כתוב משהו לחדר</string>
+    <string name="ymix_chat_send">שליחה</string>
+    <string name="ymix_chat_hint">הודעה אחת כל 3 שניות · קישורים מוסרים</string>
+    <string name="ymix_chat_options">אפשרויות הודעה</string>
+    <string name="ymix_chat_report">דיווח על הודעה</string>
+    <string name="ymix_chat_block">חסימת %1$s</string>
+    <string name="ymix_chat_reported">דווח. מוסתר ממך.</string>
+    <string name="ymix_reported">על ההודעה דווח.</string>
+    <string name="ymix_blocked">%1$s נחסם. לא תראה את ההודעות שלו.</string>
+    <string name="ymix_chat_now">עכשיו</string>
+    <string name="ymix_chat_minutes_ago">%1$d דק'</string>
+    <string name="ymix_chat_hours_ago">%1$d ש'</string>
+    <string name="ymix_chat_days_ago">%1$d ימ'</string>
+    <string name="ymix_chat_muted">אי אפשר לכתוב בצ'אט כרגע.</string>
     <string name="ymix_error_unknown_room">החדר הזה לא קיים.</string>
     <string name="ymix_error_signed_out">נותקת. התחבר שוב כדי להצביע.</string>
     <string name="ymix_error_no_ticket">נגמרו לך הכרטיסים.</string>
@@ -833,10 +898,40 @@
     <string name="ymix_error_unknown_message">ההודעה הזו נעלמה.</string>
     <string name="ymix_error_too_many">שלחת יותר מדי דיווחים כרגע. נסה שוב מאוחר יותר.</string>
     <string name="ymix_error_unavailable">ymix לא יכול לבדוק זאת כרגע. נסה שוב בעוד רגע.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">ניצח עם קול %1$s</item>
+        <item quantity="two">ניצח עם %1$s קולות</item>
+        <item quantity="other">ניצח עם %1$s קולות</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">קול %1$s</item>
+        <item quantity="two">%1$s קולות</item>
+        <item quantity="other">%1$s קולות</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">כרטיס אחד (%1$s)</item>
         <item quantity="two">%1$s כרטיסים</item>
         <item quantity="other">%1$s כרטיסים</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">נותר %1$d כרטיס</item>
+        <item quantity="two">נותרו %1$d כרטיסים</item>
+        <item quantity="other">נותרו %1$d כרטיסים</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">זמין שוב בעוד %1$d דקה</item>
+        <item quantity="two">זמין שוב בעוד %1$d דקות</item>
+        <item quantity="other">זמין שוב בעוד %1$d דקות</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">הצבעה, קול %1$s</item>
+        <item quantity="two">הצבעה, %1$s קולות</item>
+        <item quantity="other">הצבעה, %1$s קולות</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">הצבעת, קול %1$s</item>
+        <item quantity="two">הצבעת, %1$s קולות</item>
+        <item quantity="other">הצבעת, %1$s קולות</item>
     </plurals>
     <string name="ymix_store_pending">הרכישה שלך ממתינה. היא תושלם ברגע ש-Google Play יאשר את התשלום.</string>
     <string name="ymix_store_confirming">מאשר את הרכישה שלך…</string>
@@ -845,6 +940,7 @@
     <string name="ymix_store_error_billing_unavailable">לא ניתן לאשר רכישות כרגע. אם שילמת, הרכישה תתווסף בפעם הבאה שתפתח את האפליקציה.</string>
     <string name="ymix_store_error_play_unavailable">רכישות ב-Google Play אינן זמינות במכשיר הזה.</string>
     <string name="ymix_store_get_more">קבל עוד</string>
+    <string name="ymix_store_get_tickets">קבל כרטיסים</string>
     <string name="ymix_store_email_nudge">הוסף אימייל כדי להגן על הרכישות שלך. בלי אימייל, אם תשכח את הסיסמה תאבד את החשבון הזה ואת הכרטיסים שבו.</string>
     <string name="ymix_store_empty">אין כרגע שום דבר למכירה. נסה שוב מאוחר יותר.</string>
     <string name="ymix_tier_silver">כסף</string>
@@ -855,6 +951,7 @@
     <string name="ymix_premium">פרימיום</string>
     <string name="ymix_premium_pitch">קניית כרטיסים או קפה תומכת ב-YMusic ומעניקה לך סטטוס %1$s, שפותח לך את הצ'אט של ymix.</string>
     <string name="ymix_chat_premium_title">הצ'אט מיועד לתומכי פרימיום</string>
+    <string name="ymix_chat_premium_body">קניית כרטיסים או קפה מעניקה לך פרימיום ותומכת ב-YMusic. הגבלת הצ'אט לתומכים מרחיקה בוטים.</string>
     <string name="ymix_badge_silver_donor">תורם בדרגת כסף</string>
     <string name="ymix_badge_gold_donor">תורם בדרגת זהב</string>
     <string name="ymix_badge_platinum_donor">תורם בדרגת פלטינה</string>
@@ -871,6 +968,25 @@
         <item quantity="other">%1$d קפה בחודש</item>
     </plurals>
     <string name="ymix_buy_on_android">אפשר לקנות באפליקציית YMusic ל-Android</string>
+    <string name="ymix_vote_more">הצבעה עם עוד כרטיסים</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">%1$d מהם שלך</item>
+        <item quantity="two">%1$d מהם שלך</item>
+        <item quantity="other">%1$d מהם שלך</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">כרטיס · יש לך %1$s</item>
+        <item quantity="two">כרטיסים · יש לך %1$s</item>
+        <item quantity="other">כרטיסים · יש לך %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">הצבע עם %1$d כרטיס</item>
+        <item quantity="two">הצבע עם %1$d כרטיסים</item>
+        <item quantity="other">הצבע עם %1$d כרטיסים</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">הקש על תיבת הצבעה: +1 כרטיס · לחיצה ארוכה: בחירת כמות</string>
+    <string name="ymix_vote_hint_many_pointer">לחץ על תיבת הצבעה: +1 כרטיס · קליק ימני: בחירת כמות</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">יש לך כרטיס אחד (%1$s)</item>
         <item quantity="two">יש לך %1$s כרטיסים</item>
@@ -891,6 +1007,7 @@
         <item quantity="two">תודה על התמיכה ב-YMusic! נוספו %1$d כרטיסים.</item>
         <item quantity="other">תודה על התמיכה ב-YMusic! נוספו %1$d כרטיסים.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">קבלת כרטיסים תומכת בפיתוח של YMusic. הם תודה, בשביל הכיף ב-ymix.</string>
     <string name="ymix_store_purchase_blocked">הרכישות מושהות בחשבון הזה.</string>
     <string name="ymix_error_refund_blocked">ההצבעה מושהית בחשבון הזה לאחר החזר כספי על רכישה.</string>
 </resources>

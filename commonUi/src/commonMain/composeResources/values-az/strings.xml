@@ -776,7 +776,33 @@
     <string name="ymusic_account_resend_in">%1$s sonra yenidən göndər</string>
     <string name="ymusic_account_show_password">Parolu göstər</string>
     <string name="ymusic_account_hide_password">Parolu gizlət</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">Daxil ol</string>
+    <string name="ymix_your_account">Hesabın</string>
     <string name="ymix_global">Qlobal</string>
+    <string name="ymix_listening">%1$s dinləyir</string>
+    <string name="ymix_connecting">Qoşulur…</string>
+    <string name="ymix_joining">%1$s otağına qoşulur</string>
+    <string name="ymix_offline_title">Oflaynsınız</string>
+    <string name="ymix_offline_body">Otaq canlı yayımlanır, ona görə ymix-ə bağlantı lazımdır.</string>
+    <string name="ymix_try_again">Yenidən cəhd edin</string>
+    <string name="ymix_retrying_in">%1$s sonra yenidən cəhd</string>
+    <string name="ymix_reconnecting">Yenidən qoşulur… səslər qayıdana qədər gözləyir</string>
+    <string name="ymix_nothing_playing">Bu otaqda hələ heç nə oxunmur</string>
+    <string name="ymix_listen_live">Canlı dinlə</string>
+    <string name="ymix_back_to_live">Canlıya qayıt</string>
+    <string name="ymix_nominate_song">Mahnı təklif et</string>
+    <string name="ymix_nominate">Təklif et</string>
+    <string name="ymix_up_next_locked_in">NÖVBƏTİ · QİLİDLƏNDİ</string>
+    <string name="ymix_up_next">NÖVBƏTİ</string>
+    <string name="ymix_in_time">%1$s sonra</string>
+    <string name="ymix_next_in">Növbəti %1$s sonra</string>
+    <string name="ymix_leading_locks_in">LİDERDİR · %1$s SONRA QİLİDLƏNİR</string>
+    <string name="ymix_locked_in">Qilidləndi</string>
+    <string name="ymix_tab_ranking">Reytinq</string>
+    <string name="ymix_tab_chat">Çat</string>
+    <string name="ymix_ranking">Reytinq</string>
+    <string name="ymix_rank_empty">Hələ səs yoxdur. Mahnı tap və ilk ol.</string>
     <string name="ymix_free_ticket_ready">Pulsuz bilet hazırdır</string>
     <string name="ymix_free_ticket_refill">+1 pulsuz %1$s sonra</string>
     <string name="ymix_history_tickets">Bilet tarixçəsi</string>
@@ -796,7 +822,46 @@
     <string name="ymix_purchase_ended">Bitib</string>
     <string name="ymix_purchase_refunded">Geri ödənildi</string>
     <string name="ymix_purchases_note">Google Play-də alınıb. Geri ödəmə üçün sifarişi Google Play-də açın.</string>
+    <string name="ymix_listen_only_hint">Burada dinləyə bilərsən. Səslər Qlobal otaqda və ölkənin otağında hesablanır.</string>
+    <string name="ymix_vote">Səs ver</string>
+    <string name="ymix_voted">Səs verildi</string>
+    <string name="ymix_sign_in_hint">Növbəti nəyin oxunacağını seç. Hər kəs 10 dəqiqədən bir pulsuz bilet alır.</string>
     <string name="ymix_sign_in_to_vote">Səs vermək üçün daxil ol</string>
+    <string name="ymix_nominate_search">Mahnı axtar</string>
+    <string name="ymix_nothing_found">Heç nə tapılmadı.</string>
+    <string name="ymix_playing_now">İndi oxunur</string>
+    <string name="ymix_nominate_voting_in">%1$s otağında səsvermə</string>
+    <string name="ymix_nominate_ticket_ready">pulsuz bilet hazırdır</string>
+    <string name="ymix_nominate_ticket_in">növbəti pulsuz bilet %1$s sonra</string>
+    <string name="ymix_nominate_only_fit">yalnız 2–10 dəq mahnılar göstərilir</string>
+    <string name="ymix_rank_in">%2$s: #%1$d</string>
+    <string name="ymix_cooldown_box">%1$dd</string>
+    <string name="ymix_rooms_title">Otaqlar</string>
+    <string name="ymix_rooms_hint">İstənilən otaqda dinlə. Qlobal otaqda və ölkənin otağında səs verə bilərsən.</string>
+    <string name="ymix_rooms_other">DİGƏR OTAQLAR · YALNIZ DİNLƏMƏK</string>
+    <string name="ymix_your_country">ÖLKƏN</string>
+    <string name="ymix_current_room">Cari otaq</string>
+    <string name="ymix_listen_only">Yalnız dinləmək</string>
+    <string name="ymix_cannot_vote_in_room">%1$s otağında səs verə bilməzsiniz</string>
+    <string name="ymix_no_ticket_title">Biletin qalmayıb</string>
+    <string name="ymix_no_ticket_body">Pulsuz biletin istifadədən 10 dəqiqə sonra qayıdır.</string>
+    <string name="ymix_next_free_ticket">NÖVBƏTİ PULSUZ BİLET</string>
+    <string name="ymix_no_ticket_wait">Gözləyəcəm</string>
+    <string name="ymix_chat_empty">Hələ mesaj yoxdur.</string>
+    <string name="ymix_chat_input">Otağa nəsə de</string>
+    <string name="ymix_chat_send">Göndər</string>
+    <string name="ymix_chat_hint">3 saniyədə 1 mesaj · linklər silinir</string>
+    <string name="ymix_chat_options">Mesaj seçimləri</string>
+    <string name="ymix_chat_report">Mesajı şikayət et</string>
+    <string name="ymix_chat_block">%1$s istifadəçisini blokla</string>
+    <string name="ymix_chat_reported">Şikayət edildi. Sənin üçün gizlədildi.</string>
+    <string name="ymix_reported">Mesaj şikayət edildi.</string>
+    <string name="ymix_blocked">%1$s bloklandı. Onun mesajlarını görməyəcəksən.</string>
+    <string name="ymix_chat_now">indi</string>
+    <string name="ymix_chat_minutes_ago">%1$d dəq</string>
+    <string name="ymix_chat_hours_ago">%1$d saat</string>
+    <string name="ymix_chat_days_ago">%1$d gün</string>
+    <string name="ymix_chat_muted">Hazırda çata mesaj yaza bilməzsən.</string>
     <string name="ymix_error_unknown_room">Bu otaq mövcud deyil.</string>
     <string name="ymix_error_signed_out">Hesabdan çıxarıldın. Səs vermək üçün yenidən daxil ol.</string>
     <string name="ymix_error_no_ticket">Biletin qalmayıb.</string>
@@ -820,9 +885,33 @@
     <string name="ymix_error_unknown_message">Bu mesaj artıq yoxdur.</string>
     <string name="ymix_error_too_many">Hazırda çox şikayət göndərmisən. Sonra yenidən cəhd et.</string>
     <string name="ymix_error_unavailable">ymix hazırda bunu yoxlaya bilmir. Bir azdan yenidən cəhd et.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">%1$s səslə qalib gəldi</item>
+        <item quantity="other">%1$s səslə qalib gəldi</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">%1$s səs</item>
+        <item quantity="other">%1$s səs</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">%1$s bilet</item>
         <item quantity="other">%1$s bilet</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">%1$d bilet qalıb</item>
+        <item quantity="other">%1$d bilet qalıb</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">%1$d dəqiqə sonra yenidən mümkündür</item>
+        <item quantity="other">%1$d dəqiqə sonra yenidən mümkündür</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">Səs ver, %1$s səs</item>
+        <item quantity="other">Səs ver, %1$s səs</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">Səs verildi, %1$s səs</item>
+        <item quantity="other">Səs verildi, %1$s səs</item>
     </plurals>
     <string name="ymix_store_pending">Alışın gözləmədədir. Google Play ödənişi təsdiqlədikdən sonra tamamlanacaq.</string>
     <string name="ymix_store_confirming">Alışın təsdiqlənir…</string>
@@ -831,6 +920,7 @@
     <string name="ymix_store_error_billing_unavailable">Alışları indi təsdiqləmək mümkün deyil. Ödəmisənsə, tətbiqi növbəti dəfə açanda əlavə olunacaq.</string>
     <string name="ymix_store_error_play_unavailable">Bu cihazda Google Play alışları əlçatan deyil.</string>
     <string name="ymix_store_get_more">Daha çox al</string>
+    <string name="ymix_store_get_tickets">Bilet al</string>
     <string name="ymix_store_email_nudge">Alışlarını qorumaq üçün e-poçt əlavə et. E-poçt olmadan parolu unutsan, bu hesabı və onun biletlərini itirəcəksən.</string>
     <string name="ymix_store_empty">Hazırda satışda heç nə yoxdur. Sonra yenidən sına.</string>
     <string name="ymix_tier_silver">Gümüş</string>
@@ -841,6 +931,7 @@
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">İstənilən bilet və ya qəhvə alışı YMusic-i dəstəkləyir və sizə ymix çatını açan %1$s statusu verir.</string>
     <string name="ymix_chat_premium_title">Çat Premium dəstəkçiləri üçündür</string>
+    <string name="ymix_chat_premium_body">İstənilən bilet və ya qəhvə alışı sizə Premium statusu verir və YMusic-i dəstəkləyir. Çatın yalnız dəstəkçilərə açıq olması botları uzaq tutur.</string>
     <string name="ymix_badge_silver_donor">Gümüş ianəçi</string>
     <string name="ymix_badge_gold_donor">Qızıl ianəçi</string>
     <string name="ymix_badge_platinum_donor">Platin ianəçi</string>
@@ -855,6 +946,22 @@
         <item quantity="other">ayda %1$d qəhvə</item>
     </plurals>
     <string name="ymix_buy_on_android">Zəhmət olmasa YMusic Android tətbiqindən al</string>
+    <string name="ymix_vote_more">Daha çox biletlə səs ver</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">%1$d-i səninkidir</item>
+        <item quantity="other">%1$d-i səninkidir</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">bilet · səndə %1$s var</item>
+        <item quantity="other">bilet · səndə %1$s var</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">%1$d bilet ilə səs ver</item>
+        <item quantity="other">%1$d bilet ilə səs ver</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">Səs qutusuna toxun: +1 bilet · basılı saxla: neçə olduğunu seç</string>
+    <string name="ymix_vote_hint_many_pointer">Səs qutusuna klik et: +1 bilet · sağ klik et: neçə olduğunu seç</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">Sənin %1$s biletin var</item>
         <item quantity="other">Sənin %1$s biletin var</item>
@@ -872,6 +979,7 @@
         <item quantity="one">YMusic-i dəstəklədiyiniz üçün təşəkkürlər! %1$d bilet əlavə olundu.</item>
         <item quantity="other">YMusic-i dəstəklədiyiniz üçün təşəkkürlər! %1$d bilet əlavə olundu.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">Bilet almaq YMusic-in inkişafını dəstəkləyir. Biletlər ymix-də əylənmək üçün təşəkkür hədiyyəsidir.</string>
     <string name="ymix_store_purchase_blocked">Bu hesab üçün alışlar dayandırılıb.</string>
     <string name="ymix_error_refund_blocked">Geri qaytarılmış alışdan sonra bu hesab üçün səsvermə dayandırılıb.</string>
 </resources>

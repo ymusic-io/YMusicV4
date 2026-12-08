@@ -802,7 +802,33 @@
     <string name="ymusic_account_resend_in">Повторно через %1$s</string>
     <string name="ymusic_account_show_password">Показать пароль</string>
     <string name="ymusic_account_hide_password">Скрыть пароль</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">Войти</string>
+    <string name="ymix_your_account">Ваш аккаунт</string>
     <string name="ymix_global">Глобальная</string>
+    <string name="ymix_listening">Слушают: %1$s</string>
+    <string name="ymix_connecting">Подключение…</string>
+    <string name="ymix_joining">Входим в комнату «%1$s»</string>
+    <string name="ymix_offline_title">Нет подключения</string>
+    <string name="ymix_offline_body">Комната играет в прямом эфире, поэтому ymix нужно подключение.</string>
+    <string name="ymix_try_again">Повторить</string>
+    <string name="ymix_retrying_in">Повтор через %1$s</string>
+    <string name="ymix_reconnecting">Переподключение… голосование подождёт вашего возвращения</string>
+    <string name="ymix_nothing_playing">В этой комнате пока ничего не играет</string>
+    <string name="ymix_listen_live">Слушать в эфире</string>
+    <string name="ymix_back_to_live">Вернуться в эфир</string>
+    <string name="ymix_nominate_song">Предложить песню</string>
+    <string name="ymix_nominate">Предложить</string>
+    <string name="ymix_up_next_locked_in">ДАЛЕЕ · ЗАФИКСИРОВАНО</string>
+    <string name="ymix_up_next">ДАЛЕЕ</string>
+    <string name="ymix_in_time">через %1$s</string>
+    <string name="ymix_next_in">Далее через %1$s</string>
+    <string name="ymix_leading_locks_in">ЛИДИРУЕТ · ФИКСАЦИЯ ЧЕРЕЗ %1$s</string>
+    <string name="ymix_locked_in">Зафиксировано</string>
+    <string name="ymix_tab_ranking">Рейтинг</string>
+    <string name="ymix_tab_chat">Чат</string>
+    <string name="ymix_ranking">Рейтинг</string>
+    <string name="ymix_rank_empty">Голосов пока нет. Найдите песню и проголосуйте первым.</string>
     <string name="ymix_free_ticket_ready">Бесплатный билет готов</string>
     <string name="ymix_free_ticket_refill">+1 бесплатный через %1$s</string>
     <string name="ymix_history_tickets">История билетов</string>
@@ -822,7 +848,46 @@
     <string name="ymix_purchase_ended">Закончилась</string>
     <string name="ymix_purchase_refunded">Возвращено</string>
     <string name="ymix_purchases_note">Куплено в Google Play. Чтобы запросить возврат, откройте заказ в Google Play.</string>
+    <string name="ymix_listen_only_hint">Здесь можно только слушать. Голоса учитываются в Глобальной комнате и в комнате вашей страны.</string>
+    <string name="ymix_vote">Голосовать</string>
+    <string name="ymix_voted">Вы проголосовали</string>
+    <string name="ymix_sign_in_hint">Выберите, что сыграет дальше. Каждый получает бесплатный билет раз в 10 минут.</string>
     <string name="ymix_sign_in_to_vote">Войдите, чтобы голосовать</string>
+    <string name="ymix_nominate_search">Поиск песен</string>
+    <string name="ymix_nothing_found">Ничего не найдено.</string>
+    <string name="ymix_playing_now">Сейчас играет</string>
+    <string name="ymix_nominate_voting_in">Голосование в «%1$s»</string>
+    <string name="ymix_nominate_ticket_ready">бесплатный билет готов</string>
+    <string name="ymix_nominate_ticket_in">следующий бесплатный билет через %1$s</string>
+    <string name="ymix_nominate_only_fit">показаны только песни от 2 до 10 мин</string>
+    <string name="ymix_rank_in">#%1$d в «%2$s»</string>
+    <string name="ymix_cooldown_box">%1$dм</string>
+    <string name="ymix_rooms_title">Комнаты</string>
+    <string name="ymix_rooms_hint">Слушайте в любой комнате. Голосовать можно в Глобальной комнате и в комнате вашей страны.</string>
+    <string name="ymix_rooms_other">ДРУГИЕ КОМНАТЫ · ТОЛЬКО ПРОСЛУШИВАНИЕ</string>
+    <string name="ymix_your_country">ВАША СТРАНА</string>
+    <string name="ymix_current_room">Текущая комната</string>
+    <string name="ymix_listen_only">Только прослушивание</string>
+    <string name="ymix_cannot_vote_in_room">В комнате «%1$s» голосовать нельзя</string>
+    <string name="ymix_no_ticket_title">У вас закончились билеты</string>
+    <string name="ymix_no_ticket_body">Бесплатный билет возвращается через 10 минут после использования.</string>
+    <string name="ymix_next_free_ticket">СЛЕДУЮЩИЙ БЕСПЛАТНЫЙ БИЛЕТ ЧЕРЕЗ</string>
+    <string name="ymix_no_ticket_wait">Подожду</string>
+    <string name="ymix_chat_empty">Сообщений пока нет.</string>
+    <string name="ymix_chat_input">Напишите что-нибудь в комнату</string>
+    <string name="ymix_chat_send">Отправить</string>
+    <string name="ymix_chat_hint">1 сообщение в 3 секунды · ссылки удаляются</string>
+    <string name="ymix_chat_options">Параметры сообщения</string>
+    <string name="ymix_chat_report">Пожаловаться на сообщение</string>
+    <string name="ymix_chat_block">Заблокировать: %1$s</string>
+    <string name="ymix_chat_reported">Жалоба отправлена. Сообщение скрыто для вас.</string>
+    <string name="ymix_reported">Жалоба на сообщение отправлена.</string>
+    <string name="ymix_blocked">Пользователь %1$s заблокирован. Вы не будете видеть его сообщения.</string>
+    <string name="ymix_chat_now">сейчас</string>
+    <string name="ymix_chat_minutes_ago">%1$d мин</string>
+    <string name="ymix_chat_hours_ago">%1$d ч</string>
+    <string name="ymix_chat_days_ago">%1$d д</string>
+    <string name="ymix_chat_muted">Сейчас вы не можете писать в чат.</string>
     <string name="ymix_error_unknown_room">Такой комнаты нет.</string>
     <string name="ymix_error_signed_out">Вы вышли из аккаунта. Войдите снова, чтобы голосовать.</string>
     <string name="ymix_error_no_ticket">У вас закончились билеты.</string>
@@ -846,11 +911,47 @@
     <string name="ymix_error_unknown_message">Этого сообщения больше нет.</string>
     <string name="ymix_error_too_many">Сейчас от вас слишком много жалоб. Повторите попытку позже.</string>
     <string name="ymix_error_unavailable">ymix сейчас не может это проверить. Повторите попытку через минуту.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">победила с %1$s голосом</item>
+        <item quantity="few">победила с %1$s голосами</item>
+        <item quantity="many">победила с %1$s голосами</item>
+        <item quantity="other">победила с %1$s голоса</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">%1$s голос</item>
+        <item quantity="few">%1$s голоса</item>
+        <item quantity="many">%1$s голосов</item>
+        <item quantity="other">%1$s голоса</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">%1$s билет</item>
         <item quantity="few">%1$s билета</item>
         <item quantity="many">%1$s билетов</item>
         <item quantity="other">%1$s билета</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">остался %1$d билет</item>
+        <item quantity="few">осталось %1$d билета</item>
+        <item quantity="many">осталось %1$d билетов</item>
+        <item quantity="other">осталось %1$d билета</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">Снова доступна через %1$d минуту</item>
+        <item quantity="few">Снова доступна через %1$d минуты</item>
+        <item quantity="many">Снова доступна через %1$d минут</item>
+        <item quantity="other">Снова доступна через %1$d минуты</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">Голосовать, %1$s голос</item>
+        <item quantity="few">Голосовать, %1$s голоса</item>
+        <item quantity="many">Голосовать, %1$s голосов</item>
+        <item quantity="other">Голосовать, %1$s голоса</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">Вы проголосовали, %1$s голос</item>
+        <item quantity="few">Вы проголосовали, %1$s голоса</item>
+        <item quantity="many">Вы проголосовали, %1$s голосов</item>
+        <item quantity="other">Вы проголосовали, %1$s голоса</item>
     </plurals>
     <string name="ymix_store_pending">Покупка ожидает подтверждения. Она будет завершена, как только Google Play подтвердит оплату.</string>
     <string name="ymix_store_confirming">Подтверждаем покупку…</string>
@@ -859,6 +960,7 @@
     <string name="ymix_store_error_billing_unavailable">Сейчас не удаётся подтвердить покупки. Если вы уже оплатили, покупка будет добавлена при следующем запуске приложения.</string>
     <string name="ymix_store_error_play_unavailable">Покупки через Google Play недоступны на этом устройстве.</string>
     <string name="ymix_store_get_more">Купить ещё</string>
+    <string name="ymix_store_get_tickets">Купить билеты</string>
     <string name="ymix_store_email_nudge">Добавьте email, чтобы защитить покупки. Без него, забыв пароль, вы потеряете этот аккаунт и его билеты.</string>
     <string name="ymix_store_empty">Сейчас ничего нет в продаже. Попробуйте позже.</string>
     <string name="ymix_tier_silver">Серебро</string>
@@ -869,6 +971,7 @@
     <string name="ymix_premium">Премиум</string>
     <string name="ymix_premium_pitch">Любая покупка билетов или кофе поддерживает YMusic и даёт вам статус %1$s, который открывает чат ymix.</string>
     <string name="ymix_chat_premium_title">Чат — для сторонников с Премиум</string>
+    <string name="ymix_chat_premium_body">Любая покупка билетов или кофе даёт вам Премиум и поддерживает YMusic. Чат только для сторонников защищает от ботов.</string>
     <string name="ymix_badge_silver_donor">Серебряный спонсор</string>
     <string name="ymix_badge_gold_donor">Золотой спонсор</string>
     <string name="ymix_badge_platinum_donor">Платиновый спонсор</string>
@@ -887,6 +990,28 @@
         <item quantity="other">%1$d кофе в месяц</item>
     </plurals>
     <string name="ymix_buy_on_android">Купите в приложении YMusic для Android</string>
+    <string name="ymix_vote_more">Проголосовать несколькими билетами</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">из них ваших: %1$d</item>
+        <item quantity="few">из них ваших: %1$d</item>
+        <item quantity="many">из них ваших: %1$d</item>
+        <item quantity="other">из них ваших: %1$d</item>
+    </plurals>
+    <string name="ymix_rank_short">№%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">билет · у вас %1$s</item>
+        <item quantity="few">билета · у вас %1$s</item>
+        <item quantity="many">билетов · у вас %1$s</item>
+        <item quantity="other">билета · у вас %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">Отдать %1$d билет</item>
+        <item quantity="few">Отдать %1$d билета</item>
+        <item quantity="many">Отдать %1$d билетов</item>
+        <item quantity="other">Отдать %1$d билета</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">Нажмите на поле голоса: +1 билет · удерживайте: выберите сколько</string>
+    <string name="ymix_vote_hint_many_pointer">Щёлкните поле голоса: +1 билет · правая кнопка: выберите сколько</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">У вас %1$s билет</item>
         <item quantity="few">У вас %1$s билета</item>
@@ -910,6 +1035,7 @@
         <item quantity="many">Спасибо за поддержку YMusic! Добавлено %1$d билетов.</item>
         <item quantity="other">Спасибо за поддержку YMusic! Добавлено %1$d билета.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">Покупка билетов поддерживает развитие YMusic. Они — благодарность, чтобы развлекаться в ymix.</string>
     <string name="ymix_store_purchase_blocked">Покупки для этого аккаунта приостановлены.</string>
     <string name="ymix_error_refund_blocked">Голосование для этого аккаунта приостановлено после возврата средств за покупку.</string>
 </resources>

@@ -41,6 +41,7 @@ import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.OndemandVideo
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Sensors
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
@@ -154,6 +155,7 @@ import io.ymusic.ui.resources.tab_home
 import io.ymusic.ui.resources.tab_music
 import io.ymusic.ui.resources.tab_recommended
 import io.ymusic.ui.resources.tab_top_tracks
+import io.ymusic.ui.resources.ymix_section
 import io.ymusic.ui.resources.yt_playlist_sign_in
 import kmpcommon.log.Logger
 import kotlinx.coroutines.flow.Flow
@@ -175,6 +177,7 @@ enum class AppSection(val key: String, val label: StringResource, val icon: Imag
     Discover("discover", Res.string.section_discover, Icons.Outlined.OndemandVideo, 0),
     YtMusic("ytmusic", Res.string.section_yt_music, Icons.Default.PlayCircleOutline, 0),
     Library("library", Res.string.section_library, Icons.Outlined.LibraryMusic, 0),
+    Ymix("ymix", Res.string.ymix_section, Icons.Outlined.Sensors, 0),
     PlayAgain("play_again", Res.string.section_play_again, Icons.Outlined.History, 1),
     Downloads("downloads", Res.string.section_downloads, Icons.Outlined.FileDownload, 1),
     Settings("settings", Res.string.section_settings, Icons.Outlined.Settings, 1),
@@ -213,7 +216,7 @@ private val QueueActions = setOf(LinkAction.QUEUE_NEXT, LinkAction.QUEUE_LAST)
 private val DownloadActions = setOf(LinkAction.DOWNLOAD, LinkAction.DOWNLOAD_M4A, LinkAction.DOWNLOAD_MP3)
 
 /** The sections a restart resumes; anything else (Settings, Downloads, …) resumes the last of these. */
-private val ResumableSections = setOf(AppSection.Discover, AppSection.Library, AppSection.YtMusic)
+private val ResumableSections = setOf(AppSection.Discover, AppSection.Library, AppSection.YtMusic, AppSection.Ymix)
 
 /** The section state a shell hands to [App]: starts on the last resumable section the user had open. */
 @Composable
@@ -890,6 +893,13 @@ private fun AppRoot(
             },
         )
         val premium by graph.premium.collectAsStateWithLifecycle()
+        val ymixEnabled by remember(graph) { graph.ymixRoom?.enabled ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
+        val showYmix = graph.ymixRoom != null && ymixEnabled
+        if (!showYmix) {
+            LaunchedEffect(section) {
+                if (section == AppSection.Ymix) onSection(AppSection.Discover)
+            }
+        }
         var updateRecheck by remember { mutableStateOf(0) }
         // The system back gesture/button walks the same path as the in-app back arrows: overlays
         // close first (drawer, Now Playing); the search input steps back to its results; then one
@@ -1005,7 +1015,7 @@ private fun AppRoot(
                             AppRail(
                                 rail = RailContent(
                                     section = section,
-                                    sections = listedSections(catalogue != null, graph.guest, graph.openDonation != null),
+                                    sections = listedSections(catalogue != null, graph.guest, graph.openDonation != null, showYmix),
                                     appVersion = graph.appVersion,
                                     premium = premium,
                                     updateWaiting = graph.updates?.status?.collectAsStateWithLifecycle()?.value is AppUpdateStatus.Offered,
@@ -1039,6 +1049,7 @@ private fun AppRoot(
                                         appVersion = graph.appVersion,
                                         guest = graph.guest,
                                         showCatalogue = catalogue != null,
+                                        showYmix = showYmix,
                                         onSelect = selectSection,
                                         premium = premium,
                                         showDonate = graph.openDonation != null,
@@ -1294,6 +1305,7 @@ private fun AppRoot(
                                                     onDeeplink = openDeeplink,
                                                 )
                                                 AppSection.Library -> LibraryScreen(graph, coordinator)
+                                                AppSection.Ymix -> YmixScreen(graph)
                                                 AppSection.PlayAgain -> PlayAgainScreen(graph, coordinator)
                                                 AppSection.Downloads -> DownloadsScreen(graph, coordinator)
                                                 AppSection.Settings -> SettingsScreen(

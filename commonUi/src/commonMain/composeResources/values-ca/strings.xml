@@ -789,7 +789,33 @@
     <string name="ymusic_account_resend_in">Es podrà reenviar d'aquí a %1$s</string>
     <string name="ymusic_account_show_password">Mostra la contrasenya</string>
     <string name="ymusic_account_hide_password">Amaga la contrasenya</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">Inicia la sessió</string>
+    <string name="ymix_your_account">El teu compte</string>
     <string name="ymix_global">Global</string>
+    <string name="ymix_listening">%1$s escoltant</string>
+    <string name="ymix_connecting">Connectant…</string>
+    <string name="ymix_joining">Entrant a %1$s</string>
+    <string name="ymix_offline_title">No tens connexió</string>
+    <string name="ymix_offline_body">La sala sona en directe, així que ymix necessita connexió.</string>
+    <string name="ymix_try_again">Torna-ho a provar</string>
+    <string name="ymix_retrying_in">Es tornarà a provar d'aquí a %1$s</string>
+    <string name="ymix_reconnecting">Tornant a connectar… els vots esperen que tornis</string>
+    <string name="ymix_nothing_playing">Encara no sona res en aquesta sala</string>
+    <string name="ymix_listen_live">Escolta en directe</string>
+    <string name="ymix_back_to_live">Torna al directe</string>
+    <string name="ymix_nominate_song">Proposa una cançó</string>
+    <string name="ymix_nominate">Proposa</string>
+    <string name="ymix_up_next_locked_in">SEGÜENT · BLOQUEJADA</string>
+    <string name="ymix_up_next">SEGÜENT</string>
+    <string name="ymix_in_time">d'aquí a %1$s</string>
+    <string name="ymix_next_in">Següent d'aquí a %1$s</string>
+    <string name="ymix_leading_locks_in">EN CAPDAVANT · ES BLOQUEJA D'AQUÍ A %1$s</string>
+    <string name="ymix_locked_in">Bloquejada</string>
+    <string name="ymix_tab_ranking">Classificació</string>
+    <string name="ymix_tab_chat">Xat</string>
+    <string name="ymix_ranking">Classificació</string>
+    <string name="ymix_rank_empty">Encara no hi ha vots. Troba una cançó i sigues el primer.</string>
     <string name="ymix_free_ticket_ready">Bitllet gratuït a punt</string>
     <string name="ymix_free_ticket_refill">+1 gratis d'aquí a %1$s</string>
     <string name="ymix_history_tickets">Historial d'entrades</string>
@@ -809,7 +835,46 @@
     <string name="ymix_purchase_ended">Acabat</string>
     <string name="ymix_purchase_refunded">Reemborsat</string>
     <string name="ymix_purchases_note">Comprat a Google Play. Per demanar un reemborsament, obre la comanda a Google Play.</string>
+    <string name="ymix_listen_only_hint">Aquí pots escoltar. Els vots compten a Global i a la sala del teu país.</string>
+    <string name="ymix_vote">Vota</string>
+    <string name="ymix_voted">Votat</string>
+    <string name="ymix_sign_in_hint">Tria què sona a continuació. Tothom rep un bitllet gratuït cada 10 minuts.</string>
     <string name="ymix_sign_in_to_vote">Inicia la sessió per votar</string>
+    <string name="ymix_nominate_search">Cerca cançons</string>
+    <string name="ymix_nothing_found">No s'ha trobat res.</string>
+    <string name="ymix_playing_now">Sonant ara</string>
+    <string name="ymix_nominate_voting_in">Votant a %1$s</string>
+    <string name="ymix_nominate_ticket_ready">bitllet gratuït a punt</string>
+    <string name="ymix_nominate_ticket_in">proper bitllet gratuït d'aquí a %1$s</string>
+    <string name="ymix_nominate_only_fit">només es mostren cançons de 2 a 10 min</string>
+    <string name="ymix_rank_in">#%1$d a %2$s</string>
+    <string name="ymix_cooldown_box">%1$dm</string>
+    <string name="ymix_rooms_title">Sales</string>
+    <string name="ymix_rooms_hint">Escolta en qualsevol sala. Pots votar a Global i a la sala del teu país.</string>
+    <string name="ymix_rooms_other">ALTRES SALES · NOMÉS ESCOLTAR</string>
+    <string name="ymix_your_country">EL TEU PAÍS</string>
+    <string name="ymix_current_room">Sala actual</string>
+    <string name="ymix_listen_only">Només escoltar</string>
+    <string name="ymix_cannot_vote_in_room">No pots votar a la sala %1$s</string>
+    <string name="ymix_no_ticket_title">T'has quedat sense bitllets</string>
+    <string name="ymix_no_ticket_body">El teu bitllet gratuït torna 10 minuts després d'usar-lo.</string>
+    <string name="ymix_next_free_ticket">PROPER BITLLET GRATUÏT D'AQUÍ A</string>
+    <string name="ymix_no_ticket_wait">Esperaré</string>
+    <string name="ymix_chat_empty">Encara no hi ha missatges.</string>
+    <string name="ymix_chat_input">Digues alguna cosa a la sala</string>
+    <string name="ymix_chat_send">Envia</string>
+    <string name="ymix_chat_hint">1 missatge cada 3 segons · els enllaços s'eliminen</string>
+    <string name="ymix_chat_options">Opcions del missatge</string>
+    <string name="ymix_chat_report">Denuncia el missatge</string>
+    <string name="ymix_chat_block">Bloqueja %1$s</string>
+    <string name="ymix_chat_reported">Denunciat. Amagat per a tu.</string>
+    <string name="ymix_reported">Missatge denunciat.</string>
+    <string name="ymix_blocked">%1$s està bloquejat. No veuràs els seus missatges.</string>
+    <string name="ymix_chat_now">ara</string>
+    <string name="ymix_chat_minutes_ago">%1$d min</string>
+    <string name="ymix_chat_hours_ago">%1$d h</string>
+    <string name="ymix_chat_days_ago">%1$d d</string>
+    <string name="ymix_chat_muted">Ara mateix no pots escriure al xat.</string>
     <string name="ymix_error_unknown_room">Aquesta sala no existeix.</string>
     <string name="ymix_error_signed_out">S'ha tancat la teva sessió. Torna a iniciar-la per votar.</string>
     <string name="ymix_error_no_ticket">T'has quedat sense bitllets.</string>
@@ -833,10 +898,40 @@
     <string name="ymix_error_unknown_message">Aquest missatge ja no hi és.</string>
     <string name="ymix_error_too_many">Ara mateix has enviat massa denúncies. Torna-ho a provar més tard.</string>
     <string name="ymix_error_unavailable">ymix no ho pot comprovar ara mateix. Torna-ho a provar d'aquí a un moment.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">ha guanyat amb %1$s vot</item>
+        <item quantity="many">ha guanyat amb %1$s de vots</item>
+        <item quantity="other">ha guanyat amb %1$s vots</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">%1$s vot</item>
+        <item quantity="many">%1$s de vots</item>
+        <item quantity="other">%1$s vots</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">%1$s entrada</item>
         <item quantity="many">%1$s entrades</item>
         <item quantity="other">%1$s entrades</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">queda %1$d bitllet</item>
+        <item quantity="many">queden %1$d de bitllets</item>
+        <item quantity="other">queden %1$d bitllets</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">Disponible de nou d'aquí a %1$d minut</item>
+        <item quantity="many">Disponible de nou d'aquí a %1$d de minuts</item>
+        <item quantity="other">Disponible de nou d'aquí a %1$d minuts</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">Vota, %1$s vot</item>
+        <item quantity="many">Vota, %1$s de vots</item>
+        <item quantity="other">Vota, %1$s vots</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">Votat, %1$s vot</item>
+        <item quantity="many">Votat, %1$s de vots</item>
+        <item quantity="other">Votat, %1$s vots</item>
     </plurals>
     <string name="ymix_store_pending">La compra està pendent. Es completarà quan Google Play confirmi el pagament.</string>
     <string name="ymix_store_confirming">S'està confirmant la compra…</string>
@@ -845,6 +940,7 @@
     <string name="ymix_store_error_billing_unavailable">Ara no es poden confirmar les compres. Si has pagat, s'afegirà la pròxima vegada que obris l'app.</string>
     <string name="ymix_store_error_play_unavailable">Les compres de Google Play no estan disponibles en aquest dispositiu.</string>
     <string name="ymix_store_get_more">Aconsegueix-ne més</string>
+    <string name="ymix_store_get_tickets">Aconsegueix bitllets</string>
     <string name="ymix_store_email_nudge">Afegeix un correu per protegir les compres. Sense correu, si oblides la contrasenya perdràs aquest compte i els seus bitllets.</string>
     <string name="ymix_store_empty">Ara no hi ha res a la venda. Torna-ho a provar més tard.</string>
     <string name="ymix_tier_silver">Plata</string>
@@ -855,6 +951,7 @@
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Comprar entrades o un cafè dona suport a YMusic i et fa %1$s, cosa que t'obre el xat de ymix.</string>
     <string name="ymix_chat_premium_title">El xat és per als col·laboradors Premium</string>
+    <string name="ymix_chat_premium_body">Comprar entrades o un cafè et fa Premium i dona suport a YMusic. Reservar el xat als col·laboradors manté fora els bots.</string>
     <string name="ymix_badge_silver_donor">Donant Plata</string>
     <string name="ymix_badge_gold_donor">Donant Or</string>
     <string name="ymix_badge_platinum_donor">Donant Platí</string>
@@ -871,6 +968,25 @@
         <item quantity="other">%1$d cafès al mes</item>
     </plurals>
     <string name="ymix_buy_on_android">Compra-ho a l'app YMusic per a Android</string>
+    <string name="ymix_vote_more">Vota amb més bitllets</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">%1$d d'ells teu</item>
+        <item quantity="many">%1$d d'ells teus</item>
+        <item quantity="other">%1$d d'ells teus</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">bitllet · en tens %1$s</item>
+        <item quantity="many">bitllets · en tens %1$s</item>
+        <item quantity="other">bitllets · en tens %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">Vota amb %1$d bitllet</item>
+        <item quantity="many">Vota amb %1$d bitllets</item>
+        <item quantity="other">Vota amb %1$d bitllets</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">Toca una caixa de vot: +1 bitllet · mantén-la premuda: tria quants</string>
+    <string name="ymix_vote_hint_many_pointer">Fes clic en una caixa de vot: +1 bitllet · clic dret: tria quants</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">Tens %1$s entrada</item>
         <item quantity="many">Tens %1$s entrades</item>
@@ -891,6 +1007,7 @@
         <item quantity="many">Gràcies per donar suport a YMusic! S'han afegit %1$d d'entrades.</item>
         <item quantity="other">Gràcies per donar suport a YMusic! S'han afegit %1$d entrades.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">Aconseguir entrades dona suport al desenvolupament de YMusic. Són un agraïment per divertir-te a ymix.</string>
     <string name="ymix_store_purchase_blocked">Les compres estan en pausa per a aquest compte.</string>
     <string name="ymix_error_refund_blocked">Les votacions estan en pausa per a aquest compte després d'una compra reemborsada.</string>
 </resources>

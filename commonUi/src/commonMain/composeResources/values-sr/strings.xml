@@ -789,7 +789,33 @@
     <string name="ymusic_account_resend_in">Поново за %1$s</string>
     <string name="ymusic_account_show_password">Прикажи лозинку</string>
     <string name="ymusic_account_hide_password">Сакриј лозинку</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">Пријави се</string>
+    <string name="ymix_your_account">Ваш налог</string>
     <string name="ymix_global">Глобално</string>
+    <string name="ymix_listening">Слуша: %1$s</string>
+    <string name="ymix_connecting">Повезивање…</string>
+    <string name="ymix_joining">Улазак у %1$s</string>
+    <string name="ymix_offline_title">Нисте повезани</string>
+    <string name="ymix_offline_body">Соба свира уживо, па ymix треба везу.</string>
+    <string name="ymix_try_again">Покушај поново</string>
+    <string name="ymix_retrying_in">Нови покушај за %1$s</string>
+    <string name="ymix_reconnecting">Поновно повезивање… гласови чекају да се вратите</string>
+    <string name="ymix_nothing_playing">У овој соби још ништа не свира</string>
+    <string name="ymix_listen_live">Слушај уживо</string>
+    <string name="ymix_back_to_live">Назад на уживо</string>
+    <string name="ymix_nominate_song">Предложи песму</string>
+    <string name="ymix_nominate">Предложи</string>
+    <string name="ymix_up_next_locked_in">СЛЕДИ · ЗАКЉУЧАНО</string>
+    <string name="ymix_up_next">СЛЕДИ</string>
+    <string name="ymix_in_time">за %1$s</string>
+    <string name="ymix_next_in">Следи за %1$s</string>
+    <string name="ymix_leading_locks_in">ВОДИ · ЗАКЉУЧАВА СЕ ЗА %1$s</string>
+    <string name="ymix_locked_in">Закључано</string>
+    <string name="ymix_tab_ranking">Ранг-листа</string>
+    <string name="ymix_tab_chat">Ћаскање</string>
+    <string name="ymix_ranking">Ранг-листа</string>
+    <string name="ymix_rank_empty">Још нема гласова. Пронађите песму и будите први.</string>
     <string name="ymix_free_ticket_ready">Бесплатна улазница је спремна</string>
     <string name="ymix_free_ticket_refill">+1 бесплатна за %1$s</string>
     <string name="ymix_history_tickets">Историја карата</string>
@@ -809,7 +835,46 @@
     <string name="ymix_purchase_ended">Завршено</string>
     <string name="ymix_purchase_refunded">Враћено</string>
     <string name="ymix_purchases_note">Купљено на Google Play-у. За повраћај новца отвори поруџбину на Google Play-у.</string>
+    <string name="ymix_listen_only_hint">Овде можете да слушате. Гласови се рачунају у Глобалној соби и у соби ваше државе.</string>
+    <string name="ymix_vote">Гласај</string>
+    <string name="ymix_voted">Гласано</string>
+    <string name="ymix_sign_in_hint">Изаберите шта свира следеће. Свако добија бесплатну улазницу на сваких 10 минута.</string>
     <string name="ymix_sign_in_to_vote">Пријавите се да бисте гласали</string>
+    <string name="ymix_nominate_search">Претражи песме</string>
+    <string name="ymix_nothing_found">Ништа није пронађено.</string>
+    <string name="ymix_playing_now">Тренутно свира</string>
+    <string name="ymix_nominate_voting_in">Гласање у соби %1$s</string>
+    <string name="ymix_nominate_ticket_ready">бесплатна улазница је спремна</string>
+    <string name="ymix_nominate_ticket_in">следећа бесплатна улазница за %1$s</string>
+    <string name="ymix_nominate_only_fit">приказују се само песме од 2 до 10 мин</string>
+    <string name="ymix_rank_in">#%1$d у соби %2$s</string>
+    <string name="ymix_cooldown_box">%1$dм</string>
+    <string name="ymix_rooms_title">Собе</string>
+    <string name="ymix_rooms_hint">Слушајте у било којој соби. Гласати можете у Глобалној соби и у соби своје државе.</string>
+    <string name="ymix_rooms_other">ОСТАЛЕ СОБЕ · САМО СЛУШАЊЕ</string>
+    <string name="ymix_your_country">ВАША ДРЖАВА</string>
+    <string name="ymix_current_room">Тренутна соба</string>
+    <string name="ymix_listen_only">Само слушање</string>
+    <string name="ymix_cannot_vote_in_room">Не можеш да гласаш у соби %1$s</string>
+    <string name="ymix_no_ticket_title">Остали сте без улазница</string>
+    <string name="ymix_no_ticket_body">Ваша бесплатна улазница се враћа 10 минута након употребе.</string>
+    <string name="ymix_next_free_ticket">СЛЕДЕЋА БЕСПЛАТНА УЛАЗНИЦА ЗА</string>
+    <string name="ymix_no_ticket_wait">Сачекаћу</string>
+    <string name="ymix_chat_empty">Још нема порука.</string>
+    <string name="ymix_chat_input">Реците нешто соби</string>
+    <string name="ymix_chat_send">Пошаљи</string>
+    <string name="ymix_chat_hint">1 порука на сваке 3 секунде · везе се уклањају</string>
+    <string name="ymix_chat_options">Опције поруке</string>
+    <string name="ymix_chat_report">Пријави поруку</string>
+    <string name="ymix_chat_block">Блокирај корисника %1$s</string>
+    <string name="ymix_chat_reported">Пријављено. Сакривено за вас.</string>
+    <string name="ymix_reported">Порука је пријављена.</string>
+    <string name="ymix_blocked">Корисник %1$s је блокиран. Његове поруке нећете видети.</string>
+    <string name="ymix_chat_now">сада</string>
+    <string name="ymix_chat_minutes_ago">%1$d мин</string>
+    <string name="ymix_chat_hours_ago">%1$d ч</string>
+    <string name="ymix_chat_days_ago">%1$d д</string>
+    <string name="ymix_chat_muted">Тренутно не можете да пишете у ћаскању.</string>
     <string name="ymix_error_unknown_room">Ова соба не постоји.</string>
     <string name="ymix_error_signed_out">Одјављени сте. Пријавите се поново да бисте гласали.</string>
     <string name="ymix_error_no_ticket">Остали сте без улазница.</string>
@@ -833,10 +898,40 @@
     <string name="ymix_error_unknown_message">Те поруке више нема.</string>
     <string name="ymix_error_too_many">Тренутно сте послали превише пријава. Покушајте поново касније.</string>
     <string name="ymix_error_unavailable">ymix то тренутно не може да провери. Покушајте поново за тренутак.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">победила са %1$s гласом</item>
+        <item quantity="few">победила са %1$s гласа</item>
+        <item quantity="other">победила са %1$s гласова</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">%1$s глас</item>
+        <item quantity="few">%1$s гласа</item>
+        <item quantity="other">%1$s гласова</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">%1$s карта</item>
         <item quantity="few">%1$s карте</item>
         <item quantity="other">%1$s карата</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">преостала %1$d улазница</item>
+        <item quantity="few">преостале %1$d улазнице</item>
+        <item quantity="other">преостало %1$d улазница</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">Поново доступно за %1$d минут</item>
+        <item quantity="few">Поново доступно за %1$d минута</item>
+        <item quantity="other">Поново доступно за %1$d минута</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">Гласај, %1$s глас</item>
+        <item quantity="few">Гласај, %1$s гласа</item>
+        <item quantity="other">Гласај, %1$s гласова</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">Гласано, %1$s глас</item>
+        <item quantity="few">Гласано, %1$s гласа</item>
+        <item quantity="other">Гласано, %1$s гласова</item>
     </plurals>
     <string name="ymix_store_pending">Ваша куповина је на чекању. Биће завршена чим Google Play потврди уплату.</string>
     <string name="ymix_store_confirming">Потврђивање куповине…</string>
@@ -845,6 +940,7 @@
     <string name="ymix_store_error_billing_unavailable">Куповине тренутно не могу да се потврде. Ако сте платили, биће додато следећи пут када отворите апликацију.</string>
     <string name="ymix_store_error_play_unavailable">Google Play куповине нису доступне на овом уређају.</string>
     <string name="ymix_store_get_more">Набави још</string>
+    <string name="ymix_store_get_tickets">Набави улазнице</string>
     <string name="ymix_store_email_nudge">Додајте имејл да заштитите своје куповине. Без њега, заборављена лозинка значи губитак овог налога и његових улазница.</string>
     <string name="ymix_store_empty">Тренутно ништа није на продају. Покушајте поново касније.</string>
     <string name="ymix_tier_silver">Сребро</string>
@@ -855,6 +951,7 @@
     <string name="ymix_premium">Премијум</string>
     <string name="ymix_premium_pitch">Куповином било којих улазница или кафе подржавате YMusic и добијате статус %1$s, који вам отвара ћаскање у ymix-у.</string>
     <string name="ymix_chat_premium_title">Ћаскање је за Премијум подржаваоце</string>
+    <string name="ymix_chat_premium_body">Куповином било којих улазница или кафе добијате Премијум и подржавате YMusic. Ћаскање само за подржаваоце држи ботове подаље.</string>
     <string name="ymix_badge_silver_donor">Сребрни донатор</string>
     <string name="ymix_badge_gold_donor">Златни донатор</string>
     <string name="ymix_badge_platinum_donor">Платински донатор</string>
@@ -871,6 +968,25 @@
         <item quantity="other">%1$d кафа месечно</item>
     </plurals>
     <string name="ymix_buy_on_android">Купите у YMusic апликацији за Android</string>
+    <string name="ymix_vote_more">Гласај са више улазница</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">од тога %1$d ваших</item>
+        <item quantity="few">од тога %1$d ваших</item>
+        <item quantity="other">од тога %1$d ваших</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">улазница · имате %1$s</item>
+        <item quantity="few">улазнице · имате %1$s</item>
+        <item quantity="other">улазница · имате %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">Гласај: %1$d улазница</item>
+        <item quantity="few">Гласај: %1$d улазнице</item>
+        <item quantity="other">Гласај: %1$d улазница</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">Додирните поље за глас: +1 улазница · задржите: изаберите колико</string>
+    <string name="ymix_vote_hint_many_pointer">Кликните на поље за глас: +1 улазница · десни клик: изаберите колико</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">Имате %1$s улазницу</item>
         <item quantity="few">Имате %1$s улазнице</item>
@@ -891,6 +1007,7 @@
         <item quantity="few">Хвала што подржавате YMusic! Додате су %1$d карте.</item>
         <item quantity="other">Хвала што подржавате YMusic! Додато је %1$d карата.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">Куповина карата подржава развој YMusic-а. Оне су захвалница за забаву у ymix-у.</string>
     <string name="ymix_store_purchase_blocked">Куповине су паузиране за овај налог.</string>
     <string name="ymix_error_refund_blocked">Гласање је паузирано за овај налог након рефундиране куповине.</string>
 </resources>

@@ -789,7 +789,33 @@
     <string name="ymusic_account_resend_in">Reenviar em %1$s</string>
     <string name="ymusic_account_show_password">Mostrar senha</string>
     <string name="ymusic_account_hide_password">Ocultar senha</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">Entrar</string>
+    <string name="ymix_your_account">Sua conta</string>
     <string name="ymix_global">Global</string>
+    <string name="ymix_listening">%1$s ouvindo</string>
+    <string name="ymix_connecting">Conectando…</string>
+    <string name="ymix_joining">Entrando em %1$s</string>
+    <string name="ymix_offline_title">Você está offline</string>
+    <string name="ymix_offline_body">A sala toca ao vivo, então o ymix precisa de conexão.</string>
+    <string name="ymix_try_again">Tentar de novo</string>
+    <string name="ymix_retrying_in">Nova tentativa em %1$s</string>
+    <string name="ymix_reconnecting">Reconectando… os votos esperam você voltar</string>
+    <string name="ymix_nothing_playing">Ainda não há nada tocando nesta sala</string>
+    <string name="ymix_listen_live">Ouvir ao vivo</string>
+    <string name="ymix_back_to_live">Voltar ao vivo</string>
+    <string name="ymix_nominate_song">Indicar uma música</string>
+    <string name="ymix_nominate">Indicar</string>
+    <string name="ymix_up_next_locked_in">A SEGUIR · TRAVADA</string>
+    <string name="ymix_up_next">A SEGUIR</string>
+    <string name="ymix_in_time">em %1$s</string>
+    <string name="ymix_next_in">A seguir em %1$s</string>
+    <string name="ymix_leading_locks_in">NA LIDERANÇA · TRAVA EM %1$s</string>
+    <string name="ymix_locked_in">Travada</string>
+    <string name="ymix_tab_ranking">Ranking</string>
+    <string name="ymix_tab_chat">Chat</string>
+    <string name="ymix_ranking">Ranking</string>
+    <string name="ymix_rank_empty">Ainda não há votos. Encontre uma música e seja o primeiro.</string>
     <string name="ymix_free_ticket_ready">Ingresso grátis pronto</string>
     <string name="ymix_free_ticket_refill">+1 grátis em %1$s</string>
     <string name="ymix_history_tickets">Histórico de ingressos</string>
@@ -809,7 +835,46 @@
     <string name="ymix_purchase_ended">Encerrado</string>
     <string name="ymix_purchase_refunded">Reembolsado</string>
     <string name="ymix_purchases_note">Comprado no Google Play. Para pedir reembolso, abra o pedido no Google Play.</string>
+    <string name="ymix_listen_only_hint">Você pode ouvir aqui. Os votos valem no Global e na sala do seu país.</string>
+    <string name="ymix_vote">Votar</string>
+    <string name="ymix_voted">Votou</string>
+    <string name="ymix_sign_in_hint">Escolha o que toca a seguir. Todos ganham um ingresso grátis a cada 10 minutos.</string>
     <string name="ymix_sign_in_to_vote">Entre para votar</string>
+    <string name="ymix_nominate_search">Buscar músicas</string>
+    <string name="ymix_nothing_found">Nada encontrado.</string>
+    <string name="ymix_playing_now">Tocando agora</string>
+    <string name="ymix_nominate_voting_in">Votando em %1$s</string>
+    <string name="ymix_nominate_ticket_ready">ingresso grátis pronto</string>
+    <string name="ymix_nominate_ticket_in">próximo ingresso grátis em %1$s</string>
+    <string name="ymix_nominate_only_fit">só aparecem músicas de 2 a 10 min</string>
+    <string name="ymix_rank_in">#%1$d em %2$s</string>
+    <string name="ymix_cooldown_box">%1$dm</string>
+    <string name="ymix_rooms_title">Salas</string>
+    <string name="ymix_rooms_hint">Ouça em qualquer sala. Você pode votar no Global e na sala do seu país.</string>
+    <string name="ymix_rooms_other">OUTRAS SALAS · SÓ OUVIR</string>
+    <string name="ymix_your_country">SEU PAÍS</string>
+    <string name="ymix_current_room">Sala atual</string>
+    <string name="ymix_listen_only">Só ouvir</string>
+    <string name="ymix_cannot_vote_in_room">Você não pode votar na sala %1$s</string>
+    <string name="ymix_no_ticket_title">Seus ingressos acabaram</string>
+    <string name="ymix_no_ticket_body">Seu ingresso grátis volta 10 minutos depois de usá-lo.</string>
+    <string name="ymix_next_free_ticket">PRÓXIMO INGRESSO GRÁTIS EM</string>
+    <string name="ymix_no_ticket_wait">Vou esperar</string>
+    <string name="ymix_chat_empty">Ainda não há mensagens.</string>
+    <string name="ymix_chat_input">Diga algo para a sala</string>
+    <string name="ymix_chat_send">Enviar</string>
+    <string name="ymix_chat_hint">1 mensagem a cada 3 segundos · links são removidos</string>
+    <string name="ymix_chat_options">Opções da mensagem</string>
+    <string name="ymix_chat_report">Denunciar mensagem</string>
+    <string name="ymix_chat_block">Bloquear %1$s</string>
+    <string name="ymix_chat_reported">Denunciada. Oculta para você.</string>
+    <string name="ymix_reported">Mensagem denunciada.</string>
+    <string name="ymix_blocked">%1$s foi bloqueado. Você não verá as mensagens dessa pessoa.</string>
+    <string name="ymix_chat_now">agora</string>
+    <string name="ymix_chat_minutes_ago">%1$d min</string>
+    <string name="ymix_chat_hours_ago">%1$d h</string>
+    <string name="ymix_chat_days_ago">%1$d d</string>
+    <string name="ymix_chat_muted">Você não pode escrever no chat agora.</string>
     <string name="ymix_error_unknown_room">Esta sala não existe.</string>
     <string name="ymix_error_signed_out">Você foi desconectado. Entre novamente para votar.</string>
     <string name="ymix_error_no_ticket">Seus ingressos acabaram.</string>
@@ -833,10 +898,40 @@
     <string name="ymix_error_unknown_message">Essa mensagem sumiu.</string>
     <string name="ymix_error_too_many">Você fez denúncias demais agora. Tente novamente mais tarde.</string>
     <string name="ymix_error_unavailable">O ymix não consegue verificar isso agora. Tente novamente daqui a pouco.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">venceu com %1$s voto</item>
+        <item quantity="many">venceu com %1$s de votos</item>
+        <item quantity="other">venceu com %1$s votos</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">%1$s voto</item>
+        <item quantity="many">%1$s de votos</item>
+        <item quantity="other">%1$s votos</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">%1$s ingresso</item>
         <item quantity="many">%1$s ingressos</item>
         <item quantity="other">%1$s ingressos</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">resta %1$d ingresso</item>
+        <item quantity="many">restam %1$d de ingressos</item>
+        <item quantity="other">restam %1$d ingressos</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">Disponível de novo em %1$d minuto</item>
+        <item quantity="many">Disponível de novo em %1$d de minutos</item>
+        <item quantity="other">Disponível de novo em %1$d minutos</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">Votar, %1$s voto</item>
+        <item quantity="many">Votar, %1$s de votos</item>
+        <item quantity="other">Votar, %1$s votos</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">Votou, %1$s voto</item>
+        <item quantity="many">Votou, %1$s de votos</item>
+        <item quantity="other">Votou, %1$s votos</item>
     </plurals>
     <string name="ymix_store_pending">Sua compra está pendente. Ela será concluída assim que o Google Play confirmar o pagamento.</string>
     <string name="ymix_store_confirming">Confirmando sua compra…</string>
@@ -845,6 +940,7 @@
     <string name="ymix_store_error_billing_unavailable">Não é possível confirmar compras agora. Se você pagou, ela será adicionada na próxima vez que abrir o app.</string>
     <string name="ymix_store_error_play_unavailable">Compras do Google Play não estão disponíveis neste dispositivo.</string>
     <string name="ymix_store_get_more">Obter mais</string>
+    <string name="ymix_store_get_tickets">Obter ingressos</string>
     <string name="ymix_store_email_nudge">Adicione um e-mail para proteger suas compras. Sem ele, esquecer a senha significa perder esta conta e seus ingressos.</string>
     <string name="ymix_store_empty">Nada à venda no momento. Tente novamente mais tarde.</string>
     <string name="ymix_tier_silver">Prata</string>
@@ -855,6 +951,7 @@
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Comprar ingressos ou um café apoia o YMusic e torna você %1$s, o que abre o chat do ymix.</string>
     <string name="ymix_chat_premium_title">O chat é para apoiadores Premium</string>
+    <string name="ymix_chat_premium_body">Comprar ingressos ou um café torna você Premium e apoia o YMusic. Deixar o chat só para apoiadores mantém os bots longe.</string>
     <string name="ymix_badge_silver_donor">Doador Prata</string>
     <string name="ymix_badge_gold_donor">Doador Ouro</string>
     <string name="ymix_badge_platinum_donor">Doador Platina</string>
@@ -871,6 +968,25 @@
         <item quantity="other">%1$d cafés por mês</item>
     </plurals>
     <string name="ymix_buy_on_android">Compre no app YMusic para Android</string>
+    <string name="ymix_vote_more">Votar com mais ingressos</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">%1$d deles seus</item>
+        <item quantity="many">%1$d deles seus</item>
+        <item quantity="other">%1$d deles seus</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">ingresso · você tem %1$s</item>
+        <item quantity="many">ingressos · você tem %1$s</item>
+        <item quantity="other">ingressos · você tem %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">Votar com %1$d ingresso</item>
+        <item quantity="many">Votar com %1$d ingressos</item>
+        <item quantity="other">Votar com %1$d ingressos</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">Toque numa caixa de voto: +1 ingresso · segure: escolha quantos</string>
+    <string name="ymix_vote_hint_many_pointer">Clique numa caixa de voto: +1 ingresso · botão direito: escolha quantos</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">Você tem %1$s ingresso</item>
         <item quantity="many">Você tem %1$s de ingressos</item>
@@ -891,6 +1007,7 @@
         <item quantity="many">Obrigado por apoiar o YMusic! %1$d de ingressos adicionados.</item>
         <item quantity="other">Obrigado por apoiar o YMusic! %1$d ingressos adicionados.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">Obter ingressos apoia o desenvolvimento do YMusic. Eles são um agradecimento para você se divertir no ymix.</string>
     <string name="ymix_store_purchase_blocked">As compras estão pausadas para esta conta.</string>
     <string name="ymix_error_refund_blocked">A votação está pausada para esta conta após uma compra reembolsada.</string>
 </resources>

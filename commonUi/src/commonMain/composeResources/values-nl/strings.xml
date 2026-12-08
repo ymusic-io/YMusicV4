@@ -776,7 +776,33 @@
     <string name="ymusic_account_resend_in">Opnieuw sturen over %1$s</string>
     <string name="ymusic_account_show_password">Wachtwoord tonen</string>
     <string name="ymusic_account_hide_password">Wachtwoord verbergen</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">Inloggen</string>
+    <string name="ymix_your_account">Je account</string>
     <string name="ymix_global">Wereldwijd</string>
+    <string name="ymix_listening">%1$s luisteren mee</string>
+    <string name="ymix_connecting">Verbinden…</string>
+    <string name="ymix_joining">Je komt binnen in %1$s</string>
+    <string name="ymix_offline_title">Je bent offline</string>
+    <string name="ymix_offline_body">De kamer speelt live, dus ymix heeft een verbinding nodig.</string>
+    <string name="ymix_try_again">Opnieuw proberen</string>
+    <string name="ymix_retrying_in">Opnieuw over %1$s</string>
+    <string name="ymix_reconnecting">Opnieuw verbinden… stemmen wachten tot je terug bent</string>
+    <string name="ymix_nothing_playing">Er speelt nog niets in deze kamer</string>
+    <string name="ymix_listen_live">Live luisteren</string>
+    <string name="ymix_back_to_live">Terug naar live</string>
+    <string name="ymix_nominate_song">Nummer voordragen</string>
+    <string name="ymix_nominate">Voordragen</string>
+    <string name="ymix_up_next_locked_in">HIERNA · VERGRENDELD</string>
+    <string name="ymix_up_next">HIERNA</string>
+    <string name="ymix_in_time">over %1$s</string>
+    <string name="ymix_next_in">Hierna over %1$s</string>
+    <string name="ymix_leading_locks_in">VOORAAN · VERGRENDELD OVER %1$s</string>
+    <string name="ymix_locked_in">Vergrendeld</string>
+    <string name="ymix_tab_ranking">Ranglijst</string>
+    <string name="ymix_tab_chat">Chat</string>
+    <string name="ymix_ranking">Ranglijst</string>
+    <string name="ymix_rank_empty">Nog geen stemmen. Zoek een nummer en wees de eerste.</string>
     <string name="ymix_free_ticket_ready">Gratis ticket klaar</string>
     <string name="ymix_free_ticket_refill">+1 gratis over %1$s</string>
     <string name="ymix_history_tickets">Ticketgeschiedenis</string>
@@ -796,7 +822,46 @@
     <string name="ymix_purchase_ended">Afgelopen</string>
     <string name="ymix_purchase_refunded">Terugbetaald</string>
     <string name="ymix_purchases_note">Gekocht via Google Play. Vraag een terugbetaling aan via de bestelling in Google Play.</string>
+    <string name="ymix_listen_only_hint">Je kunt hier luisteren. Stemmen tellen mee in Wereldwijd en in de kamer van je land.</string>
+    <string name="ymix_vote">Stem</string>
+    <string name="ymix_voted">Gestemd</string>
+    <string name="ymix_sign_in_hint">Kies wat er daarna speelt. Iedereen krijgt elke 10 minuten een gratis ticket.</string>
     <string name="ymix_sign_in_to_vote">Log in om te stemmen</string>
+    <string name="ymix_nominate_search">Nummers zoeken</string>
+    <string name="ymix_nothing_found">Niets gevonden.</string>
+    <string name="ymix_playing_now">Speelt nu</string>
+    <string name="ymix_nominate_voting_in">Stemmen in %1$s</string>
+    <string name="ymix_nominate_ticket_ready">gratis ticket klaar</string>
+    <string name="ymix_nominate_ticket_in">volgend gratis ticket over %1$s</string>
+    <string name="ymix_nominate_only_fit">alleen nummers van 2–10 min worden getoond</string>
+    <string name="ymix_rank_in">#%1$d in %2$s</string>
+    <string name="ymix_cooldown_box">%1$dm</string>
+    <string name="ymix_rooms_title">Kamers</string>
+    <string name="ymix_rooms_hint">Luister in elke kamer mee. Je kunt stemmen in Wereldwijd en in de kamer van je land.</string>
+    <string name="ymix_rooms_other">ANDERE KAMERS · ALLEEN LUISTEREN</string>
+    <string name="ymix_your_country">JE LAND</string>
+    <string name="ymix_current_room">Huidige kamer</string>
+    <string name="ymix_listen_only">Alleen luisteren</string>
+    <string name="ymix_cannot_vote_in_room">Je kunt niet stemmen in de kamer %1$s</string>
+    <string name="ymix_no_ticket_title">Je hebt geen tickets meer</string>
+    <string name="ymix_no_ticket_body">Je gratis ticket komt 10 minuten nadat je het hebt gebruikt terug.</string>
+    <string name="ymix_next_free_ticket">VOLGEND GRATIS TICKET OVER</string>
+    <string name="ymix_no_ticket_wait">Ik wacht</string>
+    <string name="ymix_chat_empty">Nog geen berichten.</string>
+    <string name="ymix_chat_input">Zeg iets tegen de kamer</string>
+    <string name="ymix_chat_send">Verstuur</string>
+    <string name="ymix_chat_hint">1 bericht per 3 seconden · links worden verwijderd</string>
+    <string name="ymix_chat_options">Berichtopties</string>
+    <string name="ymix_chat_report">Bericht melden</string>
+    <string name="ymix_chat_block">%1$s blokkeren</string>
+    <string name="ymix_chat_reported">Gemeld. Voor jou verborgen.</string>
+    <string name="ymix_reported">Bericht gemeld.</string>
+    <string name="ymix_blocked">%1$s is geblokkeerd. Je ziet hun berichten niet meer.</string>
+    <string name="ymix_chat_now">nu</string>
+    <string name="ymix_chat_minutes_ago">%1$d min</string>
+    <string name="ymix_chat_hours_ago">%1$d u</string>
+    <string name="ymix_chat_days_ago">%1$d d</string>
+    <string name="ymix_chat_muted">Je kunt nu niet in de chat posten.</string>
     <string name="ymix_error_unknown_room">Deze kamer bestaat niet.</string>
     <string name="ymix_error_signed_out">Je bent uitgelogd. Log opnieuw in om te stemmen.</string>
     <string name="ymix_error_no_ticket">Je hebt geen tickets meer.</string>
@@ -820,9 +885,33 @@
     <string name="ymix_error_unknown_message">Dat bericht is verdwenen.</string>
     <string name="ymix_error_too_many">Je hebt nu te veel meldingen gedaan. Probeer het later opnieuw.</string>
     <string name="ymix_error_unavailable">ymix kan dat nu niet controleren. Probeer het zo meteen opnieuw.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">won met %1$s stem</item>
+        <item quantity="other">won met %1$s stemmen</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">%1$s stem</item>
+        <item quantity="other">%1$s stemmen</item>
+    </plurals>
     <plurals name="ymix_ticket_count">
         <item quantity="one">%1$s ticket</item>
         <item quantity="other">%1$s tickets</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">%1$d ticket over</item>
+        <item quantity="other">%1$d tickets over</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">Over %1$d minuut weer beschikbaar</item>
+        <item quantity="other">Over %1$d minuten weer beschikbaar</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">Stem, %1$s stem</item>
+        <item quantity="other">Stem, %1$s stemmen</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">Gestemd, %1$s stem</item>
+        <item quantity="other">Gestemd, %1$s stemmen</item>
     </plurals>
     <string name="ymix_store_pending">Je aankoop is in behandeling. Hij wordt verwerkt zodra Google Play de betaling bevestigt.</string>
     <string name="ymix_store_confirming">Je aankoop bevestigen…</string>
@@ -831,6 +920,7 @@
     <string name="ymix_store_error_billing_unavailable">Aankopen kunnen nu niet worden bevestigd. Als je hebt betaald, wordt het toegevoegd de volgende keer dat je de app opent.</string>
     <string name="ymix_store_error_play_unavailable">Aankopen via Google Play zijn niet beschikbaar op dit apparaat.</string>
     <string name="ymix_store_get_more">Meer kopen</string>
+    <string name="ymix_store_get_tickets">Tickets kopen</string>
     <string name="ymix_store_email_nudge">Voeg een e-mailadres toe om je aankopen te beschermen. Zonder e-mailadres raak je bij een vergeten wachtwoord dit account en de tickets kwijt.</string>
     <string name="ymix_store_empty">Er is nu niets te koop. Probeer het later opnieuw.</string>
     <string name="ymix_tier_silver">Zilver</string>
@@ -841,6 +931,7 @@
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Met elke aankoop van tickets of een koffie steun je YMusic en word je %1$s, waarmee de ymix-chat voor je opengaat.</string>
     <string name="ymix_chat_premium_title">De chat is voor Premium-supporters</string>
+    <string name="ymix_chat_premium_body">Met elke aankoop van tickets of een koffie word je Premium en steun je YMusic. Door de chat voor supporters te houden, blijven bots buiten.</string>
     <string name="ymix_badge_silver_donor">Zilveren donateur</string>
     <string name="ymix_badge_gold_donor">Gouden donateur</string>
     <string name="ymix_badge_platinum_donor">Platina donateur</string>
@@ -855,6 +946,22 @@
         <item quantity="other">%1$d koffies per maand</item>
     </plurals>
     <string name="ymix_buy_on_android">Koop dit in de YMusic-app voor Android</string>
+    <string name="ymix_vote_more">Stem met meer tickets</string>
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">%1$d daarvan van jou</item>
+        <item quantity="other">%1$d daarvan van jou</item>
+    </plurals>
+    <string name="ymix_rank_short">#%1$d</string>
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">ticket · je hebt er %1$s</item>
+        <item quantity="other">tickets · je hebt er %1$s</item>
+    </plurals>
+    <plurals name="ymix_vote_n">
+        <item quantity="one">Stem met %1$d ticket</item>
+        <item quantity="other">Stem met %1$d tickets</item>
+    </plurals>
+    <string name="ymix_vote_hint_many">Tik op een stemvak: +1 ticket · houd ingedrukt: kies hoeveel</string>
+    <string name="ymix_vote_hint_many_pointer">Klik op een stemvak: +1 ticket · rechtsklik: kies hoeveel</string>
     <plurals name="ymix_shop_you_have">
         <item quantity="one">Je hebt %1$s ticket</item>
         <item quantity="other">Je hebt %1$s tickets</item>
@@ -872,6 +979,7 @@
         <item quantity="one">Bedankt voor je steun aan YMusic! %1$d ticket toegevoegd.</item>
         <item quantity="other">Bedankt voor je steun aan YMusic! %1$d tickets toegevoegd.</item>
     </plurals>
+    <string name="ymix_no_ticket_support">Met tickets steun je de ontwikkeling van YMusic. Ze zijn een bedankje om plezier mee te hebben in ymix.</string>
     <string name="ymix_store_purchase_blocked">Aankopen zijn gepauzeerd voor dit account.</string>
     <string name="ymix_error_refund_blocked">Stemmen is gepauzeerd voor dit account na een terugbetaalde aankoop.</string>
 </resources>
