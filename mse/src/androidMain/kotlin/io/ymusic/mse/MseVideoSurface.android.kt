@@ -36,6 +36,9 @@ actual class MseVideoSurface(val surface: Surface? = null) {
     actual fun pcmLevels(out: FloatArray): Int =
         if (host == 0L || out.isEmpty()) 0 else MseHostNative.pcmLevels(host, out)
 
+    actual fun pcmWave(out: FloatArray): Int =
+        if (host == 0L || out.isEmpty()) 0 else MseHostNative.pcmWave(host, out)
+
     actual fun setVideoHidden(hidden: Boolean) {
         if (host == 0L) return
         MseHostNative.setVideoHidden(host, hidden)

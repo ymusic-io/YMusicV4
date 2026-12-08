@@ -97,6 +97,8 @@ void mse_host_set_virtualizer(MseHost *h, float width);
 void mse_host_set_preamp(MseHost *h, float db);
 /* Fixed-position log-frequency bars in 0..1 from the PCM color path. */
 int mse_host_pcm_levels(MseHost *h, float *out, int n);
+/* The waveform being heard: the newest [n] mono samples in -1..1, oldest first (audio_fx_wave). */
+int mse_host_pcm_wave(MseHost *h, float *out, int n);
 
 #ifdef __cplusplus
 }

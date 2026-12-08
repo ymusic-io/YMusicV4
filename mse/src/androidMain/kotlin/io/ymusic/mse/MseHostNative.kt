@@ -90,6 +90,9 @@ actual object MseHostNative {
     actual external fun pcmLevels(handle: Long, out: FloatArray): Int
 
     @JvmStatic
+    actual external fun pcmWave(handle: Long, out: FloatArray): Int
+
+    @JvmStatic
     actual external fun setVideoHidden(handle: Long, hidden: Boolean)
 
     @JvmStatic

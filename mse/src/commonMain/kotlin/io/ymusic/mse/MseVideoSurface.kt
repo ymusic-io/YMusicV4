@@ -25,6 +25,9 @@ expect class MseVideoSurface {
     /** Fixed-position log-frequency bars in 0..1. Returns count written. */
     fun pcmLevels(out: FloatArray): Int
 
+    /** The waveform being heard, oldest sample first; 0 while nothing plays. */
+    fun pcmWave(out: FloatArray): Int
+
     /** The picture is off screen: the host rests its video decoder, still buffering the chosen quality. */
     fun setVideoHidden(hidden: Boolean)
 

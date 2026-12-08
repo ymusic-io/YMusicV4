@@ -211,6 +211,12 @@ interface Player {
      */
     fun pcmLevels(out: FloatArray): Int = 0
 
+    /**
+     * The waveform being heard: the newest mono samples in -1..1, oldest first, up to [out].size.
+     * Returns the count; 0 when idle or unsupported.
+     */
+    fun pcmWave(out: FloatArray): Int = 0
+
     /** Pictures presented by the active engine since attach. 0 when the backend has no counter. */
     fun presentedFrames(): Int = 0
 

@@ -1,4 +1,5 @@
 #include "mse_host.h"
+#include "audio_fx.h"
 #include "mse_caps.h"
 #include "mse_ffmpeg.h"
 
@@ -477,6 +478,24 @@ Java_io_ymusic_mse_MseHostNative_pcmLevels(JNIEnv *env, jclass cls, jlong handle
     if (n > 64)
         n = 64;
     got = mse_host_pcm_levels((MseHost *)(intptr_t)handle, tmp, (int)n);
+    if (got > 0)
+        (*env)->SetFloatArrayRegion(env, out, 0, got, tmp);
+    return got;
+}
+
+JNIEXPORT jint JNICALL
+Java_io_ymusic_mse_MseHostNative_pcmWave(JNIEnv *env, jclass cls, jlong handle, jfloatArray out)
+{
+    float tmp[AFX_WAVE_MAX];
+    jsize n;
+    int got;
+    (void)cls;
+    if (!out)
+        return 0;
+    n = (*env)->GetArrayLength(env, out);
+    if (n > AFX_WAVE_MAX)
+        n = AFX_WAVE_MAX;
+    got = mse_host_pcm_wave((MseHost *)(intptr_t)handle, tmp, (int)n);
     if (got > 0)
         (*env)->SetFloatArrayRegion(env, out, 0, got, tmp);
     return got;
