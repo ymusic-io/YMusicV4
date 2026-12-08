@@ -42,6 +42,11 @@ Every release build (`.github/workflows/release.yml`, job `ios`) produces an **u
 re-signs it with the user's own Apple ID on install; on a tag the build carries the service url and the
 remote-bundle key from `secrets.enc`, off a tag the app runs on its compiled-in defaults.
 
+The release also carries `source.json`, an AltStore Classic source for the newest release at
+`https://github.com/ymusic-io/YMusicV4/releases/latest/download/source.json`. Its bundle id, versions,
+`minOSVersion` and privacy usage descriptions come from the built app's Info.plist (AltStore refuses an app
+whose permissions the source does not declare), its size and SHA-256 from the attached ipa.
+
 ## Notes
 
 - `mediaStore` is null in the iOS graph for now (Library shows empty) — keeps the shell lean; the

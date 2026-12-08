@@ -1218,10 +1218,30 @@ jobs:
           cp -R "$app" ipa/Payload/
           (cd ipa && zip -qry ../dist/YMusic.ipa Payload)
           ls -l dist
+      # What the AltStore source must declare, read from the built app: AltStore refuses an app whose
+      # permissions the source does not list. Unsigned, the app carries no entitlements.
+      - name: Describe the app for the AltStore source
+        run: |
+          set -euo pipefail
+          plutil -convert json -o "$RUNNER_TEMP/info.json" ipa/Payload/iosApp.app/Info.plist
+          python3 - "$RUNNER_TEMP/info.json" dist/ios-app.json <<'EOF'
+          import json, sys
+          info = json.load(open(sys.argv[1]))
+          json.dump({
+              "bundleIdentifier": info["CFBundleIdentifier"],
+              "version": info["CFBundleShortVersionString"],
+              "buildVersion": info["CFBundleVersion"],
+              "minOSVersion": info["MinimumOSVersion"],
+              "privacy": {k: v for k, v in info.items() if k.startswith("NS") and k.endswith("UsageDescription")},
+          }, open(sys.argv[2], "w"), indent=2)
+          EOF
+          cat dist/ios-app.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ios-ipa
-          path: dist/YMusic.ipa
+          path: |
+            dist/YMusic.ipa
+            dist/ios-app.json
           if-no-files-found: error
 
   # Every module's JVM tests; JUnit aborts any test past 30 s (root build.gradle.kts).
@@ -1397,6 +1417,44 @@ jobs:
           cp "$(one 'artifacts/linux-x86_64-packages/*.AppImage')" "release/YMusic-$version-linux-x86_64.AppImage"
           cp "$(one 'artifacts/linux-arm64-packages/*.AppImage')" "release/YMusic-$version-linux-arm64.AppImage"
           cp "$(one 'artifacts/ios-ipa/*.ipa')" "release/YMusic-$version-ios.ipa"
+          # The AltStore Classic source. Its stable url is releases/latest/download/source.json.
+          python3 - "$version" "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY" artifacts/ios-ipa/ios-app.json \
+            "release/YMusic-$version-ios.ipa" release/source.json <<'EOF'
+          import datetime, hashlib, json, os, sys
+          version, tag, repo, app_json, ipa, out = sys.argv[1:]
+          app = json.load(open(app_json))
+          if app["version"] != version:
+              sys.exit(f"the ipa is {app['version']}, gradle.properties says {version}")
+          raw = f"https://raw.githubusercontent.com/{repo}/{tag}"
+          icon = f"{raw}/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
+          source = {
+              "name": "YMusic",
+              "subtitle": "YouTube music and video player",
+              "description": "The official YMusic iOS app, unsigned for sideloading.",
+              "iconURL": icon,
+              "website": "https://ymusic.io",
+              "apps": [{
+                  "name": "YMusic",
+                  "bundleIdentifier": app["bundleIdentifier"],
+                  "developerName": "YMusic",
+                  "subtitle": "YouTube music and video player",
+                  "localizedDescription": "Play YouTube music and videos in the background, with picture-in-picture.",
+                  "iconURL": icon,
+                  "versions": [{
+                      "version": version,
+                      "buildVersion": app["buildVersion"],
+                      "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d"),
+                      "localizedDescription": f"What's new: https://github.com/{repo}/releases/tag/{tag}",
+                      "downloadURL": f"https://github.com/{repo}/releases/download/{tag}/{os.path.basename(ipa)}",
+                      "size": os.path.getsize(ipa),
+                      "sha256": hashlib.sha256(open(ipa, "rb").read()).hexdigest(),
+                      "minOSVersion": app["minOSVersion"],
+                  }],
+                  "appPermissions": {"entitlements": [], "privacy": app["privacy"]},
+              }],
+          }
+          json.dump(source, open(out, "w"), indent=2)
+          EOF
           cp "$(one 'artifacts/js-bundles/engine.*.js')" "$(one 'artifacts/js-bundles/player.*.js')" release/
           (cd release && sha256sum * > SHA256SUMS)
           ls -l release
@@ -1522,7 +1580,7 @@ jobs:
           macos="$(links 'Apple Silicon' macos-arm64.dmg Intel macos-intel.dmg)"
           windows="$(links x64 windows-x64-setup.exe arm64 windows-arm64-setup.exe)"
           linux="$(links 'x86_64 .deb' linux-x86_64.deb 'arm64 .deb' linux-arm64.deb 'x86_64 AppImage' linux-x86_64.AppImage 'arm64 AppImage' linux-arm64.AppImage)"
-          ios="$(links 'AltStore .ipa' ios.ipa)"
+          ios="$(links 'AltStore .ipa' ios.ipa) · [AltStore source](https://github.com/$GITHUB_REPOSITORY/releases/latest/download/source.json)"
           cat > "$notes" <<EOF
           > [!CAUTION]
           > **Only install YMusic from trusted sources:** [ymusic.io](https://ymusic.io) or [GitHub Releases](https://github.com/ymusic-io/YMusicV4/releases). Anyone can build a modified copy — bad actors can ship a fake app that steals your Google account credentials when you sign in.
