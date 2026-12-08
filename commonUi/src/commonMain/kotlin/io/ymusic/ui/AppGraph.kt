@@ -247,6 +247,10 @@ class AppGraph(
     ymusicAccountApi: io.ymusic.ymusicaccount.YmusicAccountApi? = null,
     /** The ymix room service, at the build's `ymix.url`; null when the build has none. */
     ymixApi: io.ymusic.ymix.YmixApi? = null,
+    /** Google Play Billing for the ymix store (the Android shell); null where the store says to buy on Android. */
+    val storeBilling: StoreBilling? = null,
+    /** The shell offers buying (Get more, Get tickets, Buy me a coffee); false (iOS, for now) shows no purchase entry. */
+    val offersYmixShop: Boolean = true,
     /**
      * Desktop: true while the top-level window is being resized. The shell sets this from
      * `componentResized` and clears it after 300ms without another event. Unused on mobile.
@@ -314,6 +318,18 @@ class AppGraph(
         combine(legacyPremium, room.me) { legacy, me -> legacy || me?.premium == true }
             .stateIn(processScope, SharingStarted.Eagerly, legacyPremium.value || room.me.value?.premium == true)
     } ?: legacyPremium
+
+    /** The ymix store's service half; null without a service. */
+    val ymixStore: io.ymusic.ymix.YmixStore? = ymixApi?.let { roomApi ->
+        ymixRoom?.let { io.ymusic.ymix.YmixStore(roomApi, ymusicAccounts, it) }
+    }
+
+    /** Play purchases handed to the service; null without [storeBilling] or a service. */
+    val ymixPurchases: YmixPurchases? = storeBilling?.let { billing ->
+        val store = ymixStore ?: return@let null
+        val accounts = ymusicAccounts ?: return@let null
+        YmixPurchases(billing, store, accounts, processScope, logger, badgeNow = { ymixRoom?.me?.value?.badge })
+    }
 
     /** The player's live mode for [ymixRoom]. */
     val ymixLive: YmixLive? by lazy { ymixRoom?.let { YmixLive(player, it, processScope, logger) } }
@@ -474,6 +490,11 @@ class AppGraph(
 
     fun requestRefresh() {
         refreshRequests.tryEmit(Unit)
+    }
+
+    /** The app's window is back on screen. Main thread. */
+    fun onReturnedToForeground() {
+        ymixPurchases?.recheck()
     }
 }
 

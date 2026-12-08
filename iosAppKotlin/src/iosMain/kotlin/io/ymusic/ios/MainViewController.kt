@@ -350,6 +350,7 @@ private suspend fun buildIosGraph(container: UIView): AppGraph {
         api = api,
         ymusicAccountApi = ymusicAccountApi,
         ymixApi = ymixApi,
+        offersYmixShop = false,
         remoteConfig = remoteConfig.config,
         surfaceScalesDown = true,
         loginBrowser = { url, userAgent, state, onPageChanged, modifier ->

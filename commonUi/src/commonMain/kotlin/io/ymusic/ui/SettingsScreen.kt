@@ -72,6 +72,7 @@ import io.ymusic.ui.resources.settings_section_devices
 import io.ymusic.ui.resources.settings_section_downloads
 import io.ymusic.ui.resources.settings_section_playback
 import io.ymusic.ui.resources.settings_section_privacy
+import io.ymusic.ui.resources.settings_section_ymix
 import io.ymusic.ui.resources.settings_show_fps
 import io.ymusic.ui.resources.settings_show_fps_hint
 import io.ymusic.ui.resources.settings_source_code
@@ -96,6 +97,7 @@ import io.ymusic.ui.resources.sound_eq
 import io.ymusic.ui.resources.sound_speed
 import kmpcommon.log.Logger
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -203,6 +205,11 @@ fun SettingsScreen(graph: AppGraph, signedIn: Boolean = false, onLogin: () -> Un
             SettingsSection(Res.string.settings_section_devices) {
                 LinkDevicesRow(graph, signedIn = signedIn, onLogin = onLogin)
             }
+        }
+        val ymixEnabled by remember(graph) { graph.ymixRoom?.enabled ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
+        val ymusicAccounts = graph.ymusicAccounts
+        if (ymusicAccounts != null && ymixEnabled) {
+            SettingsSection(Res.string.settings_section_ymix) { YmusicAccountRow(graph, ymusicAccounts) }
         }
         // Both telemetry consents are LIVE: the shells mirror them into the send-gates, so nothing
         // leaves the app while a switch is off, and no restart is needed either way.
