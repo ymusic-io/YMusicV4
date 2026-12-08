@@ -62,6 +62,66 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   Watch-time ranking (Library Recent play / Top tracks, Discover Top tracks) lives in
   `PlayHistoryStore` (its own SQLite file), not `:media-store`.
 
+- **ymix** (`YmixScreen.kt`, `YmixLive.kt`) — the drawer section when the build has a ymix service (`ymix.url`) and it last said ymix is on
+  (`YmixRoom.enabled`, asked at start):
+  the watched room (`AppGraph.ymixRoom`, `:ymix`), joined while the screen is on screen (the app started) or the player
+  follows it (`YmixLive.holdOnScreen`) and left 60 s after neither, so a quick trip away keeps its socket. Opening it plays nothing: the current track's thumbnail and a play
+  button join the room; while following, the picture is three layers: the thumbnail blurred and dimmed as Now
+  Playing's audio-only backdrop is; `YmixAmbience` added over it (a Windows Media Player "Ambience"-style feedback
+  tunnel: the last frame zoomed, turned and faded toward the preset's colour, the waveform being heard
+  (`Player.pcmWave`) drawn as rings, bass hits kicking the zoom, colours from the thumbnail (`thumbnailPalette`), a
+  random preset every 24 s, drawn at 320 px wide only while playing and on screen); the sharp thumbnail centred on
+  top. Then the listener count and an unseekable progress; no LIVE
+  badge anywhere, ymix itself means live. The layout follows the F mockups by window size (`ymixLayout`): phone
+  portrait is one scroll, the radio card (what's next under it) then Ranking | Chat tabs that
+  pin under the app bar, each tab keeping its scroll position;
+  a short wide window (lower than 600dp, any width) has one bar with the room, the tabs and the account, the
+  phone's radio card on the left (40%) and the list with a floating Nominate on the right (60%); from 890dp (710dp
+  for a window wider than tall) a player column sits beside Ranking | Chat tabs, from 1500dp beside both panels. Then what plays next (a lock and UP NEXT,
+  once locked in; until then the #1 song's card says LEADING · LOCKS IN), everyone reads the chat, a Premium account writes (`canChat`), for the rest the locked
+  panel (PB-chat-locked: chat is for Premium supporters, Get tickets) takes the composer's place; each author shows by
+  nickname, their donor badge (`BadgeChip`, `YmixBadges.kt`) beside it and the avatar in the badge's colour. Tickets, rows ending in a vote box (an outlined up chevron over the
+  live count; solid once the account's tickets are on it, grey with the minutes left on cooldown; the rank is the chart
+  position): a tap puts one ticket on the song, again and again; a long press, a right click or the context-menu key
+  (Shift+F10) opens `VoteSheet` (`YmixVoteSheet.kt`: a bottom sheet on touch, a dialog otherwise) with a slider from 1
+  to the tickets held and "Vote N tickets"; each tap sends its own vote at once and slides the run's "+N" in ("+1",
+  "+2", … while taps come before the count is back; `YmixVotes.cast`, `VoteRun`: one `AppGraph.ymixVotes` per process,
+  so this screen's ranking and Now Playing's show the same "+N" and hold their order together (a vote from the search
+  page holds no order: `SendVote.holdsOrder`), each place's `YmixVoting` keeping its own dialogs), the count kept at least the room's
+  plus the tickets on their way (`onFlyCount`), then the count slides in once all are answered, the search page (only 2–10 min results; a chart song shows "#rank in <room>" and its count
+  live, the others their count or cooldown from `YmixRoom.watch` on the first 30 results while the page is open; Vote
+  checks the video with engine `yt/videoMeta` + `YmixFilter` when the room lacks it (`known` false, or a vote refused
+  `meta_required`: then sent again once, from a ranking too) and shows a refusal on the row, red, before anything
+  is sent, then votes with the claim; the "#rank" toast waits up to 2 s for the vote to show in the chart, else none).
+  The screen tells the room what it shows (`YmixRoom.view`), while the app is STARTED: the chart while a ranking list
+  or the search page (its results show their rank) is on screen (counted by `RankingOnScreen`), the chat while a chat
+  list is (counted by `ChatOnScreen`); both off when the screen leaves or the app stops, a one-time "tap +1 · hold to choose how many" hint (`AppSettings.ymixVoteHintShown`), the room list, the
+  out-of-tickets dialog, the ticket shop (`YmixStoreDialog`, Get more: the service's `tickets` bundles drawn as ticket
+  stubs with Play's prices and a Buy each, and the balance; without `StoreBilling`,
+  on desktop, only a dialog saying to buy in the Android app; iOS offers no purchase for now, `AppGraph.offersYmixShop`
+  false: no Get more / Get tickets, no coffee), and the account / vote-captcha dialogs.
+  The account page (PB-account) shows the nickname with a pencil (Edit nickname: `NicknameDialog`, the length counted as
+  a reader counts it, the service's refusal, the date it may change again; it opens by itself once after a moderator
+  reset), then the private `@username` and the donor badge (`BadgeChip`, its full name); an account that bought nothing
+  sees what makes it Premium (`PremiumLine`) instead. No Premium tag there: Premium shows only in the drawer.
+  Sign-up asks for the nickname first, then the private username. **Buy me a coffee** (`YmixCoffee.kt`, Android's drawer
+  `AppSection.Coffee`, key `donate`, listed by `coffeeListed`: a ymix service and Play billing) is the coffee page: One-time / Monthly, the service's `coffee` products (consumables `coffee_N`,
+  subscriptions `coffee_monthly_N`, N = coffees, read from the id) with Play's prices and their tickets, bought
+  through `YmixPurchases`; a credited coffee turns it into the thank-you (`PurchaseThanksBody`, PB-thanks-*: thanks by
+  nickname, the tickets, "You're Premium now" when it made the account Premium, the donor badge when it awarded one). Desktop and iOS don't list it. Its own app bar
+  rides `ReplaceAppBar`. Brand ink is a darker accessible green (#13803B light, #4ADE80 dark) with #1DB954 only for
+  the progress fill. `YmixLive` is the player's live mode: the queue `ymix:<room>` at the live position, drift
+  correction every 2 s while following, pause = "Back to live", any other queue leaves; `LocalLiveLocked` disables seek and skip, and every seek bar
+  (Now Playing, the video overlay, the desktop bar, the mini player's line) shows the track in ymix green with no
+  thumb and `YmixLiveTag` (the dot and the mark) in the duration's place; the mini player's artist line starts with it. The drawer and rail draw the section's label as
+  the mark (`YmixMark`), as the screen's app bar does.
+  The store (`YmixStoreDialog.kt`, Store.dc.html) opens from the tickets line's "Get more", the out-of-tickets
+  dialog's "Get tickets" and the locked chat panel's "Get tickets" (signed out: the account dialog). With
+  `AppGraph.storeBilling` (Android) it lists the service's ticket packs that Play prices, with a buy button,
+  outcomes (pending / a worded refusal), and a credited purchase turns it into the same thank-you, with the "add an
+  email" nudge on an account without a verified email; without (desktop, iOS) it lists them unpriced and says to buy in
+  the Android app signed in as the same account. Purchases finishing while the store is closed are said in the snackbar.
+
 - **Play again** (legacy "Rewind playlist") — every queue a `Player.setQueue` makes is a session keyed by
   `QueueState.queueId`. `PlayAgainRecorder` (one per `AppGraph`, started when `playHistory` is set)
   writes it to `PlayAgainStore` (the `play_again` table in the play-history DB, newest 50) when it starts,
