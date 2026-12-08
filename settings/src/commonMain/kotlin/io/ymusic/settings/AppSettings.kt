@@ -153,6 +153,15 @@ object AppSettings {
      *  never derived from hardware identity. Empty = unseeded. */
     val deviceId = StringSetting("telemetry.deviceId", "")
 
+    /** The ymusic account's bearer token; empty = signed out. */
+    val ymusicAccountToken = StringSetting("ymusicAccount.token", "")
+
+    /** The account as the service last described it (JSON), shown until the next refresh answers. */
+    val ymusicAccountCache = StringSetting("ymusicAccount.account", "")
+
+    /** A random UUID per install for the account service's sign-up limits; never [deviceId], which stays account-free. */
+    val ymusicAccountInstallId = StringSetting("ymusicAccount.installId", "")
+
     /** The engine.js / player.js revision last loaded on this device (0 = never): reported before the bundle boots. */
     val lastLoadedEngineJsVer = IntSetting("telemetry.lastLoadedEngineJsVer", 0)
     val lastLoadedPlayerJsVer = IntSetting("telemetry.lastLoadedPlayerJsVer", 0)

@@ -1,0 +1,39 @@
+# :ymusic-account
+
+Module detail for the one-line summary in the root [`AGENTS.md`](../AGENTS.md).
+
+The app's own user account, the identity ymix voting needs: a nickname (what everyone sees in ymix: chat, the
+thank-you, the blocked list), a private username (only for signing in; only its owner sees it) + password, an optional
+email that (once its 6-digit code is confirmed) is the only way to reset a forgotten password, and
+the slider captcha the service guards sign-up / log-in with. Server side: `ymusic-server-public`
+(`src/routes/account.ts`, `src/routes/captcha.ts`).
+
+- **`YmusicAccountApi` / `HttpYmusicAccountApi`** — the service calls over `KmpHttpClient`, against
+  the ymix service at `ymix.url`. Failure is thrown: `CaptchaRequired(ticket)` for a 428,
+  `YmusicAccountRefusal(reason)` for a refusal (its `code` is `account:<reason>` for the reasons this
+  build words, E93003 otherwise), a kmpHttp transport failure (= the `network` category), and
+  E93001/2/4/5 for answers off the contract.
+- **`YmusicAccounts`** — one per process (`AppGraph.ymusicAccounts`): the session token and the last
+  account in `SettingsStore` (`ymusicAccount.*` keys), `state` as a `StateFlow`, and every call made
+  with the token. A call answered `unauthorized` signs out. Sign-up / log-in send `x-install-id`, a
+  per-install UUID that is deliberately not the telemetry device id.
+- **`YmusicAccountRules`** — the service's username / password / email checks, so the form catches
+  mistakes before a captcha is spent, and a nickname's length counted as a reader counts it (an emoji or a
+  flag is 1; `projectcommon.text.Graphemes`). Every other nickname rule is the service's alone; the UI words
+  its refusal (`nickname_length` / `_characters` / `_taken` / `_not_allowed`, and `nickname_too_soon` with
+  `nextAt`, `YmusicAccountRefusal.nextAt`).
+
+Nickname: required at sign-up, changed with `setNickname` (`PUT /v1/account/nickname`, at most once every 7 days:
+`YmusicAccount.nicknameChangeableAt`). A moderator reset leaves `nicknameReset` set until a new one is saved, and
+the account page asks for one.
+
+Captcha flow: a guarded call (sign-up, log-in, ymix vote / chat) answers 428 with only an opaque
+ticket; the service alone decides who needs a puzzle and how hard. `captcha(ticket)` renders one
+puzzle for it (`GET /v1/captcha?token=`), `solveCaptcha` answers a pass token, wrong (another puzzle for
+the same ticket) or expired. A ticket allows a few renders; once the service stops rendering it
+(404 / 410 / 429, `captcha` → null) the UI repeats the guarded call without a token for a fresh 428.
+A sign-up token covers 3 calls in 10 minutes (a refused nickname or `username_taken` → change it, retry, no
+second puzzle).
+
+UI: `commonUi` `YmusicAccountDialog` (Settings › ymix › ymusic account, shown while the ymix service says ymix
+is on, `YmixRoom.enabled`) and `YmusicCaptchaDialog`. The Rust desktop app mirrors both.
