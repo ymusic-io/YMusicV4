@@ -36,6 +36,7 @@ object Versions {
     // :player local-file backends (per platform; Apple uses AVFoundation cinterop, no dep)
     const val media3 = "1.11.1"   // Android ExoPlayer
     const val jna = "5.19.1"     // JVM desktop native interop (macOS Now Playing bridge)
+    const val playBilling = "9.1.0" // Google Play Billing: the ymix store on Android
 
     // AndroidX
     const val annotation = "1.9.1"
@@ -144,6 +145,10 @@ object Libs {
 
     // :player local-file backend deps. Apple (iOS/macOS) needs none — AVFoundation is a cinterop
     // platform lib.
+    object Google {
+        const val playBilling = "com.android.billingclient:billing:${Versions.playBilling}"
+    }
+
     object Media3 {
         const val exoplayer = "androidx.media3:media3-exoplayer:${Versions.media3}"
         const val extractor = "androidx.media3:media3-extractor:${Versions.media3}"

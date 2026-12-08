@@ -218,4 +218,6 @@ E94006 - a ymix live channel message is not JSON or lacks what the contract prom
 E94007 - a ymix screen action (vote, chat, report, block, room list) failed with no error code in its cause chain (ymixErrorText; Rust R97101)
 E94008 - ymix billing: a /v1/billing answer (products, a verified Google purchase) lacks what the contract promises (HttpYmixApi.parse; Rust R33008)
 E94009 - ymix store: loading the products or handing a purchase over failed with no error code in its cause chain (storeErrorText; no Rust twin: the desktop store loads no products and takes no purchases)
+E94010 - ymix store: Google Play Billing answered an error response that is neither a network failure nor billing unavailable on the device (PlayStoreBilling; no Rust twin: no purchases on desktop)
+E94011 - ymix store: Google Play has no details for a product the service sells, so its purchase cannot start (PlayStoreBilling.launchPurchase; no Rust twin: no purchases on desktop)
 E94012 - ymix room: the live channel stopped on a failure that is neither the network (an I/O failure, a gateway answering for the service) nor one of the session's own refusals, and carries no code of its own; the room shows it with Try again (YmixRoom.connection; Rust R33010)

@@ -197,7 +197,7 @@ class YMusicApplication : Application() {
         _premium.value = SupportApp.installed(this)
     }
 
-    /** The resumed MainActivity, for launches that must stay in YMusic's task (share). */
+    /** The resumed MainActivity, for launches that must stay in YMusic's task (Play's purchase sheet, share). */
     var resumedActivity: WeakReference<Activity>? = null
 
     /** The system share sheet, over the visible activity when there is one. */
@@ -744,6 +744,9 @@ class YMusicApplication : Application() {
             },
             ymixApi = BuildConfig.YMIX_URL.takeIf { it.isNotBlank() }?.let { baseUrl ->
                 HttpYmixApi(shared.http.engine, baseUrl, "android")
+            },
+            storeBilling = BuildConfig.YMIX_URL.takeIf { it.isNotBlank() }?.let {
+                PlayStoreBilling(this, { resumedActivity?.get() }, rootLogger)
             },
             remoteConfig = shared.remoteConfig.config,
             mediaStore = shared.mediaStore,
