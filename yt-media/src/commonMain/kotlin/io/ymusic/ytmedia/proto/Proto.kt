@@ -2,7 +2,7 @@ package io.ymusic.ytmedia.proto
 
 import kmphttp.MediaType
 import kmphttp.RequestBody
-import kmphttp.RequestBodyX.asOneshotRequestBody
+import kmphttp.RequestBodyX.asRequestBody
 import okio.Buffer
 import okio.BufferedSink
 import okio.BufferedSource
@@ -119,7 +119,7 @@ class ProtoWriter {
     val size: Long get() = buffer.size
 
     fun toRequestBody(contentType: MediaType? = null): RequestBody =
-        buffer.asOneshotRequestBody(contentType, buffer.size)
+        buffer.asRequestBody(contentType)
 
     fun writeTo(sink: BufferedSink) {
         sink.writeAll(buffer)
