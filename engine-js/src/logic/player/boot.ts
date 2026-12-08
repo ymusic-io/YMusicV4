@@ -390,18 +390,25 @@ export function setPlayerViewport(width: unknown, height: unknown): Record<strin
   return { "ok": true, "width": viewportWidth(), "height": viewportHeight() };
 }
 
-function owlSlot(): string {
+/** Every name base.js may look the shared instance up by: `havuokmhhs-<EVENT_ID>` under bg_ei_hr
+ *  (or its flag id) when EVENT_ID is set, else `-0` under bg_st_hr, else `-<timeOrigin>`. */
+function owlSlots(): string[] {
   const g = globalThis as unknown as Record<string, unknown>;
   const cfg = asRec(g["ytcfg"]);
-  const flags =
-    cfg && typeof cfg["get"] === "function"
-      ? asRec((cfg["get"] as (k: string) => unknown)("EXPERIMENT_FLAGS"))
-      : null;
-  if (flags && flags["bg_st_hr"]) return "havuokmhhs-0";
-  const perf = asRec(g["performance"]);
-  const originMs =
-    perf && typeof perf["timeOrigin"] === "number" ? (perf["timeOrigin"] as number) : 0;
-  return "havuokmhhs-" + Math.floor(originMs);
+  const get =
+    cfg && typeof cfg["get"] === "function" ? (cfg["get"] as (k: string) => unknown) : null;
+  const flags = get ? asRec(get("EXPERIMENT_FLAGS")) : null;
+  const slots: string[] = [];
+  const eventId = get ? get("EVENT_ID") : undefined;
+  if (typeof eventId === "string" && eventId) slots.push("havuokmhhs-" + eventId);
+  if (flags && flags["bg_st_hr"]) slots.push("havuokmhhs-0");
+  else {
+    const perf = asRec(g["performance"]);
+    const originMs =
+      perf && typeof perf["timeOrigin"] === "number" ? (perf["timeOrigin"] as number) : 0;
+    slots.push("havuokmhhs-" + Math.floor(originMs));
+  }
+  return slots;
 }
 
 function enableSharedOwlFlag(): void {
@@ -465,11 +472,13 @@ function installSharedOwl(mintFn: (id: Uint8Array) => unknown): void {
       return Promise.resolve(wpcHandle);
     },
   };
-  const slot = owlSlot();
-  let box = asRec(g[slot]);
-  if (!box) box = {};
-  box["bevasrs"] = bevasrs;
-  g[slot] = box;
+  const slots = owlSlots();
+  for (let i = 0; i < slots.length; i++) {
+    const slot = slots[i]!;
+    const box = asRec(g[slot]) || {};
+    box["bevasrs"] = bevasrs;
+    g[slot] = box;
+  }
 }
 
 type YtApp = {
