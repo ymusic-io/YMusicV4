@@ -1,5 +1,27 @@
 # Changelog
 
+## 4.0.28
+
+### NEW
+- Now Playing in landscape: hide the queue so the video fills the screen ([74c590533](https://github.com/ymusic-io/YMusicV4/commit/74c59053337e2b9d0d4b00c279a068adee9b9382))
+- TV: the remote's voice button searches in YMusic ([160b1e2d0](https://github.com/ymusic-io/YMusicV4/commit/160b1e2d0861e99b501a8f541999403c09e9d679))
+
+### FIXED
+- Android: the app could freeze at launch ([#225](https://github.com/ymusic-io/YMusicV4/issues/225), [551c56c0f](https://github.com/ymusic-io/YMusicV4/commit/551c56c0fa2a6b07b3e1e539742a39da4596237b))
+- Fewer "Botguard bypass failed" (E60065) errors ([9d1e96d3f](https://github.com/ymusic-io/YMusicV4/commit/9d1e96d3f1fc1db8cb192988dea91c9556fe4d86))
+- Turning the screen back on paused playback while the video caught up ([328e63ada](https://github.com/ymusic-io/YMusicV4/commit/328e63adaabff3e5cfd5e63ccca0d02595433800))
+- Top charts were empty in Armenia ([802ae3cf9](https://github.com/ymusic-io/YMusicV4/commit/802ae3cf94c14e8d8c905c4082b7be3f7a9c2476))
+- Windows: Hebrew and Arabic lines were blank on some PCs ([#377](https://github.com/ymusic-io/YMusicV4/issues/377), [684d0135a](https://github.com/ymusic-io/YMusicV4/commit/684d0135a579ec3f038f0fe4a5f78a5b91d21e2f))
+- Linux: a crash when quitting ([7c1510cd7](https://github.com/ymusic-io/YMusicV4/commit/7c1510cd7f1eee77b3b372f18b4a95060e1a9609))
+- TV: Back from Now Playing now returns to the side menu ([160b1e2d0](https://github.com/ymusic-io/YMusicV4/commit/160b1e2d0861e99b501a8f541999403c09e9d679))
+- Android: the themed app icon was faint in dark mode ([b5d49b288](https://github.com/ymusic-io/YMusicV4/commit/b5d49b2889c97e5f6c0de117690c2d1ac7041355))
+
+### IMPROVED
+- TV: a layout sized for TV screens, a ring around the focused item, four-column grids, and songs open full screen ([b2e65f7e2](https://github.com/ymusic-io/YMusicV4/commit/b2e65f7e278869ba2acb99867b25d2fc52b0628e), [160b1e2d0](https://github.com/ymusic-io/YMusicV4/commit/160b1e2d0861e99b501a8f541999403c09e9d679))
+- Desktop: when the graphics fail at launch, an error message says so instead of nothing ([#341](https://github.com/ymusic-io/YMusicV4/issues/341), [7c1510cd7](https://github.com/ymusic-io/YMusicV4/commit/7c1510cd7f1eee77b3b372f18b4a95060e1a9609))
+- Desktop: Tab moves through menu items, and screen readers read the selected one ([0ed260bbf](https://github.com/ymusic-io/YMusicV4/commit/0ed260bbfc86b285ce77d0b7a3890f39826b463f), [62984b6de](https://github.com/ymusic-io/YMusicV4/commit/62984b6def759dc3e0a7b6c1b820f76dc949d38d))
+- Smoother screens while a song plays or downloads run ([302fbd8b0](https://github.com/ymusic-io/YMusicV4/commit/302fbd8b07e0a9bb9be33d62cf94d609c7bae319))
+
 ## 4.0.27
 
 ### NEW
