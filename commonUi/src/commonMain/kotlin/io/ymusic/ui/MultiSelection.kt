@@ -54,6 +54,7 @@ import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.TechnicalException
 import projectcommon.error.errorCode
@@ -250,7 +251,7 @@ internal fun SelectionBar(
 ) {
     AppBarRow {
         ActionIcon(Icons.Default.Close, stringResource(Res.string.cd_close), onClick = onClose)
-        AppBarTitle(pluralText(Res.plurals.downloads_selected_count, count, count))
+        AppBarTitle(pluralStringResource(Res.plurals.downloads_selected_count, count, count))
         ToggleActionIcon(
             Icons.Default.SelectAll,
             stringResource(Res.string.select_all),
@@ -287,7 +288,7 @@ internal fun <K> DeleteSelectedFilesDialog(
     val deleteFile = graph.deleteFromDisk
     val store = graph.mediaStore
     ElevatedBarDialog(
-        title = pluralText(Res.plurals.downloads_delete_selected_title, remaining.size, remaining.size),
+        title = pluralStringResource(Res.plurals.downloads_delete_selected_title, remaining.size, remaining.size),
         onDismiss = dismiss,
         canScrollBackward = false,
         canScrollForward = false,

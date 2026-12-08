@@ -85,6 +85,8 @@ import io.ymusic.ui.resources.playlist_uncheck_all
 import io.ymusic.ui.resources.playlist_uncheck_downloaded
 import io.ymusic.ui.resources.playlist_videos_loaded
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Video heights a playlist download can ask for; each video takes its nearest available. */
@@ -133,7 +135,7 @@ fun PlaylistDownloadScreen(graph: AppGraph, session: PlaylistDownloadSession, on
             val target = session.targetPlaylist
             val store = graph.mediaStore
             if (target != null && store != null) store.addCodesToPlaylist(target.id, picked.map { it.id })
-            snackbar(loadPluralText(Res.plurals.playlist_added, picked.size, picked.size))
+            snackbar(getPluralString(Res.plurals.playlist_added, picked.size, picked.size))
             onBack()
         }
     }
@@ -190,7 +192,7 @@ fun PlaylistDownloadScreen(graph: AppGraph, session: PlaylistDownloadSession, on
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = downloadPrimary, contentColor = Color.White),
             ) {
-                Text(pluralText(Res.plurals.playlist_download_action, count, count), fontWeight = FontWeight.Bold)
+                Text(pluralStringResource(Res.plurals.playlist_download_action, count, count), fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -232,7 +234,7 @@ private fun LoadedHeader(
             overflow = TextOverflow.Ellipsis,
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space8)) {
-            FeedChip(pluralText(Res.plurals.playlist_videos_loaded, videos.size, videos.size), selected = false, onClick = null)
+            FeedChip(pluralStringResource(Res.plurals.playlist_videos_loaded, videos.size, videos.size), selected = false, onClick = null)
             when {
                 ready?.loadingMore == true -> LoadingMoreIndicator(loadFocus) {
                     CircularProgressIndicator(Modifier.size(18.dp), color = DesignColors.Accent, strokeWidth = 2.dp)

@@ -1,16 +1,18 @@
 package io.ymusic.ui
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.onFocusedBoundsChanged
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.focus.FocusTargetModifierNode
+import androidx.compose.ui.focus.Focusability
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.focus.getFocusedRect
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -27,8 +29,10 @@ import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.modifier.ModifierLocalModifierNode
 import androidx.compose.ui.modifier.modifierLocalMapOf
 import androidx.compose.ui.modifier.modifierLocalOf
+import androidx.compose.ui.node.DelegatingNode
 import androidx.compose.ui.node.GlobalPositionAwareModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.requireLayoutCoordinates
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 
@@ -85,12 +89,11 @@ private fun arrowMove(event: KeyEvent, orientation: ListOrientation, focusManage
  * grid: [focusRestorer] restores into the list's own focus group, whose children are the items.
  * On a TV it adds [tvItemKeys].
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun Modifier.itemList(): Modifier {
     val focused = remember { FocusedItem() }
     val menus = remember { ItemMenus() }
-    val list = onFocusedBoundsChanged { focused.coordinates = it }
+    val list = then(FocusedItemElement(focused))
         .then(ItemMenusElement(menus))
         .focusProperties {
             val restore = onEnter
@@ -104,7 +107,7 @@ internal fun Modifier.itemList(): Modifier {
         .focusRestorer()
         .onKeyEvent { event ->
             event.type == KeyEventType.KeyDown && !event.hasCommandModifier && event.isMenuKey &&
-                focused.coordinates?.let(menus::openInside) == true
+                focused.bounds()?.let(menus::openInside) == true
         }
     return if (platformIsTelevision) list.tvItemKeys(focused, menus) else list
 }
@@ -130,7 +133,7 @@ private fun Modifier.tvItemKeys(focused: FocusedItem, menus: ItemMenus): Modifie
                 }
                 hold.openedMenu -> true
                 event.isLongPress -> {
-                    hold.openedMenu = focused.coordinates?.let(menus::openInside) == true
+                    hold.openedMenu = focused.bounds()?.let(menus::openInside) == true
                     hold.openedMenu
                 }
                 else -> false
@@ -169,8 +172,53 @@ private class OkHold {
     var openedMenu = false
 }
 
+/** A rect in [root]'s coordinates. */
+internal class RootBounds(val root: LayoutCoordinates, val rect: Rect)
+
 private class FocusedItem {
-    var coordinates: LayoutCoordinates? = null
+    var node: FocusedItemNode? = null
+
+    fun bounds(): RootBounds? = node?.focusedBounds()
+}
+
+private class FocusedItemElement(val focused: FocusedItem) : ModifierNodeElement<FocusedItemNode>() {
+    override fun create() = FocusedItemNode(focused)
+
+    override fun update(node: FocusedItemNode) {
+        node.focused = focused
+    }
+
+    override fun equals(other: Any?) = other is FocusedItemElement && other.focused === focused
+
+    override fun hashCode() = focused.hashCode()
+}
+
+/** A focus group, like [focusGroup], that can tell where its focused descendant is. */
+private class FocusedItemNode(focused: FocusedItem) : DelegatingNode() {
+    private val target = delegate(FocusTargetModifierNode(Focusability.Never))
+
+    var focused: FocusedItem = focused
+        set(value) {
+            if (field.node === this) field.node = null
+            field = value
+            if (isAttached) value.node = this
+        }
+
+    override fun onAttach() {
+        focused.node = this
+    }
+
+    override fun onDetach() {
+        if (focused.node === this) focused.node = null
+    }
+
+    fun focusedBounds(): RootBounds? {
+        if (!isAttached) return null
+        val rect = target.getFocusedRect() ?: return null
+        val coordinates = requireLayoutCoordinates()
+        val root = coordinates.findRootCoordinates()
+        return RootBounds(root, Rect(root.localPositionOf(coordinates, rect.topLeft), rect.size))
+    }
 }
 
 private val KeyEvent.isMenuKey: Boolean
@@ -192,10 +240,9 @@ internal class ItemMenus {
         anchors -= anchor
     }
 
-    fun openInside(item: LayoutCoordinates): Boolean {
-        if (!item.isAttached) return false
-        val root = item.findRootCoordinates()
-        val bounds = root.localBoundingBoxOf(item, clipBounds = false)
+    fun openInside(item: RootBounds): Boolean {
+        val root = item.root
+        val bounds = item.rect
         val anchor = anchors.firstOrNull { anchor ->
             val coordinates = anchor.coordinates?.takeIf { it.isAttached && it.findRootCoordinates() === root }
             coordinates != null && bounds.contains(root.localBoundingBoxOf(coordinates, clipBounds = false).center)

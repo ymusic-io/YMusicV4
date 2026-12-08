@@ -145,6 +145,7 @@ import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.Playability
@@ -517,7 +518,7 @@ private fun rememberDeletableItems(graph: AppGraph, selectedTasks: List<Download
 @Composable
 private fun RemoveSelectedDialog(count: Int, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     ElevatedBarDialog(
-        title = pluralText(Res.plurals.downloads_remove_selected_title, count, count),
+        title = pluralStringResource(Res.plurals.downloads_remove_selected_title, count, count),
         onDismiss = onDismiss,
         canScrollBackward = false,
         canScrollForward = false,
@@ -538,7 +539,7 @@ private fun RemoveSelectedDialog(count: Int, onDismiss: () -> Unit, onConfirm: (
 @Composable
 private fun CancelSelectedDialog(count: Int, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     ElevatedBarDialog(
-        title = pluralText(Res.plurals.downloads_cancel_selected_title, count, count),
+        title = pluralStringResource(Res.plurals.downloads_cancel_selected_title, count, count),
         onDismiss = onDismiss,
         canScrollBackward = false,
         canScrollForward = false,
