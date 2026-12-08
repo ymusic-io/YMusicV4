@@ -1,0 +1,295 @@
+use std::sync::Arc;
+
+use serde_json::Value;
+use tokio::runtime::Handle;
+use tokio::sync::{Mutex, watch};
+use ym_common::log::Logger;
+use ym_settings::SettingsStore;
+
+use crate::api::{
+    CaptchaAnswer, CaptchaChallenge, HttpYmusicAccountApi, SignUpResult, SignedInSession, TrackPoint, YmusicAccount,
+    YmusicAccountApi, YmusicAccountError, YmusicAccountRefusal, YmusicAccountResult,
+};
+
+/// The ymusic account's bearer token; empty = signed out.
+pub const TOKEN_KEY: &str = "ymusicAccount.token";
+/// The account as the service last described it (JSON), shown until the next refresh answers.
+pub const ACCOUNT_KEY: &str = "ymusicAccount.account";
+/// A random UUID per install for the account service's sign-up limits; never the telemetry device
+/// id, which stays account-free.
+pub const INSTALL_ID_KEY: &str = "ymusicAccount.installId";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum YmusicAccountState {
+    SignedOut,
+    SignedIn(YmusicAccount),
+}
+
+/// A network failure is the user's environment, worth a warning; anything else is captured.
+pub fn capture_unless_environmental(log: &Logger, error: &YmusicAccountError, message: &str) {
+    if error.is_network() {
+        log.warn(message, Some(error));
+    } else {
+        log.capture_error(message, error);
+    }
+}
+
+/// The process's ymusic account: the session token kept in the settings, the account it belongs to,
+/// and every account call made with it. One per process (AppGraph); screens only read
+/// [`Self::state`] and call these. A call the service answers `unauthorized` (the session ended
+/// elsewhere) signs out here. A call's answer only acts on the session while it is still the one the
+/// call was made with.
+pub struct YmusicAccounts<Api = HttpYmusicAccountApi> {
+    api: Api,
+    settings: Arc<dyn SettingsStore>,
+    log: Logger,
+    /// Held while a call's answer acts on the session, and while signing in.
+    session_lock: Mutex<()>,
+    state: watch::Sender<YmusicAccountState>,
+}
+
+impl<Api: YmusicAccountApi + 'static> YmusicAccounts<Api> {
+    /// Starts signed in with the cached account when there is a token (and re-reads it from the
+    /// service), so the UI needn't wait for the network.
+    pub fn new(api: Api, settings: Arc<dyn SettingsStore>, tokio: &Handle, logger: &Logger) -> Arc<Self> {
+        let log = logger.fork("ymusic-account");
+        let accounts = Arc::new(Self {
+            api,
+            settings,
+            log,
+            session_lock: Mutex::new(()),
+            state: watch::Sender::new(YmusicAccountState::SignedOut),
+        });
+        accounts.state.send_replace(accounts.cached_state());
+        if accounts.token().is_some() {
+            let refreshing = accounts.clone();
+            tokio.spawn(async move {
+                if let Err(error) = refreshing.refresh().await {
+                    capture_unless_environmental(&refreshing.log, &error, "ymusic account refresh failed");
+                }
+            });
+        }
+        accounts
+    }
+
+    pub fn state(&self) -> YmusicAccountState {
+        self.state.borrow().clone()
+    }
+
+    pub fn subscribe(&self) -> watch::Receiver<YmusicAccountState> {
+        self.state.subscribe()
+    }
+
+    /// Re-reads the account from the service; signs out when the session is gone.
+    pub async fn refresh(&self) -> YmusicAccountResult<()> {
+        self.authed_then(async |token| self.api.me(&token).await, async |account| self.remember(account).await)
+            .await
+            .map(|_| ())
+    }
+
+    pub async fn sign_up(
+        &self,
+        nickname: &str,
+        username: &str,
+        password: &str,
+        email: Option<&str>,
+        captcha_token: Option<&str>,
+    ) -> YmusicAccountResult<SignUpResult> {
+        let install_id = self.install_id().await;
+        let result = self.api.sign_up(nickname, username, password, email, captcha_token, &install_id).await?;
+        self.sign_in(&result.session).await;
+        Ok(result)
+    }
+
+    pub async fn log_in(&self, login: &str, password: &str, captcha_token: Option<&str>) -> YmusicAccountResult<()> {
+        let install_id = self.install_id().await;
+        let session = self.api.log_in(login, password, captcha_token, &install_id).await?;
+        self.sign_in(&session).await;
+        Ok(())
+    }
+
+    /// Signed out here at once; ending the session on the service is best effort (it expires anyway).
+    pub async fn log_out(&self) {
+        let Some(token) = self.token() else { return };
+        self.if_current(Some(&token), async || self.forget().await).await;
+        if let Err(error) = self.api.log_out(&token).await {
+            self.log.warn("ymusic account: ending the session on the service failed", Some(&error));
+        }
+    }
+
+    pub async fn set_nickname(&self, nickname: &str) -> YmusicAccountResult<()> {
+        self.authed_then(
+            async |token| self.api.set_nickname(&token, nickname).await,
+            async |account| self.remember(account).await,
+        )
+        .await
+        .map(|_| ())
+    }
+
+    pub async fn change_password(&self, password: &str, new_password: &str) -> YmusicAccountResult<()> {
+        self.authed(async |token| self.api.change_password(&token, password, new_password).await).await
+    }
+
+    pub async fn bind_email(&self, email: &str) -> YmusicAccountResult<()> {
+        self.authed(async |token| self.api.bind_email(&token, email).await).await?;
+        self.refresh().await
+    }
+
+    pub async fn verify_email(&self, code: &str) -> YmusicAccountResult<()> {
+        self.authed_then(
+            async |token| self.api.verify_email(&token, code).await,
+            async |account| self.remember(account).await,
+        )
+        .await
+        .map(|_| ())
+    }
+
+    pub async fn recover(&self, login: &str) -> YmusicAccountResult<()> {
+        self.api.recover(login).await
+    }
+
+    pub async fn recover_confirm(&self, login: &str, code: &str, new_password: &str) -> YmusicAccountResult<()> {
+        let install_id = self.install_id().await;
+        let session = self.api.recover_confirm(login, code, new_password, &install_id).await?;
+        self.sign_in(&session).await;
+        Ok(())
+    }
+
+    pub async fn delete(&self, password: &str) -> YmusicAccountResult<()> {
+        self.authed_then(async |token| self.api.delete_account(&token, password).await, async |_| self.forget().await)
+            .await
+    }
+
+    pub async fn captcha(&self, ticket: &str) -> YmusicAccountResult<Option<CaptchaChallenge>> {
+        self.api.captcha(ticket).await
+    }
+
+    pub async fn solve_captcha(&self, id: &str, x: f32, track: &[TrackPoint]) -> YmusicAccountResult<CaptchaAnswer> {
+        self.api.solve_captcha(id, x, track).await
+    }
+
+    /// The bearer token for the other services on this host (ymix); `None` while signed out.
+    pub fn session_token(&self) -> Option<String> {
+        self.token()
+    }
+
+    /// Another service answered `unauthorized` for `token`: that session is over, sign out unless it was
+    /// replaced.
+    pub async fn session_ended(&self, token: &str) {
+        self.if_current(Some(token), async || self.forget().await).await;
+    }
+
+    async fn authed<T>(&self, call: impl AsyncFnOnce(String) -> YmusicAccountResult<T>) -> YmusicAccountResult<T> {
+        self.authed_then(call, async |_| {}).await
+    }
+
+    /// `call` with the session token; its answer reaches `then` (and its `unauthorized` signs out) only
+    /// while that token is still the current one.
+    async fn authed_then<T>(
+        &self,
+        call: impl AsyncFnOnce(String) -> YmusicAccountResult<T>,
+        then: impl AsyncFnOnce(&T),
+    ) -> YmusicAccountResult<T> {
+        let Some(token) = self.token() else {
+            self.if_current(None, async || self.forget().await).await;
+            return Err(YmusicAccountError::Refusal(YmusicAccountRefusal {
+                reason: "unauthorized".to_owned(),
+                status: 401,
+                next_at: None,
+            }));
+        };
+        let result = call(token.clone()).await;
+        match &result {
+            Err(YmusicAccountError::Refusal(refusal)) if refusal.reason == "unauthorized" => {
+                self.if_current(Some(&token), async || self.forget().await).await;
+            }
+            Ok(answer) => self.if_current(Some(&token), async || then(answer).await).await,
+            Err(_) => {}
+        }
+        result
+    }
+
+    async fn if_current(&self, token: Option<&str>, block: impl AsyncFnOnce()) {
+        let _session = self.session_lock.lock().await;
+        if self.token().as_deref() == token {
+            block().await;
+        }
+    }
+
+    fn setting(&self, key: &str) -> String {
+        match self.settings.string(key, "") {
+            Ok(value) => value,
+            Err(error) => {
+                self.log.warn(&format!("{key} not read"), Some(error.as_ref()));
+                String::new()
+            }
+        }
+    }
+
+    async fn put(&self, key: &'static str, value: String) {
+        self.settings.stage_raw(key, value);
+        let settings = self.settings.clone();
+        let written = tokio::task::spawn_blocking(move || settings.commit(key))
+            .await
+            .map_err(|error| -> ym_settings::SettingsError { Box::new(error) })
+            .and_then(|result| result);
+        if let Err(error) = written {
+            self.log.warn(&format!("R32006 setting {key} not saved"), Some(error.as_ref()));
+        }
+    }
+
+    fn token(&self) -> Option<String> {
+        Some(self.setting(TOKEN_KEY)).filter(|token| !token.is_empty())
+    }
+
+    async fn sign_in(&self, session: &SignedInSession) {
+        let _session = self.session_lock.lock().await;
+        self.put(TOKEN_KEY, session.token.clone()).await;
+        self.remember(&session.account).await;
+    }
+
+    async fn remember(&self, account: &YmusicAccount) {
+        let text = |value: &Option<String>| serde_json::to_string(value).unwrap_or_else(|_| "null".to_owned());
+        // kotlinx's JsonObject.toString, key order included: the JVM app reads the same setting.
+        let json = format!(
+            "{{\"id\":{},\"username\":{},\"nickname\":{},\"nicknameChangeableAt\":{},\"nicknameReset\":{},\"email\":{},\"pendingEmail\":{}}}",
+            account.id,
+            text(&Some(account.username.clone())),
+            text(&Some(account.nickname.clone())),
+            account.nickname_changeable_at.map_or_else(|| "null".to_owned(), |at| at.to_string()),
+            account.nickname_reset,
+            text(&account.email),
+            text(&account.pending_email),
+        );
+        self.put(ACCOUNT_KEY, json).await;
+        self.state.send_replace(YmusicAccountState::SignedIn(account.clone()));
+    }
+
+    async fn forget(&self) {
+        self.put(TOKEN_KEY, String::new()).await;
+        self.put(ACCOUNT_KEY, String::new()).await;
+        self.state.send_replace(YmusicAccountState::SignedOut);
+    }
+
+    async fn install_id(&self) -> String {
+        let saved = self.setting(INSTALL_ID_KEY);
+        if !saved.is_empty() {
+            return saved;
+        }
+        let install_id = uuid::Uuid::new_v4().to_string();
+        self.put(INSTALL_ID_KEY, install_id.clone()).await;
+        install_id
+    }
+
+    fn cached_state(&self) -> YmusicAccountState {
+        if self.token().is_none() {
+            return YmusicAccountState::SignedOut;
+        }
+        let cached = self.setting(ACCOUNT_KEY);
+        // A token without a readable cache: shown signed in by name only after refresh() answers.
+        serde_json::from_str::<Value>(&cached)
+            .ok()
+            .and_then(|value| value.as_object().and_then(|object| crate::api::account(object).ok()))
+            .map_or(YmusicAccountState::SignedOut, YmusicAccountState::SignedIn)
+    }
+}

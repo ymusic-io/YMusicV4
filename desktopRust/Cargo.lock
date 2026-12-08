@@ -10040,6 +10040,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "ym-ymusic-account"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "reqwest",
+ "serde_json",
+ "tokio",
+ "url",
+ "uuid",
+ "ym-common",
+ "ym-settings",
+]
+
+[[package]]
 name = "ym-ytmedia"
 version = "0.1.0"
 dependencies = [

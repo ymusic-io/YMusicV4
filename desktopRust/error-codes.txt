@@ -7,6 +7,7 @@
 # On release, flip every `-` row of the shipped crates to D.
 # Mint = grep this file for a free number, add a `-` row in the same commit as the throw site.
 # Ranges: R1xxxx ym-quickjs | R2xxxx ym-engine | R3xxxx ym-common / ym-remote-config (HTTP, config service)
+#         R32xxx ym-ymusic-account (the ymusic account service) | R33xxx ym-ymix (the ymix room service)
 #         R4xxxx ym-ffmpeg | R5xxxx ym-store / ym-scanner | R6xxxx ym-player | R7xxxx ym-download / ym-ytmedia
 #         R8xxxx ym-mse | R9xxxx ym-app / ym-ui / ym-shell / ym-update / ym-settings / ym-logstore / ym-telemetry
 
@@ -42,6 +43,12 @@ R30003 D remote config: fetching /v1/config failed (logged; the held config stay
 R30004 D js bundle: the cached remote bundle failed its signature and was deleted (logged; embedded used)
 R31801 D remote config: /v1/config refused this build (a 4xx other than 403 or 429; captured, the held config stays)
 R31802 D remote config: /v1/config answered a config this build cannot read (captured, the held config stays)
+R32001 - ymusic account service answered an error status whose body is not a JSON reason (HttpYmusicAccountApi answer; the JVM E93001)
+R32002 - ymusic account service answered an error status with no `error` reason (HttpYmusicAccountApi answer; the JVM E93002)
+R32003 - ymusic account service refused with a reason this build doesn't know (YmusicAccountRefusal; the JVM E93003)
+R32004 - ymusic account service answered success with a body that is not JSON, or the body broke off (HttpYmusicAccountApi answer; the JVM E93004)
+R32005 - ymusic account service success body lacks what the contract promises (HttpYmusicAccountApi parse; the JVM E93005)
+R32006 - ymusic account: a ymusicAccount.* setting could not be saved to app.db (logged; the state in memory stands)
 R40001 D ffmpeg: no ffmpeg binary found (YMUSIC_FFMPEG, beside the executable, the dev build)
 R40002 D ffmpeg: the ffmpeg binary could not be started
 R40003 D ffmpeg: a metadata or image run passed its timeout and was killed
