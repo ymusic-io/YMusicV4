@@ -1245,7 +1245,7 @@ jobs:
           cache-read-only: true
       - run: head/compat/overlay.sh host bundles
       - working-directory: host
-        run: ./gradlew :dynamic-engine:jvmTest --tests 'io.ymusic.dynamicengine.compat.*' --rerun
+        run: ./gradlew :dynamic-engine:jvmTest --tests 'io.ymusic.dynamicengine.compat.*' --rerun --init-script ../head/compat/central-mirror.init.gradle
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

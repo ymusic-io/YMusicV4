@@ -1,0 +1,30 @@
+// Maven Central answers GitHub's shared runners with HTTP 429 when they fetch much. A compat build
+// resolves an old tag's toolchain, which master's cache no longer holds, so its Maven Central traffic
+// goes to Google's mirror of it. A project's repositories only get their URL changed: adding one would
+// stop it using the settings' repositories.
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def centralHosts = ['repo.maven.apache.org', 'repo1.maven.org']
+def toMirror = { repositories ->
+    repositories.configureEach { repository ->
+        if (repository instanceof MavenArtifactRepository && repository.url.host in centralHosts) {
+            repository.url = mirror
+        }
+    }
+}
+beforeSettings { settings ->
+    toMirror(settings.pluginManagement.repositories)
+    toMirror(settings.dependencyResolutionManagement.repositories)
+}
+// The plugin portal redirects artifacts it does not host to Maven Central, so plugins look in the mirror
+// first. buildSrc declares no plugin repositories and gets the portal alone, which is kept behind it.
+settingsEvaluated { settings ->
+    def plugins = settings.pluginManagement.repositories
+    if (plugins.isEmpty()) plugins.gradlePluginPortal()
+    def first = plugins.maven { url = mirror }
+    plugins.remove(first)
+    plugins.addFirst(first)
+}
+allprojects {
+    toMirror(buildscript.repositories)
+    toMirror(repositories)
+}
