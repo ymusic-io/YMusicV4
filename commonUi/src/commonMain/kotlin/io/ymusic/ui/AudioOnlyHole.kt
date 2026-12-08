@@ -77,7 +77,7 @@ private const val WAVE_BARS = 40
 
 /** STARTED while the window is on screen, focused or not; drops when minimized/backgrounded. */
 @Composable
-private fun windowVisible(): Boolean {
+internal fun windowVisible(): Boolean {
     val state by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     return state.isAtLeast(Lifecycle.State.STARTED)
 }
