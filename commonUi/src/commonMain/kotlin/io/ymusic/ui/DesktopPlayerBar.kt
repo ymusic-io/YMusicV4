@@ -179,25 +179,40 @@ private fun BarTransport(coordinator: PlaybackCoordinator, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         MediaLtr {
             Row(horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space8), verticalAlignment = Alignment.CenterVertically) {
+                val liveLocked = LocalLiveLocked.current
                 ToggleActionIcon(
                     Icons.Default.Shuffle,
                     stringResource(Res.string.cd_shuffle),
                     checked = queue.shuffle,
                     iconSize = BarSmallIcon,
                     hitSize = BarSmallHit,
-                    tint = if (queue.shuffle) DesignColors.Accent else DesignColors.InkMuted,
+                    tint = (if (queue.shuffle) DesignColors.Accent else DesignColors.InkMuted).lockedAlpha(liveLocked),
+                    enabled = !liveLocked,
                     onCheckedChange = { player.setShuffle(it) },
                 )
-                ActionIcon(Icons.Default.SkipPrevious, stringResource(Res.string.cd_previous), onClick = { player.skipPrev() })
+                ActionIcon(
+                    Icons.Default.SkipPrevious,
+                    stringResource(Res.string.cd_previous),
+                    tint = DesignColors.InkMuted.lockedAlpha(liveLocked),
+                    enabled = !liveLocked,
+                    onClick = { player.skipPrev() },
+                )
                 BarPlayPause(coordinator, status)
-                ActionIcon(Icons.Default.SkipNext, stringResource(Res.string.cd_next), onClick = { player.skipNext() })
+                ActionIcon(
+                    Icons.Default.SkipNext,
+                    stringResource(Res.string.cd_next),
+                    tint = DesignColors.InkMuted.lockedAlpha(liveLocked),
+                    enabled = !liveLocked,
+                    onClick = { player.skipNext() },
+                )
                 val loopMode = queue.loopMode
                 ActionIcon(
                     if (loopMode == LoopMode.One) Icons.Default.RepeatOne else Icons.Default.Repeat,
                     stringResource(loopMode.label()),
                     iconSize = BarSmallIcon,
                     hitSize = BarSmallHit,
-                    tint = if (loopMode != LoopMode.None) DesignColors.Accent else DesignColors.InkMuted,
+                    tint = (if (loopMode != LoopMode.None) DesignColors.Accent else DesignColors.InkMuted).lockedAlpha(liveLocked),
+                    enabled = !liveLocked,
                     onClick = { player.setLoopMode(loopMode.cycled()) },
                 )
             }
@@ -209,7 +224,7 @@ private fun BarTransport(coordinator: PlaybackCoordinator, modifier: Modifier) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val timeStyle = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkSecondary)
-                val shown = scrubMs?.let { progress.copy(positionMs = it) } ?: progress
+                val shown = (scrubMs?.let { progress.copy(positionMs = it) } ?: progress).liveShown()
                 Text(shown.progressLabel.orEmpty(), style = timeStyle, modifier = Modifier.a11ySilent())
                 Box(Modifier.weight(1f)) {
                     SeekSlider(player, progress, trackColor = DesignColors.OutlineSoft, onScrubMs = { scrubMs = it })
@@ -233,7 +248,7 @@ private fun BarPlayPause(coordinator: PlaybackCoordinator, status: PlaybackStatu
     }
 }
 
-/** equalizer · speed and pitch · [sleep timer] · volume. */
+/** equalizer · speed and pitch (not while a room plays) · [sleep timer] · volume. */
 @Composable
 private fun BarSideControls(coordinator: PlaybackCoordinator, sleep: Boolean) {
     val player = coordinator.player
@@ -242,13 +257,15 @@ private fun BarSideControls(coordinator: PlaybackCoordinator, sleep: Boolean) {
     var speedOpen by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         ActionIcon(Icons.Default.Tune, stringResource(Res.string.sound_eq), iconSize = BarSmallIcon, onClick = { eqOpen = true })
-        ActionIcon(
-            Icons.Outlined.Speed,
-            stringResource(Res.string.menu_speed_pitch),
-            iconSize = BarSmallIcon,
-            tint = if (config.speed != 1f || config.pitchFactor != 1f) DesignColors.Accent else DesignColors.InkMuted,
-            onClick = { speedOpen = true },
-        )
+        if (!LocalLiveLocked.current) {
+            ActionIcon(
+                Icons.Outlined.Speed,
+                stringResource(Res.string.menu_speed_pitch),
+                iconSize = BarSmallIcon,
+                tint = if (config.speed != 1f || config.pitchFactor != 1f) DesignColors.Accent else DesignColors.InkMuted,
+                onClick = { speedOpen = true },
+            )
+        }
         if (sleep) PlayerSleepTimerButton(coordinator)
         val volume = config.volume
         Icon(

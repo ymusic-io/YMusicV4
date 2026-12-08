@@ -157,6 +157,7 @@ import io.ymusic.ui.resources.tab_top_tracks
 import io.ymusic.ui.resources.yt_playlist_sign_in
 import kmpcommon.log.Logger
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
@@ -248,10 +249,14 @@ fun App(
             YMusicTheme(palette) {
                 val platformUriHandler = LocalUriHandler.current
                 val uriHandler = remember(platformUriHandler) { SafeUriHandler(platformUriHandler, graph.logger?.fork("uri-handler")) }
+                val liveLocked by remember(graph) { graph.ymixLive?.following ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
+                val livePlay by remember(graph) { graph.ymixLive?.livePlay ?: MutableStateFlow(null) }.collectAsStateWithLifecycle()
                 CompositionLocalProvider(
                     LocalImageLoader provides graph.imageLoader,
                     LocalRefreshRequests provides graph.refreshRequests,
                     LocalUriHandler provides uriHandler,
+                    LocalLiveLocked provides liveLocked,
+                    LocalLivePlay provides livePlay,
                 ) {
                     AppRoot(graph, section, catalogue, uriFailures = uriHandler.failures, onSection = { section = it })
                 }
@@ -259,6 +264,12 @@ fun App(
         }
     }
 }
+
+/** The player follows a ymix room: seek, skip and rewind controls are off. */
+internal val LocalLiveLocked = compositionLocalOf { false }
+
+/** [this] dimmed while [locked]. */
+internal fun Color.lockedAlpha(locked: Boolean): Color = if (locked) copy(alpha = alpha * 0.38f) else this
 
 /** App-wide reload requests (desktop F5/Cmd+R) — the composed feed surface collects and refetches.
  *  Null outside the app shell. */

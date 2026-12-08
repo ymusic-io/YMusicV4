@@ -315,6 +315,9 @@ class AppGraph(
             .stateIn(processScope, SharingStarted.Eagerly, legacyPremium.value || room.me.value?.premium == true)
     } ?: legacyPremium
 
+    /** The player's live mode for [ymixRoom]. */
+    val ymixLive: YmixLive? by lazy { ymixRoom?.let { YmixLive(player, it, processScope, logger) } }
+
     /** Sign-in state, one per process; probes the login on first use. */
     internal val account by lazy { AccountController(this, processScope) }
 
@@ -365,6 +368,8 @@ class AppGraph(
             }
         }
         bindPlayerConfig(bindings)
+        // A room plays as published; the saved speed and pitch stay the user's own.
+        ymixLive?.let { live -> bindings.launch { live.following.collect { player.setRateLocked(it) } } }
         bindings.launch { pip.pictureHidden.collect { player.setVideoHidden(it) } }
         bindings.launch { settings.flow(AppSettings.stableVolume).collect { player.setStableVolume(it) } }
         bindPlayerCacheLimit(bindings)
@@ -379,7 +384,8 @@ class AppGraph(
         // Process-lifetime like the graph itself: every queue is recorded, whatever screen is up.
         playHistory?.takeUnless { guest }?.let {
             PlayAgainRecorder(player, it.playAgain, logger?.fork("play-again")) { item ->
-                item is PlayableItem.LocalMedia && item.uri in temporaryUris.value
+                item is PlayableItem.LocalMedia && item.uri in temporaryUris.value ||
+                    player.queue.value.queueId?.startsWith(YMIX_QUEUE_PREFIX) == true
             }
                 .start(CoroutineScope(SupervisorJob() + Dispatchers.Default))
         }

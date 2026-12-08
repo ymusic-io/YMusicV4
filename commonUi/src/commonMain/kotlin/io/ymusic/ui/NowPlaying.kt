@@ -321,7 +321,7 @@ fun MiniPlayer(
                 .clickable(onClick = onExpand),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            MiniArtTile(coordinator, item, surface, onExpand, Modifier.height(tileH).aspectRatio(16f / 9f), coverOnly = true)
+            MiniArtTile(coordinator, item, surface, onExpand, Modifier.height(tileH).aspectRatio(16f / 9f), coverOnly = true, liveTag = true)
             Column(
                 Modifier.weight(1f)
                     .background(DesignColors.SurfaceDim)
@@ -339,14 +339,7 @@ fun MiniPlayer(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        artistText(item, status)?.let {
-                            Text(
-                                it,
-                                style = TextStyle(fontSize = 11.sp, color = DesignColors.InkSecondary),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+                        PlayerArtistLine(artistText(item, status), TextStyle(fontSize = 11.sp, color = DesignColors.InkSecondary), tag = false)
                     }
                     IconButton(
                         onClick = { coordinator.player.togglePlay() },
@@ -360,11 +353,13 @@ fun MiniPlayer(
                             tint = DesignColors.InkMuted,
                         )
                     }
+                    val liveLocked = LocalLiveLocked.current
                     IconButton(
                         onClick = { coordinator.player.skipNext() },
+                        enabled = !liveLocked,
                         modifier = Modifier.a11yActionLabel(stringResource(Res.string.cd_next)),
                     ) {
-                        Icon(Icons.Default.SkipNext, null, tint = DesignColors.InkMuted)
+                        Icon(Icons.Default.SkipNext, null, tint = DesignColors.InkMuted.lockedAlpha(liveLocked))
                     }
                 }
             }
@@ -382,6 +377,8 @@ internal fun MiniArtTile(
     modifier: Modifier = Modifier,
     /** Shows the cover over the [surface], which stays mounted so playback keeps going. */
     coverOnly: Boolean = false,
+    /** While following a room, "• ymix" in the picture's corner. */
+    liveTag: Boolean = false,
 ) {
     val status by coordinator.player.status.collectAsStateWithLifecycle()
     Box(
@@ -396,6 +393,7 @@ internal fun MiniArtTile(
             AudioOnlyCover(item.displayThumbnailUrl, Modifier.fillMaxSize())
         }
         BufferingIndicator(status, size = 22.dp, strokeWidth = 2.dp)
+        if (liveTag && LocalLiveLocked.current) YmixThumbTag(Modifier.align(Alignment.TopStart).padding(DesignSpacing.Space4))
         Box(
             Modifier.matchParentSize()
                 .focusProperties { canFocus = false }
@@ -407,9 +405,10 @@ internal fun MiniArtTile(
 
 @Composable
 internal fun MiniProgress(progress: () -> Progress, modifier: Modifier = Modifier) {
+    val livePlay = livePlayShown()
     LinearProgressIndicator(
         progress = {
-            val current = progress()
+            val current = progress().trimmedFor(livePlay)
             if (current.durationMs > 0) current.positionMs.toFloat() / current.durationMs else 0f
         },
         modifier = modifier.a11ySilent(),
@@ -1332,7 +1331,7 @@ private fun OverlayTimeLabel(
 ) {
     val scale = LocalVideoOverlayScale.current
     val current = progress()
-    val labelProgress = scrubMs()?.let { current.copy(positionMs = it) } ?: current
+    val labelProgress = (scrubMs()?.let { current.copy(positionMs = it) } ?: current).liveShown()
     val overlayStyle = TextStyle(fontSize = 10.sp * scale, fontWeight = FontWeight.Bold, color = OverlayInk)
     Row(
         modifier,
@@ -1697,7 +1696,7 @@ private fun rememberSponsorBlockState(coordinator: PlaybackCoordinator): Sponsor
     return sbState
 }
 
-/** Skips the current video's sponsor segments while accent; hidden while the video has none or SponsorBlock is off. */
+/** Skips the current video's sponsor segments while accent; hidden while the video has none, SponsorBlock is off or a room plays. */
 @Composable
 private fun SponsorBlockToggle(
     coordinator: PlaybackCoordinator,
@@ -1713,7 +1712,7 @@ private fun SponsorBlockToggle(
     val showSnackbar = LocalSnackbar.current
     val includedMsg = stringResource(Res.string.sponsor_block_included)
     val excludedMsg = stringResource(Res.string.sponsor_block_excluded)
-    if (sbState == SponsorBlockState.Unavailable) return
+    if (sbState == SponsorBlockState.Unavailable || LocalLiveLocked.current) return
     val included = sbState == SponsorBlockState.Available
     ActionIcon(
         painterResource(Res.drawable.ic_sponsor_block),
@@ -1861,9 +1860,10 @@ private fun VideoDetailsAction(coordinator: PlaybackCoordinator, current: Playab
     if (detailsOpen) VideoDetails(coordinator, video.videoId) { detailsOpen = false }
 }
 
-/** Opens the speed and pitch sheet, as the ⋮ menu does; a speed other than 1× shows beside it. */
+/** Opens the speed and pitch sheet, as the ⋮ menu does; a speed other than 1× shows beside it. Hidden while a room plays. */
 @Composable
 private fun SpeedAction(player: io.ymusic.player.Player, tint: Color, iconSize: Dp, hitSize: Dp, scale: Float) {
+    if (LocalLiveLocked.current) return
     var speedOpen by remember { mutableStateOf(false) }
     HoldVideoOverlay(speedOpen)
     val speed = player.config.collectAsStateWithLifecycle().value.speed
@@ -2050,13 +2050,15 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
                 }
             }
             if (ytPlaylists != null || current != null) MoreMenuDivider()
-            MoreMenuItem(
-                Icons.Outlined.Speed,
-                stringResource(Res.string.menu_speed_pitch),
-                value = "${trimFloat(config.speed)}×",
-            ) {
-                playbackOpen = true
-                open = false
+            if (!LocalLiveLocked.current) {
+                MoreMenuItem(
+                    Icons.Outlined.Speed,
+                    stringResource(Res.string.menu_speed_pitch),
+                    value = "${trimFloat(config.speed)}×",
+                ) {
+                    playbackOpen = true
+                    open = false
+                }
             }
             MoreMenuItem(
                 Icons.Outlined.Equalizer,
@@ -2123,7 +2125,7 @@ private fun lyricsSearchUrl(item: PlayableItem): String {
 @Composable
 private fun SeekBar(player: io.ymusic.player.Player, progress: Progress) {
     var scrubMs by remember { mutableStateOf<Long?>(null) }
-    val labelProgress = scrubMs?.let { progress.copy(positionMs = it) } ?: progress
+    val labelProgress = (scrubMs?.let { progress.copy(positionMs = it) } ?: progress).liveShown()
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 2.dp)) {
         SeekSlider(player, progress, trackColor = DesignColors.OutlineSoft, onScrubMs = { scrubMs = it })
         MediaLtr {
@@ -2143,6 +2145,10 @@ internal fun DurationLabel(
     progress: Progress,
     style: TextStyle,
 ) {
+    if (LocalLiveLocked.current) {
+        YmixLiveTag(style)
+        return
+    }
     val text = if (progress.durationIsLive) {
         stringResource(Res.string.badge_live)
     } else {
@@ -2174,13 +2180,29 @@ internal fun SeekSlider(
     val skipSegments by player.skipSegments.collectAsStateWithLifecycle()
     val queue by player.queue.collectAsStateWithLifecycle()
     val streamed = queue.currentItem !is PlayableItem.LocalMedia
+    if (LocalLiveLocked.current) {
+        val live = progress.liveShown()
+        MediaLtr {
+            SlimSeekBar(
+                fraction = if (live.durationMs > 0) live.positionMs.toFloat() / live.durationMs else 0f,
+                enabled = false,
+                onSeek = {},
+                trackColor = trackColor,
+                fillColor = DesignColors.Accent,
+                thumbSize = 0.dp,
+                modifier = modifier.fillMaxWidth(),
+                a11y = SliderA11y(stringResource(Res.string.a11y_playback_position), stringResource(Res.string.badge_live), 0f),
+            )
+        }
+        return
+    }
     val skipFractions = remember(skipSegments, durationMs) { skipSegmentFractions(skipSegments, durationMs) }
     MediaLtr {
         SlimSeekBar(
             fraction = if (durationMs > 0) progress.positionMs.toFloat() / durationMs else 0f,
             bufferedFraction = if (streamed && durationMs > 0) progress.bufferedPositionMs.toFloat() / durationMs else 0f,
             bufferedColor = bufferedColor,
-            enabled = progress.seekable && durationMs > 0,
+            enabled = progress.seekable && durationMs > 0 && !LocalLiveLocked.current,
             onSeek = { f -> player.seekTo((f * durationMs).toLong()) },
             onScrub = { f -> onScrubMs?.invoke(if (f == null || durationMs <= 0) null else (f * durationMs).toLong()) },
             trackColor = trackColor,
@@ -2253,6 +2275,7 @@ private fun TransportButtons(
     val iconSize = (24.dp * scale).evenPx()
     val hitSize = (40.dp * scale).evenPx()
     val circle = playSize.evenPx()
+    val liveLocked = LocalLiveLocked.current
     Row(
         // SpaceEvenly inside a capped width: the gaps grow with the window (≈ the mockup's 26dp
         // at phone width) up to the cap, instead of a fixed cluster.
@@ -2268,7 +2291,8 @@ private fun TransportButtons(
             stringResource(Res.string.cd_rewind10),
             iconSize = iconSize,
             hitSize = hitSize,
-            tint = iconTint,
+            tint = iconTint.lockedAlpha(liveLocked),
+            enabled = !liveLocked,
             onClick = { player.seekTo((player.progress.value.positionMs - 10_000).coerceAtLeast(0)) },
         )
         ActionIcon(
@@ -2276,7 +2300,8 @@ private fun TransportButtons(
             stringResource(Res.string.cd_previous),
             iconSize = iconSize,
             hitSize = hitSize,
-            tint = iconTint,
+            tint = iconTint.lockedAlpha(liveLocked),
+            enabled = !liveLocked,
             onClick = { player.skipPrev() },
         )
         Box(
@@ -2298,7 +2323,8 @@ private fun TransportButtons(
             stringResource(Res.string.cd_next),
             iconSize = iconSize,
             hitSize = hitSize,
-            tint = iconTint,
+            tint = iconTint.lockedAlpha(liveLocked),
+            enabled = !liveLocked,
             onClick = { player.skipNext() },
         )
         ActionIcon(
@@ -2306,7 +2332,8 @@ private fun TransportButtons(
             stringResource(Res.string.cd_forward10),
             iconSize = iconSize,
             hitSize = hitSize,
-            tint = iconTint,
+            tint = iconTint.lockedAlpha(liveLocked),
+            enabled = !liveLocked,
             onClick = { player.seekTo(player.progress.value.positionMs + 10_000) },
         )
     }
@@ -2382,6 +2409,7 @@ private fun QueueHeader(
     onLocateCurrent: (() -> Unit)?,
 ) {
     val player = coordinator.player
+    val liveLocked = LocalLiveLocked.current
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -2409,14 +2437,16 @@ private fun QueueHeader(
         ActionIcon(
             if (loopMode == LoopMode.One) Icons.Default.RepeatOne else Icons.Default.Repeat,
             stringResource(loopMode.label()),
-            tint = if (loopMode != LoopMode.None) DesignColors.Accent else DesignColors.InkSoft,
+            tint = (if (loopMode != LoopMode.None) DesignColors.Accent else DesignColors.InkSoft).lockedAlpha(liveLocked),
+            enabled = !liveLocked,
             onClick = { player.setLoopMode(loopMode.cycled()) },
         )
         ToggleActionIcon(
             Icons.Default.Shuffle,
             stringResource(Res.string.cd_shuffle),
             checked = shuffle,
-            tint = if (shuffle) DesignColors.Accent else DesignColors.InkSoft,
+            tint = (if (shuffle) DesignColors.Accent else DesignColors.InkSoft).lockedAlpha(liveLocked),
+            enabled = !liveLocked,
             onCheckedChange = { player.setShuffle(it) },
         )
     }
