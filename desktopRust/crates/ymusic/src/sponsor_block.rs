@@ -1,6 +1,7 @@
 //! SponsorBlock: arms the current item's skip spans, keyed by its YouTube id so downloaded files
-//! skip too. Off when the setting is, or for a whitelisted video. A cache younger than 6 minutes is
-//! reused; a failed fetch falls back to a stale cache.
+//! skip too. Off when the setting is, or for a whitelisted video. While ymix live mode follows a room
+//! it arms nothing and clears nothing: the room's own intro/outro skips are armed by `ymix_live`. A
+//! cache younger than 6 minutes is reused; a failed fetch falls back to a stale cache.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -29,17 +30,34 @@ impl Global for Handle {}
 pub struct SponsorBlock {
     playback: Entity<Playback>,
     armed_for: Option<String>,
+    /// `armed_for` was seen while live mode followed a room: left to live mode.
+    live_locked: bool,
     /// The current item's YouTube id and whether it is whitelisted; None while SponsorBlock is
     /// off, the item has no YouTube id, or SponsorBlock has no segments for it (nothing to toggle).
     pub current: Option<(String, bool)>,
     _observe: Subscription,
+    _observe_live: Option<Subscription>,
 }
 
 impl SponsorBlock {
     pub fn new(playback: Entity<Playback>, cx: &mut Context<Self>) -> Self {
         let observe = cx.observe(&playback, |sponsor, playback, cx| sponsor.observe(&playback, cx));
+        let observe_live =
+            cx.try_global::<crate::ymix_live::YmixLiveHandle>().map(|handle| handle.0.clone()).map(|live| {
+                cx.observe(&live, |sponsor, _, cx| {
+                    let playback = sponsor.playback.clone();
+                    sponsor.observe(&playback, cx);
+                })
+            });
         cx.set_global(Handle(cx.entity().downgrade()));
-        Self { playback, armed_for: None, current: None, _observe: observe }
+        Self {
+            playback,
+            armed_for: None,
+            live_locked: false,
+            current: None,
+            _observe: observe,
+            _observe_live: observe_live,
+        }
     }
 
     fn rearm(&mut self, cx: &mut Context<Self>) {
@@ -51,12 +69,17 @@ impl SponsorBlock {
     fn observe(&mut self, playback: &Entity<Playback>, cx: &mut Context<Self>) {
         let Some(item) = playback.read(cx).current().cloned() else { return };
         let key = item.key();
-        if self.armed_for.as_deref() == Some(key.as_str()) {
+        let live_locked = crate::ymix_live::live_locked(cx);
+        if self.armed_for.as_deref() == Some(key.as_str()) && self.live_locked == live_locked {
             return;
         }
         self.armed_for = Some(key.clone());
+        self.live_locked = live_locked;
         if self.current.take().is_some() {
             cx.notify();
+        }
+        if live_locked {
+            return;
         }
         let Some(video_id) = youtube_id(&item) else { return };
         let graph = cx.global::<AppGraph>();
@@ -76,17 +99,18 @@ impl SponsorBlock {
                 .iter()
                 .map(|segment| ((segment.start_time * 1000.0) as i64, (segment.end_time * 1000.0) as i64))
                 .collect();
-            target
-                .update(cx, |playback, cx| {
-                    playback.set_skip_segments(key.clone(), spans);
-                    cx.notify();
-                })
-                .ok();
             this.update(cx, |sponsor, cx| {
-                if sponsor.armed_for.as_deref() == Some(key.as_str()) {
-                    sponsor.current = (whitelisted || !segments.is_empty()).then_some((video_id, whitelisted));
-                    cx.notify();
+                if sponsor.armed_for.as_deref() != Some(key.as_str()) || sponsor.live_locked {
+                    return;
                 }
+                target
+                    .update(cx, |playback, cx| {
+                        playback.set_skip_segments(key.clone(), spans);
+                        cx.notify();
+                    })
+                    .ok();
+                sponsor.current = (whitelisted || !segments.is_empty()).then_some((video_id, whitelisted));
+                cx.notify();
             })
             .ok();
         })

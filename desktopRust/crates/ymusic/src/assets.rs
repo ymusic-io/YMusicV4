@@ -362,6 +362,9 @@ impl AssetSource for AppAssets {
         if path == GUIDE_CURSOR_ICON {
             return Ok(Some(Cow::Borrowed(include_bytes!("../assets/guide-cursor.svg"))));
         }
+        if let Some(svg) = crate::ymix_badges::badge_svg(path) {
+            return Ok(Some(Cow::Owned(svg.into_bytes())));
+        }
         if let Some(icon) = MaterialIcon::ALL.iter().find(|icon| icon.asset_path() == path) {
             return Ok(Some(Cow::Borrowed(icon.svg())));
         }

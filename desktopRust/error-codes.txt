@@ -8,6 +8,7 @@
 # Mint = grep this file for a free number, add a `-` row in the same commit as the throw site.
 # Ranges: R1xxxx ym-quickjs | R2xxxx ym-engine | R3xxxx ym-common / ym-remote-config (HTTP, config service)
 #         R32xxx ym-ymusic-account (the ymusic account service) | R33xxx ym-ymix (the ymix room service)
+#         R97xxx the ymusic account dialogs and the ymix screen (ymusic)
 #         R4xxxx ym-ffmpeg | R5xxxx ym-store / ym-scanner | R6xxxx ym-player | R7xxxx ym-download / ym-ytmedia
 #         R8xxxx ym-mse | R9xxxx ym-app / ym-ui / ym-shell / ym-update / ym-settings / ym-logstore / ym-telemetry
 
@@ -238,3 +239,6 @@ R99012 D rename file: the Library row could not be moved to the new path (media 
 R99013 D rename file: the finished download could not be moved to the new path (downloads.db)
 R99014 D rename file: the core runtime stopped before the rename finished
 R91200 D playback: a queue page (radio / playlist continuation) ended without a result or engine error (the tokio task died); Up next shows the code with Retry (the JVM E60063, logged)
+R97001 - ymusic account dialog: an action failed with no error code (a captcha still asked for, a base url that does not parse; the JVM E93006)
+R97002 - ymusic captcha: the service's puzzle picture or piece does not decode; the dialog shows the code (captured)
+R97101 - ymix screen: an action (vote, chat, report, block, room list) failed with no error code (a call before a room is joined, a block without the author's id, a base url that does not parse; the JVM E94007)

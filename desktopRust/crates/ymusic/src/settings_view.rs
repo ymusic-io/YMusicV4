@@ -540,6 +540,14 @@ impl SettingsView {
         };
         view.load_locales(cx);
         view.refresh_cache_used(None, cx);
+        let graph = cx.global::<AppGraph>();
+        if let Some(accounts) = graph.ymusic_accounts.clone() {
+            let enabled = graph.ymix_room.as_ref().map(|room| room.subscribe_enabled());
+            crate::ymusic_account_dialog::follow(accounts.subscribe(), cx, |_, _, cx| cx.notify());
+            if let Some(enabled) = enabled {
+                crate::ymusic_account_dialog::follow(enabled, cx, |_, _, cx| cx.notify());
+            }
+        }
         view
     }
 
@@ -877,6 +885,8 @@ impl Render for SettingsView {
         let can_update = graph.updates.is_some();
         let cache_saved = graph.player_cache.as_ref().map(|cache| cache.hit_bytes());
         let cache_max_mb = crate::player_cache::saved_max_mb(settings.as_ref());
+        let graph_accounts = graph.ymusic_accounts.clone();
+        let ymusic_account_enabled = graph.ymix_room.as_ref().is_some_and(|room| room.enabled());
 
         let stops = Cell::new(0);
         let next = || stops.replace(stops.get() + 1);
@@ -1056,6 +1066,28 @@ impl Render for SettingsView {
             self.wide(self.focus.row_button(next(), quick_row, cx)),
         ];
 
+        let ymix = graph_accounts.filter(|_| ymusic_account_enabled).map(|accounts| {
+            let status = match accounts.state() {
+                ym_ymusic_account::YmusicAccountState::SignedIn(account) => {
+                    tf(Str::YmusicAccountRowSignedIn, &[&account.nickname])
+                }
+                ym_ymusic_account::YmusicAccountState::SignedOut => t(Str::YmusicAccountRowSignedOut).to_owned(),
+            };
+            let account_row =
+                button_row("ymusic-account", t(Str::YmusicAccountTitle), Some(status.clone()), chevron(cx), cx)
+                    .accessibility_label(spoken(t(Str::YmusicAccountTitle), &status))
+                    .on_click(move |_, window, cx| {
+                        crate::ymusic_account_dialog::YmusicAccountDialog::open(
+                            accounts.clone(),
+                            None,
+                            false,
+                            window,
+                            cx,
+                        );
+                    });
+            vec![self.wide(self.focus.row_button(next(), account_row, cx))]
+        });
+
         let privacy = vec![
             self.toggle(next(), CRASH_REPORTS_KEY, t(Str::SettingsCrashReports), t(Str::SettingsCrashReportsHint), cx),
             self.toggle(next(), STATS_KEY, t(Str::SettingsStats), t(Str::SettingsStatsHint), cx),
@@ -1100,6 +1132,7 @@ impl Render for SettingsView {
             .child(section(t(Str::SettingsSectionContent), content, cx))
             .child(section(t(Str::SettingsSectionPlayback), playback, cx))
             .child(section(t(Str::SettingsSectionDownloads), downloads, cx))
+            .when_some(ymix, |content, ymix| content.child(section(t(Str::SettingsSectionYmix), ymix, cx)))
             .child(section(t(Str::SettingsSectionPrivacy), privacy, cx))
             .child(section(t(Str::SettingsSectionAbout), about, cx))
             .child(section(t(Str::SettingsDebug), debug, cx));

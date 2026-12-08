@@ -39,12 +39,14 @@ use crate::signin_dialog::{SignInEvent, SignInView};
 use crate::sponsor_block::SponsorBlock;
 use crate::spring::Spring;
 use crate::tab_row::tab_row;
+use crate::ymix_view::{YmixEvent, YmixView};
 
 mod incoming;
 mod tray;
 
 const RAIL_COLLAPSED: f32 = 72.;
 const DRAWER_ICON_START: f32 = 20.;
+const DRAWER_BRAND_SIZE: f32 = 16.;
 const DRAWER_ICON: f32 = 24.;
 /// Centres the expanded rail's section icons on the collapsed rail's centre line.
 const RAIL_ICON_START: f32 = RAIL_COLLAPSED / 2. - DRAWER_ICON / 2.;
@@ -125,12 +127,14 @@ const LAST_DISCOVER_TAB_KEY: &str = "discover.lastTab";
 /// Shared with the JVM app: the rail's state as the user last toggled it, `true` = expanded; absent = never toggled.
 const RAIL_EXPANDED_KEY: &str = "nav.railExpanded";
 /// The sections a restart resumes; any other resumes the last of these (the JVM `ResumableSections`).
-const RESUMABLE_SECTIONS: [Section; 3] = [Section::Discover, Section::Library, Section::YtMusic];
+const RESUMABLE_SECTIONS: [Section; 4] = [Section::Discover, Section::Library, Section::YtMusic, Section::Ymix];
 /// Shared with the JVM app: the YT Music tab a restart resumes, by [MusicTab::key].
 const LAST_YTMUSIC_TAB_KEY: &str = "ytmusic.lastTab";
 const SEEK_STEP_MS: i64 = 10_000;
 const VOLUME_STEP: f32 = 0.05;
 const DOUBLE_ESCAPE: Duration = Duration::from_millis(500);
+/// A quick minimize and restore keeps ymix's streams: viewing them again costs the server a fresh chart and chat.
+const YMIX_STOP_AFTER: Duration = Duration::from_secs(30);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum Section {
@@ -142,16 +146,17 @@ enum Section {
     Settings,
     Telegram,
     Feedback,
+    Ymix,
 }
 
 impl Section {
     const GROUPS: [&'static [Section]; 3] = [
-        &[Section::Discover, Section::YtMusic, Section::Library],
+        &[Section::Discover, Section::YtMusic, Section::Library, Section::Ymix],
         &[Section::PlayAgain, Section::Downloads, Section::Settings],
         &[Section::Telegram, Section::Feedback],
     ];
 
-    const ALL: [Section; 8] = [
+    const ALL: [Section; 9] = [
         Section::Discover,
         Section::YtMusic,
         Section::Library,
@@ -160,13 +165,22 @@ impl Section {
         Section::Settings,
         Section::Telegram,
         Section::Feedback,
+        Section::Ymix,
     ];
 
-    /// A guest keeps no YouTube play history, so it has no Play again.
-    fn groups(guest: bool) -> Vec<Vec<Section>> {
+    /// A guest keeps no YouTube play history, so it has no Play again; ymix is listed while the build
+    /// has a ymix service and it last answered that ymix is on.
+    fn groups(guest: bool, show_ymix: bool) -> Vec<Vec<Section>> {
         Self::GROUPS
             .iter()
-            .map(|group| group.iter().copied().filter(|section| !guest || *section != Section::PlayAgain).collect())
+            .map(|group| {
+                group
+                    .iter()
+                    .copied()
+                    .filter(|section| !guest || *section != Section::PlayAgain)
+                    .filter(|section| show_ymix || *section != Section::Ymix)
+                    .collect()
+            })
             .collect()
     }
 
@@ -185,6 +199,7 @@ impl Section {
             Section::Settings => "settings",
             Section::Telegram => "telegram",
             Section::Feedback => "feedback",
+            Section::Ymix => "ymix",
         }
     }
 
@@ -202,6 +217,7 @@ impl Section {
             Section::Settings => Str::SectionSettings,
             Section::Telegram => Str::SectionTelegram,
             Section::Feedback => Str::SectionFeedback,
+            Section::Ymix => Str::YmixSection,
         })
     }
 
@@ -215,6 +231,7 @@ impl Section {
             Section::Settings => Icon::new(MaterialIcon::SettingsOutlined),
             Section::Telegram => Icon::empty().path(crate::assets::TELEGRAM_ICON),
             Section::Feedback => auto_mirrored(MaterialIcon::ChatOutlined),
+            Section::Ymix => Icon::new(MaterialIcon::SensorsOutlined),
         }
     }
 }
@@ -458,6 +475,9 @@ pub struct Shell {
     downloads: Option<Entity<DownloadsView>>,
     settings: Option<Entity<SettingsView>>,
     feedback: Option<Entity<FeedbackView>>,
+    ymix: Option<Entity<YmixView>>,
+    /// The ymix account is Premium: the brand wears the Premium tag (the JVM `AppGraph.premium`).
+    premium: bool,
     /// Debug: open the sign-in dialog on the next frame.
     pending_signin: bool,
     /// The empty Home asked for the search field, which opens with the window at the next render.
@@ -482,6 +502,12 @@ pub struct Shell {
     tray_popup_closed_at: Option<Instant>,
     /// The window was closed with a queue: only the tray icon is left.
     hidden_to_tray: bool,
+    /// Minimized or ordered out, as the visibility observer last said.
+    window_hidden: bool,
+    /// ymix's screens view the room's streams and run their clocks: off `YMIX_STOP_AFTER` after the window
+    /// went out of sight, on again as soon as it is back.
+    ymix_started: bool,
+    _ymix_stop: Option<Task<()>>,
     /// The pending write of the window's bounds; replaced on every resize or move.
     _save_bounds: Option<Task<()>>,
     _media_session: Entity<MediaSession>,
@@ -500,6 +526,27 @@ impl Shell {
             Playback::warm_up_later(cx);
             playback
         });
+        let mut rate_lock = None;
+        if let Some(room) = cx.global::<AppGraph>().ymix_room.clone() {
+            crate::ymusic_account_dialog::follow(room.subscribe_enabled(), cx, |_: &mut Self, _, cx| cx.notify());
+            crate::ymusic_account_dialog::follow(room.subscribe_me(), cx, |shell: &mut Self, me, cx| {
+                let premium = me.is_some_and(|me| me.premium);
+                if shell.premium != premium {
+                    shell.premium = premium;
+                    cx.notify();
+                }
+            });
+            let votes = cx.new(|_| crate::ymix_view::YmixVotes::new(room.clone()));
+            cx.set_global(crate::ymix_view::YmixVotesHandle(votes));
+            let live = cx.new(|cx| crate::ymix_live::YmixLive::new(playback.clone(), room, cx));
+            // A room plays as published; the saved speed and pitch stay the user's own.
+            let target = playback.clone();
+            rate_lock = Some(cx.observe(&live, move |_, live, cx| {
+                let following = live.read(cx).following();
+                target.update(cx, |playback, cx| playback.set_rate_locked(following, cx));
+            }));
+            cx.set_global(crate::ymix_live::YmixLiveHandle(live));
+        }
         let mini_player = cx.new(|cx| MiniPlayer::new(playback.clone(), window, cx));
         let sponsor_block = cx.new(|cx| SponsorBlock::new(playback.clone(), cx));
         let now_playing = cx.new(|cx| NowPlaying::new(playback.clone(), sponsor_block.clone(), window, cx));
@@ -588,6 +635,8 @@ impl Shell {
         })
         .detach();
         let tray_state = cx.observe(&playback, |shell, _, cx| shell.update_tray(cx));
+        let remote = cx.global::<AppGraph>().remote.subscribe();
+        crate::ymusic_account_dialog::follow(remote, cx, |_: &mut Self, _, cx| cx.notify());
         Self::listen_incoming(window, cx);
         crate::app_update::start(window, cx);
         window.defer(cx, crate::app_update::show_upgrade_notice);
@@ -602,6 +651,8 @@ impl Shell {
         let visibility = cx.observe_window_visibility(window, |shell, visibility, window, cx| {
             let hidden = !visibility.is_visible() && crate::video_layer::window_out_of_sight(window);
             shell.playback.update(cx, |playback, cx| playback.set_window_hidden(hidden, cx));
+            shell.window_hidden = hidden;
+            shell.sync_ymix_started(cx);
         });
         let (settings, guest) = (cx.global::<AppGraph>().settings.clone(), cx.global::<AppGraph>().guest);
         let section = settings
@@ -635,7 +686,7 @@ impl Shell {
         cx.set_global(ScrollHost::default());
         // Focus on a control that left the screen would leave shortcuts, Tab and the arrows nowhere to go.
         let focus_lost = cx.on_focus_lost(window, |shell, window, cx| shell.focus.focus(window, cx));
-        Self {
+        let mut shell = Self {
             playback,
             mini_player,
             now_playing,
@@ -650,6 +701,8 @@ impl Shell {
             downloads: None,
             settings: None,
             feedback: None,
+            ymix: None,
+            premium: cx.global::<AppGraph>().ymix_room.as_ref().and_then(|room| room.me()).is_some_and(|me| me.premium),
             pending_signin: false,
             pending_search: false,
             guest,
@@ -683,6 +736,9 @@ impl Shell {
             tray_popup: None,
             tray_popup_closed_at: None,
             hidden_to_tray: false,
+            window_hidden: false,
+            ymix_started: true,
+            _ymix_stop: None,
             _save_bounds: None,
             _subscriptions: vec![
                 toggle,
@@ -693,8 +749,19 @@ impl Shell {
                 tray_state,
                 focus_lost,
                 account_changed,
-            ],
+            ]
+            .into_iter()
+            .chain(rate_lock)
+            .collect(),
+        };
+        // A start back on ymix joins its room, as selecting the section does.
+        if shell.section == Section::Ymix
+            && Self::show_ymix(cx)
+            && let Some(view) = shell.ymix_view(cx)
+        {
+            view.update(cx, |view, cx| view.shown(cx));
         }
+        shell
     }
 
     /// The close button: with music queued and a tray icon up the window goes to the tray, else the
@@ -721,6 +788,7 @@ impl Shell {
             crate::desktop::hide_main_window(cx);
         }
         self.update_tray(cx);
+        self.sync_ymix_started(cx);
     }
 
     pub fn show_window(&mut self, cx: &mut Context<Self>) {
@@ -757,6 +825,32 @@ impl Shell {
             crate::desktop::set_dock_visible(true);
         }
         self.update_tray(cx);
+        self.sync_ymix_started(cx);
+    }
+
+    /// Out of sight (minimized, ordered out or in the tray), ymix's screens stop viewing the room's chart
+    /// and chat once `YMIX_STOP_AFTER` has passed, as the JVM screens do on leaving STARTED.
+    fn sync_ymix_started(&mut self, cx: &mut Context<Self>) {
+        if !self.window_hidden && !self.hidden_to_tray {
+            self._ymix_stop = None;
+            self.set_ymix_started(true, cx);
+        } else if self.ymix_started && self._ymix_stop.is_none() {
+            self._ymix_stop = Some(cx.spawn(async move |shell, cx| {
+                cx.background_executor().timer(YMIX_STOP_AFTER).await;
+                shell.update(cx, |shell, cx| shell.set_ymix_started(false, cx)).ok();
+            }));
+        }
+    }
+
+    fn set_ymix_started(&mut self, started: bool, cx: &mut Context<Self>) {
+        if started == self.ymix_started {
+            return;
+        }
+        self.ymix_started = started;
+        if let Some(view) = &self.ymix {
+            view.update(cx, |view, cx| view.set_started(started, cx));
+        }
+        self.now_playing.update(cx, |now_playing, cx| now_playing.set_ymix_started(started, cx));
     }
 
     fn update_tray(&mut self, cx: &mut Context<Self>) {
@@ -811,8 +905,8 @@ impl Shell {
         }
     }
 
-    /// Debug builds only: `YMUSIC_DEV_ROUTE` opens a surface at start (`trending`, `music`,
-    /// `search:<query>`, `searchfilter:<n>:<query>` (the filter dialog once the results land; `n` > 0 first applies that option, counted across groups from 1), `open:<app link>`, `musictab:<n>`, `play:<youtube url>`, `nowplaying:<url>`, `library:<dir>`, `localplay:<dir>`, `localnowplaying:<dir>` (with Now Playing open), `libraryact:<a;b>` (`LibraryView::dev_action`), `details:<videoId>`, `addtoplaylist:<videoId>`, `feedback:message|send:<text>` (with `YMUSIC_DEV_FEEDBACK_ENVELOPE=<file>` the report is written there, not sent), `sleeptimer`, `signin-paste:<file>`, `devicelink`, `signout`, `protect` (the password step after a sign-in), `signin:paste`,
+    /// Debug builds only: `YMUSIC_DEV_ROUTE` opens a surface at start (`trending`, `music`, `ymix`, `ymixlive` (ymix, playing its room live), `ymixnowplaying` (the same with Now Playing open),
+    /// `search:<query>`, `searchfilter:<n>:<query>` (the filter dialog once the results land; `n` > 0 first applies that option, counted across groups from 1), `open:<app link>`, `musictab:<n>`, `play:<youtube url>`, `nowplaying:<url>`, `library:<dir>`, `localplay:<dir>`, `localnowplaying:<dir>` (with Now Playing open), `libraryact:<a;b>` (`LibraryView::dev_action`), `details:<videoId>`, `addtoplaylist:<videoId>`, `feedback:message|send:<text>` (with `YMUSIC_DEV_FEEDBACK_ENVELOPE=<file>` the report is written there, not sent), `sleeptimer`, `signin-paste:<file>`, `devicelink`, `ymix:<spec>` (`YmixView::dev_route`: the account pages in the ymix screen, `YmusicAccountPages::dev_page` naming them, the store over them, the search page, the chat tab, the room list, the out-of-tickets dialog), `settings:account[:<page>]` (the same pages in Settings' panel), `signout`, `protect` (the password step after a sign-in), `signin:paste`,
     /// `download:<FORMAT>:<videoId>` into `YMUSIC_DEV_DOWNLOAD_DIR` or the chosen folder), for
     /// screenshots and checks without driving the UI. `YMUSIC_DEV_CAPTIONS=1|<vssId>` turns captions on (with that track), `YMUSIC_DEV_QUALITY=<token>` picks a quality, `YMUSIC_DEV_TRAY_POPUP=1|hidden` opens the tray popup.
     pub fn apply_dev_route(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -1019,9 +1113,35 @@ impl Shell {
             _ if route == "searchinput" => self.section_search(window, cx),
             _ if route == "drawer" => self.drawer_open = true,
             _ if route == "music" => self.section = Section::YtMusic,
+            _ if route == "ymix" => self.select_section(Section::Ymix, cx),
+            _ if route == "ymixlive" || route == "ymixnowplaying" => {
+                self.select_section(Section::Ymix, cx);
+                self.now_playing_open = route == "ymixnowplaying";
+                if let Some(live) = cx.try_global::<crate::ymix_live::YmixLiveHandle>().map(|handle| handle.0.clone()) {
+                    live.update(cx, |live, cx| live.start(cx));
+                }
+            }
             _ if route == "playagain" => self.section = Section::PlayAgain,
             _ if route == "downloads" => self.section = Section::Downloads,
             _ if route == "settings" => self.section = Section::Settings,
+            Some(("ymix", spec)) => {
+                self.select_section(Section::Ymix, cx);
+                if let Some(view) = self.ymix_view(cx) {
+                    let spec = spec.to_owned();
+                    window.defer(cx, move |window, cx| view.update(cx, |view, cx| view.dev_route(&spec, window, cx)));
+                }
+            }
+            Some(("settings", spec)) if spec.starts_with("account") => {
+                self.section = Section::Settings;
+                let page = spec.trim_start_matches("account").trim_start_matches(':').to_owned();
+                if let Some(accounts) = cx.global::<AppGraph>().ymusic_accounts.clone() {
+                    window.defer(cx, move |window, cx| {
+                        let pages =
+                            crate::ymusic_account_dialog::YmusicAccountDialog::open(accounts, None, false, window, cx);
+                        pages.update(cx, |pages, cx| pages.dev_page(&page, cx));
+                    });
+                }
+            }
             Some(("settings", dialog)) => {
                 self.section = Section::Settings;
                 let view = self.settings_view(cx);
@@ -1521,6 +1641,12 @@ impl Shell {
         {
             return;
         }
+        if self.section == Section::Ymix
+            && let Some(ymix) = self.ymix.clone()
+            && ymix.update(cx, |ymix, cx| ymix.back(cx))
+        {
+            return;
+        }
         // The JVM onBack's last step: any other section goes back to Discover.
         if self.section != Section::Discover {
             self.select_section(Section::Discover, cx);
@@ -1743,7 +1869,47 @@ impl Shell {
         {
             view.update(cx, |view, cx| view.abandon_selection(cx));
         }
+        if previous == Section::Ymix
+            && section != Section::Ymix
+            && let Some(view) = &self.ymix
+        {
+            view.update(cx, |view, cx| view.hidden(cx));
+        }
+        if section == Section::Ymix
+            && let Some(view) = self.ymix_view(cx)
+        {
+            view.update(cx, |view, cx| view.shown(cx));
+        }
         cx.notify();
+    }
+
+    /// Lists ymix: the build has a ymix service and it last answered that ymix is on.
+    fn show_ymix(cx: &App) -> bool {
+        cx.global::<AppGraph>().ymix_room.as_ref().is_some_and(|room| room.enabled())
+    }
+
+    fn ymix_view(&mut self, cx: &mut Context<Self>) -> Option<Entity<YmixView>> {
+        if let Some(view) = &self.ymix {
+            return Some(view.clone());
+        }
+        let room = cx.global::<AppGraph>().ymix_room.clone()?;
+        let live = cx.try_global::<crate::ymix_live::YmixLiveHandle>()?.0.clone();
+        let playback = self.playback.clone();
+        let started = self.ymix_started;
+        let view = cx.new(|cx| {
+            let mut view = YmixView::new(room, live, playback, cx);
+            view.set_started(started, cx);
+            view
+        });
+        let events = cx.subscribe(&view, |shell, _, event: &YmixEvent, cx| {
+            match event {
+                YmixEvent::OpenDrawer => shell.drawer_open = true,
+            }
+            cx.notify();
+        });
+        self._subscriptions.push(events);
+        self.ymix = Some(view.clone());
+        Some(view)
     }
 
     /// The section's root surface (below its top bar).
@@ -1760,6 +1926,10 @@ impl Shell {
                 page(self.feedback.get_or_insert_with(|| cx.new(|_| FeedbackView::new())).clone(), window)
             }
             Section::Settings => page(self.settings_view(cx), window),
+            Section::Ymix => match self.ymix_view(cx) {
+                Some(view) => page(view, window),
+                None => div().into_any_element(),
+            },
             Section::Telegram => div().into_any_element(),
         }
     }
@@ -1811,6 +1981,10 @@ impl Shell {
             None => {}
         }
         let content = self.root_content(window, cx);
+        // ymix draws its own bar (the JVM ReplaceAppBar).
+        if self.section == Section::Ymix {
+            return content;
+        }
         // Selecting downloads, their selection bar stands in for this bar and casts the shadow.
         let downloads_selecting =
             self.section == Section::Downloads && self.downloads.as_ref().is_some_and(|view| view.read(cx).selecting());
@@ -2021,12 +2195,21 @@ impl Shell {
                 ),
             )
             .child(
-                v_flex().min_w_0().child(div().font_semibold().child(t(Str::AppName))).child(
-                    div()
-                        .text_xs()
-                        .text_color(theme.muted_foreground)
-                        .child(format!("v{}", crate::graph::APP_VERSION_NAME)),
-                ),
+                v_flex()
+                    .min_w_0()
+                    .child(
+                        h_flex()
+                            .gap_2()
+                            .items_center()
+                            .child(div().font_semibold().child(t(Str::AppName)))
+                            .when(self.premium, |name| name.child(premium_tag(cx))),
+                    )
+                    .child(
+                        div()
+                            .text_xs()
+                            .text_color(theme.muted_foreground)
+                            .child(format!("v{}", crate::graph::APP_VERSION_NAME)),
+                    ),
             )
     }
 
@@ -2047,7 +2230,8 @@ impl Shell {
             .when(selected, |entry| entry.bg(container.ground))
             .hover(move |style| style.bg(if selected { container.ground.blend(hover) } else { hover }))
             .on_click(cx.listener(move |shell, _, _, cx| shell.select_section(section, cx)));
-        let position = Section::groups(self.guest).iter().flatten().position(|entry| *entry == section);
+        let position =
+            Section::groups(self.guest, Self::show_ymix(cx)).iter().flatten().position(|entry| *entry == section);
         let entry = self.nav_focus.item(position.unwrap_or(0), entry, cx);
         let tint = if selected { container.ink } else { theme.foreground };
         if !labelled {
@@ -2070,14 +2254,18 @@ impl Shell {
                     .py(px(11.))
                     .items_center()
                     .child(section.icon().size(px(DRAWER_ICON)).text_color(tint))
-                    .child(
+                    .child(if section == Section::Ymix {
+                        // The ymix screen's title, the brand mark, a little over the labels as its Black weight reads smaller.
+                        div().flex_1().child(crate::ymix_view::ymix_mark(DRAWER_BRAND_SIZE, cx)).into_any_element()
+                    } else {
                         div()
                             .flex_1()
                             .truncate()
                             .text_color(tint)
                             .when(selected, |label| label.font_extrabold())
-                            .child(section.label()),
-                    ),
+                            .child(section.label())
+                            .into_any_element()
+                    }),
             )
             .when(selected, |entry| {
                 entry.child(
@@ -2097,7 +2285,7 @@ impl Shell {
     fn section_groups(&self, labelled: bool, icon_start: f32, cx: &mut Context<Self>) -> AnyElement {
         let theme = cx.theme().clone();
         let mut list = v_flex().gap_1().items_center().w_full();
-        let groups = Section::groups(self.guest);
+        let groups = Section::groups(self.guest, Self::show_ymix(cx));
         for (index, group) in groups.iter().enumerate() {
             if index > 0 {
                 list = list.child(
@@ -2447,6 +2635,9 @@ impl Render for Shell {
             self._subscriptions.push(navigate);
         }
         crate::app_update::sync_prompt(window, cx);
+        if self.section == Section::Ymix && !Self::show_ymix(cx) {
+            self.select_section(Section::Discover, cx);
+        }
         let viewport = window.viewport_size();
         let (width, height) = (f32::from(viewport.width), f32::from(viewport.height));
         let rail_mode = width >= 750. && height >= 480.;
@@ -2490,6 +2681,7 @@ impl Render for Shell {
         host.lifted.set(lifted);
         if now_playing != self.now_playing_shown {
             self.now_playing_shown = now_playing;
+            self.now_playing.update(cx, |view, cx| view.set_shown(now_playing, cx));
             if now_playing {
                 self.now_playing_opener = window.focused(cx).map(|opener| opener.downgrade());
                 self.now_playing.update(cx, |view, cx| view.take_focus(window, cx));
@@ -2551,6 +2743,23 @@ const NOTIFICATION_WIDTH: f32 = 600.;
 
 /// Notifications sit where the JVM app's snackbar does: bottom centre, `lift` above the window's
 /// bottom edge (the player bar's height while it shows).
+/// The brand's Premium tag (the JVM `PremiumBadge`): the brand green on its pale ground.
+fn premium_tag(cx: &App) -> Div {
+    let dark = cx.theme().mode.is_dark();
+    let tone = |dark_value: u32, light_value: u32| -> Hsla { rgb(if dark { dark_value } else { light_value }).into() };
+    div()
+        .flex_shrink_0()
+        .rounded(px(5.))
+        .bg(tone(0x11301C, 0xEAFAF0))
+        .border_1()
+        .border_color(tone(0x1D4A2C, 0xCDEED9))
+        .px(px(6.))
+        .py(px(2.))
+        .font_weight(FontWeight::EXTRA_BOLD)
+        .text_color(tone(0x4ADE80, 0x15803D))
+        .child(crate::ymix_brand::chip_text(t(Str::BadgePremium), 9., cx))
+}
+
 fn place_notifications(lift: Pixels, window: &mut Window, cx: &mut App) {
     let bottom = px(SNACKBAR_MARGIN) + lift;
     let width = px(NOTIFICATION_WIDTH).min(window.viewport_size().width - px(2. * SNACKBAR_MARGIN));

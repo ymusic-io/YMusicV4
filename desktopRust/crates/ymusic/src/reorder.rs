@@ -19,7 +19,7 @@ const SCROLL_MAX: f32 = 24.;
 /// Above the dialogs (`10 + layer`), so a row lifted in one draws over its siblings; under popups.
 const LIFTED_PRIORITY: usize = gpui_kit::base::POPUP_PRIORITY - 1;
 /// How long a row takes to reach its new slot.
-const GLIDE: Duration = Duration::from_millis(180);
+pub(crate) const GLIDE: Duration = Duration::from_millis(180);
 
 /// The operating system's reduced-motion preference. The app turns gpui's own flag on for every
 /// widget; the reorder glide and the rail's width are the motion it keeps, and only while the system allows it.
@@ -191,6 +191,32 @@ impl Reorder {
         }
     }
 
+    /// The rows were put in a new order from outside (a ranking that moved): row `i` was row
+    /// `sources[i]`, or is new for `None`. A row that changed places eases from where it was drawn.
+    /// Ignored while a row is dragged.
+    pub fn permuted(&self, sources: &[Option<usize>], cx: &App) {
+        if self.0.drag.get().is_some() {
+            return;
+        }
+        let reduce = reduce_motion(cx);
+        let mut rows = self.0.rows.borrow_mut();
+        let mut old: Vec<Option<Row>> = std::mem::take(&mut *rows).into_iter().map(Some).collect();
+        *rows = sources
+            .iter()
+            .enumerate()
+            .map(|(index, source)| {
+                let Some(mut row) = source.and_then(|from| old.get_mut(from)).and_then(Option::take) else {
+                    return Row::default();
+                };
+                if !reduce && *source != Some(index) {
+                    row.moved_from = row.drawn_top();
+                }
+                row
+            })
+            .collect();
+        self.0.settling.set(None);
+    }
+
     /// Carries row `from`'s state to `to`; the rows between, and `from` unless dragged, ease from
     /// where they were drawn. False when there is no such move.
     fn shift(&self, from: usize, to: usize, cx: &App) -> bool {
@@ -212,6 +238,12 @@ impl Reorder {
             self.0.settling.set(Some(moved_index(settling, from, to)));
         }
         true
+    }
+
+    /// Row `index`'s slot as laid out this frame, in window coordinates and without its glide; `None` while a
+    /// lazy list leaves it unbuilt. Read it when painting, after the rows are laid out.
+    pub fn slot(&self, index: usize) -> Option<Bounds<Pixels>> {
+        self.0.rows.borrow().get(index).filter(|row| row.built).map(|row| row.slot)
     }
 
     /// Row `index` of the list: drawn where the drag or its glide puts it.

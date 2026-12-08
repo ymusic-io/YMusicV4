@@ -520,6 +520,36 @@ impl FocusList {
         self.slot(index, cx).was_focused.set(false);
     }
 
+    /// The items were put in a new order from outside (item `i` was item `sources[i]`, `None` for a new one):
+    /// focus on an item, or on a control inside it, follows the item to its new place without scrolling to it,
+    /// as a keyed list's focus does.
+    pub fn follow_reorder(&self, sources: &[Option<usize>], window: &mut Window, cx: &mut App) {
+        let focused = {
+            let slots = self.slots.borrow();
+            let trailing = self.trailing.borrow();
+            slots.iter().position(|slot| slot.handle.is_focused(window)).map(|index| (index, None)).or_else(|| {
+                trailing.iter().find_map(|(index, controls)| {
+                    let control = controls.iter().position(|(handle, _)| handle.is_focused(window))?;
+                    Some((*index, Some((control, controls[control].1))))
+                })
+            })
+        };
+        let Some((from, control)) = focused else { return };
+        let Some(to) = sources.iter().position(|source| *source == Some(from)) else { return };
+        if to == from {
+            return;
+        }
+        let slot = self.slot(to, cx);
+        let handle = match control {
+            None => {
+                slot.was_focused.set(true);
+                slot.handle.clone()
+            }
+            Some((control, stop)) => self.trailing(to, control, stop, cx),
+        };
+        window.focus(&handle, cx);
+    }
+
     /// Whether one of the list's stops holds focus.
     pub fn has_focus(&self, window: &Window) -> bool {
         self.slots.borrow().iter().any(|slot| slot.handle.is_focused(window))

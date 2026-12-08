@@ -74,6 +74,12 @@ pub struct AppGraph {
     pub sponsor_block: Arc<ym_history::sponsor::SponsorBlockStore>,
     /// The self-updater; `None` in a build without the update key.
     pub updates: Option<Arc<ym_update::UpdateService>>,
+    /// The ymusic account (ymix voting), one per process; `None` without a service.
+    pub ymusic_accounts: Option<Arc<ym_ymusic_account::YmusicAccounts>>,
+    /// The watched ymix room, one per process; `None` without a service.
+    pub ymix_room: Option<Arc<ym_ymix::YmixRoom>>,
+    /// The ymix store's service half; `None` without a service.
+    pub ymix_store: Option<Arc<ym_ymix::YmixStore>>,
 }
 
 impl Global for AppGraph {}
@@ -125,6 +131,40 @@ impl AppGraph {
             .then(|| std::env::var("YMUSIC_DEV_REMOTE_CONFIG_URL").ok())
             .flatten()
             .or_else(|| option_env!("YMUSIC_REMOTE_CONFIG_URL").map(str::to_owned));
+        // Debug: `YMUSIC_DEV_YMIX_URL` points ymix (rooms, accounts, the store) at a test server.
+        let ymix_url = cfg!(debug_assertions)
+            .then(|| std::env::var("YMUSIC_DEV_YMIX_URL").ok())
+            .flatten()
+            .or_else(|| option_env!("YMUSIC_YMIX_URL").map(str::to_owned))
+            .filter(|ymix_url| !ymix_url.trim().is_empty());
+        let ymusic_accounts = ymix_url.clone().map(|base_url| {
+            let api = ym_ymusic_account::HttpYmusicAccountApi::new(
+                http.following.clone(),
+                base_url,
+                ym_update::os_key().to_owned(),
+            );
+            ym_ymusic_account::YmusicAccounts::new(api, settings.clone(), &tokio, &log)
+        });
+        let ymix = ymix_url.map(|base_url| {
+            let api = ym_ymix::HttpYmixApi::new(http.following.clone(), base_url, ym_update::os_key().to_owned());
+            let room =
+                ym_ymix::YmixRoom::new(api.clone(), ymusic_accounts.clone(), Some(settings.clone()), &tokio, &log);
+            let store = Arc::new(ym_ymix::YmixStore::new(api, ymusic_accounts.clone(), room.clone()));
+            (room, store)
+        });
+        let (ymix_room, ymix_store) = ymix.unzip();
+        if let Some(room) = ymix_room.clone() {
+            let ymix_log = log.fork("ymix");
+            tokio.spawn(async move {
+                if let Err(error) = room.check_enabled().await {
+                    crate::ymix_view::capture_unless_environmental(
+                        &ymix_log,
+                        &error,
+                        "ymix: checking whether the service is on failed",
+                    );
+                }
+            });
+        }
         let identity = base_url.map(|base_url| ApiIdentity {
             base_url,
             api_key: option_env!("YMUSIC_API_KEY").map(str::to_owned),
@@ -323,6 +363,9 @@ impl AppGraph {
             temporary_uris: Arc::default(),
             sponsor_block,
             updates,
+            ymusic_accounts,
+            ymix_room,
+            ymix_store,
         };
         graph.follow_published_bundles(engine_source, rejected_player);
         Ok(graph)

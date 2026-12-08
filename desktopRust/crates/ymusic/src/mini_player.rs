@@ -5,7 +5,7 @@ use std::rc::Rc;
 use gpui_kit::base::slider::{SliderEvent, SliderState};
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::slider::Slider;
-use gpui_kit::component::{ActiveTheme, Icon, StyledExt, h_flex, v_flex};
+use gpui_kit::component::{ActiveTheme, Disableable, Icon, StyledExt, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use ym_i18n::{Str, t, tf};
@@ -60,12 +60,12 @@ struct Shown {
 }
 
 impl Shown {
-    fn of(playback: &Playback) -> Self {
+    fn of(playback: &Playback, cx: &App) -> Self {
         Self {
             item: playback.current().cloned(),
             state: playback.state.clone(),
             play_when_ready: playback.play_when_ready(),
-            second: playback.position_ms / 1000,
+            second: crate::ymix_live::live_shown(playback.position_ms, playback.duration_ms, cx).0 / 1000,
             duration_ms: playback.duration_ms,
             buffered_second: playback.buffered_ms / 1000,
             live: playback.live,
@@ -92,7 +92,7 @@ impl MiniPlayer {
         let subscriptions = vec![
             cx.observe_in(&playback, window, |player, playback, window, cx| {
                 let playback = playback.read(cx);
-                let shown = Shown::of(playback);
+                let shown = Shown::of(playback, cx);
                 if player.shown.as_ref() == Some(&shown) {
                     return;
                 }
@@ -134,6 +134,8 @@ impl MiniPlayer {
                 player.playback.update(cx, |playback, cx| playback.set_volume(level, cx));
             }),
         ];
+        let mut subscriptions = subscriptions;
+        subscriptions.extend(crate::ymix_live::observe_lock(cx));
         Self {
             playback,
             seek,
@@ -234,10 +236,6 @@ impl PlayClock {
         Self { live, at_live_head, elapsed, total, spoken }
     }
 
-    pub fn of(playback: &Playback) -> Self {
-        Self::new(playback.position_ms, playback.duration_ms, playback.live)
-    }
-
     /// The duration caption's color: the accent on LIVE at the head.
     pub fn total_color(&self, accent: Hsla, otherwise: Hsla) -> Hsla {
         if self.at_live_head { accent } else { otherwise }
@@ -253,6 +251,12 @@ impl PlayClock {
             playback.update(cx, |playback, cx| playback.seek(playback.duration_ms.max(0), cx))
         }))
     }
+}
+
+/// The JVM `lockedAlpha`: a toggle's accent dimmed while live mode locks it; a disabled button keeps
+/// the color its caller sets.
+pub(crate) fn locked_alpha(color: Hsla, locked: bool) -> Hsla {
+    if locked { color.opacity(0.38) } else { color }
 }
 
 /// The track info takes this share of the bar once that beats `BAR_INFO_MIN`.
@@ -336,10 +340,11 @@ impl MiniPlayer {
         let theme = cx.theme().clone();
         let state = playback.state.clone();
         let duration = playback.duration_ms;
-        let play_clock = match self.scrub_ms {
-            Some(scrub) => PlayClock::new(scrub, playback.duration_ms, playback.live),
-            None => PlayClock::of(playback),
-        };
+        let (shown_position, shown_duration) =
+            crate::ymix_live::live_shown(self.scrub_ms.unwrap_or(playback.position_ms), playback.duration_ms, cx);
+        let play_clock = PlayClock::new(shown_position, shown_duration, playback.live);
+        let live_locked = crate::ymix_live::live_locked(cx);
+        let play_clock_fraction = shown_position as f32 / shown_duration.max(1) as f32;
         let seekable = playback.seekable;
         let buffered = playback.buffered_fraction();
         let (loop_mode, shuffle) = (playback.nav.loop_mode, playback.nav.shuffle);
@@ -401,24 +406,29 @@ impl MiniPlayer {
                                 BAR_SMALL_HIT,
                             )
                             .toggled(shuffle)
-                            .when(shuffle, |button| button.text_color(cx.theme().primary))
+                            .when(shuffle, |button| button.text_color(locked_alpha(cx.theme().primary, live_locked)))
+                            .disabled(live_locked)
                             .on_click(cx.listener(move |player, _, _, cx| {
                                 player.playback.update(cx, |playback, cx| playback.set_shuffle(!shuffle, cx))
                             })),
                             cx,
                         ),
                     )
-                    .child(self.focus.button(
-                        STOP_PREVIOUS,
-                        action_icon("previous", MaterialIcon::SkipPrevious, t(Str::CdPrevious)).on_click(cx.listener(
-                            |player, _, _, cx| player.playback.update(cx, |playback, cx| playback.previous(cx)),
-                        )),
-                        cx,
-                    ))
+                    .child(
+                        self.focus.button(
+                            STOP_PREVIOUS,
+                            action_icon("previous", MaterialIcon::SkipPrevious, t(Str::CdPrevious))
+                                .disabled(live_locked)
+                                .on_click(cx.listener(|player, _, _, cx| {
+                                    player.playback.update(cx, |playback, cx| playback.previous(cx))
+                                })),
+                            cx,
+                        ),
+                    )
                     .child(self.play_circle(playing, loading, cx))
                     .child(self.focus.button(
                         STOP_NEXT,
-                        action_icon("next", MaterialIcon::SkipNext, t(Str::CdNext)).on_click(
+                        action_icon("next", MaterialIcon::SkipNext, t(Str::CdNext)).disabled(live_locked).on_click(
                             cx.listener(|player, _, _, cx| {
                                 player.playback.update(cx, |playback, cx| playback.next(cx))
                             }),
@@ -436,7 +446,10 @@ impl MiniPlayer {
                                 BAR_SMALL_HIT,
                             )
                             .toggled(loop_mode != LoopMode::None)
-                            .when(loop_mode != LoopMode::None, |button| button.text_color(cx.theme().primary))
+                            .when(loop_mode != LoopMode::None, |button| {
+                                button.text_color(locked_alpha(cx.theme().primary, live_locked))
+                            })
+                            .disabled(live_locked)
                             .on_click(cx.listener(move |player, _, _, cx| {
                                 player
                                     .playback
@@ -465,28 +478,36 @@ impl MiniPlayer {
                         let stop = SliderStop {
                             value_text: Some(play_clock.spoken.clone().into()),
                             on_step: Some(Rc::new(move |delta, _, cx| {
-                                playback.update(cx, |playback, cx| playback.seek_by(delta as i64 * SEEK_STEP_MS, cx))
+                                if !live_locked {
+                                    playback
+                                        .update(cx, |playback, cx| playback.seek_by(delta as i64 * SEEK_STEP_MS, cx))
+                                }
                             })),
                             ..SliderStop::new("bar-seek", t(Str::A11yPlaybackPosition))
                         };
-                        let slider = div()
-                            .relative()
-                            .child(crate::playback::buffered_band(buffered, theme.primary))
-                            .child(
-                                Slider::new(&self.seek)
-                                    .accessibility_label(t(Str::A11yPlaybackPosition))
-                                    .disabled(!seekable || duration <= 0),
-                            )
-                            .child(crate::sponsor_block::skip_marks(
-                                self.playback.read(cx).skip_segments(),
-                                duration,
-                                self.seek.read(cx).percentage().end,
-                            ));
+                        let slider = if live_locked {
+                            crate::ymix_view::live_progress(play_clock_fraction, theme.border, cx)
+                        } else {
+                            div()
+                                .relative()
+                                .child(crate::playback::buffered_band(buffered, theme.primary))
+                                .child(
+                                    Slider::new(&self.seek)
+                                        .accessibility_label(t(Str::A11yPlaybackPosition))
+                                        .disabled(!seekable || duration <= 0 || live_locked),
+                                )
+                                .child(crate::sponsor_block::skip_marks(
+                                    self.playback.read(cx).skip_segments(),
+                                    duration,
+                                    self.seek.read(cx).percentage().end,
+                                ))
+                        };
                         self.focus.slider(STOP_SEEK, &self.seek, stop, slider, cx).flex_1()
                     })
                     .child({
                         let color = play_clock.total_color(theme.primary, theme.muted_foreground);
                         match play_clock.live_button("bar-live", seekable, &self.playback) {
+                            _ if live_locked => crate::ymix_view::live_tag(12., cx).into_any_element(),
                             Some(button) => self
                                 .focus
                                 .button(
@@ -517,24 +538,26 @@ impl MiniPlayer {
                     ),
                     cx,
                 ))
-                .child(
-                    self.focus.button(
-                        STOP_SPEED,
-                        sized_action_icon(
-                            "speed-pitch",
-                            MaterialIcon::SpeedOutlined,
-                            t(Str::MenuSpeedPitch),
-                            BAR_SMALL_ICON,
-                            HIT,
-                        )
-                        .toggled(tuned)
-                        .when(tuned, |button| button.text_color(cx.theme().primary))
-                        .on_click(cx.listener(|player, _, window, cx| {
-                            crate::speed_pitch::SpeedPitchDialog::open(player.playback.clone(), window, cx)
-                        })),
-                        cx,
-                    ),
-                )
+                .when(!live_locked, |row| {
+                    row.child(
+                        self.focus.button(
+                            STOP_SPEED,
+                            sized_action_icon(
+                                "speed-pitch",
+                                MaterialIcon::SpeedOutlined,
+                                t(Str::MenuSpeedPitch),
+                                BAR_SMALL_ICON,
+                                HIT,
+                            )
+                            .toggled(tuned)
+                            .when(tuned, |button| button.text_color(cx.theme().primary))
+                            .on_click(cx.listener(|player, _, window, cx| {
+                                crate::speed_pitch::SpeedPitchDialog::open(player.playback.clone(), window, cx)
+                            })),
+                            cx,
+                        ),
+                    )
+                })
                 .when(sleep, |row| row.child(self.sleep_button(sleep_remaining, sleep_after_current, cx)))
                 .child(
                     div().px_1().child(
@@ -579,13 +602,16 @@ impl MiniPlayer {
         let playback = self.playback.read(cx);
         let theme = cx.theme().clone();
         let state = playback.state.clone();
-        let fraction = if playback.duration_ms > 0 {
-            (playback.position_ms as f32 / playback.duration_ms as f32).clamp(0., 1.)
-        } else {
-            0.
-        };
+        let (position, duration) = crate::ymix_live::live_shown(playback.position_ms, playback.duration_ms, cx);
+        let fraction = if duration > 0 { (position as f32 / duration as f32).clamp(0., 1.) } else { 0. };
         let (playing, loading) = (playback.is_playing(), playback.is_buffering_or_loading());
-        let subtitle = Self::subtitle(&item, &state, cx);
+        let subtitle = match Self::subtitle(&item, &state, cx) {
+            Some((line, color)) if matches!(state, PlaybackState::Error(_)) => {
+                div().text_xs().text_color(color).truncate().child(line)
+            }
+            _ => crate::ymix_view::player_artist_line(item.artist.clone(), 12., theme.muted_foreground, false, cx),
+        };
+        let progress_color = theme.primary;
         let toggle = h_flex().id("now-playing-toggle").role(Role::Button).aria_label(Self::now_playing_label(&item));
         self.focus
             .item(STOP_INFO, toggle, cx)
@@ -595,7 +621,15 @@ impl MiniPlayer {
             .border_color(theme.border)
             .cursor_pointer()
             .on_click(cx.listener(|_, _, _, cx| cx.emit(ToggleNowPlaying)))
-            .child(Self::cover(&item, 0., cx).h_full().aspect_ratio(16. / 9.))
+            .child(
+                Self::cover(&item, 0., cx)
+                    .relative()
+                    .h_full()
+                    .aspect_ratio(16. / 9.)
+                    .when(crate::ymix_live::live_locked(cx), |cover| {
+                        cover.child(div().absolute().top_1().left_1().child(crate::ymix_brand::thumb_tag(cx)))
+                    }),
+            )
             .child(
                 v_flex()
                     .flex_1()
@@ -607,7 +641,7 @@ impl MiniPlayer {
                             .w_full()
                             .h(px(4.))
                             .bg(theme.border)
-                            .child(div().h_full().w(relative(fraction)).bg(theme.primary)),
+                            .child(div().h_full().w(relative(fraction)).bg(progress_color)),
                     )
                     .child(
                         h_flex()
@@ -620,9 +654,7 @@ impl MiniPlayer {
                                     .flex_1()
                                     .min_w_0()
                                     .child(div().text_sm().font_semibold().truncate().child(item.title.clone()))
-                                    .when_some(subtitle, |column, (line, color)| {
-                                        column.child(div().text_xs().text_color(color).truncate().child(line))
-                                    }),
+                                    .child(subtitle),
                             )
                             .child(if loading {
                                 div()
@@ -650,13 +682,17 @@ impl MiniPlayer {
                                     )
                                     .into_any_element()
                             })
-                            .child(self.focus.button(
-                                STOP_NEXT,
-                                action_icon("next", MaterialIcon::SkipNext, t(Str::CdNext)).on_click(cx.listener(
-                                    |player, _, _, cx| player.playback.update(cx, |playback, cx| playback.next(cx)),
-                                )),
-                                cx,
-                            )),
+                            .child(
+                                self.focus.button(
+                                    STOP_NEXT,
+                                    action_icon("next", MaterialIcon::SkipNext, t(Str::CdNext))
+                                        .disabled(crate::ymix_live::live_locked(cx))
+                                        .on_click(cx.listener(|player, _, _, cx| {
+                                            player.playback.update(cx, |playback, cx| playback.next(cx))
+                                        })),
+                                    cx,
+                                ),
+                            ),
                     ),
             )
             .into_any_element()

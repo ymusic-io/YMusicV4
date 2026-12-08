@@ -90,6 +90,13 @@ mod video_surface;
 mod win_title_bar;
 #[cfg(target_os = "windows")]
 mod win_video_layer;
+mod ymix_ambience;
+mod ymix_badges;
+mod ymix_brand;
+mod ymix_live;
+mod ymix_view;
+mod ymusic_account_dialog;
+mod ymusic_captcha_dialog;
 mod youtube_session;
 mod youtube_thumbnails;
 mod yt_playlist;

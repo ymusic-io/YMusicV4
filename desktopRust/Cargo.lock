@@ -10198,6 +10198,8 @@ dependencies = [
  "ym-store",
  "ym-telemetry",
  "ym-update",
+ "ym-ymix",
+ "ym-ymusic-account",
  "ym-ytmedia",
  "zbus 5.19.0",
 ]
