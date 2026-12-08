@@ -162,6 +162,15 @@ object AppSettings {
     /** A random UUID per install for the account service's sign-up limits; never [deviceId], which stays account-free. */
     val ymusicAccountInstallId = StringSetting("ymusicAccount.installId", "")
 
+    /** The ymix service's last answer to whether ymix is on; false until it first answers. */
+    val ymixEnabled = BoolSetting("ymix.enabled", false)
+
+    /** The ymix room last picked (`global` or a country code); empty = global. */
+    val ymixRoom = StringSetting("ymix.room", "")
+
+    /** The one-time "a vote uses a ticket" hint was shown on this install. */
+    val ymixVoteHintShown = BoolSetting("ymix.voteHintShown", false)
+
     /** The engine.js / player.js revision last loaded on this device (0 = never): reported before the bundle boots. */
     val lastLoadedEngineJsVer = IntSetting("telemetry.lastLoadedEngineJsVer", 0)
     val lastLoadedPlayerJsVer = IntSetting("telemetry.lastLoadedPlayerJsVer", 0)

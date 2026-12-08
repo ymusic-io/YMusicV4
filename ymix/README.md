@@ -1,0 +1,105 @@
+# :ymix
+
+Module detail for the one-line summary in the root [`AGENTS.md`](../AGENTS.md).
+
+The client of ymix: one shared live music-video channel per room (`global` and one per country).
+Everyone hears the same track at the same position; the next track is decided by votes, which need a
+ymusic account (`:ymusic-account`). Listening needs nothing. Wire contract of record:
+`docs/ymix/room-protocol.md` (private docs); server side in `ymusic-server-public` (`src/routes/ymix.ts`,
+`src/ymix/`).
+
+- **`YmixApi` / `HttpYmixApi`** — every REST call over `KmpHttpClient`, against the ymix service at
+  `ymix.url`, plus `live(token)`: the live channel as a `kmpHttp` web socket flow (`webSocketEvents`),
+  the bearer token on the upgrade when signed in. Failure is thrown like `HttpYmusicAccountApi`:
+  `CaptchaRequired(ticket)` for a 428, `YmixRefusal(reason)` for a refusal (code
+  `ymix:<reason>` for the protocol's reasons, E94003 otherwise; a cooldown's `until` rides along), a
+  kmpHttp transport failure, and E94001/2/4/5 for answers off the contract.
+- **`YmixRoom`** — one per process (`AppGraph.ymixRoom`): `join(roomId)` / `leave()`, and `state`
+  (`YmixRoomState`: connection, now / next plays, the chart, watched songs, chat, listeners, `me`, `myVotes`, the room's rules). One socket for the
+  process; switching rooms is another `join` on it. It reconnects when the socket fails or closes, after a
+  random wait (half to all of a backoff doubling 1 → 30 s; 0.5–5 s after a socket that stayed open 30 s, the only
+  thing that starts the backoff over), after `bye`'s `retryMs`, when nothing arrives for 45 s (the server's `listeners`
+  every 15 s keeps a healthy socket talking; OkHttp does not surface protocol pings), and whenever the
+  account signs in or out (the token rides the upgrade). A message off the contract is skipped and
+  logged (E94006). Room frames before the joined room's `state` are dropped.
+- **Ranking (protocol 3)** — the UI says what is on screen: `view(chart, chat)` (sent as `view`, and inside every
+  `join`), so the room streams the chart only to a screen showing the room and the chat only to one showing the chat;
+  `watch(ids)` (≤ 30, `watched` answers) follows songs outside the chart, e.g. search results. The chart is a
+  `SortedIndexMap` (items + keys + key → index; `put` moves an entry a step at a time, no sort) in
+  `YmixChartOrder` (`score DESC, at DESC, videoId ASC`), holding n + 1; each applied `chart` / `rank` frame publishes the
+  first n as one list, `state.top`, where the rank is the position. Every entry, watched song and `Me` is kept only when
+  its `ver` is higher than the held one; `score` 0 drops a song. A `rank` / `chat` / `chatHide` whose `p` is not the
+  stream's last `ev` (or, after a snapshot, one it covers) means a missed frame: that stream waits and `view` is sent
+  again for a fresh `chart` / `chatTail`. `now` / `next` order by `seq`. A reconnect to the room the held state is for
+  joins with `since` = the last `ev` seen (only when every viewed stream is linked) and stays LIVE on the held state.
+  While a stream is not viewed its part of `state` stays as last received; a `state` replaces the chart and chat (empty
+  when not viewed) and keeps the held listener count when it has none.
+- **Live topology** — the socket goes to the room list's `liveUrl` (the leaf pool; read on the first connect when
+  no room list was read yet and again after every third socket in a row that never opened, without the session token:
+  the url is anyone's), else the API host's `/v1/ymix/live`. Signed in, the upgrade carries
+  `Authorization: Ticket <ticket>` from `POST /v1/ymix/live-ticket`, fetched again within a minute of its
+  `expiresAt`; a 401 on an upgrade with a ticket only drops the ticket (retry at once), a 401 from the ticket call
+  itself ends the session. A service without tickets (404) gets the bearer token on the upgrade.
+- **Clock** — `serverNow()`: every `pong` is a sample, the keepalive's (a `ping` after 25 s without sending) and
+  a batch of five `ping`s on every connect and after a clock gap (the monotonic clock more than 1 s behind the wall
+  clock since the last batch: the device slept; checked on the 5 s watchdog tick, and it drops the held samples); the
+  offset is the best kept sample's (the best 8 of the last 15 minutes by half-rtt plus drift); `state.serverNow`
+  seeds it until the first pong, and `GET /v1/ymix/time` samples stand in when the socket can't connect.
+- **Votes, chat, reports** — `vote` / `chat` / `reportMessage` / `block` use
+  `YmusicAccounts.sessionToken()`; an `unauthorized` answer calls `YmusicAccounts.sessionEnded()`. Every
+  vote counts 1 per ticket and an account may put any number of its tickets on one song in a round:
+  `vote(videoId, amount)` (`amount` ≥ 1, sent only when not 1; `no_ticket` when the account holds fewer).
+  A vote's answer is `{me}` only and updates `me`; the song's numbers come from the live channel, and so do the
+  account's own tickets per song this round, `YmixRoomState.myVotes` (`YmixMyVotes`, newest vote first, at most 100;
+  a song not in it holds none): `me.votes.init {room, v: [[videoId, tickets], …]}` on joining replaces them,
+  `me.votes.append {room, v}` sets each song's new total (not a delta) and moves it to the front, and
+  `me.votes.drop {room, v: [videoId, …]}` takes songs out. A song's round ending takes it out too: `now` (it plays),
+  `next` (locked in) and a `chart` / `rank` entry with score 0 (played, removed, blocklisted). These frames apply when
+  their `room` is the joined one, before its `state` too; a room switch and an account change empty the list. The
+  UI's run of votes bridges the account's count between the vote's answer and its append. Blocks belong to the account
+  and the service applies them: it leaves the account's blocked authors out of `state.chat`, `chatTail` and live `chat`
+  frames. `block` also drops the author's held messages and hides them for the rest of that sign-in (frames in flight).
+  There is no UI to undo a block yet (`YmixApi.unblock` is the call for it).
+  `reportUnplayable(seq)` is best effort.
+- **Vote claims** — `vote(videoId, meta)` sends `YmixVideoMeta` (the app's own reading of the video: engine
+  `yt/videoMeta`) as the contract's unverified `meta` claim; `ageGated` is checked locally, never sent. The app reads
+  it only when the service lacks the song: its `watched` entry says `known` false, or a vote without it is refused
+  `meta_required` (then voted again once with it).
+  `YmixFilter` is the service's filter run on it first (live, `Music` category, family-safe / age gate, the room's
+  length range, region: every country in the room's `regions`) and answers the service's reasons, so a refusal is
+  worded like the service's.
+- **Premium and donor badges** — `Me.premium`: the account made a purchase (tickets or a coffee); only Premium accounts
+  chat, and a chat refusal for the rest is `not_premium`. `Me.badge` (`YmixBadge`: silver, gold, platinum, diamond,
+  crown; null for none or a name this build doesn't know) is the account's donor badge; chat messages carry their
+  author's `badge`. What each badge takes is the service's own: no client holds or shows it, nor the account's
+  spending. `canChat` is the service's verdict (Premium, not muted).
+- **Nicknames** — a chat message names its author by `nickname` (with `userId` for blocking); another account's
+  username never leaves the service. `Me.nickname` is the account's own (the thank-you, the composer), and a `me`
+  frame carries a nickname changed on another device.
+- **The account outside a room** — `YmixRoom.me`: `GET /v1/ymix/me` once ymix is on (`enabled`) and an account is
+  signed in, then every room `state` / `me` frame, vote answer and purchase (`applyAccount`), each kept only when its
+  `ver` is higher; null while signed out. `AppGraph.premium` reads its `premium`.
+- **Rules** — `state.rules` (`YmixRules`: min / max duration, lock-in, regions, the free ticket's refill), from the
+  `rules` object of the room's `state`; until one arrives (or from a server without it) the defaults for the room:
+  2–10 min, lock-in 20 s, Global needing ID, IN, BR, MX and US, a country room its own country.
+  They drive `YmixFilter`, the search-result length rule (`YmixRules.fits`) and the screen's lock-in countdowns.
+- **Store (billing)** — `YmixApi.products()` (`GET /v1/billing/products`: id = the Google Play product id, `kind`
+  `consumable` or `subscription`, `group` `tickets` (bundles `tickets_20/50/100`) or `coffee` (one-time `coffee_N`,
+  monthly `coffee_monthly_N`, N = coffees), the `tickets` one purchase or renewal grants and its `valueCents`; an
+  unknown kind or group is left out) and
+  `verifyGooglePurchase(token, purchaseToken, productId, reattach)` (`POST /v1/billing/google`). Its known
+  refusals are `invalid_purchase`, `purchase_other_account` (409: another account's purchase; `reattach`
+  moves an active subscription) and `billing_unavailable`; its answer is the account (`me`), `granted` (the tickets
+  added), `premiumAwarded` (this purchase made the account Premium) and `badgeAwarded` (the badge it newly reached,
+  else null); an answer off the contract is E94008.
+  `YmixStore` (`AppGraph.ymixStore`) makes the verify call with the session token and applies the
+  answered `Me` to the room when its `ver` is newer (`YmixRoom.applyAccount`: nickname, tickets, Premium, badge, canChat; the
+  room's canVote stays). `YmixStore.obfuscatedAccountId(id)` is the hash every Play purchase carries. Buying itself
+  (Play Billing) lives in the Android shell behind commonUi's `StoreBilling`.
+
+A build gets its ymix service from `ymix.url` (`local.properties` / `secrets.properties`, or `YMUSIC_YMIX_URL`);
+without one there is no ymix at all. The service switches ymix off remotely: `GET /v1/ymix/rooms` answers
+`"enabled": false`. `YmixRoom.enabled` keeps its last answer (`ymix.enabled`), asked at every start.
+
+UI: `commonUi` `YmixScreen` (drawer section ymix while `YmixRoom.enabled`) and the
+player's live mode, `YmixLive`, which follows `state.now` at `serverNow() - startsAt`.

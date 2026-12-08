@@ -1,0 +1,110 @@
+package io.ymusic.ymix
+
+import kmphttp.WebSocketEvent
+import kotlinx.coroutines.flow.Flow
+import projectcommon.error.CodedError
+
+/**
+ * The service turned the call down for a reason the user can act on. [code] is `ymix:<reason>` for
+ * the reasons this build words; a reason it doesn't know becomes a site code instead.
+ */
+class YmixRefusal(
+    val reason: String,
+    val status: Int,
+    /** `cooldown`: when the video can be voted for again (server clock). */
+    val until: Long? = null,
+) : Exception("ymix service refused: $status $reason"),
+    CodedError {
+    override val code: String = if (reason in KNOWN_REASONS) "$REFUSAL_PREFIX$reason" else "E94003"
+    override val userMessage: String? = null
+
+    companion object {
+        const val REFUSAL_PREFIX = "ymix:"
+
+        /** The video filter's reasons, answered to a vote on a video that can't be a candidate. */
+        val VIDEO_REASONS = setOf("not_found", "not_music", "too_short", "too_long", "live", "age", "region", "blocked")
+
+        val KNOWN_REASONS = VIDEO_REASONS + setOf(
+            "unknown_room",
+            "unauthorized",
+            "no_ticket",
+            "refund_blocked",
+            "room_not_allowed",
+            "vote_banned",
+            "locked",
+            "cooldown",
+            "not_premium",
+            "muted",
+            "too_fast",
+            "empty",
+            "unknown_message",
+            "too_many",
+            "unavailable",
+            "not_leader",
+            "invalid_purchase",
+            "purchase_other_account",
+            "billing_unavailable",
+            "meta_required",
+        )
+    }
+}
+
+/**
+ * The ymix room service as the app sees it (docs/ymix/room-protocol.md). Failure is thrown:
+ * [io.ymusic.ymusicaccount.CaptchaRequired] for a 428 (vote / chat), [YmixRefusal] for a
+ * refusal, a kmpHttp transport failure when the service was never reached, and a
+ * [projectcommon.error.TechnicalException] (E94xxx) for an answer off the contract.
+ */
+interface YmixApi {
+    /** The server clock, epoch ms. */
+    suspend fun time(): Long
+
+    /** Global, the caller's country, then the busiest others; with the live channel's url when the service names one. */
+    suspend fun rooms(token: String?): YmixRoomList
+
+    /** The account outside any room (`GET /v1/ymix/me`, answered for Global). */
+    suspend fun me(token: String): YmixMe
+
+    /** A ticket for the live channel's upgrade; null when the service has no tickets (404: the socket takes the bearer token). */
+    suspend fun liveTicket(token: String): YmixLiveTicket?
+
+    /**
+     * Puts [amount] (≥ 1) tickets on [videoId]: the free ticket first when ready, then bought ones. [meta] is the app's own
+     * reading of the video, sent as an unverified claim; a song the service has no metadata for is refused
+     * `meta_required` without it. The account after the vote; the song's numbers come only from the live channel.
+     */
+    suspend fun vote(token: String, roomId: String, videoId: String, amount: Int, meta: YmixVideoMeta?, captchaToken: String?): YmixMe
+
+    suspend fun chat(token: String, roomId: String, text: String, captchaToken: String?): YmixChatMessage
+
+    suspend fun reportMessage(token: String, messageId: Long)
+
+    suspend fun block(token: String, userId: Long)
+
+    suspend fun unblock(token: String, userId: Long)
+
+    /** The live track [seq] can't be played here; the service skips it when enough listeners say so. */
+    suspend fun reportUnplayable(token: String?, roomId: String, seq: Long)
+
+    /** What the store sells (`GET /v1/billing/products`); a kind this build doesn't know is left out. */
+    suspend fun products(): List<YmixProduct>
+
+    /** The account's ticket history from [before] (a page's `next`, null for the newest); an entry kind this build doesn't know is left out. */
+    suspend fun ticketHistory(token: String, before: String?): YmixPage<YmixTicketEntry>
+
+    /** The account's Google Play purchases from [before]; a kind or state this build doesn't know is left out. */
+    suspend fun purchases(token: String, before: String?): YmixPage<YmixPurchaseEntry>
+
+    /**
+     * Hands a Google Play purchase to the service, which verifies it with Play, credits it once per
+     * [purchaseToken] and consumes / acknowledges it. [reattach] moves an active subscription that
+     * another account bought to this one.
+     */
+    suspend fun verifyGooglePurchase(token: String, purchaseToken: String, productId: String, reattach: Boolean): YmixPurchaseResult
+
+    /**
+     * The live channel: a web socket to [url] (null = the API host's `/v1/ymix/live`) opened on collect, with
+     * [authorization] (`Ticket …` or `Bearer …`, when signed in) on the upgrade.
+     */
+    fun live(url: String?, authorization: String?): Flow<WebSocketEvent>
+}
