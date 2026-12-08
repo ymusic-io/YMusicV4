@@ -80,6 +80,8 @@ material_icons! {
     MoreVert => "filled/more_vert",
     /// `Icons.Default.KeyboardArrowDown`.
     KeyboardArrowDown => "filled/keyboard_arrow_down",
+    /// `Icons.Default.KeyboardArrowUp`.
+    KeyboardArrowUp => "filled/keyboard_arrow_up",
     /// `Icons.Default.Fullscreen`.
     Fullscreen => "filled/fullscreen",
     /// `Icons.Default.FullscreenExit`.
@@ -194,6 +196,10 @@ material_icons! {
     DeleteOutlined => "outlined/delete",
     /// `Icons.Outlined.Schedule`.
     ScheduleOutlined => "outlined/schedule",
+    /// `Icons.Outlined.CloudOff`.
+    CloudOffOutlined => "outlined/cloud_off",
+    /// `Icons.Outlined.ErrorOutline`.
+    ErrorOutlineOutlined => "outlined/error_outline",
     /// `Icons.Outlined.ThumbUp`.
     ThumbUpOutlined => "outlined/thumb_up",
     /// `Icons.Outlined.ThumbDown`.
@@ -212,6 +218,16 @@ material_icons! {
     PublicOutlined => "outlined/public",
     /// `Icons.Outlined.Email`.
     EmailOutlined => "outlined/email",
+    /// `Icons.Outlined.Sensors`.
+    SensorsOutlined => "outlined/sensors",
+    /// `Icons.Outlined.ConfirmationNumber`.
+    ConfirmationNumberOutlined => "outlined/confirmation_number",
+    /// `Icons.Outlined.PhoneAndroid`.
+    PhoneAndroidOutlined => "outlined/phone_android",
+    /// `Icons.Outlined.Flag`.
+    FlagOutlined => "outlined/flag",
+    /// `Icons.Default.ExpandMore`.
+    ExpandMore => "filled/expand_more",
     /// `Icons.Rounded.CheckCircle`.
     CheckCircleRounded => "rounded/check_circle",
     /// `Icons.AutoMirrored.Filled.ArrowBack`.
@@ -248,6 +264,28 @@ material_icons! {
     QueueMusicOutlined => "automirrored_outlined/queue_music",
     /// `Icons.AutoMirrored.Outlined.OpenInNew`.
     OpenInNewOutlined => "automirrored_outlined/open_in_new",
+    /// `Icons.AutoMirrored.Outlined.KeyboardArrowRight`.
+    KeyboardArrowRightOutlined => "automirrored_outlined/keyboard_arrow_right",
+    /// `Icons.AutoMirrored.Outlined.Logout`.
+    LogoutOutlined => "automirrored_outlined/logout",
+    /// `Icons.AutoMirrored.Outlined.ReceiptLong`.
+    ReceiptLongOutlined => "automirrored_outlined/receipt_long",
+    /// `Icons.AutoMirrored.Outlined.Undo`.
+    UndoOutlined => "automirrored_outlined/undo",
+    /// `Icons.Outlined.Lock`.
+    LockOutlined => "outlined/lock",
+    /// `Icons.Outlined.MailOutline`.
+    MailOutlineOutlined => "outlined/mail_outline",
+    /// `Icons.Outlined.Visibility`.
+    VisibilityOutlined => "outlined/visibility",
+    /// `Icons.Outlined.VisibilityOff`.
+    VisibilityOffOutlined => "outlined/visibility_off",
+    /// `Icons.Outlined.WarningAmber`.
+    WarningAmberOutlined => "outlined/warning_amber",
+    /// `Icons.Outlined.CardGiftcard`.
+    CardGiftcardOutlined => "outlined/card_giftcard",
+    /// `Icons.Outlined.LocalCafe`.
+    LocalCafeOutlined => "outlined/local_cafe",
     /// The JVM app's `ic_sleep_timer`: Material Symbols "snooze", rounded.
     SleepTimer => "symbols_rounded/snooze",
 }
