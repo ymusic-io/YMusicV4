@@ -28,7 +28,6 @@
     <string name="menu_reveal_explorer">Tampilkan di File Explorer</string>
     <string name="menu_reveal_file_manager">Tampilkan di pengelola file</string>
     <string name="section_settings">Setelan</string>
-    <string name="section_donate">Donasi</string>
     <string name="section_feedback">Masukan</string>
     <string name="coming_soon">%1$s — hadir di versi mendatang</string>
 
@@ -893,6 +892,7 @@
     <plurals name="ymix_cd_voted">
         <item quantity="other">Dipilih, %1$s suara</item>
     </plurals>
+    <string name="ymix_store_per_month">%1$s/bulan</string>
     <string name="ymix_store_pending">Pembelian Anda tertunda. Pembelian akan selesai setelah Google Play mengonfirmasi pembayaran.</string>
     <string name="ymix_store_confirming">Mengonfirmasi pembelian Anda…</string>
     <string name="ymix_store_error_invalid_purchase">Google Play tidak dapat mengonfirmasi pembelian ini.</string>
@@ -924,6 +924,8 @@
         <item quantity="other">%1$d kopi per bulan</item>
     </plurals>
     <string name="ymix_buy_on_android">Silakan beli di aplikasi YMusic Android</string>
+    <string name="ymix_store_move_coffee_body">Google Play di ponsel ini memiliki kopi bulanan milik akun ymusic lain.</string>
+    <string name="ymix_store_move_coffee">Pindahkan ke akun ini</string>
     <string name="ymix_vote_more">Pilih dengan lebih banyak tiket</string>
     <plurals name="ymix_vote_yours">
         <item quantity="other">%1$d dari Anda</item>
@@ -945,9 +947,36 @@
         <item quantity="other">tiket</item>
     </plurals>
     <string name="ymix_shop_buy">Beli</string>
+    <string name="section_coffee">Traktir kopi</string>
+    <string name="ymix_coffee_title">Suka YMusic?</string>
+    <string name="ymix_coffee_one_time">Sekali bayar</string>
+    <string name="ymix_coffee_monthly">Bulanan</string>
+    <plurals name="ymix_coffee_tickets">
+        <item quantity="other">+%1$s tiket</item>
+    </plurals>
+    <plurals name="ymix_coffee_buy">
+        <item quantity="other">Beli %1$d kopi · %2$s</item>
+    </plurals>
+    <plurals name="ymix_coffee_subscribe">
+        <item quantity="other">Traktir %1$d kopi per bulan · %2$s</item>
+    </plurals>
+    <string name="ymix_thanks_title">Terima kasih, %1$s!</string>
+    <string name="ymix_thanks_spend">Gunakan di ymix</string>
+    <string name="ymix_thanks_done">Selesai</string>
+    <string name="ymix_thanks_premium">Anda kini Premium</string>
+    <string name="ymix_thanks_premium_body">Obrolan ymix kini terbuka untuk Anda.</string>
+    <string name="ymix_thanks_badge">Anda mendapatkan lencana %1$s</string>
+    <string name="ymix_thanks_badge_first">Lencana ini tampil di samping nama Anda di obrolan.</string>
+    <string name="ymix_thanks_badge_next">Lencana ini menggantikan lencana %1$s di samping nama Anda.</string>
+    <string name="ymix_thanks_tickets_body">Dukungan Anda membuat YMusic terus berjalan. Ini sedikit balasan untuk ruangan.</string>
     <string name="ymix_shop_support_title">Dukung YMusic</string>
     <string name="ymix_shop_intro">Setiap pembelian mendukung pengembangan YMusic. Tiketnya adalah ucapan terima kasih: bersenang-senanglah dengannya di ymix.</string>
     <string name="ymix_shop_small_print">Dibeli melalui Google Play. Pembelian mendukung pengembangan YMusic, dan tiket tidak pernah kedaluwarsa.</string>
+    <string name="ymix_coffee_support_body">Secangkir kopi mendukung pengembangan YMusic. Setiap kopi disertai tiket ymix sebagai ucapan terima kasih, untuk bersenang-senang.</string>
+    <string name="ymix_coffee_monthly_note">Kopi bulanan diperpanjang setiap bulan dan memberi tiketnya setiap kali. Batalkan kapan saja di Google Play.</string>
+    <plurals name="ymix_thanks_support_body">
+        <item quantity="other">%1$d kopi Anda mendukung pengembangan YMusic. Ini beberapa tiket sebagai ucapan terima kasih: selamat bersenang-senang di ymix.</item>
+    </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="other">Terima kasih telah mendukung YMusic! %1$d tiket ditambahkan.</item>
     </plurals>

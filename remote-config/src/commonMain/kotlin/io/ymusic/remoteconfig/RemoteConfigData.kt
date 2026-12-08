@@ -151,9 +151,6 @@ class Features(private val flags: JsonObject = EMPTY_JSON) {
     /** Settings › About's "Terms" link; null = the app's built-in one. */
     val termsUrl: String? get() = flags.stringOrNull("termsUrl")
 
-    /** Where "Donate" opens when the supporter app isn't installed; null = its store page. */
-    val donationUrl: String? get() = flags.stringOrNull("donationUrl")
-
     /** The official download site, where a failed or impossible in-app update sends the user. */
     val downloadPageUrl: String? get() = flags.stringOrNull("downloadPageUrl")
 

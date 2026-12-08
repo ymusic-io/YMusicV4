@@ -28,7 +28,6 @@
     <string name="menu_reveal_explorer">Fayl Bələdçisində göstər</string>
     <string name="menu_reveal_file_manager">Fayl menecerində göstər</string>
     <string name="section_settings">Tənzimləmələr</string>
-    <string name="section_donate">İanə et</string>
     <string name="section_feedback">Rəy</string>
     <string name="coming_soon">%1$s — növbəti versiyalarda gələcək</string>
 
@@ -913,6 +912,7 @@
         <item quantity="one">Səs verildi, %1$s səs</item>
         <item quantity="other">Səs verildi, %1$s səs</item>
     </plurals>
+    <string name="ymix_store_per_month">%1$s/ay</string>
     <string name="ymix_store_pending">Alışın gözləmədədir. Google Play ödənişi təsdiqlədikdən sonra tamamlanacaq.</string>
     <string name="ymix_store_confirming">Alışın təsdiqlənir…</string>
     <string name="ymix_store_error_invalid_purchase">Google Play bu alışı təsdiqləyə bilmədi.</string>
@@ -946,6 +946,8 @@
         <item quantity="other">ayda %1$d qəhvə</item>
     </plurals>
     <string name="ymix_buy_on_android">Zəhmət olmasa YMusic Android tətbiqindən al</string>
+    <string name="ymix_store_move_coffee_body">Bu telefondakı Google Play-də başqa ymusic hesabına aid aylıq qəhvə var.</string>
+    <string name="ymix_store_move_coffee">Bu hesaba köçür</string>
     <string name="ymix_vote_more">Daha çox biletlə səs ver</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d-i səninkidir</item>
@@ -972,9 +974,40 @@
         <item quantity="other">bilet</item>
     </plurals>
     <string name="ymix_shop_buy">Al</string>
+    <string name="section_coffee">Mənə qəhvə al</string>
+    <string name="ymix_coffee_title">YMusic xoşunuza gəlir?</string>
+    <string name="ymix_coffee_one_time">Birdəfəlik</string>
+    <string name="ymix_coffee_monthly">Aylıq</string>
+    <plurals name="ymix_coffee_tickets">
+        <item quantity="one">+%1$s bilet</item>
+        <item quantity="other">+%1$s bilet</item>
+    </plurals>
+    <plurals name="ymix_coffee_buy">
+        <item quantity="one">%1$d qəhvə al · %2$s</item>
+        <item quantity="other">%1$d qəhvə al · %2$s</item>
+    </plurals>
+    <plurals name="ymix_coffee_subscribe">
+        <item quantity="one">Ayda %1$d qəhvə hədiyyə et · %2$s</item>
+        <item quantity="other">Ayda %1$d qəhvə hədiyyə et · %2$s</item>
+    </plurals>
+    <string name="ymix_thanks_title">Təşəkkürlər, %1$s!</string>
+    <string name="ymix_thanks_spend">Onları ymix-də xərclə</string>
+    <string name="ymix_thanks_done">Hazırdır</string>
+    <string name="ymix_thanks_premium">Artıq Premium üzvsünüz</string>
+    <string name="ymix_thanks_premium_body">ymix çatı artıq sizə açıqdır.</string>
+    <string name="ymix_thanks_badge">Yeni nişan: %1$s</string>
+    <string name="ymix_thanks_badge_first">O, çatda adınızın yanında görünür.</string>
+    <string name="ymix_thanks_badge_next">O, adınızın yanındakı “%1$s” nişanınızın yerini tutur.</string>
+    <string name="ymix_thanks_tickets_body">Dəstəyiniz YMusic-in davam etməsinə kömək edir. Otaq üçün sizə kiçik bir hədiyyə.</string>
     <string name="ymix_shop_support_title">YMusic-i dəstəkləyin</string>
     <string name="ymix_shop_intro">Hər alış YMusic-in inkişafını dəstəkləyir. Biletlər təşəkkür hədiyyəsidir: ymix-də onlarla əylənin.</string>
     <string name="ymix_shop_small_print">Google Play vasitəsilə. Alışlar YMusic-in inkişafını dəstəkləyir və biletlərin müddəti bitmir.</string>
+    <string name="ymix_coffee_support_body">Bir qəhvə YMusic-in inkişafını dəstəkləyir. Hər biri təşəkkür olaraq əylənmək üçün ymix biletləri ilə gəlir.</string>
+    <string name="ymix_coffee_monthly_note">Aylıq qəhvələr hər ay yenilənir və hər dəfə biletlərini verir. İstənilən vaxt Google Play-də ləğv edin.</string>
+    <plurals name="ymix_thanks_support_body">
+        <item quantity="one">%1$d qəhvəniz YMusic-in inkişafını dəstəkləyir. Təşəkkür olaraq sizə bir neçə bilet: ymix-də əylənin.</item>
+        <item quantity="other">%1$d qəhvəniz YMusic-in inkişafını dəstəkləyir. Təşəkkür olaraq sizə bir neçə bilet: ymix-də əylənin.</item>
+    </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">YMusic-i dəstəklədiyiniz üçün təşəkkürlər! %1$d bilet əlavə olundu.</item>
         <item quantity="other">YMusic-i dəstəklədiyiniz üçün təşəkkürlər! %1$d bilet əlavə olundu.</item>

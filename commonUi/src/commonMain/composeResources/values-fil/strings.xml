@@ -28,7 +28,6 @@
     <string name="menu_reveal_explorer">Ipakita sa File Explorer</string>
     <string name="menu_reveal_file_manager">Ipakita sa file manager</string>
     <string name="section_settings">Mga setting</string>
-    <string name="section_donate">Mag-donate</string>
     <string name="section_feedback">Feedback</string>
     <string name="coming_soon">%1$s — darating sa susunod na bersyon</string>
 
@@ -913,6 +912,7 @@
         <item quantity="one">Nakaboto, %1$s boto</item>
         <item quantity="other">Nakaboto, %1$s boto</item>
     </plurals>
+    <string name="ymix_store_per_month">%1$s/buwan</string>
     <string name="ymix_store_pending">Nakabinbin pa ang binili mo. Matutuloy ito kapag nakumpirma na ng Google Play ang bayad.</string>
     <string name="ymix_store_confirming">Kinukumpirma ang binili mo…</string>
     <string name="ymix_store_error_invalid_purchase">Hindi makumpirma ng Google Play ang pagbiling ito.</string>
@@ -946,6 +946,8 @@
         <item quantity="other">%1$d kape kada buwan</item>
     </plurals>
     <string name="ymix_buy_on_android">Pakibili ito sa YMusic Android app</string>
+    <string name="ymix_store_move_coffee_body">May buwanang kape ang Google Play sa phone na ito na pag-aari ng ibang ymusic account.</string>
+    <string name="ymix_store_move_coffee">Ilipat ito sa account na ito</string>
     <string name="ymix_vote_more">Bumoto gamit ang mas maraming ticket</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d sa mga iyon ay iyo</item>
@@ -972,9 +974,40 @@
         <item quantity="other">ticket</item>
     </plurals>
     <string name="ymix_shop_buy">Bumili</string>
+    <string name="section_coffee">Ibili mo ako ng kape</string>
+    <string name="ymix_coffee_title">Nagugustuhan mo ba ang YMusic?</string>
+    <string name="ymix_coffee_one_time">Isang beses</string>
+    <string name="ymix_coffee_monthly">Buwanan</string>
+    <plurals name="ymix_coffee_tickets">
+        <item quantity="one">+%1$s ticket</item>
+        <item quantity="other">+%1$s ticket</item>
+    </plurals>
+    <plurals name="ymix_coffee_buy">
+        <item quantity="one">Bumili ng %1$d kape · %2$s</item>
+        <item quantity="other">Bumili ng %1$d kape · %2$s</item>
+    </plurals>
+    <plurals name="ymix_coffee_subscribe">
+        <item quantity="one">Magbigay ng %1$d kape bawat buwan · %2$s</item>
+        <item quantity="other">Magbigay ng %1$d kape bawat buwan · %2$s</item>
+    </plurals>
+    <string name="ymix_thanks_title">Salamat, %1$s!</string>
+    <string name="ymix_thanks_spend">Gastusin sa ymix</string>
+    <string name="ymix_thanks_done">Tapos na</string>
+    <string name="ymix_thanks_premium">Premium ka na ngayon</string>
+    <string name="ymix_thanks_premium_body">Bukas na sa iyo ang ymix chat.</string>
+    <string name="ymix_thanks_badge">Natanggap mo ang %1$s badge</string>
+    <string name="ymix_thanks_badge_first">Lumalabas ito sa tabi ng pangalan mo sa chat.</string>
+    <string name="ymix_thanks_badge_next">Papalitan nito ang %1$s badge mo sa tabi ng pangalan mo.</string>
+    <string name="ymix_thanks_tickets_body">Ang suporta mo ang nagpapatuloy sa YMusic. Heto ang kaunting pasasalamat para sa room.</string>
     <string name="ymix_shop_support_title">Suportahan ang YMusic</string>
     <string name="ymix_shop_intro">Sinusuportahan ng bawat pagbili ang pag-develop ng YMusic. Pasasalamat ang mga ticket: mag-enjoy sa mga ito sa ymix.</string>
     <string name="ymix_shop_small_print">Ginagawa sa Google Play. Sinusuportahan ng mga pagbili ang pag-develop ng YMusic, at hindi nag-e-expire ang mga ticket.</string>
+    <string name="ymix_coffee_support_body">Sinusuportahan ng isang kape ang pag-develop ng YMusic. May kasamang mga ymix ticket ang bawat isa bilang pasasalamat, para mag-enjoy ka.</string>
+    <string name="ymix_coffee_monthly_note">Nagre-renew ang buwanang kape bawat buwan at nagbibigay ng mga ticket nito sa bawat pagkakataon. Mag-cancel anumang oras sa Google Play.</string>
+    <plurals name="ymix_thanks_support_body">
+        <item quantity="one">Sinusuportahan ng %1$d kape mo ang pag-develop ng YMusic. Heto ang ilang ticket bilang pasasalamat: mag-enjoy sa ymix.</item>
+        <item quantity="other">Sinusuportahan ng %1$d kape mo ang pag-develop ng YMusic. Heto ang ilang ticket bilang pasasalamat: mag-enjoy sa ymix.</item>
+    </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">Salamat sa pagsuporta sa YMusic! Naidagdag ang %1$d ticket.</item>
         <item quantity="other">Salamat sa pagsuporta sa YMusic! Naidagdag ang %1$d ticket.</item>

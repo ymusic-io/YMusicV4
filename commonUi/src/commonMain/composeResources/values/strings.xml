@@ -68,7 +68,6 @@
     <string name="download_location_prompt_message">Save downloads to “%1$s”? You can change this in Settings.</string>
     <string name="section_settings">Settings</string>
     <string name="section_catalogue">UI catalogue</string>
-    <string name="section_donate">Donate</string>
     <string name="section_telegram">Telegram announcements</string>
     <string name="section_feedback">Feedback</string>
     <string name="coming_soon">%1$s — coming in a later milestone</string>
@@ -1074,6 +1073,8 @@
         <item quantity="one">Voted, %1$s vote</item>
         <item quantity="other">Voted, %1$s votes</item>
     </plurals>
+    <!-- %1$s = the localized price from Google Play, e.g. "$5". -->
+    <string name="ymix_store_per_month">%1$s/month</string>
     <string name="ymix_store_pending">Your purchase is pending. It goes through once Google Play confirms the payment.</string>
     <string name="ymix_store_confirming">Confirming your purchase…</string>
     <string name="ymix_store_error_invalid_purchase">Google Play couldn't confirm this purchase.</string>
@@ -1115,6 +1116,8 @@
     </plurals>
     <!-- On desktop, in place of the ticket shop and Buy me a coffee: purchases are made only in the Android app. -->
     <string name="ymix_buy_on_android">Please buy it on the YMusic Android app</string>
+    <string name="ymix_store_move_coffee_body">Google Play on this phone has a monthly coffee that belongs to another ymusic account.</string>
+    <string name="ymix_store_move_coffee">Move it to this account</string>
     <!-- ymix: the action that opens a sheet to put several tickets on one song (a long press or right click on a vote box); also that sheet's title on desktop. -->
     <string name="ymix_vote_more">Vote with more tickets</string>
     <!-- After a song's vote count ("46 votes · 3 of them yours"): how many of those votes are the user's tickets. -->
@@ -1151,12 +1154,58 @@
         <item quantity="other">tickets</item>
     </plurals>
     <string name="ymix_shop_buy">Buy</string>
+    <!-- Drawer item and page title: the donation page, where a coffee (a fixed amount) supports the app and gives ymix tickets back. -->
+    <string name="section_coffee">Buy me a coffee</string>
+    <string name="ymix_coffee_title">Enjoying YMusic?</string>
+    <!-- Buy me a coffee: the tab of one-time coffees (vs. Monthly). -->
+    <string name="ymix_coffee_one_time">One-time</string>
+    <!-- Buy me a coffee: the tab of monthly coffees, a subscription renewing each month. -->
+    <string name="ymix_coffee_monthly">Monthly</string>
+    <!-- On a coffee card: the ymix tickets that coffee gives back. -->
+    <plurals name="ymix_coffee_tickets">
+        <item quantity="one">+%1$s ticket</item>
+        <item quantity="other">+%1$s tickets</item>
+    </plurals>
+    <!-- The buy button for one-time coffees: %1$d = coffees, %2$s = the price from Google Play. -->
+    <plurals name="ymix_coffee_buy">
+        <item quantity="one">Buy %1$d coffee · %2$s</item>
+        <item quantity="other">Buy %1$d coffees · %2$s</item>
+    </plurals>
+    <!-- The buy button for a monthly coffee subscription: %1$d = coffees, %2$s = the monthly price, e.g. "$5/month". -->
+    <plurals name="ymix_coffee_subscribe">
+        <item quantity="one">Give %1$d coffee a month · %2$s</item>
+        <item quantity="other">Give %1$d coffees a month · %2$s</item>
+    </plurals>
+    <!-- After a purchase (a coffee or tickets); %1$s = the account's nickname. -->
+    <string name="ymix_thanks_title">Thank you, %1$s!</string>
+    <!-- Button after a purchase (a coffee or tickets): go vote with the tickets it gave. -->
+    <string name="ymix_thanks_spend">Spend them in ymix</string>
+    <string name="ymix_thanks_done">Done</string>
+    <!-- Thank-you after a purchase: what it brought. -->
+    <string name="ymix_thanks_premium">You're Premium now</string>
+    <string name="ymix_thanks_premium_body">The ymix chat is open to you.</string>
+    <!-- %1$s = a badge's full name, e.g. "Gold donor". -->
+    <string name="ymix_thanks_badge">You're awarded the %1$s badge</string>
+    <string name="ymix_thanks_badge_first">It shows beside your name in chat.</string>
+    <!-- %1$s = the earlier badge's short name, e.g. "Silver". -->
+    <string name="ymix_thanks_badge_next">It takes your %1$s badge's place beside your name.</string>
+    <!-- Thank-you after buying a ticket bundle. -->
+    <string name="ymix_thanks_tickets_body">Your support keeps YMusic going. Here is something back for the room.</string>
     <!-- Title of the ticket shop: buying ymix tickets supports YMusic's development, and the tickets are a thank-you to have fun with. -->
     <string name="ymix_shop_support_title">Support YMusic</string>
     <!-- At the top of the ticket shop. -->
     <string name="ymix_shop_intro">Every purchase supports YMusic's development. The tickets are a thank-you: have fun with them in ymix.</string>
     <!-- Small print at the bottom of the ticket shop and Buy me a coffee. -->
     <string name="ymix_shop_small_print">Made through Google Play. Purchases support YMusic's development, and tickets never expire.</string>
+    <!-- Under the title of Buy me a coffee (the donation page). -->
+    <string name="ymix_coffee_support_body">A coffee supports YMusic's development. Each one comes with ymix tickets as a thank-you, to have fun with.</string>
+    <!-- On Buy me a coffee's Monthly tab, above the small print. -->
+    <string name="ymix_coffee_monthly_note">Monthly coffees renew each month and give their tickets each time. Cancel any time in Google Play.</string>
+    <!-- The thank-you after buying coffees; %1$d = how many coffees. -->
+    <plurals name="ymix_thanks_support_body">
+        <item quantity="one">Your %1$d coffee supports YMusic's development. Here are some tickets as a thank-you: have fun in ymix.</item>
+        <item quantity="other">Your %1$d coffees support YMusic's development. Here are some tickets as a thank-you: have fun in ymix.</item>
+    </plurals>
     <!-- After a ticket purchase went through; %1$d = the tickets added. -->
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">Thank you for supporting YMusic! %1$d ticket added.</item>

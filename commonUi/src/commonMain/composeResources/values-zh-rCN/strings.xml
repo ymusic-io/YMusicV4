@@ -28,7 +28,6 @@
     <string name="menu_reveal_explorer">在文件资源管理器中显示</string>
     <string name="menu_reveal_file_manager">在文件管理器中显示</string>
     <string name="section_settings">设置</string>
-    <string name="section_donate">捐赠</string>
     <string name="section_feedback">反馈</string>
     <string name="coming_soon">%1$s — 将在后续版本中推出</string>
 
@@ -893,6 +892,7 @@
     <plurals name="ymix_cd_voted">
         <item quantity="other">已投票，%1$s 票</item>
     </plurals>
+    <string name="ymix_store_per_month">%1$s/月</string>
     <string name="ymix_store_pending">你的购买正在处理中，Google Play 确认付款后即可完成。</string>
     <string name="ymix_store_confirming">正在确认你的购买…</string>
     <string name="ymix_store_error_invalid_purchase">Google Play 无法确认此次购买。</string>
@@ -924,6 +924,8 @@
         <item quantity="other">每月 %1$d 杯咖啡</item>
     </plurals>
     <string name="ymix_buy_on_android">请在 YMusic Android 应用中购买</string>
+    <string name="ymix_store_move_coffee_body">此手机上的 Google Play 有一份属于其他 ymusic 账号的每月咖啡订阅。</string>
+    <string name="ymix_store_move_coffee">转移到此账号</string>
     <string name="ymix_vote_more">用更多票投票</string>
     <plurals name="ymix_vote_yours">
         <item quantity="other">其中 %1$d 票是你的</item>
@@ -945,9 +947,36 @@
         <item quantity="other">张票</item>
     </plurals>
     <string name="ymix_shop_buy">购买</string>
+    <string name="section_coffee">请我喝杯咖啡</string>
+    <string name="ymix_coffee_title">喜欢 YMusic 吗？</string>
+    <string name="ymix_coffee_one_time">一次性</string>
+    <string name="ymix_coffee_monthly">每月</string>
+    <plurals name="ymix_coffee_tickets">
+        <item quantity="other">+%1$s 张票</item>
+    </plurals>
+    <plurals name="ymix_coffee_buy">
+        <item quantity="other">购买 %1$d 杯咖啡 · %2$s</item>
+    </plurals>
+    <plurals name="ymix_coffee_subscribe">
+        <item quantity="other">每月赠送 %1$d 杯咖啡 · %2$s</item>
+    </plurals>
+    <string name="ymix_thanks_title">谢谢你，%1$s！</string>
+    <string name="ymix_thanks_spend">去 ymix 使用</string>
+    <string name="ymix_thanks_done">完成</string>
+    <string name="ymix_thanks_premium">你已成为高级会员</string>
+    <string name="ymix_thanks_premium_body">ymix 聊天现已对你开放。</string>
+    <string name="ymix_thanks_badge">你获得了“%1$s”徽章</string>
+    <string name="ymix_thanks_badge_first">它会显示在聊天中你的名字旁边。</string>
+    <string name="ymix_thanks_badge_next">它将取代你名字旁边的“%1$s”徽章。</string>
+    <string name="ymix_thanks_tickets_body">你的支持让 YMusic 得以继续。这是送给房间的一点回馈。</string>
     <string name="ymix_shop_support_title">支持 YMusic</string>
     <string name="ymix_shop_intro">每一笔购买都在支持 YMusic 的开发。票是一份谢意：拿去 ymix 里玩吧。</string>
     <string name="ymix_shop_small_print">通过 Google Play 购买。购买将支持 YMusic 的开发，票永不过期。</string>
+    <string name="ymix_coffee_support_body">一杯咖啡支持 YMusic 的开发。每一杯都附赠 ymix 票作为谢意，拿去玩吧。</string>
+    <string name="ymix_coffee_monthly_note">每月咖啡按月续订，每次都会赠送相应的票。可随时在 Google Play 中取消。</string>
+    <plurals name="ymix_thanks_support_body">
+        <item quantity="other">你的 %1$d 杯咖啡支持了 YMusic 的开发。送上一些票表示感谢：在 ymix 里玩得开心。</item>
+    </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="other">感谢你支持 YMusic！已添加 %1$d 张票。</item>
     </plurals>

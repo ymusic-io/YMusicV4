@@ -67,12 +67,12 @@ internal fun AppLogo(size: Dp, modifier: Modifier = Modifier) {
 }
 
 /** The sections the app's navigation lists, on both the drawer and the rail. */
-internal fun listedSections(showCatalogue: Boolean, guest: Boolean, showDonate: Boolean, showYmix: Boolean = false): List<AppSection> =
+internal fun listedSections(showCatalogue: Boolean, guest: Boolean, showCoffee: Boolean, showYmix: Boolean = false): List<AppSection> =
     AppSection.entries
         .filter { it != AppSection.Catalogue || showCatalogue }
         .filter { it != AppSection.Ymix || showYmix }
         .filter { it != AppSection.PlayAgain || !guest }
-        .filter { it != AppSection.Donate || showDonate }
+        .filter { it != AppSection.Coffee || showCoffee }
 
 /** The navigation drawer (design/final/drawer.html): brand header + three nav sections. */
 @Composable
@@ -90,8 +90,8 @@ fun AppDrawer(
     onCheckUpdate: (() -> Unit)? = null,
     /** Shows the PREMIUM badge. */
     premium: Boolean = false,
-    /** Lists Donate (only where a donation screen exists). */
-    showDonate: Boolean = false,
+    /** Lists Buy me a coffee ([coffeeListed]). */
+    showCoffee: Boolean = false,
     websiteUrl: String = AppLinks(null).website,
     /** Whether the drawer is open: each opening lands keyboard focus on the current section's item. */
     open: Boolean = false,
@@ -109,7 +109,7 @@ fun AppDrawer(
             val updateWaiting = updateStatus is AppUpdateStatus.Offered
             DrawerHeader(appVersion, premium, onCheckUpdate, updateWaiting, websiteUrl)
             HorizontalDivider(color = DesignColors.Divider)
-            val listed = listedSections(showCatalogue, guest, showDonate, showYmix)
+            val listed = listedSections(showCatalogue, guest, showCoffee, showYmix)
             // Keyed on open: Material3's drawer keeps its content composed while closed.
             val activeItemFocus = remember { FocusRequester() }
             LaunchedEffect(open) {

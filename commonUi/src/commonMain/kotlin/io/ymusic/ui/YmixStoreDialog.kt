@@ -196,7 +196,8 @@ internal fun rememberStoreSession(graph: AppGraph, log: Logger?): StoreSession {
  * The ticket shop (SH-shop), Get more's page: buying supports YMusic, and the service's ticket bundles come as the
  * thank-you, drawn as ticket stubs with Play's prices; an account with [YmixMe.purchaseBlocked] sees a notice instead.
  * Where the shell has no [StoreBilling] (desktop) it is only a dialog saying to buy in the Android app
- * (DK-desktop). A purchase on an account without a verified email is followed by the nudge to add one ([onAddEmail]).
+ * (DK-desktop). A credited purchase turns the dialog into its thank-you ([PurchaseThanksBody]), with the nudge to add an
+ * email ([onAddEmail]) on an account without a verified one.
  */
 @Composable
 internal fun YmixStoreDialog(graph: AppGraph, me: YmixMe?, serverNow: Long, onAddEmail: () -> Unit, onDismiss: () -> Unit) {
@@ -211,7 +212,28 @@ internal fun YmixStoreDialog(graph: AppGraph, me: YmixMe?, serverNow: Long, onAd
     val (load, retry) = rememberStoreLoad(store, billing, log)
     val session = rememberStoreSession(graph, log)
     val confirming = graph.ymixPurchases?.confirming?.collectAsStateWithLifecycle()?.value == true
+    var thanks by remember { mutableStateOf<PurchaseThanks?>(null) }
+    LaunchedEffect(session.outcome) {
+        val granted = session.outcome as? StoreOutcome.Granted ?: return@LaunchedEffect
+        thanks = PurchaseThanks.of(granted)
+        session.outcome = null
+    }
 
+    val current = thanks
+    if (current != null) {
+        AccountSheet({ thanks = null }) {
+            YmixPage(null, onBack = { thanks = null }, close = true) {
+                PurchaseThanksBody(
+                    current,
+                    account?.nickname,
+                    onSpend = onDismiss,
+                    onAddEmail = if (account != null && account.email == null) onAddEmail else null,
+                    onDone = { thanks = null },
+                )
+            }
+        }
+        return
+    }
     AccountSheet(onDismiss) {
         YmixPage(stringResource(Res.string.ymix_shop_support_title), onBack = onDismiss) {
             Column(
@@ -235,7 +257,6 @@ internal fun YmixStoreDialog(graph: AppGraph, me: YmixMe?, serverNow: Long, onAd
                     }
                 }
                 StoreStatus(confirming, session.outcome)
-                if (session.outcome is StoreOutcome.Granted && account != null && account.email == null) EmailNudge(onAddEmail)
                 Spacer(Modifier.weight(1f))
                 Text(
                     stringResource(Res.string.ymix_shop_small_print),

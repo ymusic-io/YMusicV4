@@ -28,7 +28,6 @@
     <string name="menu_reveal_explorer">Erakutsi Fitxategi-arakatzailean</string>
     <string name="menu_reveal_file_manager">Erakutsi fitxategi-kudeatzailean</string>
     <string name="section_settings">Ezarpenak</string>
-    <string name="section_donate">Egin dohaintza</string>
     <string name="section_feedback">Iritzia</string>
     <string name="coming_soon">%1$s — geroko bertsio batean helduko da</string>
 
@@ -913,6 +912,7 @@
         <item quantity="one">Bozkatuta, %1$s boto</item>
         <item quantity="other">Bozkatuta, %1$s boto</item>
     </plurals>
+    <string name="ymix_store_per_month">%1$s/hilean</string>
     <string name="ymix_store_pending">Zure erosketa zain dago. Google Play-k ordainketa berresten duenean osatuko da.</string>
     <string name="ymix_store_confirming">Zure erosketa berresten…</string>
     <string name="ymix_store_error_invalid_purchase">Google Play-k ezin izan du erosketa hau berretsi.</string>
@@ -946,6 +946,8 @@
         <item quantity="other">%1$d kafe hilean</item>
     </plurals>
     <string name="ymix_buy_on_android">Erosi ezazu YMusic Android aplikazioan</string>
+    <string name="ymix_store_move_coffee_body">Telefono honetako Google Play-k beste ymusic kontu batena den hileroko kafe bat du.</string>
+    <string name="ymix_store_move_coffee">Eraman kontu honetara</string>
     <string name="ymix_vote_more">Bozkatu txartel gehiagorekin</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d zureak dira</item>
@@ -972,9 +974,40 @@
         <item quantity="other">txartel</item>
     </plurals>
     <string name="ymix_shop_buy">Erosi</string>
+    <string name="section_coffee">Erosi iezadazu kafe bat</string>
+    <string name="ymix_coffee_title">YMusic gustuko duzu?</string>
+    <string name="ymix_coffee_one_time">Behin</string>
+    <string name="ymix_coffee_monthly">Hilekoa</string>
+    <plurals name="ymix_coffee_tickets">
+        <item quantity="one">+txartel %1$s</item>
+        <item quantity="other">+%1$s txartel</item>
+    </plurals>
+    <plurals name="ymix_coffee_buy">
+        <item quantity="one">Erosi kafe %1$d · %2$s</item>
+        <item quantity="other">Erosi %1$d kafe · %2$s</item>
+    </plurals>
+    <plurals name="ymix_coffee_subscribe">
+        <item quantity="one">Eman kafe %1$d hilean · %2$s</item>
+        <item quantity="other">Eman %1$d kafe hilean · %2$s</item>
+    </plurals>
+    <string name="ymix_thanks_title">Eskerrik asko, %1$s!</string>
+    <string name="ymix_thanks_spend">Gastatu ymix-en</string>
+    <string name="ymix_thanks_done">Eginda</string>
+    <string name="ymix_thanks_premium">Premium zara orain</string>
+    <string name="ymix_thanks_premium_body">ymix-eko txata irekita duzu.</string>
+    <string name="ymix_thanks_badge">Bereizgarri berria: %1$s</string>
+    <string name="ymix_thanks_badge_first">Txatean zure izenaren ondoan agertzen da.</string>
+    <string name="ymix_thanks_badge_next">Zure izenaren ondoan «%1$s» bereizgarriaren lekua hartzen du.</string>
+    <string name="ymix_thanks_tickets_body">Zure laguntzari esker YMusic aurrera doa. Hona hemen zerbait gelarentzat.</string>
     <string name="ymix_shop_support_title">Lagundu YMusic</string>
     <string name="ymix_shop_intro">Erosketa bakoitzak YMusicen garapena laguntzen du. Txartelak esker gisa dira: ondo pasa haiekin ymixen.</string>
     <string name="ymix_shop_small_print">Google Play bidez egiten da. Erosketek YMusicen garapena laguntzen dute, eta txartelek ez dute inoiz iraungitzen.</string>
+    <string name="ymix_coffee_support_body">Kafe batek YMusicen garapena laguntzen du. Bakoitzarekin ymix txartelak datoz esker gisa, ondo pasatzeko.</string>
+    <string name="ymix_coffee_monthly_note">Hileko kafeak hilero berritzen dira eta aldi bakoitzean beren txartelak ematen dituzte. Ezeztatu noiznahi Google Playn.</string>
+    <plurals name="ymix_thanks_support_body">
+        <item quantity="one">Zure kafe %1$dk YMusicen garapena laguntzen du. Hona txartel batzuk esker gisa: ondo pasa ymixen.</item>
+        <item quantity="other">Zure %1$d kafek YMusicen garapena laguntzen dute. Hona txartel batzuk esker gisa: ondo pasa ymixen.</item>
+    </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">Eskerrik asko YMusic laguntzeagatik! %1$d txartel gehitu da.</item>
         <item quantity="other">Eskerrik asko YMusic laguntzeagatik! %1$d txartel gehitu dira.</item>

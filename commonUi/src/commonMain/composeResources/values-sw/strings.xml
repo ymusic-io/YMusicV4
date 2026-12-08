@@ -28,7 +28,6 @@
     <string name="menu_reveal_explorer">Onyesha kwenye Kichunguzi cha Faili</string>
     <string name="menu_reveal_file_manager">Onyesha kwenye kidhibiti faili</string>
     <string name="section_settings">Mipangilio</string>
-    <string name="section_donate">Changia</string>
     <string name="section_feedback">Maoni</string>
     <string name="coming_soon">%1$s — inakuja katika toleo lijalo</string>
 
@@ -913,6 +912,7 @@
         <item quantity="one">Umepiga kura, kura %1$s</item>
         <item quantity="other">Umepiga kura, kura %1$s</item>
     </plurals>
+    <string name="ymix_store_per_month">%1$s kwa mwezi</string>
     <string name="ymix_store_pending">Ununuzi wako unasubiri. Utakamilika Google Play itakapothibitisha malipo.</string>
     <string name="ymix_store_confirming">Inathibitisha ununuzi wako…</string>
     <string name="ymix_store_error_invalid_purchase">Google Play haikuweza kuthibitisha ununuzi huu.</string>
@@ -946,6 +946,8 @@
         <item quantity="other">Kahawa %1$d kwa mwezi</item>
     </plurals>
     <string name="ymix_buy_on_android">Tafadhali nunua kwenye programu ya YMusic ya Android</string>
+    <string name="ymix_store_move_coffee_body">Google Play kwenye simu hii ina kahawa ya kila mwezi inayomilikiwa na akaunti nyingine ya ymusic.</string>
+    <string name="ymix_store_move_coffee">Ihamishie kwenye akaunti hii</string>
     <string name="ymix_vote_more">Piga kura kwa tiketi zaidi</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d kati yake ni zako</item>
@@ -972,9 +974,40 @@
         <item quantity="other">tiketi</item>
     </plurals>
     <string name="ymix_shop_buy">Nunua</string>
+    <string name="section_coffee">Nunulie kahawa</string>
+    <string name="ymix_coffee_title">Unafurahia YMusic?</string>
+    <string name="ymix_coffee_one_time">Mara moja</string>
+    <string name="ymix_coffee_monthly">Kila mwezi</string>
+    <plurals name="ymix_coffee_tickets">
+        <item quantity="one">Tiketi +%1$s</item>
+        <item quantity="other">Tiketi +%1$s</item>
+    </plurals>
+    <plurals name="ymix_coffee_buy">
+        <item quantity="one">Nunua kahawa %1$d · %2$s</item>
+        <item quantity="other">Nunua kahawa %1$d · %2$s</item>
+    </plurals>
+    <plurals name="ymix_coffee_subscribe">
+        <item quantity="one">Toa kahawa %1$d kila mwezi · %2$s</item>
+        <item quantity="other">Toa kahawa %1$d kila mwezi · %2$s</item>
+    </plurals>
+    <string name="ymix_thanks_title">Asante, %1$s!</string>
+    <string name="ymix_thanks_spend">Zitumie kwenye ymix</string>
+    <string name="ymix_thanks_done">Imekamilika</string>
+    <string name="ymix_thanks_premium">Sasa wewe ni Premium</string>
+    <string name="ymix_thanks_premium_body">Gumzo la ymix sasa liko wazi kwako.</string>
+    <string name="ymix_thanks_badge">Umepewa beji ya %1$s</string>
+    <string name="ymix_thanks_badge_first">Inaonekana kando ya jina lako kwenye gumzo.</string>
+    <string name="ymix_thanks_badge_next">Inachukua nafasi ya beji yako ya %1$s kando ya jina lako.</string>
+    <string name="ymix_thanks_tickets_body">Msaada wako unaifanya YMusic iendelee. Hiki ni kitu kidogo cha shukrani kwa chumba.</string>
     <string name="ymix_shop_support_title">Saidia YMusic</string>
     <string name="ymix_shop_intro">Kila ununuzi unasaidia maendeleo ya YMusic. Tiketi ni shukrani: furahia nazo kwenye ymix.</string>
     <string name="ymix_shop_small_print">Imenunuliwa kupitia Google Play. Ununuzi unasaidia maendeleo ya YMusic, na tiketi haziisha muda.</string>
+    <string name="ymix_coffee_support_body">Kahawa moja inasaidia maendeleo ya YMusic. Kila moja inakuja na tiketi za ymix kama shukrani, ili ufurahie.</string>
+    <string name="ymix_coffee_monthly_note">Kahawa za kila mwezi hujirudia kila mwezi na kutoa tiketi zake kila mara. Ghairi wakati wowote kwenye Google Play.</string>
+    <plurals name="ymix_thanks_support_body">
+        <item quantity="one">Kahawa yako %1$d inasaidia maendeleo ya YMusic. Hizi hapa tiketi kadhaa kama shukrani: furahia kwenye ymix.</item>
+        <item quantity="other">Kahawa zako %1$d zinasaidia maendeleo ya YMusic. Hizi hapa tiketi kadhaa kama shukrani: furahia kwenye ymix.</item>
+    </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">Asante kwa kuisaidia YMusic! Tiketi %1$d imeongezwa.</item>
         <item quantity="other">Asante kwa kuisaidia YMusic! Tiketi %1$d zimeongezwa.</item>

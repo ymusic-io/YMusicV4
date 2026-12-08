@@ -142,8 +142,6 @@ material_icons! {
     FileDownloadOutlined => "outlined/file_download",
     /// `Icons.Outlined.Settings`.
     SettingsOutlined => "outlined/settings",
-    /// `Icons.Outlined.FavoriteBorder`.
-    FavoriteBorderOutlined => "outlined/favorite_border",
     /// `Icons.Outlined.Home`.
     HomeOutlined => "outlined/home",
     /// `Icons.Outlined.MusicNote`.

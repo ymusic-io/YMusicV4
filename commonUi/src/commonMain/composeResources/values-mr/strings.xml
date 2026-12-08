@@ -28,7 +28,6 @@
     <string name="menu_reveal_explorer">फाइल एक्सप्लोररमध्ये दाखवा</string>
     <string name="menu_reveal_file_manager">फाइल व्यवस्थापकामध्ये दाखवा</string>
     <string name="section_settings">सेटिंग्ज</string>
-    <string name="section_donate">देणगी द्या</string>
     <string name="section_feedback">अभिप्राय</string>
     <string name="coming_soon">%1$s — पुढील आवृत्तीत येत आहे</string>
 
@@ -913,6 +912,7 @@
         <item quantity="one">मत दिले, %1$s मत</item>
         <item quantity="other">मत दिले, %1$s मते</item>
     </plurals>
+    <string name="ymix_store_per_month">%1$s/महिना</string>
     <string name="ymix_store_pending">तुमची खरेदी प्रलंबित आहे. Google Play ने पेमेंटची पुष्टी केल्यावर ती पूर्ण होईल.</string>
     <string name="ymix_store_confirming">तुमच्या खरेदीची पुष्टी करत आहे…</string>
     <string name="ymix_store_error_invalid_purchase">Google Play या खरेदीची पुष्टी करू शकले नाही.</string>
@@ -946,6 +946,8 @@
         <item quantity="other">दरमहा %1$d कॉफी</item>
     </plurals>
     <string name="ymix_buy_on_android">कृपया हे YMusic Android ॲपमध्ये खरेदी करा</string>
+    <string name="ymix_store_move_coffee_body">या फोनवरील Google Play मध्ये दुसऱ्या ymusic खात्याची मासिक कॉफी आहे.</string>
+    <string name="ymix_store_move_coffee">हे या खात्यात हलवा</string>
     <string name="ymix_vote_more">जास्त तिकिटांनी मत द्या</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">त्यापैकी %1$d तुमचे</item>
@@ -972,9 +974,40 @@
         <item quantity="other">तिकिटे</item>
     </plurals>
     <string name="ymix_shop_buy">खरेदी करा</string>
+    <string name="section_coffee">मला कॉफी पाजा</string>
+    <string name="ymix_coffee_title">YMusic आवडतंय का?</string>
+    <string name="ymix_coffee_one_time">एकदाच</string>
+    <string name="ymix_coffee_monthly">मासिक</string>
+    <plurals name="ymix_coffee_tickets">
+        <item quantity="one">+%1$s तिकीट</item>
+        <item quantity="other">+%1$s तिकिटे</item>
+    </plurals>
+    <plurals name="ymix_coffee_buy">
+        <item quantity="one">%1$d कॉफी खरेदी करा · %2$s</item>
+        <item quantity="other">%1$d कॉफी खरेदी करा · %2$s</item>
+    </plurals>
+    <plurals name="ymix_coffee_subscribe">
+        <item quantity="one">दरमहा %1$d कॉफी द्या · %2$s</item>
+        <item quantity="other">दरमहा %1$d कॉफी द्या · %2$s</item>
+    </plurals>
+    <string name="ymix_thanks_title">धन्यवाद, %1$s!</string>
+    <string name="ymix_thanks_spend">ymix मध्ये खर्च करा</string>
+    <string name="ymix_thanks_done">झाले</string>
+    <string name="ymix_thanks_premium">आता तुम्ही प्रीमियम आहात</string>
+    <string name="ymix_thanks_premium_body">ymix चॅट आता तुमच्यासाठी खुले आहे.</string>
+    <string name="ymix_thanks_badge">तुम्हाला %1$s बॅज मिळाला आहे</string>
+    <string name="ymix_thanks_badge_first">तो चॅटमध्ये तुमच्या नावाशेजारी दिसतो.</string>
+    <string name="ymix_thanks_badge_next">तो तुमच्या नावाशेजारी तुमच्या %1$s बॅजची जागा घेतो.</string>
+    <string name="ymix_thanks_tickets_body">तुमच्या पाठिंब्यामुळे YMusic सुरू राहते. रूमसाठी ही एक छोटीशी भेट.</string>
     <string name="ymix_shop_support_title">YMusic ला पाठिंबा द्या</string>
     <string name="ymix_shop_intro">प्रत्येक खरेदी YMusic च्या विकासाला पाठिंबा देते. तिकिटे ही धन्यवादाची भेट आहेत: ymix मध्ये त्यांचा आनंद घ्या.</string>
     <string name="ymix_shop_small_print">Google Play द्वारे खरेदी. खरेदी YMusic च्या विकासाला पाठिंबा देतात, आणि तिकिटांची मुदत कधीही संपत नाही.</string>
+    <string name="ymix_coffee_support_body">एक कॉफी YMusic च्या विकासाला पाठिंबा देते. प्रत्येक कॉफीसोबत धन्यवाद म्हणून ymix तिकिटे मिळतात, मजेसाठी.</string>
+    <string name="ymix_coffee_monthly_note">मासिक कॉफी दर महिन्याला नूतनीकरण होते आणि प्रत्येक वेळी तिकिटे देते. Google Play मध्ये कधीही रद्द करा.</string>
+    <plurals name="ymix_thanks_support_body">
+        <item quantity="one">तुमची %1$d कॉफी YMusic च्या विकासाला पाठिंबा देते. धन्यवाद म्हणून ही काही तिकिटे: ymix मध्ये मजा करा.</item>
+        <item quantity="other">तुमच्या %1$d कॉफी YMusic च्या विकासाला पाठिंबा देतात. धन्यवाद म्हणून ही काही तिकिटे: ymix मध्ये मजा करा.</item>
+    </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">YMusic ला पाठिंबा दिल्याबद्दल धन्यवाद! %1$d तिकीट जोडले.</item>
         <item quantity="other">YMusic ला पाठिंबा दिल्याबद्दल धन्यवाद! %1$d तिकिटे जोडली.</item>

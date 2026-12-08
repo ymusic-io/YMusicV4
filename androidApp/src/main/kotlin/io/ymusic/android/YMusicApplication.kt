@@ -197,7 +197,7 @@ class YMusicApplication : Application() {
         _premium.value = SupportApp.installed(this)
     }
 
-    /** The resumed MainActivity, for launches that must stay in YMusic's task (Donate). */
+    /** The resumed MainActivity, for launches that must stay in YMusic's task (share). */
     var resumedActivity: WeakReference<Activity>? = null
 
     /** The system share sheet, over the visible activity when there is one. */
@@ -734,11 +734,6 @@ class YMusicApplication : Application() {
             stats = shared.stats,
             updates = shared.updates,
             legacyPremium = premium,
-            openDonation = {
-                resumedActivity?.get()?.let { activity ->
-                    SupportApp.openDonation(activity, shared.remoteConfig.config.value.features.donationUrl, rootLogger)
-                }
-            },
             shareText = { text ->
                 startShare(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text))
             },

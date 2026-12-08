@@ -28,7 +28,6 @@
     <string name="menu_reveal_explorer">Εμφάνιση στην Εξερεύνηση αρχείων</string>
     <string name="menu_reveal_file_manager">Εμφάνιση στη διαχείριση αρχείων</string>
     <string name="section_settings">Ρυθμίσεις</string>
-    <string name="section_donate">Δωρεά</string>
     <string name="section_feedback">Σχόλια</string>
     <string name="coming_soon">%1$s — έρχεται σε επόμενη έκδοση</string>
 
@@ -913,6 +912,7 @@
         <item quantity="one">Ψηφίσατε, %1$s ψήφος</item>
         <item quantity="other">Ψηφίσατε, %1$s ψήφοι</item>
     </plurals>
+    <string name="ymix_store_per_month">%1$s/μήνα</string>
     <string name="ymix_store_pending">Η αγορά σας εκκρεμεί. Θα ολοκληρωθεί μόλις το Google Play επιβεβαιώσει την πληρωμή.</string>
     <string name="ymix_store_confirming">Επιβεβαίωση της αγοράς σας…</string>
     <string name="ymix_store_error_invalid_purchase">Το Google Play δεν μπόρεσε να επιβεβαιώσει αυτή την αγορά.</string>
@@ -946,6 +946,8 @@
         <item quantity="other">%1$d καφέδες τον μήνα</item>
     </plurals>
     <string name="ymix_buy_on_android">Παρακαλώ αγοράστε το στην εφαρμογή YMusic για Android</string>
+    <string name="ymix_store_move_coffee_body">Το Google Play σε αυτό το τηλέφωνο έχει έναν μηνιαίο καφέ που ανήκει σε άλλον λογαριασμό ymusic.</string>
+    <string name="ymix_store_move_coffee">Μεταφορά σε αυτόν τον λογαριασμό</string>
     <string name="ymix_vote_more">Ψηφίστε με περισσότερα εισιτήρια</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d δικές σας</item>
@@ -972,9 +974,40 @@
         <item quantity="other">εισιτήρια</item>
     </plurals>
     <string name="ymix_shop_buy">Αγορά</string>
+    <string name="section_coffee">Κέρασέ με έναν καφέ</string>
+    <string name="ymix_coffee_title">Σας αρέσει το YMusic;</string>
+    <string name="ymix_coffee_one_time">Εφάπαξ</string>
+    <string name="ymix_coffee_monthly">Μηνιαία</string>
+    <plurals name="ymix_coffee_tickets">
+        <item quantity="one">+%1$s εισιτήριο</item>
+        <item quantity="other">+%1$s εισιτήρια</item>
+    </plurals>
+    <plurals name="ymix_coffee_buy">
+        <item quantity="one">Αγορά %1$d καφέ · %2$s</item>
+        <item quantity="other">Αγορά %1$d καφέδων · %2$s</item>
+    </plurals>
+    <plurals name="ymix_coffee_subscribe">
+        <item quantity="one">Κεράστε %1$d καφέ τον μήνα · %2$s</item>
+        <item quantity="other">Κεράστε %1$d καφέδες τον μήνα · %2$s</item>
+    </plurals>
+    <string name="ymix_thanks_title">Ευχαριστούμε, %1$s!</string>
+    <string name="ymix_thanks_spend">Ξοδέψτε τα στο ymix</string>
+    <string name="ymix_thanks_done">Τέλος</string>
+    <string name="ymix_thanks_premium">Είστε πλέον Premium</string>
+    <string name="ymix_thanks_premium_body">Η συνομιλία του ymix είναι ανοιχτή για εσάς.</string>
+    <string name="ymix_thanks_badge">Νέο σήμα: %1$s</string>
+    <string name="ymix_thanks_badge_first">Εμφανίζεται δίπλα στο όνομά σας στη συνομιλία.</string>
+    <string name="ymix_thanks_badge_next">Παίρνει τη θέση του σήματος «%1$s» δίπλα στο όνομά σας.</string>
+    <string name="ymix_thanks_tickets_body">Η υποστήριξή σας κρατά το YMusic ζωντανό. Ορίστε κάτι σε αντάλλαγμα για το δωμάτιο.</string>
     <string name="ymix_shop_support_title">Υποστηρίξτε το YMusic</string>
     <string name="ymix_shop_intro">Κάθε αγορά υποστηρίζει την ανάπτυξη του YMusic. Τα εισιτήρια είναι ένα ευχαριστώ: διασκεδάστε με αυτά στο ymix.</string>
     <string name="ymix_shop_small_print">Μέσω Google Play. Οι αγορές υποστηρίζουν την ανάπτυξη του YMusic και τα εισιτήρια δεν λήγουν ποτέ.</string>
+    <string name="ymix_coffee_support_body">Ένας καφές υποστηρίζει την ανάπτυξη του YMusic. Κάθε ένας συνοδεύεται από εισιτήρια ymix ως ευχαριστώ, για να διασκεδάσετε.</string>
+    <string name="ymix_coffee_monthly_note">Οι μηνιαίοι καφέδες ανανεώνονται κάθε μήνα και δίνουν τα εισιτήριά τους κάθε φορά. Ακυρώστε οποιαδήποτε στιγμή στο Google Play.</string>
+    <plurals name="ymix_thanks_support_body">
+        <item quantity="one">Ο %1$d καφές σας υποστηρίζει την ανάπτυξη του YMusic. Ορίστε μερικά εισιτήρια ως ευχαριστώ: διασκεδάστε στο ymix.</item>
+        <item quantity="other">Οι %1$d καφέδες σας υποστηρίζουν την ανάπτυξη του YMusic. Ορίστε μερικά εισιτήρια ως ευχαριστώ: διασκεδάστε στο ymix.</item>
+    </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">Ευχαριστούμε που υποστηρίζετε το YMusic! Προστέθηκε %1$d εισιτήριο.</item>
         <item quantity="other">Ευχαριστούμε που υποστηρίζετε το YMusic! Προστέθηκαν %1$d εισιτήρια.</item>

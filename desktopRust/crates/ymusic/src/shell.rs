@@ -140,7 +140,6 @@ enum Section {
     PlayAgain,
     Downloads,
     Settings,
-    Donate,
     Telegram,
     Feedback,
 }
@@ -152,14 +151,13 @@ impl Section {
         &[Section::Telegram, Section::Feedback],
     ];
 
-    const ALL: [Section; 9] = [
+    const ALL: [Section; 8] = [
         Section::Discover,
         Section::YtMusic,
         Section::Library,
         Section::PlayAgain,
         Section::Downloads,
         Section::Settings,
-        Section::Donate,
         Section::Telegram,
         Section::Feedback,
     ];
@@ -185,7 +183,6 @@ impl Section {
             Section::PlayAgain => "play_again",
             Section::Downloads => "downloads",
             Section::Settings => "settings",
-            Section::Donate => "donate",
             Section::Telegram => "telegram",
             Section::Feedback => "feedback",
         }
@@ -203,7 +200,6 @@ impl Section {
             Section::PlayAgain => Str::SectionPlayAgain,
             Section::Downloads => Str::SectionDownloads,
             Section::Settings => Str::SectionSettings,
-            Section::Donate => Str::SectionDonate,
             Section::Telegram => Str::SectionTelegram,
             Section::Feedback => Str::SectionFeedback,
         })
@@ -217,7 +213,6 @@ impl Section {
             Section::PlayAgain => Icon::new(MaterialIcon::HistoryOutlined),
             Section::Downloads => Icon::new(MaterialIcon::FileDownloadOutlined),
             Section::Settings => Icon::new(MaterialIcon::SettingsOutlined),
-            Section::Donate => Icon::new(MaterialIcon::FavoriteBorderOutlined),
             Section::Telegram => Icon::empty().path(crate::assets::TELEGRAM_ICON),
             Section::Feedback => auto_mirrored(MaterialIcon::ChatOutlined),
         }
@@ -1765,7 +1760,7 @@ impl Shell {
                 page(self.feedback.get_or_insert_with(|| cx.new(|_| FeedbackView::new())).clone(), window)
             }
             Section::Settings => page(self.settings_view(cx), window),
-            Section::Donate | Section::Telegram => div().into_any_element(),
+            Section::Telegram => div().into_any_element(),
         }
     }
 

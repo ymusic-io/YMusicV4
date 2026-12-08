@@ -28,7 +28,6 @@
     <string name="menu_reveal_explorer">Näita failihalduris</string>
     <string name="menu_reveal_file_manager">Näita failihalduris</string>
     <string name="section_settings">Sätted</string>
-    <string name="section_donate">Anneta</string>
     <string name="section_feedback">Tagasiside</string>
     <string name="coming_soon">%1$s — tuleb hilisemas versioonis</string>
 
@@ -913,6 +912,7 @@
         <item quantity="one">Hääletatud, %1$s hääl</item>
         <item quantity="other">Hääletatud, %1$s häält</item>
     </plurals>
+    <string name="ymix_store_per_month">%1$s kuus</string>
     <string name="ymix_store_pending">Sinu ost on ootel. See viiakse lõpule, kui Google Play makse kinnitab.</string>
     <string name="ymix_store_confirming">Ostu kinnitamine…</string>
     <string name="ymix_store_error_invalid_purchase">Google Play ei saanud seda ostu kinnitada.</string>
@@ -946,6 +946,8 @@
         <item quantity="other">%1$d kohvi kuus</item>
     </plurals>
     <string name="ymix_buy_on_android">Palun osta see YMusicu Androidi rakenduses</string>
+    <string name="ymix_store_move_coffee_body">Selle telefoni Google Plays on igakuine kohv, mis kuulub teisele ymusicu kontole.</string>
+    <string name="ymix_store_move_coffee">Vii see sellele kontole</string>
     <string name="ymix_vote_more">Hääleta rohkemate piletitega</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d neist sinu omad</item>
@@ -972,9 +974,40 @@
         <item quantity="other">piletit</item>
     </plurals>
     <string name="ymix_shop_buy">Osta</string>
+    <string name="section_coffee">Osta mulle kohv</string>
+    <string name="ymix_coffee_title">Kas YMusic meeldib?</string>
+    <string name="ymix_coffee_one_time">Ühekordne</string>
+    <string name="ymix_coffee_monthly">Igakuine</string>
+    <plurals name="ymix_coffee_tickets">
+        <item quantity="one">+%1$s pilet</item>
+        <item quantity="other">+%1$s piletit</item>
+    </plurals>
+    <plurals name="ymix_coffee_buy">
+        <item quantity="one">Osta %1$d kohv · %2$s</item>
+        <item quantity="other">Osta %1$d kohvi · %2$s</item>
+    </plurals>
+    <plurals name="ymix_coffee_subscribe">
+        <item quantity="one">Anna %1$d kohv kuus · %2$s</item>
+        <item quantity="other">Anna %1$d kohvi kuus · %2$s</item>
+    </plurals>
+    <string name="ymix_thanks_title">Aitäh, %1$s!</string>
+    <string name="ymix_thanks_spend">Kuluta need ymixis</string>
+    <string name="ymix_thanks_done">Valmis</string>
+    <string name="ymix_thanks_premium">Nüüd on sul Premium</string>
+    <string name="ymix_thanks_premium_body">ymixi vestlus on sulle avatud.</string>
+    <string name="ymix_thanks_badge">Uus märk: %1$s</string>
+    <string name="ymix_thanks_badge_first">See kuvatakse vestluses sinu nime kõrval.</string>
+    <string name="ymix_thanks_badge_next">See asendab sinu nime kõrval märgi „%1$s“.</string>
+    <string name="ymix_thanks_tickets_body">Sinu toetus hoiab YMusicut käigus. Siin on midagi vastutasuks toa jaoks.</string>
     <string name="ymix_shop_support_title">Toeta YMusicut</string>
     <string name="ymix_shop_intro">Iga ost toetab YMusicu arendust. Piletid on tänutäheks: lõbutse nendega ymixis.</string>
     <string name="ymix_shop_small_print">Toimub Google Play kaudu. Ostud toetavad YMusicu arendust ja piletid ei aegu kunagi.</string>
+    <string name="ymix_coffee_support_body">Kohv toetab YMusicu arendust. Iga kohviga tulevad tänutäheks ymixi piletid, millega lõbutseda.</string>
+    <string name="ymix_coffee_monthly_note">Igakuised kohvid uuenevad iga kuu ja annavad iga kord oma piletid. Tühista igal ajal Google Plays.</string>
+    <plurals name="ymix_thanks_support_body">
+        <item quantity="one">Sinu %1$d kohv toetab YMusicu arendust. Siin on tänutäheks mõned piletid: lõbutse ymixis.</item>
+        <item quantity="other">Sinu %1$d kohvi toetavad YMusicu arendust. Siin on tänutäheks mõned piletid: lõbutse ymixis.</item>
+    </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">Aitäh, et toetad YMusicut! Lisatud %1$d pilet.</item>
         <item quantity="other">Aitäh, et toetad YMusicut! Lisatud %1$d piletit.</item>

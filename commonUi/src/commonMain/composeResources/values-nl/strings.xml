@@ -28,7 +28,6 @@
     <string name="menu_reveal_explorer">Toon in Verkenner</string>
     <string name="menu_reveal_file_manager">Toon in bestandsbeheerder</string>
     <string name="section_settings">Instellingen</string>
-    <string name="section_donate">Doneren</string>
     <string name="section_feedback">Feedback</string>
     <string name="coming_soon">%1$s — komt in een latere versie</string>
 
@@ -913,6 +912,7 @@
         <item quantity="one">Gestemd, %1$s stem</item>
         <item quantity="other">Gestemd, %1$s stemmen</item>
     </plurals>
+    <string name="ymix_store_per_month">%1$s/maand</string>
     <string name="ymix_store_pending">Je aankoop is in behandeling. Hij wordt verwerkt zodra Google Play de betaling bevestigt.</string>
     <string name="ymix_store_confirming">Je aankoop bevestigen…</string>
     <string name="ymix_store_error_invalid_purchase">Google Play kon deze aankoop niet bevestigen.</string>
@@ -946,6 +946,8 @@
         <item quantity="other">%1$d koffies per maand</item>
     </plurals>
     <string name="ymix_buy_on_android">Koop dit in de YMusic-app voor Android</string>
+    <string name="ymix_store_move_coffee_body">Google Play op deze telefoon heeft een maandelijkse koffie die bij een ander ymusic-account hoort.</string>
+    <string name="ymix_store_move_coffee">Verplaats naar dit account</string>
     <string name="ymix_vote_more">Stem met meer tickets</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d daarvan van jou</item>
@@ -972,9 +974,40 @@
         <item quantity="other">tickets</item>
     </plurals>
     <string name="ymix_shop_buy">Kopen</string>
+    <string name="section_coffee">Trakteer me op een koffie</string>
+    <string name="ymix_coffee_title">Vind je YMusic leuk?</string>
+    <string name="ymix_coffee_one_time">Eenmalig</string>
+    <string name="ymix_coffee_monthly">Maandelijks</string>
+    <plurals name="ymix_coffee_tickets">
+        <item quantity="one">+%1$s ticket</item>
+        <item quantity="other">+%1$s tickets</item>
+    </plurals>
+    <plurals name="ymix_coffee_buy">
+        <item quantity="one">Koop %1$d koffie · %2$s</item>
+        <item quantity="other">Koop %1$d koffies · %2$s</item>
+    </plurals>
+    <plurals name="ymix_coffee_subscribe">
+        <item quantity="one">Geef %1$d koffie per maand · %2$s</item>
+        <item quantity="other">Geef %1$d koffies per maand · %2$s</item>
+    </plurals>
+    <string name="ymix_thanks_title">Bedankt, %1$s!</string>
+    <string name="ymix_thanks_spend">Geef ze uit in ymix</string>
+    <string name="ymix_thanks_done">Klaar</string>
+    <string name="ymix_thanks_premium">Je bent nu Premium</string>
+    <string name="ymix_thanks_premium_body">De ymix-chat staat voor je open.</string>
+    <string name="ymix_thanks_badge">Je hebt de badge %1$s gekregen</string>
+    <string name="ymix_thanks_badge_first">Hij staat in de chat naast je naam.</string>
+    <string name="ymix_thanks_badge_next">Hij vervangt je badge %1$s naast je naam.</string>
+    <string name="ymix_thanks_tickets_body">Jouw steun houdt YMusic draaiende. Hier is iets terug voor de kamer.</string>
     <string name="ymix_shop_support_title">Steun YMusic</string>
     <string name="ymix_shop_intro">Elke aankoop steunt de ontwikkeling van YMusic. De tickets zijn een bedankje: veel plezier ermee in ymix.</string>
     <string name="ymix_shop_small_print">Aankoop via Google Play. Aankopen steunen de ontwikkeling van YMusic, en tickets verlopen nooit.</string>
+    <string name="ymix_coffee_support_body">Een koffie steunt de ontwikkeling van YMusic. Bij elke koffie krijg je ymix-tickets als bedankje, om plezier mee te hebben.</string>
+    <string name="ymix_coffee_monthly_note">Maandelijkse koffies worden elke maand verlengd en geven elke keer hun tickets. Opzeggen kan altijd in Google Play.</string>
+    <plurals name="ymix_thanks_support_body">
+        <item quantity="one">Je %1$d koffie steunt de ontwikkeling van YMusic. Hier zijn wat tickets als bedankje: veel plezier in ymix.</item>
+        <item quantity="other">Je %1$d koffies steunen de ontwikkeling van YMusic. Hier zijn wat tickets als bedankje: veel plezier in ymix.</item>
+    </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">Bedankt voor je steun aan YMusic! %1$d ticket toegevoegd.</item>
         <item quantity="other">Bedankt voor je steun aan YMusic! %1$d tickets toegevoegd.</item>

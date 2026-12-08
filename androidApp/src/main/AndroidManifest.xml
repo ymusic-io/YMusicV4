@@ -25,8 +25,8 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
-    <!-- Android 11+ package visibility: premium is "the Support Development app is installed", and
-         Donate starts its donation screen. The folder picker tells a disabled system Files app from a missing one. -->
+    <!-- Android 11+ package visibility: the legacy Premium is "the Support Development app is installed". The folder picker
+         tells a disabled system Files app from a missing one. -->
     <queries>
         <package android:name="com.kdev.ymusic.support" />
         <package android:name="com.google.android.documentsui" />

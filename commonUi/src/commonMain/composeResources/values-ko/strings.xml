@@ -28,7 +28,6 @@
     <string name="menu_reveal_explorer">파일 탐색기에서 보기</string>
     <string name="menu_reveal_file_manager">파일 관리자에서 보기</string>
     <string name="section_settings">설정</string>
-    <string name="section_donate">후원하기</string>
     <string name="section_feedback">피드백</string>
     <string name="coming_soon">%1$s — 이후 업데이트에서 제공 예정</string>
 
@@ -893,6 +892,7 @@
     <plurals name="ymix_cd_voted">
         <item quantity="other">투표함, %1$s표</item>
     </plurals>
+    <string name="ymix_store_per_month">월 %1$s</string>
     <string name="ymix_store_pending">구매가 대기 중이에요. Google Play에서 결제가 확인되면 완료돼요.</string>
     <string name="ymix_store_confirming">구매 확인 중…</string>
     <string name="ymix_store_error_invalid_purchase">Google Play에서 이 구매를 확인하지 못했어요.</string>
@@ -924,6 +924,8 @@
         <item quantity="other">매달 커피 %1$d잔</item>
     </plurals>
     <string name="ymix_buy_on_android">YMusic Android 앱에서 구매해 주세요</string>
+    <string name="ymix_store_move_coffee_body">이 휴대전화의 Google Play에 다른 ymusic 계정의 월간 커피가 있어요.</string>
+    <string name="ymix_store_move_coffee">이 계정으로 옮기기</string>
     <string name="ymix_vote_more">티켓을 더 써서 투표</string>
     <plurals name="ymix_vote_yours">
         <item quantity="other">그중 %1$d표는 내 표</item>
@@ -945,9 +947,36 @@
         <item quantity="other">장</item>
     </plurals>
     <string name="ymix_shop_buy">구매</string>
+    <string name="section_coffee">커피 한 잔 사주기</string>
+    <string name="ymix_coffee_title">YMusic이 마음에 드시나요?</string>
+    <string name="ymix_coffee_one_time">1회</string>
+    <string name="ymix_coffee_monthly">매월</string>
+    <plurals name="ymix_coffee_tickets">
+        <item quantity="other">+%1$s장</item>
+    </plurals>
+    <plurals name="ymix_coffee_buy">
+        <item quantity="other">커피 %1$d잔 구매 · %2$s</item>
+    </plurals>
+    <plurals name="ymix_coffee_subscribe">
+        <item quantity="other">매월 커피 %1$d잔 선물 · %2$s</item>
+    </plurals>
+    <string name="ymix_thanks_title">%1$s님, 감사합니다!</string>
+    <string name="ymix_thanks_spend">ymix에서 사용하기</string>
+    <string name="ymix_thanks_done">완료</string>
+    <string name="ymix_thanks_premium">이제 프리미엄이에요</string>
+    <string name="ymix_thanks_premium_body">이제 ymix 채팅을 쓸 수 있어요.</string>
+    <string name="ymix_thanks_badge">%1$s 배지를 받았어요</string>
+    <string name="ymix_thanks_badge_first">채팅에서 이름 옆에 표시돼요.</string>
+    <string name="ymix_thanks_badge_next">이름 옆의 %1$s 배지를 대신해요.</string>
+    <string name="ymix_thanks_tickets_body">응원 덕분에 YMusic이 계속될 수 있어요. 방에서 쓸 수 있는 작은 선물이에요.</string>
     <string name="ymix_shop_support_title">YMusic 응원하기</string>
     <string name="ymix_shop_intro">모든 구매는 YMusic 개발을 지원해요. 티켓은 감사의 선물이에요. ymix에서 즐겁게 써 주세요.</string>
     <string name="ymix_shop_small_print">Google Play를 통해 구매해요. 구매는 YMusic 개발을 지원하며, 티켓은 만료되지 않아요.</string>
+    <string name="ymix_coffee_support_body">커피 한 잔이 YMusic 개발을 지원해요. 한 잔마다 감사의 의미로 ymix 티켓을 드리니 즐겁게 써 주세요.</string>
+    <string name="ymix_coffee_monthly_note">매월 커피는 매달 갱신되며 갱신 때마다 티켓이 지급돼요. Google Play에서 언제든 해지할 수 있어요.</string>
+    <plurals name="ymix_thanks_support_body">
+        <item quantity="other">커피 %1$d잔이 YMusic 개발을 지원해요. 감사의 의미로 티켓을 드려요. ymix에서 즐거운 시간 보내세요.</item>
+    </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="other">YMusic을 응원해 주셔서 감사해요! 티켓 %1$d장이 추가되었어요.</item>
     </plurals>

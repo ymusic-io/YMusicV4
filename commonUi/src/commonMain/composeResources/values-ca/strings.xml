@@ -28,7 +28,6 @@
     <string name="menu_reveal_explorer">Mostra a l'Explorador de fitxers</string>
     <string name="menu_reveal_file_manager">Mostra al gestor de fitxers</string>
     <string name="section_settings">Configuració</string>
-    <string name="section_donate">Fes una donació</string>
     <string name="section_feedback">Comentaris</string>
     <string name="coming_soon">%1$s — arribarà en una versió posterior</string>
 
@@ -933,6 +932,7 @@
         <item quantity="many">Votat, %1$s de vots</item>
         <item quantity="other">Votat, %1$s vots</item>
     </plurals>
+    <string name="ymix_store_per_month">%1$s/mes</string>
     <string name="ymix_store_pending">La compra està pendent. Es completarà quan Google Play confirmi el pagament.</string>
     <string name="ymix_store_confirming">S'està confirmant la compra…</string>
     <string name="ymix_store_error_invalid_purchase">Google Play no ha pogut confirmar aquesta compra.</string>
@@ -968,6 +968,8 @@
         <item quantity="other">%1$d cafès al mes</item>
     </plurals>
     <string name="ymix_buy_on_android">Compra-ho a l'app YMusic per a Android</string>
+    <string name="ymix_store_move_coffee_body">Google Play d'aquest telèfon té un cafè mensual que pertany a un altre compte de ymusic.</string>
+    <string name="ymix_store_move_coffee">Mou-lo a aquest compte</string>
     <string name="ymix_vote_more">Vota amb més bitllets</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d d'ells teu</item>
@@ -999,9 +1001,44 @@
         <item quantity="other">entrades</item>
     </plurals>
     <string name="ymix_shop_buy">Compra</string>
+    <string name="section_coffee">Convida'm a un cafè</string>
+    <string name="ymix_coffee_title">T'agrada YMusic?</string>
+    <string name="ymix_coffee_one_time">Una vegada</string>
+    <string name="ymix_coffee_monthly">Mensual</string>
+    <plurals name="ymix_coffee_tickets">
+        <item quantity="one">+%1$s entrada</item>
+        <item quantity="many">+%1$s entrades</item>
+        <item quantity="other">+%1$s entrades</item>
+    </plurals>
+    <plurals name="ymix_coffee_buy">
+        <item quantity="one">Compra %1$d cafè · %2$s</item>
+        <item quantity="many">Compra %1$d cafès · %2$s</item>
+        <item quantity="other">Compra %1$d cafès · %2$s</item>
+    </plurals>
+    <plurals name="ymix_coffee_subscribe">
+        <item quantity="one">Regala %1$d cafè al mes · %2$s</item>
+        <item quantity="many">Regala %1$d cafès al mes · %2$s</item>
+        <item quantity="other">Regala %1$d cafès al mes · %2$s</item>
+    </plurals>
+    <string name="ymix_thanks_title">Gràcies, %1$s!</string>
+    <string name="ymix_thanks_spend">Gasta-les a ymix</string>
+    <string name="ymix_thanks_done">Fet</string>
+    <string name="ymix_thanks_premium">Ja ets Premium</string>
+    <string name="ymix_thanks_premium_body">El xat de ymix ja està obert per a tu.</string>
+    <string name="ymix_thanks_badge">Has rebut la insígnia %1$s</string>
+    <string name="ymix_thanks_badge_first">Apareix al costat del teu nom al xat.</string>
+    <string name="ymix_thanks_badge_next">Substitueix la teva insígnia %1$s al costat del teu nom.</string>
+    <string name="ymix_thanks_tickets_body">El teu suport fa que YMusic continuï. Aquí tens alguna cosa per a la sala.</string>
     <string name="ymix_shop_support_title">Dona suport a YMusic</string>
     <string name="ymix_shop_intro">Cada compra dona suport al desenvolupament de YMusic. Les entrades són un agraïment: diverteix-te amb elles a ymix.</string>
     <string name="ymix_shop_small_print">Es fa a través de Google Play. Les compres donen suport al desenvolupament de YMusic, i les entrades no caduquen mai.</string>
+    <string name="ymix_coffee_support_body">Un cafè dona suport al desenvolupament de YMusic. Cadascun inclou entrades de ymix com a agraïment, per divertir-t'hi.</string>
+    <string name="ymix_coffee_monthly_note">Els cafès mensuals es renoven cada mes i donen les seves entrades cada vegada. Cancel·la'ls quan vulguis a Google Play.</string>
+    <plurals name="ymix_thanks_support_body">
+        <item quantity="one">El teu %1$d cafè dona suport al desenvolupament de YMusic. Aquí tens unes entrades com a agraïment: diverteix-te a ymix.</item>
+        <item quantity="many">Els teus %1$d cafès donen suport al desenvolupament de YMusic. Aquí tens unes entrades com a agraïment: diverteix-te a ymix.</item>
+        <item quantity="other">Els teus %1$d cafès donen suport al desenvolupament de YMusic. Aquí tens unes entrades com a agraïment: diverteix-te a ymix.</item>
+    </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">Gràcies per donar suport a YMusic! S'ha afegit %1$d entrada.</item>
         <item quantity="many">Gràcies per donar suport a YMusic! S'han afegit %1$d d'entrades.</item>

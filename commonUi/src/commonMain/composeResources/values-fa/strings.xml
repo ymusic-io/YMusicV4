@@ -28,7 +28,6 @@
     <string name="menu_reveal_explorer">نمایش در کاوشگر فایل</string>
     <string name="menu_reveal_file_manager">نمایش در مدیر فایل</string>
     <string name="section_settings">تنظیمات</string>
-    <string name="section_donate">حمایت مالی</string>
     <string name="section_feedback">بازخورد</string>
     <string name="coming_soon">%1$s — در نسخه‌های بعدی</string>
 
@@ -913,6 +912,7 @@
         <item quantity="one">رأی دادید، %1$s رأی</item>
         <item quantity="other">رأی دادید، %1$s رأی</item>
     </plurals>
+    <string name="ymix_store_per_month">%1$s در ماه</string>
     <string name="ymix_store_pending">خرید شما در انتظار است. پس از تأیید پرداخت توسط Google Play انجام می‌شود.</string>
     <string name="ymix_store_confirming">در حال تأیید خرید شما…</string>
     <string name="ymix_store_error_invalid_purchase">Google Play نتوانست این خرید را تأیید کند.</string>
@@ -946,6 +946,8 @@
         <item quantity="other">%1$d قهوه در ماه</item>
     </plurals>
     <string name="ymix_buy_on_android">لطفاً آن را در برنامه اندروید YMusic بخرید</string>
+    <string name="ymix_store_move_coffee_body">Google Play در این گوشی یک قهوه ماهانه دارد که متعلق به حساب ymusic دیگری است.</string>
+    <string name="ymix_store_move_coffee">انتقال به این حساب</string>
     <string name="ymix_vote_more">رأی با بلیت‌های بیشتر</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d تای آن‌ها از شماست</item>
@@ -972,9 +974,40 @@
         <item quantity="other">بلیت</item>
     </plurals>
     <string name="ymix_shop_buy">خرید</string>
+    <string name="section_coffee">برایم یک قهوه بخر</string>
+    <string name="ymix_coffee_title">YMusic را دوست دارید؟</string>
+    <string name="ymix_coffee_one_time">یک‌بار</string>
+    <string name="ymix_coffee_monthly">ماهانه</string>
+    <plurals name="ymix_coffee_tickets">
+        <item quantity="one">+%1$s بلیت</item>
+        <item quantity="other">+%1$s بلیت</item>
+    </plurals>
+    <plurals name="ymix_coffee_buy">
+        <item quantity="one">خرید %1$d قهوه · %2$s</item>
+        <item quantity="other">خرید %1$d قهوه · %2$s</item>
+    </plurals>
+    <plurals name="ymix_coffee_subscribe">
+        <item quantity="one">هر ماه %1$d قهوه هدیه بدهید · %2$s</item>
+        <item quantity="other">هر ماه %1$d قهوه هدیه بدهید · %2$s</item>
+    </plurals>
+    <string name="ymix_thanks_title">ممنون، %1$s!</string>
+    <string name="ymix_thanks_spend">در ymix خرجشان کنید</string>
+    <string name="ymix_thanks_done">تمام</string>
+    <string name="ymix_thanks_premium">اکنون عضو پریمیوم هستید</string>
+    <string name="ymix_thanks_premium_body">گفتگوی ymix برای شما باز است.</string>
+    <string name="ymix_thanks_badge">نشان %1$s به شما اهدا شد</string>
+    <string name="ymix_thanks_badge_first">در گفتگو کنار نام شما نمایش داده می‌شود.</string>
+    <string name="ymix_thanks_badge_next">جای نشان «%1$s» را کنار نامتان می‌گیرد.</string>
+    <string name="ymix_thanks_tickets_body">حمایت شما YMusic را سرپا نگه می‌دارد. این هم هدیه‌ای برای اتاق.</string>
     <string name="ymix_shop_support_title">حمایت از YMusic</string>
     <string name="ymix_shop_intro">هر خرید از توسعه‌ی YMusic حمایت می‌کند. بلیت‌ها هدیه‌ای برای تشکر هستند: در ymix با آن‌ها خوش بگذرانید.</string>
     <string name="ymix_shop_small_print">از طریق Google Play انجام می‌شود. خریدها از توسعه‌ی YMusic حمایت می‌کنند و بلیت‌ها هرگز منقضی نمی‌شوند.</string>
+    <string name="ymix_coffee_support_body">یک قهوه از توسعه‌ی YMusic حمایت می‌کند. هر کدام به رسم تشکر با بلیت‌های ymix همراه است تا با آن‌ها خوش بگذرانید.</string>
+    <string name="ymix_coffee_monthly_note">قهوه‌های ماهانه هر ماه تمدید می‌شوند و هر بار بلیت‌هایشان را می‌دهند. هر زمان از Google Play لغو کنید.</string>
+    <plurals name="ymix_thanks_support_body">
+        <item quantity="one">%1$d قهوه‌ی شما از توسعه‌ی YMusic حمایت می‌کند. این هم چند بلیت به رسم تشکر: در ymix خوش بگذرانید.</item>
+        <item quantity="other">%1$d قهوه‌ی شما از توسعه‌ی YMusic حمایت می‌کند. این هم چند بلیت به رسم تشکر: در ymix خوش بگذرانید.</item>
+    </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">از حمایت شما از YMusic سپاسگزاریم! %1$d بلیت اضافه شد.</item>
         <item quantity="other">از حمایت شما از YMusic سپاسگزاریم! %1$d بلیت اضافه شد.</item>

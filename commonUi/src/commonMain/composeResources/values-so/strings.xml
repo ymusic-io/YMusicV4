@@ -28,7 +28,6 @@
     <string name="menu_reveal_explorer">Ku tus File Explorer</string>
     <string name="menu_reveal_file_manager">Ku tus maareeyaha faylasha</string>
     <string name="section_settings">Fadhiga</string>
-    <string name="section_donate">Ugu deeq</string>
     <string name="section_feedback">Warcelin</string>
     <string name="coming_soon">%1$s — wuxuu iman doonaa marxalad dambe</string>
 
@@ -913,6 +912,7 @@
         <item quantity="one">La codeeyay, %1$s cod</item>
         <item quantity="other">La codeeyay, %1$s cod</item>
     </plurals>
+    <string name="ymix_store_per_month">%1$s/bishii</string>
     <string name="ymix_store_pending">Iibsashadaadu waa sugitaan. Way dhammaystirmaysaa marka Google Play xaqiijiyo lacag bixinta.</string>
     <string name="ymix_store_confirming">Waa la xaqiijinayaa iibsashadaada…</string>
     <string name="ymix_store_error_invalid_purchase">Google Play ma xaqiijin karin iibsashadan.</string>
@@ -946,6 +946,8 @@
         <item quantity="other">%1$d qaxwo bishii</item>
     </plurals>
     <string name="ymix_buy_on_android">Ka iibso barnaamijka YMusic ee Android</string>
+    <string name="ymix_store_move_coffee_body">Google Play-ga taleefankan wuxuu leeyahay qaxwo bille ah oo ay leedahay akoon kale oo ymusic ah.</string>
+    <string name="ymix_store_move_coffee">U wareeji akoonkan</string>
     <string name="ymix_vote_more">U codee tigidh badan</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d ka mid ah adigaa leh</item>
@@ -972,9 +974,40 @@
         <item quantity="other">tigidh</item>
     </plurals>
     <string name="ymix_shop_buy">Iibso</string>
+    <string name="section_coffee">Ii soo iibi qaxwo</string>
+    <string name="ymix_coffee_title">Ma ku raaxaysanaysaa YMusic?</string>
+    <string name="ymix_coffee_one_time">Hal mar</string>
+    <string name="ymix_coffee_monthly">Bille kasta</string>
+    <plurals name="ymix_coffee_tickets">
+        <item quantity="one">+%1$s tigidh</item>
+        <item quantity="other">+%1$s tigidh</item>
+    </plurals>
+    <plurals name="ymix_coffee_buy">
+        <item quantity="one">Iibso %1$d qaxwo · %2$s</item>
+        <item quantity="other">Iibso %1$d qaxwo · %2$s</item>
+    </plurals>
+    <plurals name="ymix_coffee_subscribe">
+        <item quantity="one">Sii %1$d qaxwo bishii · %2$s</item>
+        <item quantity="other">Sii %1$d qaxwo bishii · %2$s</item>
+    </plurals>
+    <string name="ymix_thanks_title">Mahadsanid, %1$s!</string>
+    <string name="ymix_thanks_spend">Ku isticmaal ymix</string>
+    <string name="ymix_thanks_done">Waa la dhammeeyay</string>
+    <string name="ymix_thanks_premium">Hadda waxaad tahay Premium</string>
+    <string name="ymix_thanks_premium_body">Sheekeysiga ymix hadda waa kuu furan yahay.</string>
+    <string name="ymix_thanks_badge">Waxaad heshay calaamadda %1$s</string>
+    <string name="ymix_thanks_badge_first">Waxay ka muuqataa magacaaga agtiisa sheekeysiga.</string>
+    <string name="ymix_thanks_badge_next">Waxay beddeshaa calaamaddaadii %1$s ee magacaaga agtiisa.</string>
+    <string name="ymix_thanks_tickets_body">Taageeradaadu waxay YMusic ka dhigtaa mid sii socda. Halkan waxaa ah wax yar oo qolka loogu talagalay.</string>
     <string name="ymix_shop_support_title">Taageer YMusic</string>
     <string name="ymix_shop_intro">Iibsasho kasta waxay taageertaa horumarinta YMusic. Tigidhadu waa mahadcelin: ku raaxayso ymix.</string>
     <string name="ymix_shop_small_print">Waxaa laga iibsaday Google Play. Iibsashadu waxay taageertaa horumarinta YMusic, tigidhaduna waligood ma dhacaan.</string>
+    <string name="ymix_coffee_support_body">Qaxwo waxay taageertaa horumarinta YMusic. Mid kastaa waxay la timaadaa tigidho ymix ah oo mahadcelin ah, si aad ugu raaxaysato.</string>
+    <string name="ymix_coffee_monthly_note">Qaxwooyinka bishiiba waxay cusboonaysiiyaan bil kasta, mar kastana waxay bixiyaan tigidhadooda. Ka jooji goor kasta Google Play.</string>
+    <plurals name="ymix_thanks_support_body">
+        <item quantity="one">Qaxwadaada %1$d waxay taageertaa horumarinta YMusic. Waa kuwan tigidho mahadcelin ah: ku raaxayso ymix.</item>
+        <item quantity="other">Qaxwadaada %1$d waxay taageertaa horumarinta YMusic. Waa kuwan tigidho mahadcelin ah: ku raaxayso ymix.</item>
+    </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">Waad ku mahadsan tahay taageerada YMusic! %1$d tigidh ayaa lagu daray.</item>
         <item quantity="other">Waad ku mahadsan tahay taageerada YMusic! %1$d tigidh ayaa lagu daray.</item>

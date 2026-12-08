@@ -32,11 +32,11 @@ import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.filled.PlayCircleOutline
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.material.icons.outlined.LocalCafe
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.OndemandVideo
 import androidx.compose.material.icons.outlined.Palette
@@ -140,8 +140,8 @@ import io.ymusic.ui.resources.link_queued_next
 import io.ymusic.ui.resources.link_unsupported
 import io.ymusic.ui.resources.search_videos
 import io.ymusic.ui.resources.section_catalogue
+import io.ymusic.ui.resources.section_coffee
 import io.ymusic.ui.resources.section_discover
-import io.ymusic.ui.resources.section_donate
 import io.ymusic.ui.resources.section_downloads
 import io.ymusic.ui.resources.section_feedback
 import io.ymusic.ui.resources.section_library
@@ -182,7 +182,7 @@ enum class AppSection(val key: String, val label: StringResource, val icon: Imag
     Downloads("downloads", Res.string.section_downloads, Icons.Outlined.FileDownload, 1),
     Settings("settings", Res.string.section_settings, Icons.Outlined.Settings, 1),
     Catalogue("catalogue", Res.string.section_catalogue, Icons.Outlined.Palette, 1),
-    Donate("donate", Res.string.section_donate, Icons.Outlined.FavoriteBorder, 2),
+    Coffee("donate", Res.string.section_coffee, Icons.Outlined.LocalCafe, 2),
     Telegram("telegram", Res.string.section_telegram, TelegramIcon, 2),
     Feedback("feedback", Res.string.section_feedback, Icons.AutoMirrored.Outlined.Chat, 2),
 }
@@ -996,9 +996,8 @@ private fun AppRoot(
                         .then(if (nowPlayingOpen && !shellHidden) Modifier.clearAndSetSemantics {} else Modifier),
                 ) {
                     val selectSection: (AppSection) -> Unit = { selected ->
-                        // Donate and Telegram are actions, not screens.
+                        // Telegram is an action, not a screen.
                         when (selected) {
-                            AppSection.Donate -> graph.openDonation?.invoke()
                             AppSection.Telegram -> uriHandler.openUri(AppLinks(config).telegram)
                             else -> openSection(selected)
                         }
@@ -1015,7 +1014,7 @@ private fun AppRoot(
                             AppRail(
                                 rail = RailContent(
                                     section = section,
-                                    sections = listedSections(catalogue != null, graph.guest, graph.openDonation != null, showYmix),
+                                    sections = listedSections(catalogue != null, graph.guest, coffeeListed(graph), showYmix),
                                     appVersion = graph.appVersion,
                                     premium = premium,
                                     updateWaiting = graph.updates?.status?.collectAsStateWithLifecycle()?.value is AppUpdateStatus.Offered,
@@ -1052,7 +1051,7 @@ private fun AppRoot(
                                         showYmix = showYmix,
                                         onSelect = selectSection,
                                         premium = premium,
-                                        showDonate = graph.openDonation != null,
+                                        showCoffee = coffeeListed(graph),
                                         websiteUrl = AppLinks(config).website,
                                         updates = graph.updates,
                                         onCheckUpdate = onCheckUpdate,
@@ -1314,6 +1313,7 @@ private fun AppRoot(
                                                     onLogin = openLogin,
                                                 )
                                                 AppSection.Feedback -> FeedbackScreen(graph, onDismiss = { onSection(AppSection.Discover) })
+                                                AppSection.Coffee -> CoffeeScreen(graph)
                                                 AppSection.Catalogue ->
                                                     if (catalogue != null) catalogue() else ComingSoon(section)
                                                 else -> ComingSoon(section)

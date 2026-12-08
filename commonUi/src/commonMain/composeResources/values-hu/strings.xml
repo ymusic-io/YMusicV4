@@ -28,7 +28,6 @@
     <string name="menu_reveal_explorer">Megjelenítés a Fájlkezelőben</string>
     <string name="menu_reveal_file_manager">Megjelenítés a fájlkezelőben</string>
     <string name="section_settings">Beállítások</string>
-    <string name="section_donate">Támogatás</string>
     <string name="section_feedback">Visszajelzés</string>
     <string name="coming_soon">%1$s — egy későbbi verzióban érkezik</string>
 
@@ -913,6 +912,7 @@
         <item quantity="one">Szavaztál, %1$s szavazat</item>
         <item quantity="other">Szavaztál, %1$s szavazat</item>
     </plurals>
+    <string name="ymix_store_per_month">%1$s/hó</string>
     <string name="ymix_store_pending">A vásárlásod függőben van. Akkor teljesül, amikor a Google Play megerősíti a fizetést.</string>
     <string name="ymix_store_confirming">Vásárlás megerősítése…</string>
     <string name="ymix_store_error_invalid_purchase">A Google Play nem tudta megerősíteni ezt a vásárlást.</string>
@@ -946,6 +946,8 @@
         <item quantity="other">%1$d kávé havonta</item>
     </plurals>
     <string name="ymix_buy_on_android">Kérjük, vásárold meg a YMusic Android-alkalmazásban</string>
+    <string name="ymix_store_move_coffee_body">A telefonon lévő Google Playen van egy havi kávé, amely egy másik ymusic-fiókhoz tartozik.</string>
+    <string name="ymix_store_move_coffee">Áthelyezés erre a fiókra</string>
     <string name="ymix_vote_more">Szavazás több jeggyel</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d a tiéd</item>
@@ -972,9 +974,40 @@
         <item quantity="other">jegy</item>
     </plurals>
     <string name="ymix_shop_buy">Vásárlás</string>
+    <string name="section_coffee">Hívj meg egy kávéra</string>
+    <string name="ymix_coffee_title">Tetszik a YMusic?</string>
+    <string name="ymix_coffee_one_time">Egyszeri</string>
+    <string name="ymix_coffee_monthly">Havi</string>
+    <plurals name="ymix_coffee_tickets">
+        <item quantity="one">+%1$s jegy</item>
+        <item quantity="other">+%1$s jegy</item>
+    </plurals>
+    <plurals name="ymix_coffee_buy">
+        <item quantity="one">%1$d kávé vásárlása · %2$s</item>
+        <item quantity="other">%1$d kávé vásárlása · %2$s</item>
+    </plurals>
+    <plurals name="ymix_coffee_subscribe">
+        <item quantity="one">%1$d kávé havonta · %2$s</item>
+        <item quantity="other">%1$d kávé havonta · %2$s</item>
+    </plurals>
+    <string name="ymix_thanks_title">Köszönjük, %1$s!</string>
+    <string name="ymix_thanks_spend">Költsd el őket az ymixben</string>
+    <string name="ymix_thanks_done">Kész</string>
+    <string name="ymix_thanks_premium">Most már Premium tag vagy</string>
+    <string name="ymix_thanks_premium_body">A ymix csevegés nyitva áll előtted.</string>
+    <string name="ymix_thanks_badge">Új jelvény: %1$s</string>
+    <string name="ymix_thanks_badge_first">A csevegésben a neved mellett jelenik meg.</string>
+    <string name="ymix_thanks_badge_next">Ez váltja fel a neved mellett a korábbi jelvényedet (%1$s).</string>
+    <string name="ymix_thanks_tickets_body">A támogatásod életben tartja a YMusicot. Itt egy kis viszonzás a szobának.</string>
     <string name="ymix_shop_support_title">A YMusic támogatása</string>
     <string name="ymix_shop_intro">Minden vásárlás a YMusic fejlesztését támogatja. A jegyek köszönetként járnak: érezd jól magad velük a ymixben.</string>
     <string name="ymix_shop_small_print">Vásárlás a Google Playen keresztül. A vásárlások a YMusic fejlesztését támogatják, és a jegyek soha nem járnak le.</string>
+    <string name="ymix_coffee_support_body">Egy kávé a YMusic fejlesztését támogatja. Mindegyikhez ymix jegyek járnak köszönetként, szórakozásra.</string>
+    <string name="ymix_coffee_monthly_note">A havi kávék minden hónapban megújulnak, és minden alkalommal megadják a jegyeiket. Bármikor lemondhatod a Google Playben.</string>
+    <plurals name="ymix_thanks_support_body">
+        <item quantity="one">A(z) %1$d kávéd a YMusic fejlesztését támogatja. Itt van néhány jegy köszönetként: érezd jól magad a ymixben.</item>
+        <item quantity="other">A(z) %1$d kávéd a YMusic fejlesztését támogatja. Itt van néhány jegy köszönetként: érezd jól magad a ymixben.</item>
+    </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">Köszönjük, hogy támogatod a YMusicot! %1$d jegy hozzáadva.</item>
         <item quantity="other">Köszönjük, hogy támogatod a YMusicot! %1$d jegy hozzáadva.</item>

@@ -28,7 +28,6 @@
     <string name="menu_reveal_explorer">Mostra in Esplora file</string>
     <string name="menu_reveal_file_manager">Mostra nel gestore file</string>
     <string name="section_settings">Impostazioni</string>
-    <string name="section_donate">Fai una donazione</string>
     <string name="section_feedback">Feedback</string>
     <string name="coming_soon">%1$s — in arrivo in una versione futura</string>
 
@@ -933,6 +932,7 @@
         <item quantity="many">Votato, %1$s di voti</item>
         <item quantity="other">Votato, %1$s voti</item>
     </plurals>
+    <string name="ymix_store_per_month">%1$s/mese</string>
     <string name="ymix_store_pending">Il tuo acquisto è in sospeso. Andrà a buon fine quando Google Play confermerà il pagamento.</string>
     <string name="ymix_store_confirming">Conferma dell'acquisto in corso…</string>
     <string name="ymix_store_error_invalid_purchase">Google Play non è riuscito a confermare questo acquisto.</string>
@@ -968,6 +968,8 @@
         <item quantity="other">%1$d caffè al mese</item>
     </plurals>
     <string name="ymix_buy_on_android">Acquistalo nell'app Android di YMusic</string>
+    <string name="ymix_store_move_coffee_body">Google Play su questo telefono ha un caffè mensile che appartiene a un altro account ymusic.</string>
+    <string name="ymix_store_move_coffee">Spostalo su questo account</string>
     <string name="ymix_vote_more">Vota con più biglietti</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d tuo</item>
@@ -999,9 +1001,44 @@
         <item quantity="other">biglietti</item>
     </plurals>
     <string name="ymix_shop_buy">Acquista</string>
+    <string name="section_coffee">Offrimi un caffè</string>
+    <string name="ymix_coffee_title">Ti piace YMusic?</string>
+    <string name="ymix_coffee_one_time">Una tantum</string>
+    <string name="ymix_coffee_monthly">Mensile</string>
+    <plurals name="ymix_coffee_tickets">
+        <item quantity="one">+%1$s biglietto</item>
+        <item quantity="many">+%1$s biglietti</item>
+        <item quantity="other">+%1$s biglietti</item>
+    </plurals>
+    <plurals name="ymix_coffee_buy">
+        <item quantity="one">Compra %1$d caffè · %2$s</item>
+        <item quantity="many">Compra %1$d caffè · %2$s</item>
+        <item quantity="other">Compra %1$d caffè · %2$s</item>
+    </plurals>
+    <plurals name="ymix_coffee_subscribe">
+        <item quantity="one">Offri %1$d caffè al mese · %2$s</item>
+        <item quantity="many">Offri %1$d caffè al mese · %2$s</item>
+        <item quantity="other">Offri %1$d caffè al mese · %2$s</item>
+    </plurals>
+    <string name="ymix_thanks_title">Grazie, %1$s!</string>
+    <string name="ymix_thanks_spend">Spendili in ymix</string>
+    <string name="ymix_thanks_done">Fatto</string>
+    <string name="ymix_thanks_premium">Ora sei Premium</string>
+    <string name="ymix_thanks_premium_body">La chat di ymix ora è aperta per te.</string>
+    <string name="ymix_thanks_badge">Hai ricevuto il badge %1$s</string>
+    <string name="ymix_thanks_badge_first">Appare accanto al tuo nome in chat.</string>
+    <string name="ymix_thanks_badge_next">Prende il posto del tuo badge %1$s accanto al tuo nome.</string>
+    <string name="ymix_thanks_tickets_body">Il tuo sostegno fa andare avanti YMusic. Ecco qualcosa in cambio per la stanza.</string>
     <string name="ymix_shop_support_title">Sostieni YMusic</string>
     <string name="ymix_shop_intro">Ogni acquisto sostiene lo sviluppo di YMusic. I biglietti sono un grazie: divertiti a usarli in ymix.</string>
     <string name="ymix_shop_small_print">Acquisti tramite Google Play. Gli acquisti sostengono lo sviluppo di YMusic e i biglietti non scadono mai.</string>
+    <string name="ymix_coffee_support_body">Un caffè sostiene lo sviluppo di YMusic. Ognuno include biglietti ymix come ringraziamento, per divertirti.</string>
+    <string name="ymix_coffee_monthly_note">I caffè mensili si rinnovano ogni mese e danno i loro biglietti ogni volta. Annulla quando vuoi su Google Play.</string>
+    <plurals name="ymix_thanks_support_body">
+        <item quantity="one">Il tuo %1$d caffè sostiene lo sviluppo di YMusic. Ecco qualche biglietto come ringraziamento: divertiti in ymix.</item>
+        <item quantity="many">I tuoi %1$d caffè sostengono lo sviluppo di YMusic. Ecco qualche biglietto come ringraziamento: divertiti in ymix.</item>
+        <item quantity="other">I tuoi %1$d caffè sostengono lo sviluppo di YMusic. Ecco qualche biglietto come ringraziamento: divertiti in ymix.</item>
+    </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">Grazie per il tuo sostegno a YMusic! %1$d biglietto aggiunto.</item>
         <item quantity="many">Grazie per il tuo sostegno a YMusic! %1$d di biglietti aggiunti.</item>

@@ -28,7 +28,6 @@
     <string name="menu_reveal_explorer">கோப்பு எக்ஸ்ப்ளோரரில் காட்டு</string>
     <string name="menu_reveal_file_manager">கோப்பு மேலாளரில் காட்டு</string>
     <string name="section_settings">அமைப்புகள்</string>
-    <string name="section_donate">நன்கொடை அளி</string>
     <string name="section_feedback">கருத்து</string>
     <string name="coming_soon">%1$s — அடுத்த பதிப்பில் வருகிறது</string>
 
@@ -913,6 +912,7 @@
         <item quantity="one">வாக்களித்தீர்கள், %1$s வாக்கு</item>
         <item quantity="other">வாக்களித்தீர்கள், %1$s வாக்குகள்</item>
     </plurals>
+    <string name="ymix_store_per_month">%1$s/மாதம்</string>
     <string name="ymix_store_pending">உங்கள் வாங்குதல் நிலுவையில் உள்ளது. Google Play கட்டணத்தை உறுதிசெய்ததும் அது நிறைவடையும்.</string>
     <string name="ymix_store_confirming">உங்கள் வாங்குதலை உறுதிப்படுத்துகிறது…</string>
     <string name="ymix_store_error_invalid_purchase">Google Play-ஆல் இந்த வாங்குதலை உறுதிப்படுத்த முடியவில்லை.</string>
@@ -946,6 +946,8 @@
         <item quantity="other">மாதம் %1$d காபிகள்</item>
     </plurals>
     <string name="ymix_buy_on_android">YMusic Android பயன்பாட்டில் வாங்குங்கள்</string>
+    <string name="ymix_store_move_coffee_body">இந்த ஃபோனில் உள்ள Google Play-இல் வேறொரு ymusic கணக்கிற்குச் சொந்தமான மாதாந்திர காபி உள்ளது.</string>
+    <string name="ymix_store_move_coffee">இந்தக் கணக்கிற்கு மாற்று</string>
     <string name="ymix_vote_more">அதிக டிக்கெட்டுகளால் வாக்களி</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">அவற்றில் %1$d உங்களுடையவை</item>
@@ -972,9 +974,40 @@
         <item quantity="other">டிக்கெட்டுகள்</item>
     </plurals>
     <string name="ymix_shop_buy">வாங்கு</string>
+    <string name="section_coffee">எனக்கு ஒரு காபி வாங்கிக் கொடுங்கள்</string>
+    <string name="ymix_coffee_title">YMusic பிடித்திருக்கிறதா?</string>
+    <string name="ymix_coffee_one_time">ஒருமுறை</string>
+    <string name="ymix_coffee_monthly">மாதாந்திரம்</string>
+    <plurals name="ymix_coffee_tickets">
+        <item quantity="one">+%1$s டிக்கெட்</item>
+        <item quantity="other">+%1$s டிக்கெட்டுகள்</item>
+    </plurals>
+    <plurals name="ymix_coffee_buy">
+        <item quantity="one">%1$d காபி வாங்கு · %2$s</item>
+        <item quantity="other">%1$d காபிகள் வாங்கு · %2$s</item>
+    </plurals>
+    <plurals name="ymix_coffee_subscribe">
+        <item quantity="one">மாதம் %1$d காபி வழங்கு · %2$s</item>
+        <item quantity="other">மாதம் %1$d காபிகள் வழங்கு · %2$s</item>
+    </plurals>
+    <string name="ymix_thanks_title">நன்றி, %1$s!</string>
+    <string name="ymix_thanks_spend">ymix-இல் செலவிடுங்கள்</string>
+    <string name="ymix_thanks_done">முடிந்தது</string>
+    <string name="ymix_thanks_premium">இப்போது நீங்கள் பிரீமியம்</string>
+    <string name="ymix_thanks_premium_body">ymix அரட்டை இப்போது உங்களுக்குத் திறந்துள்ளது.</string>
+    <string name="ymix_thanks_badge">உங்களுக்கு %1$s பேட்ஜ் வழங்கப்பட்டது</string>
+    <string name="ymix_thanks_badge_first">இது அரட்டையில் உங்கள் பெயருக்கு அருகில் தோன்றும்.</string>
+    <string name="ymix_thanks_badge_next">இது உங்கள் பெயருக்கு அருகில் உள்ள %1$s பேட்ஜின் இடத்தைப் பிடிக்கும்.</string>
+    <string name="ymix_thanks_tickets_body">உங்கள் ஆதரவு YMusic-ஐத் தொடர்ந்து இயங்கச் செய்கிறது. அறைக்காக இதோ ஒரு சிறு பரிசு.</string>
     <string name="ymix_shop_support_title">YMusic-ஐ ஆதரியுங்கள்</string>
     <string name="ymix_shop_intro">ஒவ்வொரு வாங்குதலும் YMusic-இன் மேம்பாட்டை ஆதரிக்கிறது. டிக்கெட்டுகள் ஒரு நன்றி: ymix-இல் அவற்றுடன் மகிழுங்கள்.</string>
     <string name="ymix_shop_small_print">Google Play மூலம் வாங்கப்படுகிறது. வாங்குதல்கள் YMusic-இன் மேம்பாட்டை ஆதரிக்கின்றன, டிக்கெட்டுகள் காலாவதியாகாது.</string>
+    <string name="ymix_coffee_support_body">ஒரு காபி YMusic-இன் மேம்பாட்டை ஆதரிக்கிறது. ஒவ்வொன்றுடனும் நன்றியாக ymix டிக்கெட்டுகள் வரும், மகிழ்வதற்கு.</string>
+    <string name="ymix_coffee_monthly_note">மாதாந்திர காபிகள் ஒவ்வொரு மாதமும் புதுப்பிக்கப்பட்டு ஒவ்வொரு முறையும் டிக்கெட்டுகளை வழங்கும். Google Play-இல் எப்போது வேண்டுமானாலும் ரத்து செய்யலாம்.</string>
+    <plurals name="ymix_thanks_support_body">
+        <item quantity="one">உங்கள் %1$d காபி YMusic-இன் மேம்பாட்டை ஆதரிக்கிறது. நன்றியாக சில டிக்கெட்டுகள் இதோ: ymix-இல் மகிழுங்கள்.</item>
+        <item quantity="other">உங்கள் %1$d காபிகள் YMusic-இன் மேம்பாட்டை ஆதரிக்கின்றன. நன்றியாக சில டிக்கெட்டுகள் இதோ: ymix-இல் மகிழுங்கள்.</item>
+    </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">YMusic-ஐ ஆதரித்ததற்கு நன்றி! %1$d டிக்கெட் சேர்க்கப்பட்டது.</item>
         <item quantity="other">YMusic-ஐ ஆதரித்ததற்கு நன்றி! %1$d டிக்கெட்டுகள் சேர்க்கப்பட்டன.</item>

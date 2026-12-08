@@ -232,9 +232,6 @@ class AppGraph(
     val remoteConfig: SharedFlow<RemoteConfigData>? = null,
     /** The legacy Premium its buyers keep: on Android, the "Support Development" app is installed. */
     legacyPremium: StateFlow<Boolean> = MutableStateFlow(false),
-    /** Opens the donation screen; null where there is none (only Android has one) — the drawer's
-     *  Donate item then hides. */
-    val openDonation: (() -> Unit)? = null,
     /**
      * Anonymous usage stats — `stats?.record("play")` from any screen. The consent gate and the
      * no-service case are its own business ([StatUsage.record] returns before doing any work);

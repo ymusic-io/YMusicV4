@@ -61,7 +61,6 @@
     <string name="download_location_prompt_set_default">تعيين كافتراضي</string>
     <string name="download_location_prompt_message">هل تريد حفظ التنزيلات في “%1$s”؟ يمكنك تغيير ذلك من الإعدادات.</string>
     <string name="section_settings">الإعدادات</string>
-    <string name="section_donate">تبرّع</string>
     <string name="section_telegram">إعلانات تيليجرام</string>
     <string name="section_feedback">ملاحظات</string>
     <string name="coming_soon">%1$s — قادم في مرحلة لاحقة</string>
@@ -1125,6 +1124,7 @@
         <item quantity="many">تم التصويت، %1$s صوتًا</item>
         <item quantity="other">تم التصويت، %1$s صوت</item>
     </plurals>
+    <string name="ymix_store_per_month">%1$s شهريًا</string>
     <string name="ymix_store_pending">عملية الشراء قيد الانتظار. ستكتمل بمجرد أن يؤكد Google Play الدفع.</string>
     <string name="ymix_store_confirming">جارٍ تأكيد عملية الشراء…</string>
     <string name="ymix_store_error_invalid_purchase">تعذّر على Google Play تأكيد عملية الشراء هذه.</string>
@@ -1166,6 +1166,8 @@
         <item quantity="other">%1$d قهوة شهريًا</item>
     </plurals>
     <string name="ymix_buy_on_android">يُرجى الشراء من تطبيق YMusic على Android</string>
+    <string name="ymix_store_move_coffee_body">يوجد في Google Play على هذا الهاتف اشتراك قهوة شهري يخص حساب ymusic آخر.</string>
+    <string name="ymix_store_move_coffee">انقله إلى هذا الحساب</string>
     <string name="ymix_vote_more">صوّت بتذاكر أكثر</string>
     <plurals name="ymix_vote_yours">
         <item quantity="zero">%1$d منها لك</item>
@@ -1212,9 +1214,56 @@
         <item quantity="other">تذكرة</item>
     </plurals>
     <string name="ymix_shop_buy">اشترِ</string>
+    <string name="section_coffee">اشترِ لي قهوة</string>
+    <string name="ymix_coffee_title">هل يعجبك YMusic؟</string>
+    <string name="ymix_coffee_one_time">مرة واحدة</string>
+    <string name="ymix_coffee_monthly">شهريًا</string>
+    <plurals name="ymix_coffee_tickets">
+        <item quantity="zero">+%1$s تذكرة</item>
+        <item quantity="one">+تذكرة واحدة (%1$s)</item>
+        <item quantity="two">+تذكرتان (%1$s)</item>
+        <item quantity="few">+%1$s تذاكر</item>
+        <item quantity="many">+%1$s تذكرة</item>
+        <item quantity="other">+%1$s تذكرة</item>
+    </plurals>
+    <plurals name="ymix_coffee_buy">
+        <item quantity="zero">اشترِ %1$d قهوة · %2$s</item>
+        <item quantity="one">اشترِ قهوة (%1$d) · %2$s</item>
+        <item quantity="two">اشترِ قهوتين (%1$d) · %2$s</item>
+        <item quantity="few">اشترِ %1$d أكواب قهوة · %2$s</item>
+        <item quantity="many">اشترِ %1$d قهوة · %2$s</item>
+        <item quantity="other">اشترِ %1$d قهوة · %2$s</item>
+    </plurals>
+    <plurals name="ymix_coffee_subscribe">
+        <item quantity="zero">قدّم %1$d قهوة شهريًا · %2$s</item>
+        <item quantity="one">قدّم قهوة (%1$d) شهريًا · %2$s</item>
+        <item quantity="two">قدّم قهوتين (%1$d) شهريًا · %2$s</item>
+        <item quantity="few">قدّم %1$d أكواب قهوة شهريًا · %2$s</item>
+        <item quantity="many">قدّم %1$d قهوة شهريًا · %2$s</item>
+        <item quantity="other">قدّم %1$d قهوة شهريًا · %2$s</item>
+    </plurals>
+    <string name="ymix_thanks_title">شكرًا لك، %1$s!</string>
+    <string name="ymix_thanks_spend">أنفقها في ymix</string>
+    <string name="ymix_thanks_done">تم</string>
+    <string name="ymix_thanks_premium">أنت الآن عضو بريميوم</string>
+    <string name="ymix_thanks_premium_body">دردشة ymix مفتوحة لك الآن.</string>
+    <string name="ymix_thanks_badge">حصلت على شارة %1$s</string>
+    <string name="ymix_thanks_badge_first">تظهر بجانب اسمك في الدردشة.</string>
+    <string name="ymix_thanks_badge_next">تحل محل شارتك «%1$s» بجانب اسمك.</string>
+    <string name="ymix_thanks_tickets_body">دعمك يُبقي YMusic مستمرًا. وهذا شيء بالمقابل لتستمتع به في الغرفة.</string>
     <string name="ymix_shop_support_title">ادعم YMusic</string>
     <string name="ymix_shop_intro">كل عملية شراء تدعم تطوير YMusic. التذاكر هدية شكر: استمتع بها في ymix.</string>
     <string name="ymix_shop_small_print">تتم عبر Google Play. المشتريات تدعم تطوير YMusic، والتذاكر لا تنتهي صلاحيتها.</string>
+    <string name="ymix_coffee_support_body">القهوة تدعم تطوير YMusic، وكل واحدة تأتي مع تذاكر ymix كهدية شكر لتستمتع بها.</string>
+    <string name="ymix_coffee_monthly_note">تتجدد القهوات الشهرية كل شهر وتمنح تذاكرها في كل مرة. يمكنك الإلغاء في أي وقت من Google Play.</string>
+    <plurals name="ymix_thanks_support_body">
+        <item quantity="zero">قهواتك (%1$d) تدعم تطوير YMusic. إليك بعض التذاكر كهدية شكر: استمتع في ymix.</item>
+        <item quantity="one">قهوتك (%1$d) تدعم تطوير YMusic. إليك بعض التذاكر كهدية شكر: استمتع في ymix.</item>
+        <item quantity="two">قهوتاك (%1$d) تدعمان تطوير YMusic. إليك بعض التذاكر كهدية شكر: استمتع في ymix.</item>
+        <item quantity="few">قهواتك (%1$d) تدعم تطوير YMusic. إليك بعض التذاكر كهدية شكر: استمتع في ymix.</item>
+        <item quantity="many">قهواتك (%1$d) تدعم تطوير YMusic. إليك بعض التذاكر كهدية شكر: استمتع في ymix.</item>
+        <item quantity="other">قهواتك (%1$d) تدعم تطوير YMusic. إليك بعض التذاكر كهدية شكر: استمتع في ymix.</item>
+    </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="zero">شكرًا لدعمك YMusic! تمت إضافة %1$d تذكرة.</item>
         <item quantity="one">شكرًا لدعمك YMusic! تمت إضافة تذكرة واحدة (%1$d).</item>
