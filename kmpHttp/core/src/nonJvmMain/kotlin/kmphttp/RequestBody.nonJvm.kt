@@ -134,6 +134,30 @@ actual object RequestBodyX {
         }
     }
 
+    actual fun Buffer.asRequestBody(contentType: MediaType?) = object : RequestBody() {
+        private val length = this@asRequestBody.size
+
+        override fun contentType(): MediaType? = contentType
+        override fun contentLength(): Long = length
+
+        override fun openRead(): AsyncSource {
+            var offset = 0L
+            return object : AsyncSource {
+                override suspend fun read(sink: Buffer, byteCount: Long): Long {
+                    if (offset == length) return -1
+                    val count = minOf(byteCount, length - offset)
+                    this@asRequestBody.copyTo(sink, offset, count)
+                    offset += count
+                    return count
+                }
+
+                override fun close() {
+                    offset = length
+                }
+            }
+        }
+    }
+
     actual fun Source.asOneshotRequestBody(
         contentType: MediaType?,
         contentLength: Long,

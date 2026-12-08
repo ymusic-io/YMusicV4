@@ -3,6 +3,7 @@ package kmphttp
 import kmpcommon.io.AsyncSource
 import kmpcommon.io.writeAll
 import kotlinx.coroutines.runBlocking
+import okio.Buffer
 import okio.BufferedSink
 import okio.ByteString
 import okio.FileSystem
@@ -28,6 +29,18 @@ actual object RequestBodyX {
         fileSystem: FileSystem,
         contentType: MediaType?,
     ) = this.okHttpAsRequestBody(fileSystem, contentType)
+
+    actual fun Buffer.asRequestBody(contentType: MediaType?) = object : RequestBody() {
+        private val length = this@asRequestBody.size
+
+        override fun contentType(): okhttp3.MediaType? = contentType
+        override fun contentLength(): Long = length
+
+        override fun writeTo(sink: BufferedSink) {
+            this@asRequestBody.copyTo(sink.buffer, 0, length)
+            sink.emitCompleteSegments()
+        }
+    }
 
     actual fun Source.asOneshotRequestBody(
         contentType: MediaType?,
