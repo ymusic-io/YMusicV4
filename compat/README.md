@@ -20,6 +20,8 @@ yesterday's host (its Kotlin decoders, QuickJS/`:mse` natives, host protocols). 
   bundles once, then runs one concurrent job per tag for five tags (`COMPAT_SPREAD=5`); the draft release
   waits for all of them. `COMPAT_SPREAD=5 compat/run.sh` checks the same five locally; plain `run.sh` checks
   every tag.
+- `central-mirror.init.gradle` — CI only: sends the old host's Maven Central traffic to Google's mirror of it,
+  since Maven Central rate-limits (HTTP 429) the shared runners and master's cache lacks an old toolchain.
 
 **The test must compile at every tag from the floor on.** It only uses API that every one of those tags
 has. When a newer host changes that API, keep the test on the old shape until the floor passes it.
