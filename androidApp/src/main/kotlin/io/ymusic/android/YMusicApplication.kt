@@ -337,7 +337,7 @@ class YMusicApplication : Application() {
                     it.release = "${BuildConfig.APPLICATION_ID}@${BuildConfig.VERSION_NAME}+${BuildConfig.GIT_COMMIT}"
                     // Explicit and persisted: without it, ANR/tombstone events replayed by the next
                     // process take dist from the text after '+' in the release (the commit).
-                    it.dist = BuildConfig.VERSION_CODE.toString()
+                    it.dist = BuildConfig.BASE_VERSION_CODE.toString()
                     it.environment = if (BuildConfig.DEBUG) "debug" else BuildConfig.SENTRY_ENVIRONMENT
                     // One trace per app open: no new trace per Activity, and no gesture listener on
                     // every window (it cannot resolve Compose elements, so it only costs hooks).
@@ -365,7 +365,7 @@ class YMusicApplication : Application() {
                 }.build(),
                 os = "android",
                 osVersion = android.os.Build.VERSION.RELEASE ?: "",
-                appVersionCode = BuildConfig.VERSION_CODE,
+                appVersionCode = BuildConfig.BASE_VERSION_CODE,
                 appVersionName = BuildConfig.VERSION_NAME,
                 deviceId = deviceId,
                 baseUrl = baseUrl,
@@ -386,7 +386,7 @@ class YMusicApplication : Application() {
             now = { System.currentTimeMillis() },
             log = rootLogger.fork("remote-config"),
         ).also { it.checkUpdate() } // app open is itself a hotpoint
-        installErrorLogs(logStore, remoteConfig, BuildConfig.VERSION_CODE)
+        installErrorLogs(logStore, remoteConfig, BuildConfig.BASE_VERSION_CODE)
         bindErrorPolicy(appScope, remoteConfig, rootLogger.fork("error-policy"))
         bindSentryTags(appScope, remoteConfig)
         appScope.launch {
@@ -427,7 +427,7 @@ class YMusicApplication : Application() {
         val cacheStore = androidEngineCacheStore(this, logger = rootLogger)
         val engines = DynamicEngineManager(
             http.engine,
-            appVersion = BuildConfig.VERSION_CODE,
+            appVersion = BuildConfig.BASE_VERSION_CODE,
             logger = rootLogger,
             cacheStore = cacheStore,
             cookieJar = cookies,
@@ -472,7 +472,7 @@ class YMusicApplication : Application() {
                         artLogger,
                         coverCache = ImageSourceCache(FileSystem.SYSTEM, cacheDir.resolve("image-cover-cache").toOkioPath(), 32L * 1024 * 1024),
                         frameFallback = PlatformVideoFrameExtractor(this, artLogger),
-                        extractorVersion = BuildConfig.VERSION_CODE.toString(),
+                        extractorVersion = BuildConfig.BASE_VERSION_CODE.toString(),
                     )
                 },
             ),
@@ -499,7 +499,7 @@ class YMusicApplication : Application() {
         val updates = AndroidAppUpdates(
             context = this,
             client = http.engine,
-            currentVersionCode = BuildConfig.VERSION_CODE,
+            currentVersionCode = BuildConfig.BASE_VERSION_CODE,
             scope = scope,
             logger = rootLogger,
             autoDownload = { settings.flow(AppSettings.autoDownloadUpdates).value },
@@ -631,7 +631,7 @@ class YMusicApplication : Application() {
                 youtube = {
                     MsePlayer.create(
                         client = shared.http.engine,
-                        appVersion = BuildConfig.VERSION_CODE,
+                        appVersion = BuildConfig.BASE_VERSION_CODE,
                         logger = rootLogger,
                         cacheStore = shared.cacheStore,
                         cookieJar = shared.cookies,
@@ -791,7 +791,7 @@ class YMusicApplication : Application() {
             },
             appVersion = listOfNotNull(versionName, android.os.Build.SUPPORTED_ABIS.firstOrNull()).joinToString(" · "),
             appVersionName = versionName,
-            appVersionCode = BuildConfig.VERSION_CODE,
+            appVersionCode = BuildConfig.BASE_VERSION_CODE,
             runningBundles = shared.runningBundles,
             imageLoader = shared.imageLoader,
             settings = shared.settings,
