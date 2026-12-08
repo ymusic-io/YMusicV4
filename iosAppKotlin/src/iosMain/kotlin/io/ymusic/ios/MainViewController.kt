@@ -18,8 +18,9 @@ import io.ymusic.dynamicengine.DynamicEngineManager
 import io.ymusic.dynamicengine.EMBEDDED_ENGINE_JS_VERSION
 import io.ymusic.dynamicengine.EMBEDDED_PLAYER_JS_VERSION
 import io.ymusic.dynamicengine.appleEngineCacheStore
-import io.ymusic.dynamicengine.embeddedEngineJsSource
+import io.ymusic.dynamicengine.engineJsSource
 import io.ymusic.dynamicengine.player.bindMseNativeLogs
+import io.ymusic.dynamicengine.playerJsSource
 import io.ymusic.imageloader.DiskScaledImageCache
 import io.ymusic.imageloader.ImageLoader
 import io.ymusic.imageloader.fileFetcher
@@ -45,6 +46,7 @@ import io.ymusic.ui.App
 import io.ymusic.ui.AppGraph
 import io.ymusic.ui.AppHttpClients
 import io.ymusic.ui.CatalogueScreen
+import io.ymusic.ui.bundleConfig
 import io.ymusic.ui.ensureAppLanguage
 import io.ymusic.ui.playhistory.PlayHistoryStore
 import io.ymusic.ui.playhistory.playHistoryNativeDriver
@@ -208,7 +210,15 @@ private suspend fun buildIosGraph(container: UIView): AppGraph {
     val engines = DynamicEngineManager(
         http.engine,
         appVersion = appVersionCode,
-        jsSource = embeddedEngineJsSource(),
+        jsSource = engineJsSource(
+            client = http.engine,
+            config = remoteConfig.bundleConfig(remoteConfig.engineJs),
+            publicKey = BUNDLE_PUBLIC_KEY,
+            fileSystem = FileSystem.SYSTEM,
+            directory = dataDir.resolve("engine-js"),
+            now = now,
+            logger = rootLogger,
+        ),
         logger = rootLogger,
         cookieJar = cookies,
         settings = settings,
@@ -291,6 +301,15 @@ private suspend fun buildIosGraph(container: UIView): AppGraph {
         videoSurface = mseSurface,
         main = engines,
         mediaProxy = mediaProxy,
+        playerJs = playerJsSource(
+            client = http.engine,
+            config = remoteConfig.bundleConfig(remoteConfig.playerJs),
+            publicKey = BUNDLE_PUBLIC_KEY,
+            fileSystem = FileSystem.SYSTEM,
+            directory = dataDir.resolve("player-js"),
+            now = now,
+            logger = rootLogger,
+        ),
         onPlayerJsVersion = { version ->
             runningBundles.player = version
             backgroundScope.launch { settings.put(AppSettings.lastLoadedPlayerJsVer, version) }

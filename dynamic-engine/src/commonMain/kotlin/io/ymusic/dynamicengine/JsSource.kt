@@ -75,9 +75,9 @@ interface JsConfigProvider {
 class BundleSignatureException(message: String) : Exception(message)
 
 /**
- * The BUILD-EMBEDDED engine bundle as a source — for the iOS lab shell, desktop probes and test
- * rigs. The Android/desktop apps load the same bundle from app assets instead
- * ([DefaultJsSourceProvider]), never call this, and R8 strips the embedded constant with it.
+ * The BUILD-EMBEDDED engine bundle as a source — for desktop probes and test rigs. The Android/desktop
+ * apps load the same bundle from app assets instead ([DefaultJsSourceProvider]), never call this, and
+ * R8 strips the embedded constant with it.
  */
 fun embeddedEngineJsSource(): JsSourceProvider =
     StaticJsSource(io.ymusic.dynamicengine.internal.ENGINE_JS, io.ymusic.dynamicengine.internal.ENGINE_JS_VERSION)
@@ -89,6 +89,30 @@ fun embeddedPlayerJsSource(): JsSourceProvider =
 /** The embedded bundles' revisions — what a device runs until a remote copy is loaded. */
 const val EMBEDDED_ENGINE_JS_VERSION: Long = io.ymusic.dynamicengine.internal.ENGINE_JS_VERSION
 const val EMBEDDED_PLAYER_JS_VERSION: Long = io.ymusic.dynamicengine.internal.PLAYER_JS_VERSION
+
+/** The updatable engine bundle over the compiled-in `engine.js` — for a shell without app assets (iOS). */
+fun engineJsSource(
+    client: KmpHttpClient,
+    config: JsConfigProvider,
+    publicKey: String,
+    fileSystem: FileSystem,
+    directory: Path,
+    now: () -> Long,
+    logger: Logger? = null,
+    ioDispatcher: CoroutineDispatcher = Dispatchers.Default,
+): JsSourceProvider = DefaultJsSourceProvider(
+    client = client,
+    config = config,
+    name = ENGINE_BUNDLE,
+    publicKey = publicKey,
+    embedVersion = io.ymusic.dynamicengine.internal.ENGINE_JS_VERSION,
+    embedSource = { io.ymusic.dynamicengine.internal.ENGINE_JS },
+    fileSystem = fileSystem,
+    directory = directory,
+    now = now,
+    logger = logger,
+    ioDispatcher = ioDispatcher,
+)
 
 /** The updatable MSE player bundle: the compiled-in `player.js` under a signed remote copy. */
 fun playerJsSource(
