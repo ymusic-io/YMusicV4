@@ -67,3 +67,7 @@ fun Project.bundleSigningPublicKey(): String =
  *  it with the server on this machine (see [localServerUrl]). */
 fun Project.remoteConfigUrl(): String =
     localServerUrl() ?: System.getenv("YMUSIC_REMOTE_CONFIG_URL") ?: localProp("remote.config.url") ?: ""
+
+/** Base url of the ymix service (`ymix.url`): ymix rooms, ymusic accounts and the ymix store. Empty builds the app
+ *  without ymix. `-PuseLocalServerIp` overrides it with the ymix server on this machine (see [localYmixServerUrl]). */
+fun Project.ymixUrl(): String = localYmixServerUrl() ?: System.getenv("YMUSIC_YMIX_URL") ?: localProp("ymix.url") ?: ""

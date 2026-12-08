@@ -110,6 +110,8 @@ import io.ymusic.ui.playhistory.playHistoryAndroidDriver
 import io.ymusic.ui.registerCompletedDownload
 import io.ymusic.ui.sponsorblock.SqliteSponsorBlockStore
 import io.ymusic.ui.sponsorblock.sponsorBlockAndroidDriver
+import io.ymusic.ymix.HttpYmixApi
+import io.ymusic.ymusicaccount.HttpYmusicAccountApi
 import io.ymusic.ytmedia.YOUTUBE_USER_AGENT
 import io.ymusic.ytmedia.cache.DiskMediaBlobCache
 import io.ymusic.ytmedia.cache.MediaCache
@@ -731,7 +733,7 @@ class YMusicApplication : Application() {
             audioFocusSetting = true,
             stats = shared.stats,
             updates = shared.updates,
-            premium = premium,
+            legacyPremium = premium,
             openDonation = {
                 resumedActivity?.get()?.let { activity ->
                     SupportApp.openDonation(activity, shared.remoteConfig.config.value.features.donationUrl, rootLogger)
@@ -742,6 +744,12 @@ class YMusicApplication : Application() {
             },
             fileRenaming = AndroidFileRenaming(contentResolver),
             api = shared.api,
+            ymusicAccountApi = BuildConfig.YMIX_URL.takeIf { it.isNotBlank() }?.let { baseUrl ->
+                HttpYmusicAccountApi(shared.http.engine, baseUrl, "android")
+            },
+            ymixApi = BuildConfig.YMIX_URL.takeIf { it.isNotBlank() }?.let { baseUrl ->
+                HttpYmixApi(shared.http.engine, baseUrl, "android")
+            },
             remoteConfig = shared.remoteConfig.config,
             mediaStore = shared.mediaStore,
             playHistory = PlayHistoryStore(playHistoryAndroidDriver(this)),

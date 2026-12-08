@@ -29,6 +29,7 @@ import io.ymusic.ui.sponsorblock.SponsorBlockService
 import io.ymusic.ui.sponsorblock.SponsorBlockStore
 import kmpcommon.WorkerThread
 import kmpcommon.log.Logger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,16 +38,19 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import projectcommon.error.DISK_FULL_CODE
 import projectcommon.error.errorCode
 import projectcommon.error.runSuspendCatching
+import projectcommon.log.captureUnlessEnvironmental
 
 /** The player-quality settings key — public because shell settings stores (iOS NSUserDefaults
  *  seeding) enumerate the keys they persist. */
@@ -226,8 +230,8 @@ class AppGraph(
     val updates: AppUpdates? = null,
     /** The YMusic service's latest config (flags, links); null without a service client. */
     val remoteConfig: SharedFlow<RemoteConfigData>? = null,
-    /** Premium: on Android, the "Support Development" app is installed. Shows the drawer's badge. */
-    val premium: StateFlow<Boolean> = MutableStateFlow(false),
+    /** The legacy Premium its buyers keep: on Android, the "Support Development" app is installed. */
+    legacyPremium: StateFlow<Boolean> = MutableStateFlow(false),
     /** Opens the donation screen; null where there is none (only Android has one) — the drawer's
      *  Donate item then hides. */
     val openDonation: (() -> Unit)? = null,
@@ -239,6 +243,10 @@ class AppGraph(
     val stats: StatUsage? = null,
     /** The YMusic service (the QR sign-in relay rides it); null when this build has no service url. */
     val api: ApiService? = null,
+    /** The ymusic account service, at the build's `ymix.url`; null when the build has none. */
+    ymusicAccountApi: io.ymusic.ymusicaccount.YmusicAccountApi? = null,
+    /** The ymix room service, at the build's `ymix.url`; null when the build has none. */
+    ymixApi: io.ymusic.ymix.YmixApi? = null,
     /**
      * Desktop: true while the top-level window is being resized. The shell sets this from
      * `componentResized` and clears it after 300ms without another event. Unused on mobile.
@@ -291,6 +299,22 @@ class AppGraph(
             CoroutineExceptionHandler { _, e -> logger?.fork("app")?.captureError(e, "process-scope job failed") },
     )
 
+    /** The ymusic account (ymix voting), one per process; null without a service. */
+    val ymusicAccounts: io.ymusic.ymusicaccount.YmusicAccounts? = ymusicAccountApi?.let { accountApi ->
+        io.ymusic.ymusicaccount.YmusicAccounts(accountApi, settings, processScope, logger)
+    }
+
+    /** The watched ymix room, one per process; null without a service. */
+    val ymixRoom: io.ymusic.ymix.YmixRoom? = ymixApi?.let { roomApi ->
+        io.ymusic.ymix.YmixRoom(roomApi, ymusicAccounts, settings, processScope, logger)
+    }
+
+    /** Premium, the drawer's badge: the signed-in ymusic account's [io.ymusic.ymix.YmixMe.premium], or the legacy one. */
+    val premium: StateFlow<Boolean> = ymixRoom?.let { room ->
+        combine(legacyPremium, room.me) { legacy, me -> legacy || me?.premium == true }
+            .stateIn(processScope, SharingStarted.Eagerly, legacyPremium.value || room.me.value?.premium == true)
+    } ?: legacyPremium
+
     /** Sign-in state, one per process; probes the login on first use. */
     internal val account by lazy { AccountController(this, processScope) }
 
@@ -329,6 +353,17 @@ class AppGraph(
             }
         }
         bindings.launch { AppSettings.retiredKeys.forEach { settings.remove(it) } }
+        ymixRoom?.let { room ->
+            bindings.launch {
+                try {
+                    room.checkEnabled()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    logger?.fork("ymix")?.captureUnlessEnvironmental(e, "ymix: checking whether the service is on failed")
+                }
+            }
+        }
         bindPlayerConfig(bindings)
         bindings.launch { pip.pictureHidden.collect { player.setVideoHidden(it) } }
         bindings.launch { settings.flow(AppSettings.stableVolume).collect { player.setStableVolume(it) } }

@@ -53,6 +53,8 @@ import io.ymusic.ui.playhistory.playHistoryNativeDriver
 import io.ymusic.ui.sponsorblock.SqliteSponsorBlockStore
 import io.ymusic.ui.sponsorblock.sponsorBlockNativeDriver
 import io.ymusic.ui.startupFailedMessage
+import io.ymusic.ymix.HttpYmixApi
+import io.ymusic.ymusicaccount.HttpYmusicAccountApi
 import io.ymusic.ytmedia.YOUTUBE_USER_AGENT
 import io.ymusic.ytmedia.cache.DiskMediaBlobCache
 import io.ymusic.ytmedia.cache.MediaCache
@@ -174,6 +176,12 @@ private suspend fun buildIosGraph(container: UIView): AppGraph {
     // from Info.plist, the same values the App Store sees.
     val now = { (NSDate().timeIntervalSince1970 * 1000).toLong() }
     val appVersionName = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: ""
+    val ymusicAccountApi = YMIX_URL.takeIf { it.isNotBlank() }?.let { baseUrl ->
+        HttpYmusicAccountApi(http.engine, baseUrl, "ios")
+    }
+    val ymixApi = YMIX_URL.takeIf { it.isNotBlank() }?.let { baseUrl ->
+        HttpYmixApi(http.engine, baseUrl, "ios")
+    }
     val api = REMOTE_CONFIG_URL.takeIf { it.isNotBlank() }?.let { baseUrl ->
         HttpApiService(
             client = http.engine.newBuilder().apply {
@@ -340,6 +348,8 @@ private suspend fun buildIosGraph(container: UIView): AppGraph {
         runningBundles = runningBundles,
         stats = stats,
         api = api,
+        ymusicAccountApi = ymusicAccountApi,
+        ymixApi = ymixApi,
         remoteConfig = remoteConfig.config,
         surfaceScalesDown = true,
         loginBrowser = { url, userAgent, state, onPageChanged, modifier ->

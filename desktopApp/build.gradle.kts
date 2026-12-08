@@ -64,6 +64,9 @@ val remoteConfigBaseUrl: String = localServerUrl()
     ?: providers.gradleProperty("ymusic.remoteConfigUrl").orNull
     ?: remoteConfigUrl()
 
+// Base url of the ymix service. Empty = a build without ymix.
+val ymixServiceUrl: String = ymixUrl()
+
 // local.server.ip with -PuseLocalServerIp, else "": a released build must not depend on
 // (or reveal) where it was built.
 val localIp: String = localServerIp()
@@ -228,6 +231,7 @@ val generateBuildConfig by tasks.registering {
     inputs.property("versionCode", desktopVersionCode)
     inputs.property("updatePublicKey", updatePublicKeyValue)
     inputs.property("remoteConfigBaseUrl", remoteConfigBaseUrl)
+    inputs.property("ymixServiceUrl", ymixServiceUrl)
     inputs.property("localIp", localIp)
     inputs.property("bundlePublicKey", bundlePublicKeyValue)
     outputs.dir(outDir)
@@ -255,6 +259,9 @@ val generateBuildConfig by tasks.registering {
 
             // Base url of the remote config service. Empty = no request, compiled-in defaults.
             internal const val REMOTE_CONFIG_URL = "$remoteConfigBaseUrl"
+
+            // Base url of the ymix service. Empty = a build without ymix.
+            internal const val YMIX_URL = "$ymixServiceUrl"
 
             // local.server.ip with -PuseLocalServerIp ("" otherwise).
             internal const val LOCAL_IP = "$localIp"

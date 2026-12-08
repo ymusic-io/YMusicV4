@@ -48,6 +48,8 @@ kotlin {
                 api(project(":settings"))
                 implementation(project(":projectCommon"))
                 api(project(":remote-config")) // StatUsage rides AppGraph
+                api(project(":ymusic-account")) // YmusicAccounts rides AppGraph
+                api(project(":ymix")) // YmixRoom rides AppGraph
 
                 api(project(":kmpFfmpeg"))
                 api(project(":download"))
