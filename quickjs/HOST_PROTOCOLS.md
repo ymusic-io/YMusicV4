@@ -210,10 +210,12 @@ K → JS:  {"status":200,"message":"OK","url":"<final URL after redirects>","hea
 
 ### Body pipe  (`command = head.bodyCmd`, only when the request has a body)
 - The client registers a **one-shot accept** for a unique command (`"http/body/" + controlPipeId`)
-  before sending the head; the server opens it **lazily, on the transport's first body pull** — a
-  response that never needs the body (cache hit, early error) never transfers it. Raw bytes,
-  END = body complete; a JS-side body failure RESETs the body pipe and the exchange fails with
-  that reason.
+  before sending the head; the server may open it any time after the head, or never. A body
+  whose `Content-Length` is at most 256 KB is read whole right after the head, so the transport can
+  resend it when a pooled connection turns out dead; a larger or unknown-length one is opened
+  **lazily, on the transport's first body pull** — a response that never needs the body (cache
+  hit, early error) never transfers it. Raw bytes, END = body complete; a JS-side body failure
+  RESETs the body pipe and the exchange fails with that reason.
 - The registration is retired on every terminal path (response consumed, cancel, failure) so a
   never-opened body command cannot leak; a server opening it after retirement gets a refused open,
   which lands in an already-dead exchange.

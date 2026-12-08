@@ -14,6 +14,7 @@ import kmphttp.KmpHttpClient
 import kmphttp.RedirectOptions
 import kmphttp.Request
 import kmphttp.RequestBodyX.asOneshotRequestBody
+import kmphttp.RequestBodyX.asRequestBody
 import kmphttp.RequestBuilder
 import kmphttp.Response
 import kmphttp.asyncSource
@@ -50,12 +51,14 @@ import kotlin.time.Duration.Companion.milliseconds
  * control  JS→K: {"method":"POST","url":…,"headers":[["k","v"],…],"opts":{…},"bodyCmd":"http/body/8"}
  *                …then nothing: END = done, RESET = cancel
  * control  K→JS: {"status":…,"message":…,"url":"<final URL>","headers":[…],"cache":"hit"?} + raw body bytes to EOF
- * body     K opens `bodyCmd` lazily on the transport's FIRST pull; JS writes raw bytes, END = done
+ * body     K opens `bodyCmd` on its first read; JS writes raw bytes, END = done
  * ```
  * Both heads are compact JSON (self-framing — [JsonReader] stops at the value's end); both bodies
- * are EOF-delimited raw bytes, streamed — neither side ever holds a whole body. The watcher arms
- * right after the head: a RESET of the control pipe's request direction cancels the exchange
- * even while it is parked inside [KmpHttpClient.execute] with the body never pulled.
+ * are EOF-delimited raw bytes. Bodies stream, except a request body with a Content-Length up to
+ * [MAX_REPLAYABLE_BODY_BYTES]: K reads it whole before sending, so the transport can resend it when
+ * a pooled connection turns out dead. The watcher arms right after the head: a RESET of the
+ * control pipe's request direction cancels the exchange even while it is parked inside
+ * [KmpHttpClient.execute] with the body never pulled.
  *
  * Expected failures RESET the control pipe with a **structured, origin-classified** reason
  * `{code, message}` — the code is decided HERE, where the real exception is understood, not guessed
@@ -95,12 +98,12 @@ private suspend fun serveHttp(runtime: QuickJsRuntime, pipe: Pipe, client: KmpHt
                 val opts = head.objectOrNull("opts")
                 val bodyCmd = head.stringOrNull("bodyCmd")
 
-                // The request body rides its own pipe, opened lazily on the transport's first pull
-                // — a response that never needs the body (cache hit, early error) never transfers
-                // it. Raw bytes to EOF; a JS-side failure RESETs the body pipe and the read throws
-                // here. No bodyCmd = no body: a bodiless POST/PUT/PATCH is left for the transport
-                // to reject.
-                val requestBody = when {
+                // The request body rides its own pipe, opened on the first read: by the exchange
+                // for a replayable body, else on the transport's first pull — a response that never
+                // needs the body (cache hit, early error) never transfers it. Raw bytes to EOF; a
+                // JS-side failure RESETs the body pipe and the read throws here. No bodyCmd = no
+                // body: a bodiless POST/PUT/PATCH is left for the transport to reject.
+                val bodySource = when {
                     bodyCmd != null -> object : AsyncSource {
                         private var eof = false
 
@@ -131,15 +134,17 @@ private suspend fun serveHttp(runtime: QuickJsRuntime, pipe: Pipe, client: KmpHt
                                 bodyPipe = null
                             }
                         }
-                    }.asOneshotRequestBody(contentLength = contentLength(headers))
+                    }
                     else -> null
                 }
+                val bodyLength = contentLength(headers)
                 PreparedRequest(
                     request = RequestBuilder()
                         .url(url)
                         .apply { for ((name, value) in headers) addHeader(name, value) }
-                        .method(method, requestBody)
+                        .method(method, bodySource?.asOneshotRequestBody(contentLength = bodyLength))
                         .build(),
+                    replayableBody = bodySource?.takeIf { bodyLength in 0..MAX_REPLAYABLE_BODY_BYTES },
                     redirects = opts?.boolOrNull("followRedirects")
                         ?.let { RedirectOptions(followRedirects = it, followSslRedirects = it) }
                         ?: client.defaultRedirectOptions,
@@ -167,7 +172,7 @@ private suspend fun serveHttp(runtime: QuickJsRuntime, pipe: Pipe, client: KmpHt
                     .orEmpty()
                 log?.debug { "cookies=${cookieNames.joinToString(",")}" }
                 val response = try {
-                    client.execute(prepared.request, prepared.redirects, prepared.timeout)
+                    client.execute(prepared.replayableRequest(), prepared.redirects, prepared.timeout)
                 } catch (e: IOException) {
                     // The ROUTINE failure (DNS/connect/TLS/timeout) — reported, never thrown.
                     log?.log(Logger.Level.WARN, "request failed: ${e.message}", e)
@@ -269,7 +274,28 @@ private suspend fun serveHttp(runtime: QuickJsRuntime, pipe: Pipe, client: KmpHt
 private fun errorReason(code: String, message: String): String =
     Json.encodeToString(WireError(code = code, message = message))
 
-private class PreparedRequest(val request: Request, val redirects: RedirectOptions, val timeout: Duration?)
+/** Request bodies up to this size are read whole first, so the transport can resend them on a fresh connection. */
+private const val MAX_REPLAYABLE_BODY_BYTES = 256L * 1024
+
+private class PreparedRequest(
+    val request: Request,
+    /** The body pipe's source when its Content-Length is at most [MAX_REPLAYABLE_BODY_BYTES]. */
+    val replayableBody: AsyncSource?,
+    val redirects: RedirectOptions,
+    val timeout: Duration?,
+) {
+    /** [request] with its [replayableBody] read into memory; otherwise [request] as is, its body streamed once. */
+    suspend fun replayableRequest(): Request {
+        val source = replayableBody ?: return request
+        val expected = checkNotNull(request.body).contentLength()
+        val buffer = Buffer()
+        while (source.read(buffer, expected + 1 - buffer.size) != -1L) {
+            if (buffer.size > expected) throw IOException("request body is longer than its Content-Length $expected")
+        }
+        if (buffer.size != expected) throw IOException("request body ended at ${buffer.size} of $expected bytes")
+        return request.newBuilder().method(request.method, buffer.asRequestBody()).build()
+    }
+}
 
 private fun contentLength(headers: List<Pair<String, String>>): Long =
     headers.firstOrNull { it.first.equals("Content-Length", ignoreCase = true) }?.second?.toLongOrNull() ?: -1L

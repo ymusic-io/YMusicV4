@@ -9,7 +9,7 @@ import kmphttp.KmpHttpClient
 import kmphttp.MediaTypeX.toMediaType
 import kmphttp.Request
 import kmphttp.RequestBody
-import kmphttp.RequestBodyX.asOneshotRequestBody
+import kmphttp.RequestBodyX.asRequestBody
 import kmphttp.RequestBodyX.toRequestBody
 import kmphttp.RequestBuilder
 import kmphttp.Response
@@ -80,7 +80,7 @@ class HttpApiService(
             endObject()
         }
         val url = url().addPathSegment("v1").addPathSegment("pulse").build()
-        val body = writer.buffer.asOneshotRequestBody("application/json".toMediaType())
+        val body = writer.buffer.asRequestBody("application/json".toMediaType())
         exchange(request(url).post(body).build()) { response ->
             if (!response.isSuccessful) throw HttpStatusException(response.code)
         }

@@ -1,6 +1,7 @@
 package kmphttp
 
 import kmpcommon.io.AsyncSource
+import okio.Buffer
 import okio.ByteString
 import okio.FileSystem
 import okio.Path
@@ -59,6 +60,9 @@ expect object RequestBodyX {
         fileSystem: FileSystem,
         contentType: MediaType? = null,
     ): RequestBody
+
+    /** Sends [this] buffer's bytes without consuming them, so the body can be sent again; don't change the buffer after. */
+    fun Buffer.asRequestBody(contentType: MediaType? = null): RequestBody
 
     fun Source.asOneshotRequestBody(
         contentType: MediaType? = null,

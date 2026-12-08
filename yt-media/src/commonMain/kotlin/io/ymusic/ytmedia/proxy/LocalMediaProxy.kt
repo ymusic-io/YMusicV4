@@ -19,7 +19,7 @@ import kmpcommon.log.debug
 import kmpcommon.uri.PercentEncoder
 import kmphttp.KmpHttpClient
 import kmphttp.RedirectOptions
-import kmphttp.RequestBodyX.asOneshotRequestBody
+import kmphttp.RequestBodyX.asRequestBody
 import kmphttp.RequestBuilder
 import kmphttp.asyncSource
 import kotlinx.atomicfu.atomic
@@ -108,8 +108,8 @@ class LocalMediaProxy(
      * [client] and teed back into the cache.
      *
      * [body] is taken. A SABR parse reads a [Buffer.peek] so the cursor stays at 0; a network miss
-     * then drains the same buffer into the forwarded request. A cache hit never reads it. The caller
-     * must not use [body] after this returns.
+     * then sends the same buffer as the forwarded request's body. A cache hit never reads it. The
+     * caller must not use [body] after this returns.
      *
      * [extraHeaders] are forwarded on a network miss (Cookie / Origin / Referer from engine-js).
      * Hop-by-hop headers are dropped.
@@ -212,7 +212,7 @@ class LocalMediaProxy(
         if (extraHeaders.none { it.first.equals("user-agent", ignoreCase = true) }) {
             builder.header("user-agent", userAgent)
         }
-        if (body != null) builder.method(method, body.asOneshotRequestBody(null, body.size)) else builder.get()
+        if (body != null) builder.method(method, body.asRequestBody()) else builder.get()
         val response = client.execute(builder.build(), RedirectOptions(followRedirects = true, followSslRedirects = true))
         val length = response.body.contentLength().takeIf { it >= 0 }
         val headers = buildList {
