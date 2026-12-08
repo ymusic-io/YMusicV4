@@ -9,9 +9,11 @@ plugins {
 val generateIosBuildConfig by tasks.registering {
     val url = remoteConfigUrl()
     val localIp = localServerIp()
+    val bundlePublicKey = bundleSigningPublicKey()
     val outDir = layout.buildDirectory.dir("generated/buildconfig/kotlin")
     inputs.property("remoteConfigUrl", url)
     inputs.property("localIp", localIp)
+    inputs.property("bundlePublicKey", bundlePublicKey)
     outputs.dir(outDir)
     doLast {
         val file = outDir.get().asFile.resolve("io/ymusic/ios/BuildConfig.kt")
@@ -25,6 +27,9 @@ val generateIosBuildConfig by tasks.registering {
 
             // local.server.ip with -PuseLocalServerIp ("" otherwise).
             internal const val LOCAL_IP = "$localIp"
+
+            // The key remote JS bundles must be signed with. Empty: only the shipped bundles ever run.
+            internal const val BUNDLE_PUBLIC_KEY = "$bundlePublicKey"
             """.trimIndent() + "\n",
         )
     }
