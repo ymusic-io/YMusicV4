@@ -190,6 +190,11 @@ class Features(private val flags: JsonObject = EMPTY_JSON) {
     /** Whether playback reads and fills the player cache; downloads still reuse what it holds. */
     val playerCacheEnabled: Boolean get() = flags.boolOrNull("playerCacheEnabled") ?: true
 
+    /** The ymix live channel's regional servers (`https://` origins), raced before each connect; empty = the `ymix.url` host. */
+    val ymixLeaves: List<String>
+        get() = flags.arrayOrNull("ymixLeaves").orEmpty()
+            .mapNotNull { (it as? JsonPrimitive)?.takeIf { primitive -> primitive.isString }?.content }
+
     fun getByKey(key: String): JsonElement? = flags[key]
 
     override fun equals(other: Any?): Boolean = other is Features && flags == other.flags
