@@ -246,12 +246,9 @@ pub struct YmixRoomInfo {
     pub can_vote: bool,
 }
 
-/// The room list, and where the live channel is served (the leaf pool); `None` = the API host's
-/// `/v1/ymix/live`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct YmixRoomList {
     pub rooms: Vec<YmixRoomInfo>,
-    pub live_url: Option<String>,
     /// False: the service has ymix switched off, and `rooms` is empty.
     pub enabled: bool,
 }

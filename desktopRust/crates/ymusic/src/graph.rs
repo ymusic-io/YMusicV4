@@ -145,26 +145,6 @@ impl AppGraph {
             );
             ym_ymusic_account::YmusicAccounts::new(api, settings.clone(), &tokio, &log)
         });
-        let ymix = ymix_url.map(|base_url| {
-            let api = ym_ymix::HttpYmixApi::new(http.following.clone(), base_url, ym_update::os_key().to_owned());
-            let room =
-                ym_ymix::YmixRoom::new(api.clone(), ymusic_accounts.clone(), Some(settings.clone()), &tokio, &log);
-            let store = Arc::new(ym_ymix::YmixStore::new(api, ymusic_accounts.clone(), room.clone()));
-            (room, store)
-        });
-        let (ymix_room, ymix_store) = ymix.unzip();
-        if let Some(room) = ymix_room.clone() {
-            let ymix_log = log.fork("ymix");
-            tokio.spawn(async move {
-                if let Err(error) = room.check_enabled().await {
-                    crate::ymix_view::capture_unless_environmental(
-                        &ymix_log,
-                        &error,
-                        "ymix: checking whether the service is on failed",
-                    );
-                }
-            });
-        }
         let identity = base_url.map(|base_url| ApiIdentity {
             base_url,
             api_key: option_env!("YMUSIC_API_KEY").map(str::to_owned),
@@ -183,6 +163,33 @@ impl AppGraph {
                 .await
                 .map_err(|error| boot_error("R90011", "remote config")(error.to_string()))?,
         );
+        let ymix = ymix_url.map(|base_url| {
+            let api = ym_ymix::HttpYmixApi::new(http.following.clone(), base_url, ym_update::os_key().to_owned());
+            let leaves_remote = remote.clone();
+            let room = ym_ymix::YmixRoom::new(
+                api.clone(),
+                ymusic_accounts.clone(),
+                Some(settings.clone()),
+                &tokio,
+                &log,
+                move || leaves_remote.current().ymix_leaves(),
+            );
+            let store = Arc::new(ym_ymix::YmixStore::new(api, ymusic_accounts.clone(), room.clone()));
+            (room, store)
+        });
+        let (ymix_room, ymix_store) = ymix.unzip();
+        if let Some(room) = ymix_room.clone() {
+            let ymix_log = log.fork("ymix");
+            tokio.spawn(async move {
+                if let Err(error) = room.check_enabled().await {
+                    crate::ymix_view::capture_unless_environmental(
+                        &ymix_log,
+                        &error,
+                        "ymix: checking whether the service is on failed",
+                    );
+                }
+            });
+        }
         let floor = |embedded: &str, key: &str| {
             i64::from(embedded.parse::<i32>().unwrap_or(0).max(settings.int(key, 0).unwrap_or(0)))
         };

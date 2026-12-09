@@ -171,11 +171,11 @@ pub type YmixResult<T> = Result<T, YmixError>;
 /// `CaptchaRequired` for a 428 (vote / chat), `Refusal` for a refusal, `Network` when the
 /// service was never reached, and `Technical` (R33xxx) for an answer off the contract.
 pub trait YmixApi: Send + Sync {
-    /// The server clock, epoch ms.
-    fn time(&self) -> impl Future<Output = YmixResult<i64>> + Send;
+    /// The server clock, epoch ms, as the service at `origin` tells it (a leaf's origin; `None` = the
+    /// API host).
+    fn time(&self, origin: Option<&str>) -> impl Future<Output = YmixResult<i64>> + Send;
 
-    /// Global, the caller's country, then the busiest others; with the live channel's url when the
-    /// service names one.
+    /// Global, the caller's country, then the busiest others.
     fn rooms(&self, token: Option<&str>) -> impl Future<Output = YmixResult<YmixRoomList>> + Send;
 
     /// The account outside any room (`GET /v1/ymix/me`, answered for Global).
@@ -251,11 +251,11 @@ pub trait YmixApi: Send + Sync {
         before: Option<&str>,
     ) -> impl Future<Output = YmixResult<YmixPage<YmixPurchaseEntry>>> + Send;
 
-    /// The live channel: a web socket to `url` (`None` = the API host's `/v1/ymix/live`), with
-    /// `authorization` (`Ticket …` or `Bearer …`, when signed in) on the upgrade.
+    /// The live channel: a web socket to `origin`'s `/v1/ymix/live` (a leaf's origin; `None` = the API
+    /// host), with `authorization` (`Ticket …` or `Bearer …`, when signed in) on the upgrade.
     fn live(
         &self,
-        url: Option<&str>,
+        origin: Option<&str>,
         authorization: Option<&str>,
     ) -> impl Future<Output = YmixResult<LiveSocket>> + Send;
 }
@@ -279,6 +279,8 @@ struct CallOptions<'a> {
     body: Option<Value>,
     /// A 404 answers `None` (an endpoint this service does not have).
     not_found_is_none: bool,
+    /// `None` = `base_url`.
+    origin: Option<&'a str>,
 }
 
 impl HttpYmixApi {
@@ -286,10 +288,12 @@ impl HttpYmixApi {
         Self { client, base_url, os }
     }
 
-    fn url(&self, path: &str, query: &[(&str, &str)]) -> YmixResult<url::Url> {
-        let mut url = url::Url::parse(&self.base_url).map_err(|_| YmixError::InvalidUrl(self.base_url.clone()))?;
+    /// `path` under `/v1` of `origin`, `None` = `base_url`.
+    fn url(&self, path: &str, query: &[(&str, &str)], origin: Option<&str>) -> YmixResult<url::Url> {
+        let base = origin.unwrap_or(&self.base_url);
+        let mut url = url::Url::parse(base).map_err(|_| YmixError::InvalidUrl(base.to_owned()))?;
         url.path_segments_mut()
-            .map_err(|()| YmixError::InvalidUrl(self.base_url.clone()))?
+            .map_err(|()| YmixError::InvalidUrl(base.to_owned()))?
             .pop_if_empty()
             .push("v1")
             .extend(path.split('/'));
@@ -301,7 +305,7 @@ impl HttpYmixApi {
 
     /// One request; the success body as an object (`None` for 204).
     async fn call(&self, method: Method, path: &str, options: CallOptions<'_>) -> YmixResult<Option<JsonObject>> {
-        let url = self.url(path, options.query)?;
+        let url = self.url(path, options.query, options.origin)?;
         let mut request = self.client.request(method, url).header("x-os", &self.os);
         if let Some(token) = options.token {
             request = request.header("authorization", format!("Bearer {token}"));
@@ -318,8 +322,9 @@ impl HttpYmixApi {
 }
 
 impl YmixApi for HttpYmixApi {
-    async fn time(&self) -> YmixResult<i64> {
-        parse(self.call(Method::GET, "ymix/time", CallOptions::default()).await?, |body| models::long(body, "now"))
+    async fn time(&self, origin: Option<&str>) -> YmixResult<i64> {
+        let options = CallOptions { origin, ..CallOptions::default() };
+        parse(self.call(Method::GET, "ymix/time", options).await?, |body| models::long(body, "now"))
     }
 
     async fn rooms(&self, token: Option<&str>) -> YmixResult<YmixRoomList> {
@@ -327,7 +332,6 @@ impl YmixApi for HttpYmixApi {
         parse(answer, |body| {
             Ok(YmixRoomList {
                 rooms: models::objects(body, "rooms").map(models::room).collect::<Result<_, _>>()?,
-                live_url: string_or_none(body, "liveUrl").filter(|url| !url.is_empty()),
                 enabled: models::bool_or_none(body, "enabled").unwrap_or(true),
             })
         })
@@ -465,17 +469,10 @@ impl YmixApi for HttpYmixApi {
         parse_as(BILLING_SHAPE_CODE, answer, |body| models::page(body, models::purchase_entry))
     }
 
-    async fn live(&self, url: Option<&str>, authorization: Option<&str>) -> YmixResult<LiveSocket> {
-        let leaf = url.and_then(|url| url::Url::parse(url).ok()).filter(|url| matches!(url.scheme(), "ws" | "wss"));
-        let url = match leaf {
-            Some(url) => url,
-            None => {
-                let mut url = self.url("ymix/live", &[])?;
-                let scheme = if url.scheme() == "https" { "wss" } else { "ws" };
-                url.set_scheme(scheme).map_err(|()| YmixError::InvalidUrl(self.base_url.clone()))?;
-                url
-            }
-        };
+    async fn live(&self, origin: Option<&str>, authorization: Option<&str>) -> YmixResult<LiveSocket> {
+        let mut url = self.url("ymix/live", &[], origin)?;
+        let scheme = if url.scheme() == "https" { "wss" } else { "ws" };
+        url.set_scheme(scheme).map_err(|()| YmixError::InvalidUrl(origin.unwrap_or(&self.base_url).to_owned()))?;
         let socket_error = |source| YmixError::Socket { status: None, source };
         let mut request = url.as_str().into_client_request().map_err(socket_error)?;
         let header = |value: &str| {

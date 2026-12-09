@@ -5,8 +5,9 @@ use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use futures::stream::FuturesUnordered;
 use futures::{FutureExt, SinkExt, StreamExt};
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use tokio::runtime::Handle;
 use tokio::sync::{mpsc, watch};
 use tokio::time::Instant;
@@ -39,7 +40,6 @@ const RECONNECT_MAX: Duration = Duration::from_millis(5_000);
 /// A socket open this long starts the backoff over; one dropped sooner keeps backing off.
 const LASTED_MS: i64 = 30_000;
 const OFFLINE_AFTER_FAILURES: u32 = 2;
-const ROOM_LIST_AFTER_FAILURES: u32 = 3;
 const LOOP_FAILURE_CODE: &str = "R33010";
 const SILENCE_MS: i64 = 45_000;
 const WATCHDOG_TICK: Duration = Duration::from_millis(5_000);
@@ -187,6 +187,13 @@ impl ClockSample {
     }
 }
 
+/// A leaf's `time` answer: `origin` (`None` = the API host), sent at `sent_at` local, `server_at` in it.
+struct LeafAnswer {
+    origin: Option<String>,
+    sent_at: i64,
+    server_at: i64,
+}
+
 /// The room's state as every reader gets it: one `Arc`, copied only by a change made while a reader still holds
 /// the last one, and then without its big lists, which are shared.
 struct SharedState(watch::Sender<Arc<YmixRoomState>>);
@@ -241,6 +248,8 @@ pub struct YmixRoom<Api = HttpYmixApi> {
     accounts: Option<Arc<YmusicAccounts>>,
     settings: Option<Arc<dyn SettingsStore>>,
     log: Logger,
+    /// The live channel's leaves (`https://` origins), read before every connect; empty = the API host.
+    leaves: Box<dyn Fn() -> Vec<String> + Send + Sync>,
     /// The local timeline every server time is mapped onto: monotonic, so a change of the device's
     /// clock moves nothing.
     epoch: std::time::Instant,
@@ -253,9 +262,6 @@ pub struct YmixRoom<Api = HttpYmixApi> {
     /// first one's.
     clock_samples: Mutex<Vec<ClockSample>>,
     enabled: watch::Sender<bool>,
-    /// Where the live channel is served, from the room list; `None` = the API host.
-    live_url: Mutex<Option<String>>,
-    live_url_known: AtomicBool,
     /// A live ticket and the session token it was issued for: a ticket names its account, so a new
     /// session never reuses it.
     ticket: Mutex<Option<(YmixLiveTicket, String)>>,
@@ -336,6 +342,7 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
         settings: Option<Arc<dyn SettingsStore>>,
         tokio: &Handle,
         logger: &Logger,
+        leaves: impl Fn() -> Vec<String> + Send + Sync + 'static,
     ) -> Arc<Self> {
         let enabled = settings.as_ref().and_then(|settings| settings.boolean(ENABLED_KEY, false).ok()).unwrap_or(false);
         let (retry_kick, kicks) = mpsc::channel(1);
@@ -344,6 +351,7 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
             accounts,
             settings,
             log: logger.fork("ymix"),
+            leaves: Box::new(leaves),
             epoch: std::time::Instant::now(),
             room: watch::Sender::new(None),
             state: SharedState::new(),
@@ -352,8 +360,6 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
             clock_sampled: AtomicBool::new(false),
             clock_samples: Mutex::new(Vec::new()),
             enabled: watch::Sender::new(enabled),
-            live_url: Mutex::new(None),
-            live_url_known: AtomicBool::new(false),
             ticket: Mutex::new(None),
             no_tickets: AtomicBool::new(false),
             resume: Mutex::new(None),
@@ -489,8 +495,6 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
     /// The room list; only its rooms' `can_vote` depend on `token`.
     async fn room_list(&self, token: Option<&str>) -> YmixResult<YmixRoomList> {
         let list = self.api.rooms(token).await?;
-        lock(&self.live_url).clone_from(&list.live_url);
-        self.live_url_known.store(true, Ordering::Relaxed);
         if self.enabled.send_replace(list.enabled) != list.enabled {
             self.save_enabled(list.enabled).await;
         }
@@ -794,7 +798,6 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
         let mut backoff = MIN_BACKOFF;
         let mut fresh_ticket_refused = false;
         let mut failures = 0;
-        let mut room_list_due = !self.live_url_known.load(Ordering::Relaxed);
         let waiting = |state: &YmixRoomState, failures: u32| {
             if state.loaded {
                 YmixConnection::Reconnecting
@@ -813,18 +816,18 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
             let token = self.session_token();
             let mut session = Session::new(self.local_now());
             let mut retry_now = false;
-            if std::mem::take(&mut room_list_due) {
-                self.live_url_from_rooms().await;
-            }
-            let authorization = self.live_authorization(token.as_deref()).await;
-            let with_ticket =
-                matches!(&authorization, Ok(Some(authorization)) if authorization.starts_with(TICKET_SCHEME));
-            let outcome = match authorization {
-                Ok(authorization) => {
-                    let url = lock(&self.live_url).clone();
-                    self.run_session(&mut session, url.as_deref(), authorization.as_deref()).await
-                }
-                Err(error) => Err(error),
+            let mut with_ticket = false;
+            let outcome = match self.race_leaves().await {
+                Some(leaf) => match self.live_authorization(token.as_deref()).await {
+                    Ok(authorization) => {
+                        with_ticket = authorization
+                            .as_deref()
+                            .is_some_and(|authorization| authorization.starts_with(TICKET_SCHEME));
+                        self.run_session(&mut session, leaf.origin.as_deref(), authorization.as_deref()).await
+                    }
+                    Err(error) => Err(error),
+                },
+                None => Ok(()),
             };
             match outcome {
                 Ok(()) => {}
@@ -865,10 +868,6 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
                 fresh_ticket_refused = false;
             }
             failures = if session.opened { 0 } else { failures + 1 };
-            // Sockets that keep failing to open may mean a stale leaf url: every third, the room list is read again.
-            if !retry_now && failures > 0 && failures % ROOM_LIST_AFTER_FAILURES == 0 {
-                room_list_due = true;
-            }
             backoff = if lasted || retry_now { MIN_BACKOFF } else { (backoff * 2).min(MAX_BACKOFF) };
             let wait = session.bye_retry.unwrap_or_else(|| {
                 if lasted { random_between(RECONNECT_MIN, RECONNECT_MAX) } else { random_between(backoff / 2, backoff) }
@@ -888,10 +887,41 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
         }
     }
 
-    async fn live_url_from_rooms(&self) {
-        if let Err(error) = self.room_list(None).await {
-            self.log.warn("ymix: room list for the live url failed, using the API host", Some(&error));
+    /// `GET /v1/ymix/time` to every leaf at once (the API host alone without `leaves`): the first to
+    /// answer takes the socket, its answer a clock sample, and the rest are cancelled. `None` when none
+    /// answered.
+    async fn race_leaves(&self) -> Option<LeafAnswer> {
+        let leaves = (self.leaves)();
+        let origins: Vec<Option<String>> =
+            if leaves.is_empty() { vec![None] } else { leaves.into_iter().map(Some).collect() };
+        let mut racers: FuturesUnordered<_> = origins
+            .into_iter()
+            .map(|origin| async move {
+                let sent_at = self.local_now();
+                let answer = self.api.time(origin.as_deref()).await;
+                (origin, sent_at, answer)
+            })
+            .collect();
+        let mut winner = None;
+        while let Some((origin, sent_at, answer)) = racers.next().await {
+            match answer {
+                Ok(server_at) => {
+                    winner = Some(LeafAnswer { origin, sent_at, server_at });
+                    break;
+                }
+                Err(error) => {
+                    let mut props = Map::new();
+                    if let Some(origin) = origin {
+                        props.insert("origin".to_owned(), Value::String(origin));
+                    }
+                    self.log.fork_with("leaf", props).warn("ymix: a leaf's time call failed", Some(&error));
+                }
+            }
         }
+        drop(racers);
+        let winner = winner?;
+        self.take_clock_sample(winner.sent_at, winner.server_at);
+        Some(winner)
     }
 
     /// The upgrade's `Authorization`: a live ticket for this session (fetched again when it is within
@@ -926,14 +956,14 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
     async fn run_session(
         &self,
         session: &mut Session,
-        url: Option<&str>,
+        origin: Option<&str>,
         authorization: Option<&str>,
     ) -> YmixResult<()> {
         let mut rooms = self.room.subscribe();
         let mut viewers = self.viewers.subscribe();
         let mut watching = self.watch_wanted.subscribe();
         let mut watchdog = tokio::time::interval_at(Instant::now() + WATCHDOG_TICK, WATCHDOG_TICK);
-        let connect = self.api.live(url, authorization);
+        let connect = self.api.live(origin, authorization);
         tokio::pin!(connect);
         let mut socket = loop {
             tokio::select! {
@@ -1520,7 +1550,7 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
     async fn sample_clock_over_rest(&self) {
         for _ in 0..CLOCK_SAMPLES {
             let sent_at = self.local_now();
-            match self.api.time().await {
+            match self.api.time(None).await {
                 Ok(server_at) => self.take_clock_sample(sent_at, server_at),
                 Err(error) => {
                     self.log.warn("ymix: clock sample failed", Some(&error));
