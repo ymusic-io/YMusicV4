@@ -170,9 +170,8 @@ data class YmixRoomInfo(
     val canVote: Boolean,
 )
 
-/** The room list, and where the live channel is served (the leaf pool); null = the API host's `/v1/ymix/live`. */
 /** [enabled] false: the service has ymix switched off, and [rooms] is empty. */
-data class YmixRoomList(val rooms: List<YmixRoomInfo>, val liveUrl: String?, val enabled: Boolean = true)
+data class YmixRoomList(val rooms: List<YmixRoomInfo>, val enabled: Boolean = true)
 
 /** A short-lived pass for the live channel's upgrade (`Authorization: Ticket …`); [expiresAt] is server clock. */
 data class YmixLiveTicket(val ticket: String, val expiresAt: Long)

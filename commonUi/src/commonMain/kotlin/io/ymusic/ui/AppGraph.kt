@@ -307,7 +307,9 @@ class AppGraph(
 
     /** The watched ymix room, one per process; null without a service. */
     val ymixRoom: io.ymusic.ymix.YmixRoom? = ymixApi?.let { roomApi ->
-        io.ymusic.ymix.YmixRoom(roomApi, ymusicAccounts, settings, processScope, logger)
+        io.ymusic.ymix.YmixRoom(roomApi, ymusicAccounts, settings, processScope, logger, leaves = {
+            remoteConfig?.replayCache?.lastOrNull()?.features?.ymixLeaves.orEmpty()
+        })
     }
 
     /** Premium, the drawer's badge: the signed-in ymusic account's [io.ymusic.ymix.YmixMe.premium], or the legacy one. */

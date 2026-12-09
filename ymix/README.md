@@ -9,8 +9,8 @@ ymusic account (`:ymusic-account`). Listening needs nothing. Wire contract of re
 `src/ymix/`).
 
 - **`YmixApi` / `HttpYmixApi`** — every REST call over `KmpHttpClient`, against the ymix service at
-  `ymix.url`, plus `live(token)`: the live channel as a `kmpHttp` web socket flow (`webSocketEvents`),
-  the bearer token on the upgrade when signed in. Failure is thrown like `HttpYmusicAccountApi`:
+  `ymix.url` (`time(origin)` against a leaf's origin too), plus `live(origin, authorization)`: the live
+  channel on a leaf as a `kmpHttp` web socket flow (`webSocketEvents`). Failure is thrown like `HttpYmusicAccountApi`:
   `CaptchaRequired(ticket)` for a 428, `YmixRefusal(reason)` for a refusal (code
   `ymix:<reason>` for the protocol's reasons, E94003 otherwise; a cooldown's `until` rides along), a
   kmpHttp transport failure, and E94001/2/4/5 for answers off the contract.
@@ -34,9 +34,10 @@ ymusic account (`:ymusic-account`). Listening needs nothing. Wire contract of re
   joins with `since` = the last `ev` seen (only when every viewed stream is linked) and stays LIVE on the held state.
   While a stream is not viewed its part of `state` stays as last received; a `state` replaces the chart and chat (empty
   when not viewed) and keeps the held listener count when it has none.
-- **Live topology** — the socket goes to the room list's `liveUrl` (the leaf pool; read on the first connect when
-  no room list was read yet and again after every third socket in a row that never opened, without the session token:
-  the url is anyone's), else the API host's `/v1/ymix/live`. Signed in, the upgrade carries
+- **Live topology** — the socket goes to a leaf (a regional server). Before every connect `GET /v1/ymix/time` goes
+  to every one of `YmixRoom`'s `leaves` at once (`AppGraph` reads remote config's `features.ymixLeaves` afresh each
+  time; none = the API host alone): the first to answer 200 takes the socket, `<origin>/v1/ymix/live`, its answer is
+  a clock sample, and the rest are cancelled. None answering is a failed connect, backed off like any. Signed in, the upgrade carries
   `Authorization: Ticket <ticket>` from `POST /v1/ymix/live-ticket`, fetched again within a minute of its
   `expiresAt`; a 401 on an upgrade with a ticket only drops the ticket (retry at once), a 401 from the ticket call
   itself ends the session. A service without tickets (404) gets the bearer token on the upgrade.
@@ -44,7 +45,8 @@ ymusic account (`:ymusic-account`). Listening needs nothing. Wire contract of re
   a batch of five `ping`s on every connect and after a clock gap (the monotonic clock more than 1 s behind the wall
   clock since the last batch: the device slept; checked on the 5 s watchdog tick, and it drops the held samples); the
   offset is the best kept sample's (the best 8 of the last 15 minutes by half-rtt plus drift); `state.serverNow`
-  seeds it until the first pong, and `GET /v1/ymix/time` samples stand in when the socket can't connect.
+  seeds it until the first pong; the leaf race's answer is a sample, and the API host's `GET /v1/ymix/time` samples
+  stand in when the socket can't connect.
 - **Votes, chat, reports** — `vote` / `chat` / `reportMessage` / `block` use
   `YmusicAccounts.sessionToken()`; an `unauthorized` answer calls `YmusicAccounts.sessionEnded()`. Every
   vote counts 1 per ticket and an account may put any number of its tickets on one song in a round:

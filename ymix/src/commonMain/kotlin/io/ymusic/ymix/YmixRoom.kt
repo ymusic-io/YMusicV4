@@ -21,12 +21,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -109,6 +111,8 @@ class YmixRoom(
     private val settings: SettingsStore?,
     scope: CoroutineScope,
     logger: Logger?,
+    /** The live channel's leaves (`https://` origins), read before every connect; empty = the API host. */
+    private val leaves: () -> List<String>,
     /** The local timeline every server time is mapped onto: monotonic, so a change of the device's clock moves nothing. */
     private val localNow: () -> Long = MONOTONIC.let { start -> { start.elapsedNow().inWholeMilliseconds } },
     /**
@@ -138,9 +142,6 @@ class YmixRoom(
     /** The service's last answer to whether ymix is on, kept across launches; false until it first answers. */
     val enabled: StateFlow<Boolean> = settings?.flow(AppSettings.ymixEnabled) ?: enabledHere.asStateFlow()
 
-    /** Where the live channel is served, from the room list; null = the API host. */
-    private var liveUrl: String? = null
-    private var liveUrlKnown = false
     private var ticket: YmixLiveTicket? = null
 
     /** The session token [ticket] was issued for: a ticket names its account, so a new session never reuses it. */
@@ -263,8 +264,6 @@ class YmixRoom(
     /** The room list; only its rooms' `canVote` depend on [token]. */
     private suspend fun roomList(token: String?): YmixRoomList {
         val list = api.rooms(token)
-        liveUrl = list.liveUrl
-        liveUrlKnown = true
         enabledHere.value = list.enabled
         settings?.put(AppSettings.ymixEnabled, list.enabled)
         return list
@@ -380,7 +379,6 @@ class YmixRoom(
         var backoffMs = MIN_BACKOFF_MS
         var freshTicketRefused = false
         var failures = 0
-        var roomListDue = !liveUrlKnown
         fun waiting(state: YmixRoomState) = when {
             state.loaded -> YmixConnection.RECONNECTING
             failures >= OFFLINE_AFTER_FAILURES -> YmixConnection.OFFLINE
@@ -393,12 +391,11 @@ class YmixRoom(
             var authorization: String? = null
             var retryNow = false
             try {
-                if (roomListDue) {
-                    roomListDue = false
-                    liveUrlFromRooms()
+                val leaf = raceLeaves()
+                if (leaf != null) {
+                    authorization = liveAuthorization(token)
+                    outcome.run(leaf.origin, authorization)
                 }
-                authorization = liveAuthorization(token)
-                outcome.run(liveUrl, authorization)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: WebSocketFailure) {
@@ -427,8 +424,6 @@ class YmixRoom(
             if (!clockSampled) sampleClockOverRest()
             if (outcome.opened) freshTicketRefused = false
             failures = if (outcome.opened) 0 else failures + 1
-            // Sockets that keep failing to open may mean a stale leaf url: every third, the room list is read again.
-            if (!retryNow && failures > 0 && failures % ROOM_LIST_AFTER_FAILURES == 0) roomListDue = true
             backoffMs = if (lasted || retryNow) MIN_BACKOFF_MS else (backoffMs * 2).coerceAtMost(MAX_BACKOFF_MS)
             val wait = outcome.byeRetryMs
                 ?: if (lasted) Random.nextLong(RECONNECT_MIN_MS, RECONNECT_MAX_MS + 1) else Random.nextLong(backoffMs / 2, backoffMs + 1)
@@ -441,15 +436,35 @@ class YmixRoom(
         }
     }
 
-    private suspend fun liveUrlFromRooms() {
-        try {
-            roomList(token = null)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            log?.log(Logger.Level.WARN, "ymix: room list for the live url failed, using the API host", e)
-        }
+    /**
+     * `GET /v1/ymix/time` to every leaf at once (the API host alone without [leaves]): the first to answer takes the
+     * socket, its answer a clock sample, and the rest are cancelled. Null when none answered.
+     */
+    private suspend fun raceLeaves(): LeafAnswer? {
+        val origins: List<String?> = leaves().ifEmpty { listOf(null) }
+        val winner = channelFlow {
+            for (origin in origins) {
+                launch {
+                    val sentAt = localNow()
+                    val serverAt = try {
+                        api.time(origin)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        val leafLog = log?.fork("leaf", origin?.let { mapOf("origin" to it) })
+                        leafLog?.log(Logger.Level.WARN, "ymix: a leaf's time call failed", e)
+                        return@launch
+                    }
+                    send(LeafAnswer(origin, sentAt, serverAt))
+                }
+            }
+        }.firstOrNull() ?: return null
+        takeClockSample(winner.sentAt, winner.serverAt)
+        return winner
     }
+
+    /** A leaf's `time` answer: [origin] (null = the API host), sent at [sentAt] local, [serverAt] in it. */
+    private class LeafAnswer(val origin: String?, val sentAt: Long, val serverAt: Long)
 
     /**
      * The upgrade's `Authorization`: a live ticket (fetched again when it is within a minute of
@@ -489,10 +504,10 @@ class YmixRoom(
         /** A join awaits its `state`: room frames before it belong to the previous room or are in that state. */
         private var awaitingState = false
 
-        suspend fun run(url: String?, authorization: String?) = coroutineScope {
+        suspend fun run(origin: String?, authorization: String?) = coroutineScope {
             scope = this
             val reader = launch {
-                api.live(url, authorization).collect { event ->
+                api.live(origin, authorization).collect { event ->
                     lastHeard = localNow()
                     when (event) {
                         is WebSocketEvent.Open -> {
@@ -883,7 +898,7 @@ class YmixRoom(
         repeat(CLOCK_SAMPLES) {
             try {
                 val sentAt = localNow()
-                takeClockSample(sentAt, api.time())
+                takeClockSample(sentAt, api.time(origin = null))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -990,7 +1005,6 @@ class YmixRoom(
         /** A socket open this long starts the backoff over; one dropped sooner keeps backing off. */
         const val LASTED_MS = 30_000L
         const val OFFLINE_AFTER_FAILURES = 2
-        const val ROOM_LIST_AFTER_FAILURES = 3
         const val LOOP_FAILURE_CODE = "E94012"
         val GATEWAY_CODES = setOf(502, 503, 504)
         const val SILENCE_MS = 45_000L

@@ -56,10 +56,10 @@ class YmixRefusal(
  * [projectcommon.error.TechnicalException] (E94xxx) for an answer off the contract.
  */
 interface YmixApi {
-    /** The server clock, epoch ms. */
-    suspend fun time(): Long
+    /** The server clock, epoch ms, as the service at [origin] tells it (a leaf's origin; null = the API host). */
+    suspend fun time(origin: String?): Long
 
-    /** Global, the caller's country, then the busiest others; with the live channel's url when the service names one. */
+    /** Global, the caller's country, then the busiest others. */
     suspend fun rooms(token: String?): YmixRoomList
 
     /** The account outside any room (`GET /v1/ymix/me`, answered for Global). */
@@ -103,8 +103,8 @@ interface YmixApi {
     suspend fun verifyGooglePurchase(token: String, purchaseToken: String, productId: String, reattach: Boolean): YmixPurchaseResult
 
     /**
-     * The live channel: a web socket to [url] (null = the API host's `/v1/ymix/live`) opened on collect, with
-     * [authorization] (`Ticket …` or `Bearer …`, when signed in) on the upgrade.
+     * The live channel: a web socket to [origin]'s `/v1/ymix/live` (a leaf's origin; null = the API host) opened on
+     * collect, with [authorization] (`Ticket …` or `Bearer …`, when signed in) on the upgrade.
      */
-    fun live(url: String?, authorization: String?): Flow<WebSocketEvent>
+    fun live(origin: String?, authorization: String?): Flow<WebSocketEvent>
 }

@@ -53,14 +53,10 @@ class HttpYmixApi(
     private val os: String,
 ) : YmixApi {
 
-    override suspend fun time(): Long = parse(call("GET", "ymix/time")) { it.long("now") }
+    override suspend fun time(origin: String?): Long = parse(call("GET", "ymix/time", origin = origin)) { it.long("now") }
 
     override suspend fun rooms(token: String?): YmixRoomList = parse(call("GET", "ymix/rooms", token = token)) { body ->
-        YmixRoomList(
-            body.objects("rooms").map { it.room() },
-            body.stringOrNull("liveUrl")?.ifEmpty { null },
-            enabled = body.boolOrNull("enabled") ?: true,
-        )
+        YmixRoomList(body.objects("rooms").map { it.room() }, enabled = body.boolOrNull("enabled") ?: true)
     }
 
     override suspend fun me(token: String): YmixMe = parse(call("GET", "ymix/me", token = token)) { it.me() }
@@ -193,30 +189,34 @@ class HttpYmixApi(
         }
     }
 
-    override fun live(url: String?, authorization: String?): Flow<WebSocketEvent> {
-        val leaf = url?.replaceFirst(Regex("^ws(s?)://", RegexOption.IGNORE_CASE), "http$1://")?.toHttpUrlOrNull()
-        val request = RequestBuilder().url(leaf ?: url("ymix/live")).header("x-os", os)
+    // The transport upgrades an http(s) url as ws(s).
+    override fun live(origin: String?, authorization: String?): Flow<WebSocketEvent> {
+        val request = RequestBuilder().url(url("ymix/live", origin = origin)).header("x-os", os)
         authorization?.let { request.header("authorization", it) }
         return client.webSocketEvents(request.build())
     }
 
-    private fun url(path: String, query: Map<String, String>? = null): HttpUrl =
-        requireNotNull(baseUrl.toHttpUrlOrNull()) { "not a url: $baseUrl" }.newBuilder()
+    /** [path] under `/v1` of [origin], null = [baseUrl]. */
+    private fun url(path: String, query: Map<String, String>? = null, origin: String? = null): HttpUrl {
+        val base = origin ?: baseUrl
+        return requireNotNull(base.toHttpUrlOrNull()) { "not a url: $base" }.newBuilder()
             .addPathSegment("v1")
             .apply { path.split('/').forEach { addPathSegment(it) } }
             .apply { query?.forEach { (name, value) -> addQueryParameter(name, value) } }
             .build()
+    }
 
-    /** One request; the success body as an object (null for 204). */
+    /** One request to [origin] (null = [baseUrl]); the success body as an object (null for 204). */
     private suspend fun call(
         method: String,
         path: String,
         token: String? = null,
         notFoundIsNull: Boolean = false,
         query: Map<String, String>? = null,
+        origin: String? = null,
         body: (JsonWriter.() -> Unit)? = null,
     ): JsonObject? {
-        val request = RequestBuilder().url(url(path, query)).header("x-os", os)
+        val request = RequestBuilder().url(url(path, query, origin)).header("x-os", os)
         token?.let { request.header("authorization", "Bearer $it") }
         val requestBody = body?.let { write ->
             val writer = JsonWriter.Sync()
