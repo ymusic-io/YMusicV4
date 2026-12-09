@@ -102,6 +102,15 @@ impl RemoteConfigData {
             .map(|patterns| patterns.iter().filter_map(Value::as_str).map(str::to_owned).collect())
             .unwrap_or_default()
     }
+
+    /// The ymix live channel's regional servers (`https://` origins), raced before each connect; empty
+    /// = the `ymix.url` host (the JVM `ymixLeaves`).
+    pub fn ymix_leaves(&self) -> Vec<String> {
+        self.feature("ymixLeaves")
+            .and_then(Value::as_array)
+            .map(|leaves| leaves.iter().filter_map(Value::as_str).map(str::to_owned).collect())
+            .unwrap_or_default()
+    }
 }
 
 /// What every request to the service carries.
