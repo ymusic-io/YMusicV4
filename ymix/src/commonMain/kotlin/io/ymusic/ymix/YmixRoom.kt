@@ -19,6 +19,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.channelFlow
@@ -31,6 +32,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
@@ -111,8 +113,8 @@ class YmixRoom(
     private val settings: SettingsStore?,
     scope: CoroutineScope,
     logger: Logger?,
-    /** The live channel's leaves (`https://` origins), read before every connect; empty = the API host. */
-    private val leaves: () -> List<String>,
+    /** The live channel's leaves (`https://` origins), raced before every connect; ymix stays hidden without one. */
+    private val leaves: StateFlow<List<String>>,
     /** The local timeline every server time is mapped onto: monotonic, so a change of the device's clock moves nothing. */
     private val localNow: () -> Long = MONOTONIC.let { start -> { start.elapsedNow().inWholeMilliseconds } },
     /**
@@ -140,7 +142,11 @@ class YmixRoom(
     private val enabledHere = MutableStateFlow(false)
 
     /** The service's last answer to whether ymix is on, kept across launches; false until it first answers. */
-    val enabled: StateFlow<Boolean> = settings?.flow(AppSettings.ymixEnabled) ?: enabledHere.asStateFlow()
+    private val serviceEnabled: StateFlow<Boolean> = settings?.flow(AppSettings.ymixEnabled) ?: enabledHere.asStateFlow()
+
+    /** Whether ymix shows: the service has it on, and there is a leaf to watch a room over. */
+    val enabled: StateFlow<Boolean> = combine(serviceEnabled, leaves) { on, origins -> on && origins.isNotEmpty() }
+        .stateIn(scope, SharingStarted.Eagerly, serviceEnabled.value && leaves.value.isNotEmpty())
 
     private var ticket: YmixLiveTicket? = null
 
@@ -199,7 +205,7 @@ class YmixRoom(
         scope.launch(confined) {
             account.collectLatest { id ->
                 if (id == null) return@collectLatest
-                enabled.first { it }
+                serviceEnabled.first { it }
                 readMe()
             }
         }
@@ -269,7 +275,7 @@ class YmixRoom(
         return list
     }
 
-    /** Asks the service whether ymix is on; [enabled] keeps its last answer when this fails. */
+    /** Asks the service whether ymix is on; its last answer is kept when this fails. */
     suspend fun checkEnabled() {
         rooms()
     }
@@ -437,11 +443,11 @@ class YmixRoom(
     }
 
     /**
-     * `GET /v1/ymix/time` to every leaf at once (the API host alone without [leaves]): the first to answer takes the
-     * socket, its answer a clock sample, and the rest are cancelled. Null when none answered.
+     * `GET /v1/ymix/time` to every leaf at once, once there is one: the first to answer takes the socket, its answer a
+     * clock sample, and the rest are cancelled. Null when none answered.
      */
     private suspend fun raceLeaves(): LeafAnswer? {
-        val origins: List<String?> = leaves().ifEmpty { listOf(null) }
+        val origins = leaves.first { it.isNotEmpty() }
         val winner = channelFlow {
             for (origin in origins) {
                 launch {
@@ -451,7 +457,7 @@ class YmixRoom(
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        val leafLog = log?.fork("leaf", origin?.let { mapOf("origin" to it) })
+                        val leafLog = log?.fork("leaf", mapOf("origin" to origin))
                         leafLog?.log(Logger.Level.WARN, "ymix: a leaf's time call failed", e)
                         return@launch
                     }
@@ -463,8 +469,8 @@ class YmixRoom(
         return winner
     }
 
-    /** A leaf's `time` answer: [origin] (null = the API host), sent at [sentAt] local, [serverAt] in it. */
-    private class LeafAnswer(val origin: String?, val sentAt: Long, val serverAt: Long)
+    /** [origin]'s `time` answer, sent at [sentAt] local, [serverAt] in it. */
+    private class LeafAnswer(val origin: String, val sentAt: Long, val serverAt: Long)
 
     /**
      * The upgrade's `Authorization`: a live ticket (fetched again when it is within a minute of
@@ -504,7 +510,7 @@ class YmixRoom(
         /** A join awaits its `state`: room frames before it belong to the previous room or are in that state. */
         private var awaitingState = false
 
-        suspend fun run(origin: String?, authorization: String?) = coroutineScope {
+        suspend fun run(origin: String, authorization: String?) = coroutineScope {
             scope = this
             val reader = launch {
                 api.live(origin, authorization).collect { event ->

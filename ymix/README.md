@@ -35,8 +35,8 @@ ymusic account (`:ymusic-account`). Listening needs nothing. Wire contract of re
   While a stream is not viewed its part of `state` stays as last received; a `state` replaces the chart and chat (empty
   when not viewed) and keeps the held listener count when it has none.
 - **Live topology** — the socket goes to a leaf (a regional server). Before every connect `GET /v1/ymix/time` goes
-  to every one of `YmixRoom`'s `leaves` at once (`AppGraph` reads remote config's `features.ymixLeaves` afresh each
-  time; none = the API host alone): the first to answer 200 takes the socket, `<origin>/v1/ymix/live`, its answer is
+  to every one of `YmixRoom`'s `leaves` at once (`AppGraph` follows remote config's `features.ymixLeaves`; a
+  `-PuseLocalServerIp` build's own ymix server is its only leaf): the first to answer 200 takes the socket, `<origin>/v1/ymix/live`, its answer is
   a clock sample, and the rest are cancelled. None answering is a failed connect, backed off like any. Signed in, the upgrade carries
   `Authorization: Ticket <ticket>` from `POST /v1/ymix/live-ticket`, fetched again within a minute of its
   `expiresAt`; a 401 on an upgrade with a ticket only drops the ticket (retry at once), a 401 from the ticket call
@@ -78,7 +78,7 @@ ymusic account (`:ymusic-account`). Listening needs nothing. Wire contract of re
 - **Nicknames** — a chat message names its author by `nickname` (with `userId` for blocking); another account's
   username never leaves the service. `Me.nickname` is the account's own (the thank-you, the composer), and a `me`
   frame carries a nickname changed on another device.
-- **The account outside a room** — `YmixRoom.me`: `GET /v1/ymix/me` once ymix is on (`enabled`) and an account is
+- **The account outside a room** — `YmixRoom.me`: `GET /v1/ymix/me` once the service has ymix on and an account is
   signed in, then every room `state` / `me` frame, vote answer and purchase (`applyAccount`), each kept only when its
   `ver` is higher; null while signed out. `AppGraph.premium` reads its `premium`.
 - **Rules** — `state.rules` (`YmixRules`: min / max duration, lock-in, regions, the free ticket's refill), from the
@@ -101,7 +101,8 @@ ymusic account (`:ymusic-account`). Listening needs nothing. Wire contract of re
 
 A build gets its ymix service from `ymix.url` (`local.properties` / `secrets.properties`, or `YMUSIC_YMIX_URL`);
 without one there is no ymix at all. The service switches ymix off remotely: `GET /v1/ymix/rooms` answers
-`"enabled": false`. `YmixRoom.enabled` keeps its last answer (`ymix.enabled`), asked at every start.
+`"enabled": false`; its last answer is kept (`ymix.enabled`), asked at every start. `YmixRoom.enabled` is that
+answer and a non-empty leaf list: without a leaf there is no live channel, so ymix stays hidden.
 
 UI: `commonUi` `YmixScreen` (drawer section ymix while `YmixRoom.enabled`) and the
 player's live mode, `YmixLive`, which follows `state.now` at `serverNow() - startsAt`.

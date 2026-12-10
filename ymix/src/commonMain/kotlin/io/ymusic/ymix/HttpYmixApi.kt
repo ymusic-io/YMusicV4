@@ -190,7 +190,7 @@ class HttpYmixApi(
     }
 
     // The transport upgrades an http(s) url as ws(s).
-    override fun live(origin: String?, authorization: String?): Flow<WebSocketEvent> {
+    override fun live(origin: String, authorization: String?): Flow<WebSocketEvent> {
         val request = RequestBuilder().url(url("ymix/live", origin = origin)).header("x-os", os)
         authorization?.let { request.header("authorization", it) }
         return client.webSocketEvents(request.build())

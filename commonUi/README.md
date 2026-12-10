@@ -62,8 +62,8 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   Watch-time ranking (Library Recent play / Top tracks, Discover Top tracks) lives in
   `PlayHistoryStore` (its own SQLite file), not `:media-store`.
 
-- **ymix** (`YmixScreen.kt`, `YmixLive.kt`) — the drawer section when the build has a ymix service (`ymix.url`) and it last said ymix is on
-  (`YmixRoom.enabled`, asked at start):
+- **ymix** (`YmixScreen.kt`, `YmixLive.kt`) — the drawer section when the build has a ymix service (`ymix.url`), it last said ymix is on
+  and remote config names a leaf (`YmixRoom.enabled`, asked at start):
   the watched room (`AppGraph.ymixRoom`, `:ymix`), joined while the screen is on screen (the app started) or the player
   follows it (`YmixLive.holdOnScreen`) and left 60 s after neither, so a quick trip away keeps its socket. Opening it plays nothing: the current track's thumbnail and a play
   button join the room; while following, the picture is three layers: the thumbnail blurred and dimmed as Now

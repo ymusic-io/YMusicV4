@@ -103,8 +103,8 @@ interface YmixApi {
     suspend fun verifyGooglePurchase(token: String, purchaseToken: String, productId: String, reattach: Boolean): YmixPurchaseResult
 
     /**
-     * The live channel: a web socket to [origin]'s `/v1/ymix/live` (a leaf's origin; null = the API host) opened on
+     * The live channel: a web socket to the leaf [origin]'s `/v1/ymix/live` opened on
      * collect, with [authorization] (`Ticket …` or `Bearer …`, when signed in) on the upgrade.
      */
-    fun live(origin: String?, authorization: String?): Flow<WebSocketEvent>
+    fun live(origin: String, authorization: String?): Flow<WebSocketEvent>
 }
