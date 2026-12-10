@@ -251,13 +251,9 @@ pub trait YmixApi: Send + Sync {
         before: Option<&str>,
     ) -> impl Future<Output = YmixResult<YmixPage<YmixPurchaseEntry>>> + Send;
 
-    /// The live channel: a web socket to `origin`'s `/v1/ymix/live` (a leaf's origin; `None` = the API
-    /// host), with `authorization` (`Ticket …` or `Bearer …`, when signed in) on the upgrade.
-    fn live(
-        &self,
-        origin: Option<&str>,
-        authorization: Option<&str>,
-    ) -> impl Future<Output = YmixResult<LiveSocket>> + Send;
+    /// The live channel: a web socket to the leaf `origin`'s `/v1/ymix/live`, with `authorization`
+    /// (`Ticket …` or `Bearer …`, when signed in) on the upgrade.
+    fn live(&self, origin: &str, authorization: Option<&str>) -> impl Future<Output = YmixResult<LiveSocket>> + Send;
 }
 
 /// [`YmixApi`] over reqwest, against the ymix service at `base_url` (the build's `ymix.url`). Holds
@@ -469,10 +465,10 @@ impl YmixApi for HttpYmixApi {
         parse_as(BILLING_SHAPE_CODE, answer, |body| models::page(body, models::purchase_entry))
     }
 
-    async fn live(&self, origin: Option<&str>, authorization: Option<&str>) -> YmixResult<LiveSocket> {
-        let mut url = self.url("ymix/live", &[], origin)?;
+    async fn live(&self, origin: &str, authorization: Option<&str>) -> YmixResult<LiveSocket> {
+        let mut url = self.url("ymix/live", &[], Some(origin))?;
         let scheme = if url.scheme() == "https" { "wss" } else { "ws" };
-        url.set_scheme(scheme).map_err(|()| YmixError::InvalidUrl(origin.unwrap_or(&self.base_url).to_owned()))?;
+        url.set_scheme(scheme).map_err(|()| YmixError::InvalidUrl(origin.to_owned()))?;
         let socket_error = |source| YmixError::Socket { status: None, source };
         let mut request = url.as_str().into_client_request().map_err(socket_error)?;
         let header = |value: &str| {

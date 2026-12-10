@@ -132,9 +132,12 @@ impl AppGraph {
             .flatten()
             .or_else(|| option_env!("YMUSIC_REMOTE_CONFIG_URL").map(str::to_owned));
         // Debug: `YMUSIC_DEV_YMIX_URL` points ymix (rooms, accounts, the store) at a test server.
-        let ymix_url = cfg!(debug_assertions)
+        let dev_ymix_url = cfg!(debug_assertions)
             .then(|| std::env::var("YMUSIC_DEV_YMIX_URL").ok())
             .flatten()
+            .filter(|ymix_url| !ymix_url.trim().is_empty());
+        let ymix_url = dev_ymix_url
+            .clone()
             .or_else(|| option_env!("YMUSIC_YMIX_URL").map(str::to_owned))
             .filter(|ymix_url| !ymix_url.trim().is_empty());
         let ymusic_accounts = ymix_url.clone().map(|base_url| {
@@ -165,14 +168,18 @@ impl AppGraph {
         );
         let ymix = ymix_url.map(|base_url| {
             let api = ym_ymix::HttpYmixApi::new(http.following.clone(), base_url, ym_update::os_key().to_owned());
-            let leaves_remote = remote.clone();
+            let leaves = match &dev_ymix_url {
+                // The test server is its own only leaf, never the config's production ones.
+                Some(dev_url) => tokio::sync::watch::channel(vec![dev_url.clone()]).1,
+                None => ymix_leaves(&remote, &tokio),
+            };
             let room = ym_ymix::YmixRoom::new(
                 api.clone(),
                 ymusic_accounts.clone(),
                 Some(settings.clone()),
                 &tokio,
                 &log,
-                move || leaves_remote.current().ymix_leaves(),
+                leaves,
             );
             let store = Arc::new(ym_ymix::YmixStore::new(api, ymusic_accounts.clone(), room.clone()));
             (room, store)
@@ -563,4 +570,23 @@ where
 {
     let handle = cx.global::<AppGraph>().tokio.spawn(future);
     async move { handle.await.ok() }
+}
+
+/// The remote config's `ymix_leaves`, following every config it publishes.
+fn ymix_leaves(remote: &RemoteConfig, tokio: &Handle) -> tokio::sync::watch::Receiver<Vec<String>> {
+    let mut configs = remote.subscribe();
+    let (sender, leaves) = tokio::sync::watch::channel(configs.borrow_and_update().ymix_leaves());
+    tokio.spawn(async move {
+        while configs.changed().await.is_ok() {
+            let next = configs.borrow_and_update().ymix_leaves();
+            sender.send_if_modified(|held| {
+                let changed = *held != next;
+                if changed {
+                    *held = next;
+                }
+                changed
+            });
+        }
+    });
+    leaves
 }
