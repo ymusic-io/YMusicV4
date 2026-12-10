@@ -71,6 +71,7 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
@@ -352,6 +353,8 @@ private suspend fun buildIosGraph(container: UIView): AppGraph {
         ymixApi = ymixApi,
         offersYmixShop = false,
         remoteConfig = remoteConfig.config,
+        // -PuseLocalServerIp: the dev ymix server is its own only leaf, never the config's production ones.
+        ymixLeaves = LOCAL_IP.takeIf { it.isNotEmpty() }?.let { MutableStateFlow(listOf(YMIX_URL)) },
         surfaceScalesDown = true,
         loginBrowser = { url, userAgent, state, onPageChanged, modifier ->
             IosLoginBrowser(url, userAgent, state, onPageChanged, modifier)

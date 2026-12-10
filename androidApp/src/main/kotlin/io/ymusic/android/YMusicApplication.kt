@@ -749,6 +749,8 @@ class YMusicApplication : Application() {
                 PlayStoreBilling(this, { resumedActivity?.get() }, rootLogger)
             },
             remoteConfig = shared.remoteConfig.config,
+            // -PuseLocalServerIp: the dev ymix server is its own only leaf, never the config's production ones.
+            ymixLeaves = BuildConfig.LOCAL_IP.takeIf { it.isNotEmpty() }?.let { MutableStateFlow(listOf(BuildConfig.YMIX_URL)) },
             mediaStore = shared.mediaStore,
             playHistory = PlayHistoryStore(playHistoryAndroidDriver(this)),
             sponsorBlockStore = SqliteSponsorBlockStore(sponsorBlockAndroidDriver(this)),

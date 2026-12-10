@@ -1269,6 +1269,8 @@ private suspend fun buildGraph(
         ymusicAccountApi = ymusicAccountApi,
         ymixApi = ymixApi,
         remoteConfig = remoteConfig.config,
+        // -PuseLocalServerIp: the dev ymix server is its own only leaf, never the config's production ones.
+        ymixLeaves = LOCAL_IP.takeIf { it.isNotEmpty() }?.let { MutableStateFlow(listOf(YMIX_URL)) },
         captureFeedbackReport = captureFeedbackReportAction.takeIf { SENTRY_DSN.isNotEmpty() },
         platformInfo = "${System.getProperty("os.name")} ${System.getProperty("os.version")} · ${desktopArch()}",
         createDocument = { name, _ -> pickSaveFile(name)?.let { file -> withContext(Dispatchers.IO) { FileSystem.SYSTEM.sink(file.toOkioPath()) } } },
