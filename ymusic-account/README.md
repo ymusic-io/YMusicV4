@@ -17,8 +17,11 @@ the slider captcha the service guards sign-up / log-in with. Server side: `ymusi
   account in `SettingsStore` (`ymusicAccount.*` keys), `state` as a `StateFlow`, and every call made
   with the token. A call answered `unauthorized` signs out. Sign-up / log-in send `x-install-id`, a
   per-install UUID that is deliberately not the telemetry device id.
-- **`YmusicAccountRules`** — the service's username / password / email checks, so the form catches
-  mistakes before a captcha is spent, and a nickname's length counted as a reader counts it (an emoji or a
+- **`PasswordHash`** — what `HttpYmusicAccountApi` sends in place of every password, so the password never leaves the
+  device: PBKDF2-HMAC-SHA256 (200,000 rounds, one fixed salt), lowercase hex. The service stores a scrypt hash of that.
+  The Rust app and the web deletion page must compute the same value.
+- **`YmusicAccountRules`** — the service's username / email checks, so the form catches
+  mistakes before a captcha is spent, the password's (the app's alone to check), and a nickname's length counted as a reader counts it (an emoji or a
   flag is 1; `projectcommon.text.Graphemes`). Every other nickname rule is the service's alone; the UI words
   its refusal (`nickname_length` / `_characters` / `_taken` / `_not_allowed`, and `nickname_too_soon` with
   `nextAt`, `YmusicAccountRefusal.nextAt`).

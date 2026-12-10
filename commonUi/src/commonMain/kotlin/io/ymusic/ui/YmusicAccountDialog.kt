@@ -714,7 +714,6 @@ internal fun accountErrorText(error: Throwable): UiText {
 private fun refusalText(reason: String): StringResource? = when (reason) {
     "invalid_username" -> Res.string.ymusic_account_error_invalid_username
     "reserved_username" -> Res.string.ymusic_account_error_reserved_username
-    "weak_password" -> Res.string.ymusic_account_error_weak_password
     "invalid_email" -> Res.string.ymusic_account_error_invalid_email
     "username_taken" -> Res.string.ymusic_account_error_username_taken
     "nickname_length" -> Res.string.ymusic_account_error_nickname_length

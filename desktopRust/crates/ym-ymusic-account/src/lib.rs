@@ -3,6 +3,7 @@
 
 mod accounts;
 mod api;
+mod password_hash;
 pub mod rules;
 
 pub use accounts::{

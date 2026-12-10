@@ -3,8 +3,9 @@ package io.ymusic.ymusicaccount
 import projectcommon.text.Graphemes
 
 /**
- * The sign-up form's checks, the same the service applies (ymusic-server `accounts/validate.ts`),
- * so most mistakes are caught before a captcha is spent on them. The service stays the authority.
+ * The sign-up form's checks. For usernames and emails the same the service applies (`accounts/validate.ts`),
+ * so most mistakes are caught before a captcha is spent on them; the service stays the authority. The password's are
+ * the only ones it gets: the service sees its hash alone.
  */
 object YmusicAccountRules {
     const val PASSWORD_MIN = 6

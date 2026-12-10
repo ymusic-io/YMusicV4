@@ -26,6 +26,10 @@ kotlin {
     applyDefaultHierarchyTemplate()
 
     sourceSets {
+        val jvmCommonMain by creating { dependsOn(commonMain.get()) }
+        jvmMain.get().dependsOn(jvmCommonMain)
+        androidMain.get().dependsOn(jvmCommonMain)
+
         commonMain.dependencies {
             api(Libs.Kotlinx.coroutinesCore)
             api(project(":kmpHttp:core"))

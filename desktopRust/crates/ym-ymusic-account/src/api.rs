@@ -6,6 +6,8 @@ use base64::Engine;
 use reqwest::Method;
 use serde_json::{Map, Value, json};
 
+use crate::password_hash::password_hash;
+
 type BoxError = Box<dyn Error + Send + Sync>;
 type JsonObject = Map<String, Value>;
 
@@ -71,10 +73,9 @@ pub struct TrackPoint {
 
 pub const REFUSAL_PREFIX: &str = "account:";
 
-pub const KNOWN_REASONS: [&str; 19] = [
+pub const KNOWN_REASONS: [&str; 18] = [
     "invalid_username",
     "reserved_username",
-    "weak_password",
     "invalid_email",
     "username_taken",
     "nickname_length",
@@ -268,7 +269,7 @@ pub trait YmusicAccountApi: Send + Sync {
 
 /// [`YmusicAccountApi`] over reqwest, against the ymix service at `base_url` (the build's
 /// `ymix.url`). Holds everything request-shaped: paths, the `x-os` / `x-install-id` / bearer
-/// headers, and turning an answer into a typed value or an error.
+/// headers, hashing each password before it is sent ([`password_hash`]), and turning an answer into a typed value or an error.
 pub struct HttpYmusicAccountApi {
     client: reqwest::Client,
     base_url: String,
@@ -337,7 +338,7 @@ impl YmusicAccountApi for HttpYmusicAccountApi {
         captcha_token: Option<&str>,
         install_id: &str,
     ) -> YmusicAccountResult<SignUpResult> {
-        let mut body = json!({ "nickname": nickname, "username": username, "password": password });
+        let mut body = json!({ "nickname": nickname, "username": username, "passwordHash": hashed(password).await });
         if let Some(email) = email {
             body["email"] = json!(email);
         }
@@ -357,7 +358,7 @@ impl YmusicAccountApi for HttpYmusicAccountApi {
         captcha_token: Option<&str>,
         install_id: &str,
     ) -> YmusicAccountResult<SignedInSession> {
-        let mut body = json!({ "login": login, "password": password });
+        let mut body = json!({ "login": login, "passwordHash": hashed(password).await });
         if let Some(captcha_token) = captcha_token {
             body["captchaToken"] = json!(captcha_token);
         }
@@ -383,7 +384,7 @@ impl YmusicAccountApi for HttpYmusicAccountApi {
     }
 
     async fn change_password(&self, token: &str, password: &str, new_password: &str) -> YmusicAccountResult<()> {
-        let body = json!({ "password": password, "newPassword": new_password });
+        let body = json!({ "passwordHash": hashed(password).await, "newPasswordHash": hashed(new_password).await });
         let options = CallOptions { token: Some(token), body: Some(body), ..CallOptions::default() };
         self.call(Method::POST, "account/password", options).await?;
         Ok(())
@@ -414,12 +415,12 @@ impl YmusicAccountApi for HttpYmusicAccountApi {
         new_password: &str,
         install_id: &str,
     ) -> YmusicAccountResult<SignedInSession> {
-        let body = json!({ "login": login, "code": code, "newPassword": new_password });
+        let body = json!({ "login": login, "code": code, "newPasswordHash": hashed(new_password).await });
         self.session_call("account/recover/confirm", install_id, body).await
     }
 
     async fn delete_account(&self, token: &str, password: &str) -> YmusicAccountResult<()> {
-        let body = json!({ "password": password });
+        let body = json!({ "passwordHash": hashed(password).await });
         let options = CallOptions { token: Some(token), body: Some(body), ..CallOptions::default() };
         self.call(Method::DELETE, "account", options).await?;
         Ok(())
@@ -452,6 +453,11 @@ impl YmusicAccountApi for HttpYmusicAccountApi {
         };
         parse(answer, |object| Ok(CaptchaAnswer::Token(string(object, "token")?)))
     }
+}
+
+async fn hashed(password: &str) -> String {
+    let password = password.to_owned();
+    tokio::task::spawn_blocking(move || password_hash(&password)).await.expect("hashing a password does not panic")
 }
 
 async fn read_object(response: reqwest::Response) -> Result<JsonObject, BoxError> {

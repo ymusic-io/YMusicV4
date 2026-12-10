@@ -32,7 +32,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 /**
  * [YmusicAccountApi] over [KmpHttpClient], against the ymix service at [baseUrl] (the build's
  * `ymix.url`). Holds everything request-shaped: paths, the `x-os` / `x-install-id` / bearer
- * headers, and turning an answer into a typed value or a thrown failure.
+ * headers, hashing each password before it is sent ([PasswordHash]), and turning an answer into a typed value or a thrown failure.
  */
 class HttpYmusicAccountApi(
     private val client: KmpHttpClient,
@@ -49,10 +49,11 @@ class HttpYmusicAccountApi(
         captchaToken: String?,
         installId: String,
     ): SignUpResult {
+        val passwordHash = hashed(password)
         val answer = call("POST", "account/signup", installId = installId) {
             name("nickname").value(nickname)
             name("username").value(username)
-            name("password").value(password)
+            name("passwordHash").value(passwordHash)
             email?.let { name("email").value(it) }
             captchaToken?.let { name("captchaToken").value(it) }
         }
@@ -60,9 +61,10 @@ class HttpYmusicAccountApi(
     }
 
     override suspend fun logIn(login: String, password: String, captchaToken: String?, installId: String): SignedInSession {
+        val passwordHash = hashed(password)
         val answer = call("POST", "account/login", installId = installId) {
             name("login").value(login)
-            name("password").value(password)
+            name("passwordHash").value(passwordHash)
             captchaToken?.let { name("captchaToken").value(it) }
         }
         return parse(answer) { it.session() }
@@ -80,9 +82,11 @@ class HttpYmusicAccountApi(
     }
 
     override suspend fun changePassword(token: String, password: String, newPassword: String) {
+        val passwordHash = hashed(password)
+        val newPasswordHash = hashed(newPassword)
         call("POST", "account/password", token = token) {
-            name("password").value(password)
-            name("newPassword").value(newPassword)
+            name("passwordHash").value(passwordHash)
+            name("newPasswordHash").value(newPasswordHash)
         }
     }
 
@@ -98,16 +102,18 @@ class HttpYmusicAccountApi(
     }
 
     override suspend fun recoverConfirm(login: String, code: String, newPassword: String, installId: String): SignedInSession {
+        val newPasswordHash = hashed(newPassword)
         val answer = call("POST", "account/recover/confirm", installId = installId) {
             name("login").value(login)
             name("code").value(code)
-            name("newPassword").value(newPassword)
+            name("newPasswordHash").value(newPasswordHash)
         }
         return parse(answer) { it.session() }
     }
 
     override suspend fun deleteAccount(token: String, password: String) {
-        call("DELETE", "account", token = token) { name("password").value(password) }
+        val passwordHash = hashed(password)
+        call("DELETE", "account", token = token) { name("passwordHash").value(passwordHash) }
     }
 
     override suspend fun captcha(ticket: String): CaptchaChallenge? {
@@ -137,6 +143,8 @@ class HttpYmusicAccountApi(
         }
         return parse(answer) { CaptchaAnswer.Token(it.string("token")) }
     }
+
+    private suspend fun hashed(password: String): String = withContext(Dispatchers.Default) { PasswordHash.of(password) }
 
     /** One request; the success body as an object (null for 204). */
     private suspend fun call(

@@ -68,7 +68,6 @@ class YmusicAccountRefusal(val reason: String, val status: Int, val nextAt: Long
         val KNOWN_REASONS = setOf(
             "invalid_username",
             "reserved_username",
-            "weak_password",
             "invalid_email",
             "username_taken",
             "nickname_length",

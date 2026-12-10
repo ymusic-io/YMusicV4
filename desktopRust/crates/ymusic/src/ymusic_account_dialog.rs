@@ -389,7 +389,6 @@ fn refusal_text(reason: &str) -> Option<Str> {
     Some(match reason {
         "invalid_username" => Str::YmusicAccountErrorInvalidUsername,
         "reserved_username" => Str::YmusicAccountErrorReservedUsername,
-        "weak_password" => Str::YmusicAccountErrorWeakPassword,
         "invalid_email" => Str::YmusicAccountErrorInvalidEmail,
         "username_taken" => Str::YmusicAccountErrorUsernameTaken,
         "nickname_length" => Str::YmusicAccountErrorNicknameLength,
