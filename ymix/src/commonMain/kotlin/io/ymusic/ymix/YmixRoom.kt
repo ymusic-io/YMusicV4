@@ -328,6 +328,12 @@ class YmixRoom(
         mutableState.update { it.copy(reported = it.reported + message.id) }
     }
 
+    /** Deletes [message], the signed-in account's own, for everyone. */
+    suspend fun deleteMessage(message: YmixChatMessage) {
+        authed { api.deleteMessage(it, message.id) }
+        mutableState.update { current -> current.copy(chat = current.chat.filterNot { it.id == message.id }) }
+    }
+
     /** Blocks [message]'s author for the signed-in account: the service stops sending them, and what is held goes. */
     suspend fun block(message: YmixChatMessage) {
         val userId = message.userId ?: throw IllegalStateException("message ${message.id} has no author id")

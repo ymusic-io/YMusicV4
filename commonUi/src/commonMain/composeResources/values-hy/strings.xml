@@ -851,6 +851,7 @@
     <string name="ymix_chat_send">Ուղարկել</string>
     <string name="ymix_chat_hint">1 հաղորդագրություն ամեն 3 վայրկյանը մեկ · հղումները հեռացվում են</string>
     <string name="ymix_chat_options">Հաղորդագրության ընտրանքներ</string>
+    <string name="ymix_chat_delete">Ջնջել հաղորդագրությունը</string>
     <string name="ymix_chat_report">Բողոքել հաղորդագրության մասին</string>
     <string name="ymix_chat_block">Արգելափակել %1$s-ին</string>
     <string name="ymix_chat_reported">Բողոքն ուղարկվել է։ Թաքցված է ձեզ համար։</string>

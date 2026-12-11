@@ -585,6 +585,13 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
         Ok(())
     }
 
+    /// Deletes `message`, the signed-in account's own, for everyone.
+    pub async fn delete_message(&self, message: &YmixChatMessage) -> YmixResult<()> {
+        self.authed(async |token| self.api.delete_message(&token, message.id).await).await?;
+        self.state.send_modify(|current| Arc::make_mut(&mut current.chat).retain(|chat| chat.id != message.id));
+        Ok(())
+    }
+
     /// Blocks `message`'s author for the signed-in account: the service stops sending them, and what
     /// is held goes.
     pub async fn block(&self, message: &YmixChatMessage) -> YmixResult<()> {

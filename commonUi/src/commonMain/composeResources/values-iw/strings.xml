@@ -864,6 +864,7 @@
     <string name="ymix_chat_send">שליחה</string>
     <string name="ymix_chat_hint">הודעה אחת כל 3 שניות · קישורים מוסרים</string>
     <string name="ymix_chat_options">אפשרויות הודעה</string>
+    <string name="ymix_chat_delete">מחיקת ההודעה</string>
     <string name="ymix_chat_report">דיווח על הודעה</string>
     <string name="ymix_chat_block">חסימת %1$s</string>
     <string name="ymix_chat_reported">דווח. מוסתר ממך.</string>

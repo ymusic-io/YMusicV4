@@ -851,6 +851,7 @@
     <string name="ymix_chat_send">Verstuur</string>
     <string name="ymix_chat_hint">1 bericht per 3 seconden · links worden verwijderd</string>
     <string name="ymix_chat_options">Berichtopties</string>
+    <string name="ymix_chat_delete">Bericht verwijderen</string>
     <string name="ymix_chat_report">Bericht melden</string>
     <string name="ymix_chat_block">%1$s blokkeren</string>
     <string name="ymix_chat_reported">Gemeld. Voor jou verborgen.</string>

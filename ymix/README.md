@@ -47,7 +47,7 @@ ymusic account (`:ymusic-account`). Listening needs nothing. Wire contract of re
   offset is the best kept sample's (the best 8 of the last 15 minutes by half-rtt plus drift); `state.serverNow`
   seeds it until the first pong; the leaf race's answer is a sample, and the API host's `GET /v1/ymix/time` samples
   stand in when the socket can't connect.
-- **Votes, chat, reports** — `vote` / `chat` / `reportMessage` / `block` use
+- **Votes, chat, reports** — `vote` / `chat` / `deleteMessage` / `reportMessage` / `block` use
   `YmusicAccounts.sessionToken()`; an `unauthorized` answer calls `YmusicAccounts.sessionEnded()`. Every
   vote counts 1 per ticket and an account may put any number of its tickets on one song in a round:
   `vote(videoId, amount)` (`amount` ≥ 1, sent only when not 1; `no_ticket` when the account holds fewer).

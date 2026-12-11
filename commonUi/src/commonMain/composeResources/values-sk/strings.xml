@@ -877,6 +877,7 @@
     <string name="ymix_chat_send">Odoslať</string>
     <string name="ymix_chat_hint">1 správa za 3 sekundy · odkazy sa odstraňujú</string>
     <string name="ymix_chat_options">Možnosti správy</string>
+    <string name="ymix_chat_delete">Odstrániť správu</string>
     <string name="ymix_chat_report">Nahlásiť správu</string>
     <string name="ymix_chat_block">Zablokovať používateľa %1$s</string>
     <string name="ymix_chat_reported">Nahlásené. Pre vás skryté.</string>

@@ -2563,6 +2563,17 @@ impl YmixView {
     fn ensure_inputs(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.nominate_input.is_none() {
             let input = cx.new(|cx| InputState::new(window, cx).placeholder(t(Str::YmixNominateSearch)));
+    fn delete_message(&mut self, message: Arc<YmixChatMessage>, window: &mut Window, cx: &mut Context<Self>) {
+        let (room, log) = (self.room.clone(), self.log.clone());
+        cx.spawn_in(window, async move |_, cx| {
+            let result = core(cx, async move { room.delete_message(&message).await }).await;
+            if let Some(Err(error)) = result {
+                attempt_failed(cx, &log, &error, "delete message");
+            }
+        })
+        .detach();
+    }
+
             let subscription = cx.subscribe_in(&input, window, |view, input, event: &InputEvent, _, cx| {
                 if let InputEvent::PressEnter { .. } = event {
                     view.submit_search(input.read(cx).value().to_string(), cx);
@@ -3190,7 +3201,7 @@ impl YmixView {
             };
             let is_reported = reported.contains(&message.id);
             let mine = account_id.is_some() && message.user_id == account_id;
-            let can_menu = signed_in && !is_reported && !mine;
+            let can_menu = signed_in && !is_reported;
             let age = chat_age(server_now - message.at);
             let text = if is_reported { t(Str::YmixChatReported).to_owned() } else { message.text.clone() };
             let badge = message.badge;
@@ -3233,6 +3244,16 @@ impl YmixView {
                     ("ymix-chat-more", index),
                     MaterialIcon::MoreVert,
                     t(Str::YmixChatOptions),
+                    if mine {
+                        let (view, message) = (view.clone(), message.clone());
+                        return menu.item(
+                            PopupMenuItem::new(t(Str::YmixChatDelete))
+                                .icon(Icon::new(MaterialIcon::DeleteOutlined))
+                                .on_click(move |_, window, cx| {
+                                    view.update(cx, |view, cx| view.delete_message(message.clone(), window, cx)).ok();
+                                }),
+                        );
+                    }
                     18.,
                     36.,
                 );

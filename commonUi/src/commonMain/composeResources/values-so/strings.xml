@@ -851,6 +851,7 @@
     <string name="ymix_chat_send">Dir</string>
     <string name="ymix_chat_hint">1 fariin 3 ilbiriqsi kasta · xiriiriyeyaasha waa la saaraa</string>
     <string name="ymix_chat_options">Xulashooyinka fariinta</string>
+    <string name="ymix_chat_delete">Tirtir fariinta</string>
     <string name="ymix_chat_report">Soo sheeg fariinta</string>
     <string name="ymix_chat_block">Xir %1$s</string>
     <string name="ymix_chat_reported">La soo sheegay. Adiga laguu qariyay.</string>

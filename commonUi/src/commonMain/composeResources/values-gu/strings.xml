@@ -851,6 +851,7 @@
     <string name="ymix_chat_send">મોકલો</string>
     <string name="ymix_chat_hint">દર 3 સેકન્ડે 1 સંદેશ · લિંક દૂર કરવામાં આવે છે</string>
     <string name="ymix_chat_options">સંદેશ વિકલ્પો</string>
+    <string name="ymix_chat_delete">સંદેશ કાઢી નાખો</string>
     <string name="ymix_chat_report">સંદેશની જાણ કરો</string>
     <string name="ymix_chat_block">%1$s ને બ્લૉક કરો</string>
     <string name="ymix_chat_reported">જાણ કરી. તમારા માટે છુપાવ્યો.</string>

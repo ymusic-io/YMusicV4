@@ -838,6 +838,7 @@
     <string name="ymix_chat_send">傳送</string>
     <string name="ymix_chat_hint">每 3 秒 1 則訊息 · 連結會被移除</string>
     <string name="ymix_chat_options">訊息選項</string>
+    <string name="ymix_chat_delete">刪除訊息</string>
     <string name="ymix_chat_report">檢舉訊息</string>
     <string name="ymix_chat_block">封鎖 %1$s</string>
     <string name="ymix_chat_reported">已檢舉。該訊息已對你隱藏。</string>

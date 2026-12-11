@@ -851,6 +851,7 @@
     <string name="ymix_chat_send">යවන්න</string>
     <string name="ymix_chat_hint">තත්පර 3 කට පණිවිඩ 1 ක් · සබැඳි ඉවත් කෙරේ</string>
     <string name="ymix_chat_options">පණිවිඩ විකල්ප</string>
+    <string name="ymix_chat_delete">පණිවිඩය මකන්න</string>
     <string name="ymix_chat_report">පණිවිඩය වාර්තා කරන්න</string>
     <string name="ymix_chat_block">%1$s අවහිර කරන්න</string>
     <string name="ymix_chat_reported">වාර්තා කළා. ඔබට සඟවා ඇත.</string>

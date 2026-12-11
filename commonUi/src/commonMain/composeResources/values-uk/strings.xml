@@ -1033,6 +1033,7 @@
     <string name="ymix_chat_send">Надіслати</string>
     <string name="ymix_chat_hint">1 повідомлення на 3 секунди · посилання видаляються</string>
     <string name="ymix_chat_options">Параметри повідомлення</string>
+    <string name="ymix_chat_delete">Видалити повідомлення</string>
     <string name="ymix_chat_report">Поскаржитися на повідомлення</string>
     <string name="ymix_chat_block">Заблокувати: %1$s</string>
     <string name="ymix_chat_reported">Скаргу надіслано. Повідомлення приховано для вас.</string>

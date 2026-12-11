@@ -838,6 +838,7 @@
     <string name="ymix_chat_send">Kirim</string>
     <string name="ymix_chat_hint">1 pesan setiap 3 detik · tautan dihapus</string>
     <string name="ymix_chat_options">Opsi pesan</string>
+    <string name="ymix_chat_delete">Hapus pesan</string>
     <string name="ymix_chat_report">Laporkan pesan</string>
     <string name="ymix_chat_block">Blokir %1$s</string>
     <string name="ymix_chat_reported">Dilaporkan. Disembunyikan untuk Anda.</string>

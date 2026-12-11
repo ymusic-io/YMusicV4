@@ -851,6 +851,7 @@
     <string name="ymix_chat_send">Küldés</string>
     <string name="ymix_chat_hint">3 másodpercenként 1 üzenet · a linkeket eltávolítjuk</string>
     <string name="ymix_chat_options">Üzenet beállításai</string>
+    <string name="ymix_chat_delete">Üzenet törlése</string>
     <string name="ymix_chat_report">Üzenet jelentése</string>
     <string name="ymix_chat_block">%1$s letiltása</string>
     <string name="ymix_chat_reported">Jelentve. Elrejtve előled.</string>

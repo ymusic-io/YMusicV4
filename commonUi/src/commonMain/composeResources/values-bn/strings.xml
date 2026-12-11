@@ -851,6 +851,7 @@
     <string name="ymix_chat_send">পাঠান</string>
     <string name="ymix_chat_hint">প্রতি ৩ সেকেন্ডে ১টি বার্তা · লিংক সরিয়ে দেওয়া হয়</string>
     <string name="ymix_chat_options">বার্তার বিকল্প</string>
+    <string name="ymix_chat_delete">বার্তা মুছুন</string>
     <string name="ymix_chat_report">বার্তা রিপোর্ট করুন</string>
     <string name="ymix_chat_block">%1$s-কে ব্লক করুন</string>
     <string name="ymix_chat_reported">রিপোর্ট করা হয়েছে। আপনার জন্য লুকানো হয়েছে।</string>

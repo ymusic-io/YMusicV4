@@ -851,6 +851,7 @@
     <string name="ymix_chat_send">Tuma</string>
     <string name="ymix_chat_hint">Ujumbe 1 kila sekunde 3 · viungo huondolewa</string>
     <string name="ymix_chat_options">Chaguo za ujumbe</string>
+    <string name="ymix_chat_delete">Futa ujumbe</string>
     <string name="ymix_chat_report">Ripoti ujumbe</string>
     <string name="ymix_chat_block">Zuia %1$s</string>
     <string name="ymix_chat_reported">Imeripotiwa. Imefichwa kwako.</string>

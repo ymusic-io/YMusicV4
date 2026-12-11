@@ -105,6 +105,10 @@ class HttpYmixApi(
         call("POST", "ymix/chat/$messageId/report", token = token)
     }
 
+    override suspend fun deleteMessage(token: String, messageId: Long) {
+        call("DELETE", "ymix/chat/$messageId", token = token)
+    }
+
     override suspend fun block(token: String, userId: Long) {
         call("PUT", "ymix/blocks/$userId", token = token)
     }

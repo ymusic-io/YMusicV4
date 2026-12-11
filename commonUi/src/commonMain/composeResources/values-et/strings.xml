@@ -851,6 +851,7 @@
     <string name="ymix_chat_send">Saada</string>
     <string name="ymix_chat_hint">1 sõnum iga 3 sekundi järel · lingid eemaldatakse</string>
     <string name="ymix_chat_options">Sõnumi valikud</string>
+    <string name="ymix_chat_delete">Kustuta sõnum</string>
     <string name="ymix_chat_report">Teata sõnumist</string>
     <string name="ymix_chat_block">Blokeeri %1$s</string>
     <string name="ymix_chat_reported">Teatatud. Peidetud sinu eest.</string>

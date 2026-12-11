@@ -864,6 +864,7 @@
     <string name="ymix_chat_send">Enviar</string>
     <string name="ymix_chat_hint">1 mensagem a cada 3 segundos · links são removidos</string>
     <string name="ymix_chat_options">Opções da mensagem</string>
+    <string name="ymix_chat_delete">Excluir mensagem</string>
     <string name="ymix_chat_report">Denunciar mensagem</string>
     <string name="ymix_chat_block">Bloquear %1$s</string>
     <string name="ymix_chat_reported">Denunciada. Oculta para você.</string>

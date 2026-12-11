@@ -851,6 +851,7 @@
     <string name="ymix_chat_send">पठाउनुहोस्</string>
     <string name="ymix_chat_hint">हरेक ३ सेकेन्डमा १ सन्देश · लिङ्कहरू हटाइन्छन्</string>
     <string name="ymix_chat_options">सन्देशका विकल्पहरू</string>
+    <string name="ymix_chat_delete">सन्देश मेटाउनुहोस्</string>
     <string name="ymix_chat_report">सन्देशको रिपोर्ट गर्नुहोस्</string>
     <string name="ymix_chat_block">%1$s लाई ब्लक गर्नुहोस्</string>
     <string name="ymix_chat_reported">रिपोर्ट गरियो। तपाईंका लागि लुकाइयो।</string>

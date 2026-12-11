@@ -1035,6 +1035,7 @@
     <string name="ymix_chat_send">إرسال</string>
     <string name="ymix_chat_hint">رسالة واحدة كل 3 ثوانٍ · تتم إزالة الروابط</string>
     <string name="ymix_chat_options">خيارات الرسالة</string>
+    <string name="ymix_chat_delete">حذف الرسالة</string>
     <string name="ymix_chat_report">الإبلاغ عن الرسالة</string>
     <string name="ymix_chat_block">حظر %1$s</string>
     <string name="ymix_chat_reported">تم الإبلاغ. أُخفيت عنك.</string>

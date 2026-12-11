@@ -74,6 +74,7 @@ import androidx.compose.material.icons.outlined.ConfirmationNumber
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Headphones
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Schedule
@@ -189,6 +190,7 @@ import io.ymusic.ui.resources.ymix_chat_hint
 import io.ymusic.ui.resources.ymix_chat_hours_ago
 import io.ymusic.ui.resources.ymix_chat_input
 import io.ymusic.ui.resources.ymix_chat_minutes_ago
+import io.ymusic.ui.resources.ymix_chat_delete
 import io.ymusic.ui.resources.ymix_chat_muted
 import io.ymusic.ui.resources.ymix_chat_now
 import io.ymusic.ui.resources.ymix_chat_options
@@ -2741,7 +2743,7 @@ private fun MutedLine() {
 private fun ChatRow(message: YmixChatMessage, clock: YmixClock, reported: Boolean, mine: Boolean, signedIn: Boolean, actions: YmixActions) {
     val scope = rememberCoroutineScope()
     var menu by remember { mutableStateOf(false) }
-    val canMenu = signedIn && !reported && !mine
+    val canMenu = signedIn && !reported
     Row(
         Modifier.fillMaxWidth()
             .combinedClickable(enabled = canMenu, onLongClick = { menu = true }, onClick = {})
@@ -2802,6 +2804,17 @@ private fun ChatRow(message: YmixChatMessage, clock: YmixClock, reported: Boolea
         }
     }
 }
+                    if (mine) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(Res.string.ymix_chat_delete)) },
+                            leadingIcon = { Icon(Icons.Outlined.Delete, null) },
+                            onClick = {
+                                menu = false
+                                scope.launch { attempt(actions, "delete message") { actions.room.deleteMessage(message) } }
+                            },
+                        )
+                        return@DropdownMenu
+                    }
 
 @Composable
 private fun ChatComposer(actions: YmixActions) {

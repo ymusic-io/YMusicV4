@@ -877,6 +877,7 @@
     <string name="ymix_chat_send">Отправить</string>
     <string name="ymix_chat_hint">1 сообщение в 3 секунды · ссылки удаляются</string>
     <string name="ymix_chat_options">Параметры сообщения</string>
+    <string name="ymix_chat_delete">Удалить сообщение</string>
     <string name="ymix_chat_report">Пожаловаться на сообщение</string>
     <string name="ymix_chat_block">Заблокировать: %1$s</string>
     <string name="ymix_chat_reported">Жалоба отправлена. Сообщение скрыто для вас.</string>

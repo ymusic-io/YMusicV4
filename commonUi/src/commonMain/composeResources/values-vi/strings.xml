@@ -959,6 +959,7 @@
     <string name="ymix_chat_send">Gửi</string>
     <string name="ymix_chat_hint">1 tin nhắn mỗi 3 giây · liên kết bị xóa</string>
     <string name="ymix_chat_options">Tùy chọn tin nhắn</string>
+    <string name="ymix_chat_delete">Xóa tin nhắn</string>
     <string name="ymix_chat_report">Báo cáo tin nhắn</string>
     <string name="ymix_chat_block">Chặn %1$s</string>
     <string name="ymix_chat_reported">Đã báo cáo. Đã ẩn với bạn.</string>

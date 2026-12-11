@@ -851,6 +851,7 @@
     <string name="ymix_chat_send">Stuur</string>
     <string name="ymix_chat_hint">1 boodskap elke 3 sekondes · skakels word verwyder</string>
     <string name="ymix_chat_options">Boodskapopsies</string>
+    <string name="ymix_chat_delete">Skrap boodskap</string>
     <string name="ymix_chat_report">Rapporteer boodskap</string>
     <string name="ymix_chat_block">Blokkeer %1$s</string>
     <string name="ymix_chat_reported">Gerapporteer. Vir jou versteek.</string>

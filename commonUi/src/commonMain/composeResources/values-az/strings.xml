@@ -851,6 +851,7 @@
     <string name="ymix_chat_send">Göndər</string>
     <string name="ymix_chat_hint">3 saniyədə 1 mesaj · linklər silinir</string>
     <string name="ymix_chat_options">Mesaj seçimləri</string>
+    <string name="ymix_chat_delete">Mesajı sil</string>
     <string name="ymix_chat_report">Mesajı şikayət et</string>
     <string name="ymix_chat_block">%1$s istifadəçisini blokla</string>
     <string name="ymix_chat_reported">Şikayət edildi. Sənin üçün gizlədildi.</string>

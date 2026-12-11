@@ -838,6 +838,7 @@
     <string name="ymix_chat_send">보내기</string>
     <string name="ymix_chat_hint">3초에 메시지 1개 · 링크는 삭제돼요</string>
     <string name="ymix_chat_options">메시지 옵션</string>
+    <string name="ymix_chat_delete">메시지 삭제</string>
     <string name="ymix_chat_report">메시지 신고</string>
     <string name="ymix_chat_block">%1$s 차단</string>
     <string name="ymix_chat_reported">신고했어요. 나에게는 숨겨져요.</string>

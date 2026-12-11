@@ -851,6 +851,7 @@
     <string name="ymix_chat_send">Gönder</string>
     <string name="ymix_chat_hint">3 saniyede 1 mesaj · bağlantılar kaldırılır</string>
     <string name="ymix_chat_options">Mesaj seçenekleri</string>
+    <string name="ymix_chat_delete">Mesajı sil</string>
     <string name="ymix_chat_report">Mesajı bildir</string>
     <string name="ymix_chat_block">%1$s kişisini engelle</string>
     <string name="ymix_chat_reported">Bildirildi. Sizden gizlendi.</string>

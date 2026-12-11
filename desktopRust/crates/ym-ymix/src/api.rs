@@ -209,6 +209,9 @@ pub trait YmixApi: Send + Sync {
 
     fn report_message(&self, token: &str, message_id: i64) -> impl Future<Output = YmixResult<()>> + Send;
 
+    /// The account's own message, for everyone.
+    fn delete_message(&self, token: &str, message_id: i64) -> impl Future<Output = YmixResult<()>> + Send;
+
     fn block(&self, token: &str, user_id: i64) -> impl Future<Output = YmixResult<()>> + Send;
 
     fn unblock(&self, token: &str, user_id: i64) -> impl Future<Output = YmixResult<()>> + Send;
@@ -403,6 +406,12 @@ impl YmixApi for HttpYmixApi {
     async fn report_message(&self, token: &str, message_id: i64) -> YmixResult<()> {
         let options = CallOptions { token: Some(token), ..CallOptions::default() };
         self.call(Method::POST, &format!("ymix/chat/{message_id}/report"), options).await?;
+        Ok(())
+    }
+
+    async fn delete_message(&self, token: &str, message_id: i64) -> YmixResult<()> {
+        let options = CallOptions { token: Some(token), ..CallOptions::default() };
+        self.call(Method::DELETE, &format!("ymix/chat/{message_id}"), options).await?;
         Ok(())
     }
 

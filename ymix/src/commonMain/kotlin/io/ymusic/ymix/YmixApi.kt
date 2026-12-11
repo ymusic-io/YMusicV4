@@ -81,6 +81,9 @@ interface YmixApi {
 
     suspend fun reportMessage(token: String, messageId: Long)
 
+    /** The account's own message, for everyone. */
+    suspend fun deleteMessage(token: String, messageId: Long)
+
     suspend fun block(token: String, userId: Long)
 
     suspend fun unblock(token: String, userId: Long)

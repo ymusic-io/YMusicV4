@@ -851,6 +851,7 @@
     <string name="ymix_chat_send">पाठवा</string>
     <string name="ymix_chat_hint">दर 3 सेकंदांनी 1 संदेश · लिंक काढल्या जातात</string>
     <string name="ymix_chat_options">संदेश पर्याय</string>
+    <string name="ymix_chat_delete">संदेश हटवा</string>
     <string name="ymix_chat_report">संदेशाची तक्रार करा</string>
     <string name="ymix_chat_block">%1$s ला ब्लॉक करा</string>
     <string name="ymix_chat_reported">तक्रार केली. तुमच्यासाठी लपवले.</string>

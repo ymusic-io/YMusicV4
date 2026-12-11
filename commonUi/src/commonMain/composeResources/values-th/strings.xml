@@ -838,6 +838,7 @@
     <string name="ymix_chat_send">ส่ง</string>
     <string name="ymix_chat_hint">1 ข้อความทุก 3 วินาที · ลิงก์จะถูกลบ</string>
     <string name="ymix_chat_options">ตัวเลือกข้อความ</string>
+    <string name="ymix_chat_delete">ลบข้อความ</string>
     <string name="ymix_chat_report">รายงานข้อความ</string>
     <string name="ymix_chat_block">บล็อก %1$s</string>
     <string name="ymix_chat_reported">รายงานแล้ว ซ่อนจากคุณแล้ว</string>

@@ -838,6 +838,7 @@
     <string name="ymix_chat_send">送信</string>
     <string name="ymix_chat_hint">3秒に1件まで · リンクは削除されます</string>
     <string name="ymix_chat_options">メッセージのオプション</string>
+    <string name="ymix_chat_delete">メッセージを削除</string>
     <string name="ymix_chat_report">メッセージを報告</string>
     <string name="ymix_chat_block">%1$sをブロック</string>
     <string name="ymix_chat_reported">報告しました。あなたには表示されません。</string>

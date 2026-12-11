@@ -838,6 +838,7 @@
     <string name="ymix_chat_send">Hantar</string>
     <string name="ymix_chat_hint">1 mesej setiap 3 saat · pautan dialih keluar</string>
     <string name="ymix_chat_options">Pilihan mesej</string>
+    <string name="ymix_chat_delete">Padam mesej</string>
     <string name="ymix_chat_report">Laporkan mesej</string>
     <string name="ymix_chat_block">Sekat %1$s</string>
     <string name="ymix_chat_reported">Dilaporkan. Disembunyikan untuk anda.</string>

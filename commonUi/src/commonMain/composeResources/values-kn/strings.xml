@@ -851,6 +851,7 @@
     <string name="ymix_chat_send">ಕಳುಹಿಸಿ</string>
     <string name="ymix_chat_hint">ಪ್ರತಿ 3 ಸೆಕೆಂಡಿಗೆ 1 ಸಂದೇಶ · ಲಿಂಕ್‌ಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗುತ್ತದೆ</string>
     <string name="ymix_chat_options">ಸಂದೇಶದ ಆಯ್ಕೆಗಳು</string>
+    <string name="ymix_chat_delete">ಸಂದೇಶವನ್ನು ಅಳಿಸಿ</string>
     <string name="ymix_chat_report">ಸಂದೇಶವನ್ನು ವರದಿ ಮಾಡಿ</string>
     <string name="ymix_chat_block">%1$s ಅವರನ್ನು ನಿರ್ಬಂಧಿಸಿ</string>
     <string name="ymix_chat_reported">ವರದಿ ಮಾಡಲಾಗಿದೆ. ನಿಮಗಾಗಿ ಮರೆಮಾಡಲಾಗಿದೆ.</string>

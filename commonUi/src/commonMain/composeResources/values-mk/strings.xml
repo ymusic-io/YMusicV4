@@ -851,6 +851,7 @@
     <string name="ymix_chat_send">Испрати</string>
     <string name="ymix_chat_hint">1 порака на секои 3 секунди · врските се отстрануваат</string>
     <string name="ymix_chat_options">Опции за пораката</string>
+    <string name="ymix_chat_delete">Избриши порака</string>
     <string name="ymix_chat_report">Пријави порака</string>
     <string name="ymix_chat_block">Блокирај го %1$s</string>
     <string name="ymix_chat_reported">Пријавено. Скриено за вас.</string>
