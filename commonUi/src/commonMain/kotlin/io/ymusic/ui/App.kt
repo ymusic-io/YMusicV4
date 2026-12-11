@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -65,6 +66,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.movableContentOf
@@ -1321,13 +1323,15 @@ private fun AppRoot(
                                         }
                                     }
                                 }
+                                // A phone on its side has no room for the chat field and the mini player over the keyboard.
+                                val miniHidden = section == AppSection.Ymix && keyboardOpen()
                                 val mini: @Composable (Modifier) -> Unit = { mod ->
                                     DisposableEffect(Unit) { onDispose { miniHeightPx = 0 } }
                                     MiniPlayer(
                                         coordinator,
                                         surface = if (needsSurface && !nowPlayingOpen) graph.playerSurface else null,
                                         onExpand = { graph.pip.nowPlayingOpen.value = true },
-                                        modifier = mod.onSizeChanged { miniHeightPx = it.height },
+                                        modifier = mod.onSizeChanged { miniHeightPx = it.height }.hidden(miniHidden),
                                     )
                                 }
                                 if (desktopLayoutHole) {
@@ -1711,6 +1715,25 @@ private fun ComingSoon(section: AppSection) {
             )
         }
     }
+}
+
+/** Takes no height and shows nothing while [hide], yet stays composed: the mini player keeps its video surface. */
+private fun Modifier.hidden(hide: Boolean): Modifier = if (!hide) {
+    this
+} else {
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, 0) {}
+    }
+}
+
+/** The on-screen keyboard is up, or on its way. */
+@Composable
+internal fun keyboardOpen(): Boolean {
+    val ime = WindowInsets.ime
+    val density = LocalDensity.current
+    val open by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
+    return open
 }
 
 /** The part of [WindowInsets.safeDrawing]'s bottom that only the keyboard takes. */

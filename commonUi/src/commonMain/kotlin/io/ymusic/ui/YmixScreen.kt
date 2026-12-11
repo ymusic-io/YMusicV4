@@ -8,6 +8,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -1231,8 +1232,9 @@ private const val VOTE_MOVE_GUARD_MS = RANK_GLIDE_MS + 500
 /**
  * Phone portrait (F-phone-portrait*.dc.html): the radio card over the tabs (with the ticket line) and the tab's list.
  * The card is a collapsing header: every scroll a finger or fling makes, in either direction, moves it first, and the
- * list takes the rest; the app's own scrolls (the chat opening on its newest line) leave it alone. Each tab keeps its
- * own scroll position; Nominate or the chat field stays at the bottom, over the mini player.
+ * list takes the rest; the app's own scrolls (the chat opening on its newest line) leave it alone. The keyboard over the
+ * chat hides the card. Each tab keeps its own scroll position; Nominate or the chat field stays at the bottom, over the
+ * mini player.
  */
 @Composable
 private fun PortraitRoom(ui: YmixRoomUi, account: YmusicAccount?, chatEntries: State<List<ChatEntry>>) {
@@ -1245,13 +1247,20 @@ private fun PortraitRoom(ui: YmixRoomUi, account: YmusicAccount?, chatEntries: S
     if (chatTab) ChatOnScreen(ui.views) else RankingOnScreen(ui.views)
     var radioPx by remember { mutableIntStateOf(0) }
     val collapse = rememberSaveable { mutableFloatStateOf(0f) }
+    val typing = chatTab && keyboardOpen()
+    val typed by animateFloatAsState(if (typing) 1f else 0f)
+    val currentTyping by rememberUpdatedState(typing)
     val collapseBy: (Float) -> Float = remember {
         { delta ->
-            val max = radioPx.toFloat()
-            val held = collapse.floatValue.coerceAtMost(max)
-            val next = (held - delta).coerceIn(0f, max)
-            collapse.floatValue = next
-            held - next
+            if (currentTyping) {
+                0f
+            } else {
+                val max = radioPx.toFloat()
+                val held = collapse.floatValue.coerceAtMost(max)
+                val next = (held - delta).coerceIn(0f, max)
+                collapse.floatValue = next
+                held - next
+            }
         }
     }
     val header = remember(collapseBy) {
@@ -1260,7 +1269,7 @@ private fun PortraitRoom(ui: YmixRoomUi, account: YmusicAccount?, chatEntries: S
         }
     }
     val headerDrag = rememberScrollableState(collapseBy)
-    val pinned by remember { derivedStateOf { radioPx > 0 && collapse.floatValue >= radioPx } }
+    val pinned by remember { derivedStateOf { radioPx > 0 && (typed == 1f || collapse.floatValue >= radioPx) } }
     val density = LocalDensity.current
     // Too little chat under the card: the card collapses, after the tab's first frame measured the chat.
     LaunchedEffect(chatTab) {
@@ -1276,7 +1285,7 @@ private fun PortraitRoom(ui: YmixRoomUi, account: YmusicAccount?, chatEntries: S
             Box(
                 Modifier.fillMaxWidth().clipToBounds().layout { measurable, constraints ->
                     val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
-                    val shown = (placeable.height - collapse.floatValue.roundToInt()).coerceAtLeast(0)
+                    val shown = ((placeable.height - collapse.floatValue).coerceAtLeast(0f) * (1f - typed)).roundToInt()
                     layout(placeable.width, shown) { placeable.place(0, shown - placeable.height) }
                 },
             ) {
