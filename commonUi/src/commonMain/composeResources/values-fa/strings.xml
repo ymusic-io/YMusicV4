@@ -849,7 +849,7 @@
     <string name="ymix_chat_empty">هنوز پیامی نیست.</string>
     <string name="ymix_chat_input">چیزی به اتاق بگویید</string>
     <string name="ymix_chat_send">ارسال</string>
-    <string name="ymix_chat_hint">هر ۳ ثانیه ۱ پیام · پیوندها حذف می‌شوند</string>
+    <string name="ymix_chat_links">پیوندها حذف می‌شوند</string>
     <string name="ymix_chat_options">گزینه‌های پیام</string>
     <string name="ymix_chat_delete">حذف پیام</string>
     <string name="ymix_chat_report">گزارش پیام</string>
@@ -932,8 +932,8 @@
     <string name="ymix_tier_crown">تاج</string>
     <string name="ymix_premium">پریمیوم</string>
     <string name="ymix_premium_pitch">خرید هر بلیت یا یک قهوه از YMusic حمایت می‌کند و شما را عضو %1$s می‌کند که گفتگوی ymix را برایتان باز می‌کند.</string>
-    <string name="ymix_chat_premium_title">گفتگو برای حامیان پریمیوم است</string>
-    <string name="ymix_chat_premium_body">خرید هر بلیت یا یک قهوه شما را عضو پریمیوم می‌کند و از YMusic حمایت می‌کند. محدود کردن گفتگو به حامیان، ربات‌ها را دور نگه می‌دارد.</string>
+    <string name="ymix_chat_join_title">به گفتگو بپیوندید</string>
+    <string name="ymix_chat_join_body">خرید هر بلیت یا یک قهوه گفتگو را برایتان باز می‌کند و به ادامهٔ کار YMusic کمک می‌کند.</string>
     <string name="ymix_badge_silver_donor">حامی نقره‌ای</string>
     <string name="ymix_badge_gold_donor">حامی طلایی</string>
     <string name="ymix_badge_platinum_donor">حامی پلاتینیوم</string>

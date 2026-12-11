@@ -849,7 +849,7 @@
     <string name="ymix_chat_empty">Wala pang mensahe.</string>
     <string name="ymix_chat_input">Magsabi ng kahit ano sa room</string>
     <string name="ymix_chat_send">Ipadala</string>
-    <string name="ymix_chat_hint">1 mensahe kada 3 segundo · inaalis ang mga link</string>
+    <string name="ymix_chat_links">Inaalis ang mga link</string>
     <string name="ymix_chat_options">Mga opsyon sa mensahe</string>
     <string name="ymix_chat_delete">I-delete ang mensahe</string>
     <string name="ymix_chat_report">I-report ang mensahe</string>
@@ -932,8 +932,8 @@
     <string name="ymix_tier_crown">Crown</string>
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Ang pagbili ng kahit anong ticket o kape ay sumusuporta sa YMusic at ginagawa kang %1$s, na nagbubukas ng ymix chat para sa iyo.</string>
-    <string name="ymix_chat_premium_title">Para sa mga Premium supporter ang chat</string>
-    <string name="ymix_chat_premium_body">Ang pagbili ng kahit anong ticket o kape ay ginagawa kang Premium at sumusuporta sa YMusic. Dahil para lang sa mga supporter ang chat, nailalayo ang mga bot.</string>
+    <string name="ymix_chat_join_title">Sumali sa chat</string>
+    <string name="ymix_chat_join_body">Binubuksan ng kahit anong ticket o kape ang chat, at nakakatulong itong mapanatili ang YMusic.</string>
     <string name="ymix_badge_silver_donor">Silver donor</string>
     <string name="ymix_badge_gold_donor">Gold donor</string>
     <string name="ymix_badge_platinum_donor">Platinum donor</string>

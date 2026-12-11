@@ -875,7 +875,7 @@
     <string name="ymix_chat_empty">Zatiaľ žiadne správy.</string>
     <string name="ymix_chat_input">Napíšte niečo do miestnosti</string>
     <string name="ymix_chat_send">Odoslať</string>
-    <string name="ymix_chat_hint">1 správa za 3 sekundy · odkazy sa odstraňujú</string>
+    <string name="ymix_chat_links">Odkazy sa odstraňujú</string>
     <string name="ymix_chat_options">Možnosti správy</string>
     <string name="ymix_chat_delete">Odstrániť správu</string>
     <string name="ymix_chat_report">Nahlásiť správu</string>
@@ -972,8 +972,8 @@
     <string name="ymix_tier_crown">Koruna</string>
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Nákupom akýchkoľvek lístkov alebo kávy podporíte YMusic a získate status %1$s, ktorý vám otvorí chat v ymixe.</string>
-    <string name="ymix_chat_premium_title">Chat je pre podporovateľov s Premium</string>
-    <string name="ymix_chat_premium_body">Nákupom akýchkoľvek lístkov alebo kávy získate Premium a podporíte YMusic. Chat len pre podporovateľov drží boty mimo.</string>
+    <string name="ymix_chat_join_title">Zapojte sa do chatu</string>
+    <string name="ymix_chat_join_body">Akékoľvek lístky alebo káva odomknú chat a pomôžu udržať YMusic v chode.</string>
     <string name="ymix_badge_silver_donor">Strieborný darca</string>
     <string name="ymix_badge_gold_donor">Zlatý darca</string>
     <string name="ymix_badge_platinum_donor">Platinový darca</string>

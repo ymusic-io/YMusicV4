@@ -1010,7 +1010,7 @@
     <string name="ymix_chat_empty">No messages yet.</string>
     <string name="ymix_chat_input">Say something to the room</string>
     <string name="ymix_chat_send">Send</string>
-    <string name="ymix_chat_hint">1 message every 3 seconds · links are removed</string>
+    <string name="ymix_chat_links">Links are removed</string>
     <string name="ymix_chat_options">Message options</string>
     <string name="ymix_chat_delete">Delete message</string>
     <string name="ymix_chat_report">Report message</string>
@@ -1098,8 +1098,8 @@
     <!-- Account page of an account that bought nothing; %1$s = ymix_premium, shown bold. -->
     <string name="ymix_premium_pitch">Buying any tickets or a coffee supports YMusic and makes you %1$s, which opens the ymix chat.</string>
     <!-- Under the chat for an account that can't write (not Premium). -->
-    <string name="ymix_chat_premium_title">Chat is for Premium supporters</string>
-    <string name="ymix_chat_premium_body">Buying any tickets or a coffee makes you Premium and supports YMusic. Keeping chat to supporters keeps bots out.</string>
+    <string name="ymix_chat_join_title">Join the chat</string>
+    <string name="ymix_chat_join_body">Any tickets or a coffee unlock chat, and help keep YMusic running.</string>
     <!-- Donor badges' full names: the account page and the thank-you. -->
     <string name="ymix_badge_silver_donor">Silver donor</string>
     <string name="ymix_badge_gold_donor">Gold donor</string>

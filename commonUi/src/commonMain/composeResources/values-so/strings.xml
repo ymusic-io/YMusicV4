@@ -849,7 +849,7 @@
     <string name="ymix_chat_empty">Fariin ma jirto wali.</string>
     <string name="ymix_chat_input">Qolka wax u sheeg</string>
     <string name="ymix_chat_send">Dir</string>
-    <string name="ymix_chat_hint">1 fariin 3 ilbiriqsi kasta · xiriiriyeyaasha waa la saaraa</string>
+    <string name="ymix_chat_links">Xiriiriyeyaasha waa la saaraa</string>
     <string name="ymix_chat_options">Xulashooyinka fariinta</string>
     <string name="ymix_chat_delete">Tirtir fariinta</string>
     <string name="ymix_chat_report">Soo sheeg fariinta</string>
@@ -932,8 +932,8 @@
     <string name="ymix_tier_crown">Taaj</string>
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Iibsashada tigidh kasta ama qaxwo waxay taageertaa YMusic waxayna kaa dhigaysaa %1$s, taas oo kuu furaysa sheekeysiga ymix.</string>
-    <string name="ymix_chat_premium_title">Sheekeysigu waa taageerayaasha Premium</string>
-    <string name="ymix_chat_premium_body">Iibsashada tigidh kasta ama qaxwo waxay kaa dhigaysaa Premium waxayna taageertaa YMusic. In sheekeysiga loo xaddido taageerayaasha waxay ka ilaalisaa botyada.</string>
+    <string name="ymix_chat_join_title">Ku biir sheekada</string>
+    <string name="ymix_chat_join_body">Tigidh kasta ama qaxwo ayaa kuu furaysa sheekada, waxayna ka caawisaa YMusic inuu sii shaqeeyo.</string>
     <string name="ymix_badge_silver_donor">Deeq-bixiye Lacag</string>
     <string name="ymix_badge_gold_donor">Deeq-bixiye Dahab</string>
     <string name="ymix_badge_platinum_donor">Deeq-bixiye Platinum</string>

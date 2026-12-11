@@ -78,8 +78,9 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   a short wide window (lower than 600dp, any width) has one bar with the room, the tabs and the account, the
   phone's radio card on the left (40%) and the list with a floating Nominate on the right (60%); from 890dp (710dp
   for a window wider than tall) a player column sits beside Ranking | Chat tabs, from 1500dp beside both panels. Then what plays next (a lock and UP NEXT,
-  once locked in; until then the #1 song's card says LEADING · LOCKS IN), everyone reads the chat, a Premium account writes (`canChat`), for the rest the locked
-  panel (PB-chat-locked: chat is for Premium supporters, Get tickets) takes the composer's place; each author shows by
+  once locked in; until then the #1 song's card says LEADING · LOCKS IN), everyone reads the chat, a Premium account writes (`canChat`), for the rest the
+  "Join the chat" bar (Get tickets, or Sign in) takes the composer's place, and a muted account gets a dimmed line; an own
+  message's menu deletes it; each author shows by
   nickname, their donor badge (`BadgeChip`, `YmixBadges.kt`) beside it and the avatar in the badge's colour. Tickets, rows ending in a vote box (an outlined up chevron over the
   live count; solid once the account's tickets are on it, grey with the minutes left on cooldown; the rank is the chart
   position): a tap puts one ticket on the song, again and again; a long press, a right click or the context-menu key
@@ -116,7 +117,7 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   thumb and `YmixLiveTag` (the dot and the mark) in the duration's place; the mini player's artist line starts with it. The drawer and rail draw the section's label as
   the mark (`YmixMark`), as the screen's app bar does.
   The store (`YmixStoreDialog.kt`, Store.dc.html) opens from the tickets line's "Get more", the out-of-tickets
-  dialog's "Get tickets" and the locked chat panel's "Get tickets" (signed out: the account dialog). With
+  dialog's "Get tickets" and the chat's "Get tickets" (signed out: the account dialog). With
   `AppGraph.storeBilling` (Android) it lists the service's ticket packs that Play prices, with a buy button,
   outcomes (pending / a worded refusal), and a credited purchase turns it into the same thank-you, with the "add an
   email" nudge on an account without a verified email; without (desktop, iOS) it lists them unpriced and says to buy in

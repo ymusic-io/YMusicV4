@@ -849,7 +849,7 @@
     <string name="ymix_chat_empty">এখনও কোনো বার্তা নেই।</string>
     <string name="ymix_chat_input">রুমকে কিছু বলুন</string>
     <string name="ymix_chat_send">পাঠান</string>
-    <string name="ymix_chat_hint">প্রতি ৩ সেকেন্ডে ১টি বার্তা · লিংক সরিয়ে দেওয়া হয়</string>
+    <string name="ymix_chat_links">লিংক সরিয়ে দেওয়া হয়</string>
     <string name="ymix_chat_options">বার্তার বিকল্প</string>
     <string name="ymix_chat_delete">বার্তা মুছুন</string>
     <string name="ymix_chat_report">বার্তা রিপোর্ট করুন</string>
@@ -932,8 +932,8 @@
     <string name="ymix_tier_crown">ক্রাউন</string>
     <string name="ymix_premium">প্রিমিয়াম</string>
     <string name="ymix_premium_pitch">যেকোনো টিকিট বা একটি কফি কিনলে YMusic সমর্থন পায় এবং আপনি %1$s হয়ে যান, যা ymix চ্যাট খুলে দেয়।</string>
-    <string name="ymix_chat_premium_title">চ্যাট প্রিমিয়াম সমর্থকদের জন্য</string>
-    <string name="ymix_chat_premium_body">যেকোনো টিকিট বা একটি কফি কিনলে আপনি প্রিমিয়াম হয়ে যান এবং YMusic সমর্থন পায়। চ্যাট শুধু সমর্থকদের জন্য রাখলে বট দূরে থাকে।</string>
+    <string name="ymix_chat_join_title">চ্যাটে যোগ দিন</string>
+    <string name="ymix_chat_join_body">যেকোনো টিকিট বা একটি কফি চ্যাট খুলে দেয় এবং YMusic চালু রাখতে সাহায্য করে।</string>
     <string name="ymix_badge_silver_donor">সিলভার দাতা</string>
     <string name="ymix_badge_gold_donor">গোল্ড দাতা</string>
     <string name="ymix_badge_platinum_donor">প্ল্যাটিনাম দাতা</string>

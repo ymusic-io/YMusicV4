@@ -836,7 +836,7 @@
     <string name="ymix_chat_empty">Belum ada mesej.</string>
     <string name="ymix_chat_input">Katakan sesuatu kepada bilik</string>
     <string name="ymix_chat_send">Hantar</string>
-    <string name="ymix_chat_hint">1 mesej setiap 3 saat · pautan dialih keluar</string>
+    <string name="ymix_chat_links">Pautan dialih keluar</string>
     <string name="ymix_chat_options">Pilihan mesej</string>
     <string name="ymix_chat_delete">Padam mesej</string>
     <string name="ymix_chat_report">Laporkan mesej</string>
@@ -912,8 +912,8 @@
     <string name="ymix_tier_crown">Mahkota</string>
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Membeli sebarang tiket atau secawan kopi menyokong YMusic dan menjadikan anda %1$s, yang membuka sembang ymix.</string>
-    <string name="ymix_chat_premium_title">Sembang untuk penyokong Premium</string>
-    <string name="ymix_chat_premium_body">Membeli sebarang tiket atau secawan kopi menjadikan anda Premium dan menyokong YMusic. Mengehadkan sembang kepada penyokong menghalang bot.</string>
+    <string name="ymix_chat_join_title">Sertai sembang</string>
+    <string name="ymix_chat_join_body">Sebarang tiket atau secawan kopi membuka sembang dan membantu YMusic terus berjalan.</string>
     <string name="ymix_badge_silver_donor">Penderma Perak</string>
     <string name="ymix_badge_gold_donor">Penderma Emas</string>
     <string name="ymix_badge_platinum_donor">Penderma Platinum</string>

@@ -836,7 +836,7 @@
     <string name="ymix_chat_empty">还没有消息。</string>
     <string name="ymix_chat_input">对房间说点什么吧</string>
     <string name="ymix_chat_send">发送</string>
-    <string name="ymix_chat_hint">每 3 秒 1 条消息 · 链接会被移除</string>
+    <string name="ymix_chat_links">链接会被移除</string>
     <string name="ymix_chat_options">消息选项</string>
     <string name="ymix_chat_delete">删除消息</string>
     <string name="ymix_chat_report">举报消息</string>
@@ -912,8 +912,8 @@
     <string name="ymix_tier_crown">皇冠</string>
     <string name="ymix_premium">高级会员</string>
     <string name="ymix_premium_pitch">购买任意票或一杯咖啡即可支持 YMusic，并成为%1$s，解锁 ymix 聊天。</string>
-    <string name="ymix_chat_premium_title">聊天仅限高级会员</string>
-    <string name="ymix_chat_premium_body">购买任意票或一杯咖啡即可成为高级会员并支持 YMusic。聊天仅向支持者开放，可以挡住机器人。</string>
+    <string name="ymix_chat_join_title">加入聊天</string>
+    <string name="ymix_chat_join_body">购买任意票或一杯咖啡即可解锁聊天，也能帮助 YMusic 持续运营。</string>
     <string name="ymix_badge_silver_donor">白银赞助者</string>
     <string name="ymix_badge_gold_donor">黄金赞助者</string>
     <string name="ymix_badge_platinum_donor">铂金赞助者</string>

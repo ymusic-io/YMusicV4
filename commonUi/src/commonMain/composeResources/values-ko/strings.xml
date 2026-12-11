@@ -836,7 +836,7 @@
     <string name="ymix_chat_empty">아직 메시지가 없어요.</string>
     <string name="ymix_chat_input">방에 한마디 남겨 보세요</string>
     <string name="ymix_chat_send">보내기</string>
-    <string name="ymix_chat_hint">3초에 메시지 1개 · 링크는 삭제돼요</string>
+    <string name="ymix_chat_links">링크는 삭제돼요</string>
     <string name="ymix_chat_options">메시지 옵션</string>
     <string name="ymix_chat_delete">메시지 삭제</string>
     <string name="ymix_chat_report">메시지 신고</string>
@@ -912,8 +912,8 @@
     <string name="ymix_tier_crown">크라운</string>
     <string name="ymix_premium">프리미엄</string>
     <string name="ymix_premium_pitch">티켓이나 커피를 구매하면 YMusic을 응원하고 %1$s 회원이 되어 ymix 채팅을 쓸 수 있어요.</string>
-    <string name="ymix_chat_premium_title">채팅은 프리미엄 후원자 전용이에요</string>
-    <string name="ymix_chat_premium_body">티켓이나 커피를 구매하면 프리미엄이 되고 YMusic을 응원할 수 있어요. 채팅을 후원자 전용으로 두어 봇을 막고 있어요.</string>
+    <string name="ymix_chat_join_title">채팅에 참여하세요</string>
+    <string name="ymix_chat_join_body">티켓이나 커피를 구매하면 채팅이 열리고 YMusic 운영에도 큰 힘이 돼요.</string>
     <string name="ymix_badge_silver_donor">실버 후원자</string>
     <string name="ymix_badge_gold_donor">골드 후원자</string>
     <string name="ymix_badge_platinum_donor">플래티넘 후원자</string>

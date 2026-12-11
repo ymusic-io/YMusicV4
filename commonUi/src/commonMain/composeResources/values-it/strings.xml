@@ -862,7 +862,7 @@
     <string name="ymix_chat_empty">Ancora nessun messaggio.</string>
     <string name="ymix_chat_input">Scrivi qualcosa alla stanza</string>
     <string name="ymix_chat_send">Invia</string>
-    <string name="ymix_chat_hint">1 messaggio ogni 3 secondi · i link vengono rimossi</string>
+    <string name="ymix_chat_links">I link vengono rimossi</string>
     <string name="ymix_chat_options">Opzioni messaggio</string>
     <string name="ymix_chat_delete">Elimina messaggio</string>
     <string name="ymix_chat_report">Segnala messaggio</string>
@@ -952,8 +952,8 @@
     <string name="ymix_tier_crown">Corona</string>
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Acquistare biglietti o un caffè sostiene YMusic e ti rende %1$s, aprendoti la chat di ymix.</string>
-    <string name="ymix_chat_premium_title">La chat è per i sostenitori Premium</string>
-    <string name="ymix_chat_premium_body">Acquistare biglietti o un caffè ti rende Premium e sostiene YMusic. Riservare la chat ai sostenitori tiene lontani i bot.</string>
+    <string name="ymix_chat_join_title">Unisciti alla chat</string>
+    <string name="ymix_chat_join_body">Qualsiasi biglietto o un caffè sblocca la chat e aiuta a mantenere attivo YMusic.</string>
     <string name="ymix_badge_silver_donor">Donatore Argento</string>
     <string name="ymix_badge_gold_donor">Donatore Oro</string>
     <string name="ymix_badge_platinum_donor">Donatore Platino</string>

@@ -6,7 +6,7 @@ use std::borrow::Cow;
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant};
 
 use futures::FutureExt;
@@ -15,12 +15,13 @@ use futures::future::LocalBoxFuture;
 use gpui_kit::base::actions::Confirm;
 use gpui_kit::base::slider::{SliderEvent, SliderState};
 use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants};
-use gpui_kit::component::input::{Input, InputEvent, InputState};
+use gpui_kit::component::input::{InputEvent, InputState, Textarea, TextareaState};
 use gpui_kit::component::menu::PopupMenuItem;
 use gpui_kit::component::slider::Slider;
 use gpui_kit::component::{ActiveTheme, Disableable, Icon, StyledExt, WindowExt, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
+use regex::Regex;
 use ym_common::graphemes;
 use ym_common::log::Logger;
 use ym_engine::yt::YtFeedItem;
@@ -64,6 +65,16 @@ const CLOCK_TICK: Duration = Duration::from_millis(1_000);
 const NATURAL_LINE: f32 = 1.2;
 /// The service counts a message's code points, as `chars` does.
 const CHAT_MAX_CHARS: usize = 200;
+const CHAT_MAX_LINES: usize = 4;
+/// The composer counts down the characters left from here.
+const CHAT_CHARS_LEFT_SHOWN: usize = 20;
+/// What the service takes out of a message.
+static CHAT_LINK: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?i)(?:https?://|www\.)\S|\b[a-z0-9-]+\.(?:com|net|org|io|me|ly|gg|xyz|co|tv|app|link|site|info|biz|ru|id|in|br|vn|to|cc|us|uk|be|ws|top|live|shop|club)\b",
+    )
+    .expect("CHAT_LINK")
+});
 /// How many of the plays seen the chat keeps among its messages.
 const MAX_CHAT_PLAYS: usize = 20;
 
@@ -165,11 +176,17 @@ const RANKING_LABEL_TOP: f32 = 18.;
 const PLAYING_LINE_HEIGHT: f32 = 44.;
 const CHAT_ROW_ESTIMATE: f32 = 52.;
 const CHAT_AVATAR: f32 = 32.;
-/// The chat's locked panel: the JVM `YmixMetrics.LockedPanel*`.
-const LOCKED_PANEL_CORNER: f32 = 16.;
-const LOCKED_PANEL_PADDING: f32 = 18.;
-const LOCKED_PANEL_PLATE: f32 = 40.;
-const LOCKED_PANEL_ICON: f32 = 22.;
+/// Under the chat: the composer's pill with the send button in it, and the bar inviting who can't write
+/// (the JVM `YmixMetrics`).
+const COMPOSER_HEIGHT: f32 = 44.;
+const CHAT_BAR_INSET: f32 = 12.;
+const SEND_BUTTON: f32 = 36.;
+const SEND_ICON: f32 = 18.;
+/// The paper plane's weight sits left of its middle.
+const SEND_ICON_SHIFT: f32 = 2.;
+const INVITE_CORNER: f32 = 18.;
+const INVITE_PLATE: f32 = 36.;
+const INVITE_ICON: f32 = 19.;
 const SEARCH_ROW_ESTIMATE: f32 = 72.;
 const AVATAR_COLORS: [u32; 7] = [0x5B6CB8, 0xB8456B, 0x2F8A6B, 0x9A5B2F, 0x6B6B6B, 0x7A4FB0, 0x2F6F9A];
 
@@ -185,7 +202,7 @@ const STOP_SIGN_IN: usize = 5;
 const STOP_CHAT_FIELD: usize = 6;
 const STOP_CHAT_SEND: usize = 7;
 const STOP_GET_MORE: usize = 8;
-const STOP_GET_TICKETS: usize = 9;
+const STOP_CHAT_INVITE: usize = 9;
 const STOP_RETRY: usize = 10;
 
 /// How the room lays out, by the window's size (F-*.dc.html; the JVM `YmixLayout`).
@@ -322,7 +339,7 @@ fn refusal_text(reason: &str, chat: bool) -> Option<Str> {
         "age" => Str::YmixErrorAge,
         "region" => Str::YmixErrorRegion,
         "blocked" => Str::YmixErrorBlocked,
-        "not_premium" => Str::YmixChatPremiumTitle,
+        "not_premium" => Str::YmixChatJoinBody,
         "muted" => Str::YmixErrorMuted,
         "too_fast" => Str::YmixErrorTooFast,
         "empty" => Str::YmixErrorChatEmpty,
@@ -1963,7 +1980,7 @@ pub struct YmixView {
     nominate_failure: Option<String>,
     nominate_refusals: HashMap<String, String>,
     focus_nominate_input: bool,
-    chat_input: Option<Entity<InputState>>,
+    chat_input: Option<Entity<TextareaState>>,
     sending: bool,
     /// Since when the live channel has been reconnecting after the room loaded.
     reconnecting_since: Option<Instant>,
@@ -2546,6 +2563,17 @@ impl YmixView {
         .detach();
     }
 
+    fn delete_message(&mut self, message: Arc<YmixChatMessage>, window: &mut Window, cx: &mut Context<Self>) {
+        let (room, log) = (self.room.clone(), self.log.clone());
+        cx.spawn_in(window, async move |_, cx| {
+            let result = core(cx, async move { room.delete_message(&message).await }).await;
+            if let Some(Err(error)) = result {
+                attempt_failed(cx, &log, &error, "delete message");
+            }
+        })
+        .detach();
+    }
+
     fn block(&mut self, message: Arc<YmixChatMessage>, window: &mut Window, cx: &mut Context<Self>) {
         let (room, log) = (self.room.clone(), self.log.clone());
         let user = message.nickname.clone();
@@ -2563,17 +2591,6 @@ impl YmixView {
     fn ensure_inputs(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.nominate_input.is_none() {
             let input = cx.new(|cx| InputState::new(window, cx).placeholder(t(Str::YmixNominateSearch)));
-    fn delete_message(&mut self, message: Arc<YmixChatMessage>, window: &mut Window, cx: &mut Context<Self>) {
-        let (room, log) = (self.room.clone(), self.log.clone());
-        cx.spawn_in(window, async move |_, cx| {
-            let result = core(cx, async move { room.delete_message(&message).await }).await;
-            if let Some(Err(error)) = result {
-                attempt_failed(cx, &log, &error, "delete message");
-            }
-        })
-        .detach();
-    }
-
             let subscription = cx.subscribe_in(&input, window, |view, input, event: &InputEvent, _, cx| {
                 if let InputEvent::PressEnter { .. } = event {
                     view.submit_search(input.read(cx).value().to_string(), cx);
@@ -2583,14 +2600,23 @@ impl YmixView {
             self.nominate_input = Some(input);
         }
         if self.chat_input.is_none() {
-            let input = cx.new(|cx| InputState::new(window, cx).placeholder(t(Str::YmixChatInput)));
+            let input = cx.new(|cx| {
+                TextareaState::new(window, cx)
+                    .placeholder(t(Str::YmixChatInput))
+                    .auto_grow(1, CHAT_MAX_LINES)
+                    .submit_on_enter(true)
+            });
             let subscription =
                 cx.subscribe_in(&input, window, |view, input, event: &InputEvent, window, cx| match event {
                     InputEvent::Change => {
                         let value = input.read(cx).value().to_string();
-                        if value.chars().count() > CHAT_MAX_CHARS {
-                            let kept: String = value.chars().take(CHAT_MAX_CHARS).collect();
-                            input.update(cx, |input, cx| input.set_value(kept, window, cx));
+                        let kept: String = value.replace(['\r', '\n'], " ").chars().take(CHAT_MAX_CHARS).collect();
+                        if kept != value {
+                            input.update(cx, |input, cx| {
+                                let caret = input.cursor().min(kept.len());
+                                input.set_value(kept, window, cx);
+                                input.set_selected_range(caret..caret, cx);
+                            });
                         }
                         cx.notify();
                     }
@@ -3152,7 +3178,7 @@ impl YmixView {
             .min_h_0()
             .w_full()
             .child(crate::a11y::cached_view(self.chat_view.clone(), list_box(false), window))
-            .child(self.chat_footer(state, tones, cx))
+            .child(self.chat_footer(state, tones, window, cx))
     }
 
     /// The empty state and the chat's lines, oldest first; a play shows as a line where it began (the JVM
@@ -3218,6 +3244,16 @@ impl YmixView {
             let menu = can_menu.then(|| {
                 let (view, message) = (view.clone(), message.clone());
                 ItemMenu::new(move |menu, _, _| {
+                    if mine {
+                        let (view, message) = (view.clone(), message.clone());
+                        return menu.item(
+                            PopupMenuItem::new(t(Str::YmixChatDelete))
+                                .icon(Icon::new(MaterialIcon::DeleteOutlined))
+                                .on_click(move |_, window, cx| {
+                                    view.update(cx, |view, cx| view.delete_message(message.clone(), window, cx)).ok();
+                                }),
+                        );
+                    }
                     let (report_view, report_message) = (view.clone(), message.clone());
                     let menu = menu.item(
                         PopupMenuItem::new(t(Str::YmixChatReport))
@@ -3244,16 +3280,6 @@ impl YmixView {
                     ("ymix-chat-more", index),
                     MaterialIcon::MoreVert,
                     t(Str::YmixChatOptions),
-                    if mine {
-                        let (view, message) = (view.clone(), message.clone());
-                        return menu.item(
-                            PopupMenuItem::new(t(Str::YmixChatDelete))
-                                .icon(Icon::new(MaterialIcon::DeleteOutlined))
-                                .on_click(move |_, window, cx| {
-                                    view.update(cx, |view, cx| view.delete_message(message.clone(), window, cx)).ok();
-                                }),
-                        );
-                    }
                     18.,
                     36.,
                 );
@@ -3320,69 +3346,105 @@ impl YmixView {
         v_flex().w_full().children(empty).child(list)
     }
 
-    /// Under the chat: the composer, the muted line for a Premium account, or for the rest the panel
-    /// saying chat is closed (the JVM `ChatFooter`).
-    fn chat_footer(&self, state: &YmixRoomState, tones: Tones, cx: &mut Context<Self>) -> Div {
+    /// Under the chat: the composer, the muted line for a Premium account, or for the rest the bar
+    /// inviting them in (the JVM `ChatFooter`).
+    fn chat_footer(&self, state: &YmixRoomState, tones: Tones, window: &Window, cx: &mut Context<Self>) -> Div {
         let me = state.me.as_ref();
+        let signed_in = self.account().is_some();
         let footer: AnyElement = if me.is_some_and(|me| me.can_chat) {
-            self.render_composer(tones, cx).into_any_element()
-        } else if self.account().is_some() && me.is_some_and(|me| me.premium) {
+            self.render_composer(tones, window, cx).into_any_element()
+        } else if signed_in && me.is_some_and(|me| me.premium) {
             muted_line(tones).into_any_element()
         } else {
-            locked_panel(tones, self.get_tickets(tones, cx)).into_any_element()
+            chat_invite(tones, self.invite_button(signed_in, tones, cx)).into_any_element()
         };
-        v_flex().w_full().child(div().h(px(1.)).w_full().bg(tones.divider)).child(footer)
+        div().w_full().px(px(CHAT_BAR_INSET)).py_2().child(footer)
     }
 
-    /// The locked chat panel's way into the ticket shop, where there is a store.
-    fn get_tickets(&self, tones: Tones, cx: &mut Context<Self>) -> Option<Div> {
-        self.store.as_ref()?;
-        let button = green_button("ymix-get-tickets", t(Str::YmixStoreGetTickets), tones, cx)
-            .on_click(cx.listener(|view, _, window, cx| view.voting.open_store(window, cx)));
-        Some(self.focus.button(STOP_GET_TICKETS, button, cx))
+    /// The way into the chat: sign-in while signed out, then the ticket shop, where there is a store.
+    fn invite_button(&self, signed_in: bool, tones: Tones, cx: &mut Context<Self>) -> Option<Div> {
+        let button = if signed_in {
+            self.store.as_ref()?;
+            green_button("ymix-get-tickets", t(Str::YmixStoreGetTickets), tones, cx)
+                .on_click(cx.listener(|view, _, window, cx| view.voting.open_store(window, cx)))
+        } else {
+            green_button("ymix-chat-sign-in", t(Str::YmixSignIn), tones, cx)
+                .on_click(cx.listener(|view, _, window, cx| view.open_account(window, cx)))
+        };
+        Some(self.focus.button(STOP_CHAT_INVITE, button, cx))
     }
 
-    fn render_composer(&self, tones: Tones, cx: &mut Context<Self>) -> Div {
+    /// The chat's field, a pill that grows with the message and sends it; Enter sends too (the JVM
+    /// `ChatComposer`).
+    fn render_composer(&self, tones: Tones, window: &Window, cx: &mut Context<Self>) -> Div {
         let Some(input) = self.chat_input.clone() else { return div() };
-        let blank = input.read(cx).value().trim().is_empty();
+        let draft = input.read(cx).value();
+        let ready = !draft.trim().is_empty() && !self.sending;
+        let left = CHAT_MAX_CHARS.saturating_sub(draft.chars().count());
+        let focused = input.focus_handle(cx).is_focused(window);
+        let fill = if ready { tones.accent } else { transparent_black() };
+        let shift = if ym_i18n::is_rtl() { -SEND_ICON_SHIFT } else { SEND_ICON_SHIFT };
+        let icon = auto_mirrored(MaterialIcon::Send).size(px(SEND_ICON)).text_color(if ready {
+            tones.on_accent
+        } else {
+            tones.ink_faint
+        });
         let send = solid_button(
             "ymix-chat-send",
-            (
-                if blank { tones.placeholder } else { tones.accent },
-                tones.on_accent,
-                tones.accent.opacity(0.9),
-                tones.accent.opacity(0.8),
-            ),
+            (fill, tones.on_accent, tones.accent.opacity(0.9), tones.accent.opacity(0.8)),
             cx,
         )
         .rounded_full()
-        .size(px(BUTTON_HEIGHT))
+        .size(px(SEND_BUTTON))
         .p_0()
         .accessibility_label(t(Str::YmixChatSend))
         .tooltip(t(Str::YmixChatSend))
-        .disabled(blank || self.sending)
-        .child(auto_mirrored(MaterialIcon::Send).size(px(20.)).text_color(tones.on_accent))
+        .disabled(!ready)
+        .child(div().relative().left(px(shift)).child(icon))
         .on_click(cx.listener(|view, _, window, cx| view.send_chat(window, cx)));
+        let field = Textarea::new(&input).appearance(false).text_size(px(15.));
         v_flex()
             .w_full()
+            .gap_1()
+            .when(CHAT_LINK.is_match(&draft), |composer| {
+                composer.child(
+                    label("ymix-chat-links", t(Str::YmixChatLinks))
+                        .px_4()
+                        .text_size(px(12.))
+                        .text_color(tones.ink_soft),
+                )
+            })
             .child(
                 h_flex()
                     .w_full()
-                    .pl_4()
-                    .pr_2()
-                    .pt_2()
-                    .gap_2()
-                    .items_center()
-                    .child(self.focus.field(STOP_CHAT_FIELD, &input.focus_handle(cx), Input::new(&input), cx).flex_1())
-                    .child(self.focus.button(STOP_CHAT_SEND, send, cx)),
-            )
-            .child(
-                label("ymix-chat-hint", t(Str::YmixChatHint))
-                    .px_4()
-                    .pb_2()
-                    .pt_1()
-                    .text_size(px(11.))
-                    .text_color(tones.ink_soft),
+                    .min_h(px(COMPOSER_HEIGHT))
+                    .rounded(px(COMPOSER_HEIGHT / 2.))
+                    .border_1()
+                    .border_color(if focused { tones.accent } else { transparent_black() })
+                    .bg(tones.field_pill)
+                    .pl(px(6.))
+                    .pr(px(3.))
+                    .items_end()
+                    .child(
+                        self.focus
+                            .field(STOP_CHAT_FIELD, &input.focus_handle(cx), field, cx)
+                            .flex_1()
+                            .min_w_0()
+                            .py(px(3.)),
+                    )
+                    .when(left <= CHAT_CHARS_LEFT_SHOWN, |pill| {
+                        pill.child(
+                            h_flex()
+                                .h(px(COMPOSER_HEIGHT - 2.))
+                                .px_2()
+                                .items_center()
+                                .text_size(px(12.))
+                                .font_bold()
+                                .text_color(tones.accent)
+                                .child(left.to_string()),
+                        )
+                    })
+                    .child(self.focus.button(STOP_CHAT_SEND, send, cx).mb(px(3.))),
             )
     }
 
@@ -3726,61 +3788,64 @@ fn played_line(play: &YmixPlay, current: bool) -> String {
     .join(" · ")
 }
 
-fn muted_line(tones: Tones) -> Stateful<Div> {
-    label("ymix-chat-muted", t(Str::YmixChatMuted))
+/// The composer's pill for an account that may not write now.
+fn muted_line(tones: Tones) -> Div {
+    h_flex()
         .w_full()
-        .p_4()
-        .text_center()
-        .text_size(px(13.))
-        .text_color(tones.ink_muted)
+        .min_h(px(COMPOSER_HEIGHT))
+        .rounded(px(COMPOSER_HEIGHT / 2.))
+        .bg(tones.settings_card)
+        .px_4()
+        .py_2()
+        .gap_2()
+        .items_center()
+        .text_color(tones.ink_soft)
+        .child(Icon::new(MaterialIcon::SpeakerNotesOffOutlined).size(px(SEND_ICON)))
+        .child(label("ymix-chat-muted", t(Str::YmixChatMuted)).flex_1().min_w_0().text_size(px(14.)))
 }
 
-/// Under the chat for an account that isn't Premium: chat is closed to it, and the ticket shop
-/// (`get_tickets`).
-/// Under the chat for an account that isn't Premium (PB-chat-locked): chat is for Premium supporters,
-/// and the way into the ticket shop, which on desktop says to buy in the Android app (the JVM
-/// `ChatLockedPanel`).
-fn locked_panel(tones: Tones, get_tickets: Option<Div>) -> Div {
-    div().w_full().pl_3().pr_3().pt_2().pb_3().child(
-        v_flex()
-            .w_full()
-            .rounded(px(LOCKED_PANEL_CORNER))
-            .bg(tones.settings_card)
-            .border_1()
-            .border_color(tones.divider)
-            .px(px(LOCKED_PANEL_PADDING))
-            .py_4()
-            .gap_2()
-            .items_center()
-            .child(
-                div()
-                    .size(px(LOCKED_PANEL_PLATE))
-                    .rounded_full()
-                    .bg(tones.accent_soft)
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .child(
-                        auto_mirrored(MaterialIcon::ChatOutlined).size(px(LOCKED_PANEL_ICON)).text_color(tones.accent),
-                    ),
-            )
-            .child(
-                heading("ymix-chat-locked-title", 3, t(Str::YmixChatPremiumTitle))
-                    .text_center()
-                    .text_size(px(16.))
-                    .font_weight(FontWeight::EXTRA_BOLD)
-                    .text_color(tones.ink_strong),
-            )
-            .child(
-                label("ymix-chat-locked", t(Str::YmixChatPremiumBody))
-                    .max_w(px(300.))
-                    .text_center()
-                    .text_size(px(13.))
-                    .line_height(px(19.))
-                    .text_color(tones.ink_muted),
-            )
-            .when_some(get_tickets, |panel, button| panel.child(div().pt_1().child(button))),
-    )
+/// Under the chat for an account that isn't Premium: what opens the chat, and `button`, the way there
+/// (the JVM `ChatInvite`).
+fn chat_invite(tones: Tones, button: Option<Div>) -> Div {
+    h_flex()
+        .w_full()
+        .rounded(px(INVITE_CORNER))
+        .bg(tones.settings_card)
+        .border_1()
+        .border_color(tones.divider)
+        .px(px(CHAT_BAR_INSET))
+        .py_2()
+        .gap(px(CHAT_BAR_INSET))
+        .items_center()
+        .child(
+            div()
+                .flex_shrink_0()
+                .size(px(INVITE_PLATE))
+                .rounded_full()
+                .bg(tones.accent_soft)
+                .flex()
+                .items_center()
+                .justify_center()
+                .child(auto_mirrored(MaterialIcon::ChatOutlined).size(px(INVITE_ICON)).text_color(tones.accent)),
+        )
+        .child(
+            v_flex()
+                .flex_1()
+                .min_w_0()
+                .child(
+                    heading("ymix-chat-join-title", 3, t(Str::YmixChatJoinTitle))
+                        .text_size(px(15.))
+                        .font_weight(FontWeight::EXTRA_BOLD)
+                        .text_color(tones.ink_strong),
+                )
+                .child(
+                    label("ymix-chat-join", t(Str::YmixChatJoinBody))
+                        .text_size(px(12.))
+                        .line_height(px(16.))
+                        .text_color(tones.ink_muted),
+                ),
+        )
+        .children(button)
 }
 
 /// "y" + green "mix", the brand mark, at `size`.
@@ -4455,7 +4520,7 @@ impl YmixView {
             .when(pinned, |area| area.child(crate::shell::elevation_shadow(false)))
             .child(canvas(move |bounds, _, _| list_bounds.set(bounds), |_, _, _, _| {}).absolute().inset_0());
         let footer = if self.chat_tab {
-            state.loaded.then(|| self.chat_footer(state, tones, cx))
+            state.loaded.then(|| self.chat_footer(state, tones, window, cx))
         } else {
             Some(self.ranking_footer(is_live(state), tones, cx))
         };

@@ -1033,7 +1033,7 @@
     <string name="ymix_chat_empty">لا توجد رسائل بعد.</string>
     <string name="ymix_chat_input">قل شيئًا للغرفة</string>
     <string name="ymix_chat_send">إرسال</string>
-    <string name="ymix_chat_hint">رسالة واحدة كل 3 ثوانٍ · تتم إزالة الروابط</string>
+    <string name="ymix_chat_links">تتم إزالة الروابط</string>
     <string name="ymix_chat_options">خيارات الرسالة</string>
     <string name="ymix_chat_delete">حذف الرسالة</string>
     <string name="ymix_chat_report">الإبلاغ عن الرسالة</string>
@@ -1144,8 +1144,8 @@
     <string name="ymix_tier_crown">التاج</string>
     <string name="ymix_premium">بريميوم</string>
     <string name="ymix_premium_pitch">شراء أي تذاكر أو قهوة يدعم YMusic ويمنحك عضوية %1$s التي تفتح لك دردشة ymix.</string>
-    <string name="ymix_chat_premium_title">الدردشة لداعمي بريميوم</string>
-    <string name="ymix_chat_premium_body">شراء أي تذاكر أو قهوة يمنحك عضوية بريميوم ويدعم YMusic. حصر الدردشة على الداعمين يُبعد الروبوتات.</string>
+    <string name="ymix_chat_join_title">انضم إلى الدردشة</string>
+    <string name="ymix_chat_join_body">أي تذاكر أو قهوة تفتح لك الدردشة وتساعد على استمرار YMusic.</string>
     <string name="ymix_badge_silver_donor">متبرع فضي</string>
     <string name="ymix_badge_gold_donor">متبرع ذهبي</string>
     <string name="ymix_badge_platinum_donor">متبرع بلاتيني</string>

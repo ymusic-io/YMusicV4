@@ -849,7 +849,7 @@
     <string name="ymix_chat_empty">Henüz mesaj yok.</string>
     <string name="ymix_chat_input">Odaya bir şey söyleyin</string>
     <string name="ymix_chat_send">Gönder</string>
-    <string name="ymix_chat_hint">3 saniyede 1 mesaj · bağlantılar kaldırılır</string>
+    <string name="ymix_chat_links">Bağlantılar kaldırılır</string>
     <string name="ymix_chat_options">Mesaj seçenekleri</string>
     <string name="ymix_chat_delete">Mesajı sil</string>
     <string name="ymix_chat_report">Mesajı bildir</string>
@@ -932,8 +932,8 @@
     <string name="ymix_tier_crown">Taç</string>
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Herhangi bir bilet ya da kahve almak YMusic'i destekler ve size %1$s statüsü kazandırır; bu da ymix sohbetini açar.</string>
-    <string name="ymix_chat_premium_title">Sohbet Premium destekçiler içindir</string>
-    <string name="ymix_chat_premium_body">Herhangi bir bilet ya da kahve almak size Premium statüsü kazandırır ve YMusic'i destekler. Sohbetin yalnızca destekçilere açık olması botları uzak tutar.</string>
+    <string name="ymix_chat_join_title">Sohbete katılın</string>
+    <string name="ymix_chat_join_body">Herhangi bir bilet ya da kahve sohbeti açar ve YMusic'in yoluna devam etmesine yardımcı olur.</string>
     <string name="ymix_badge_silver_donor">Gümüş bağışçı</string>
     <string name="ymix_badge_gold_donor">Altın bağışçı</string>
     <string name="ymix_badge_platinum_donor">Platin bağışçı</string>

@@ -226,6 +226,8 @@ material_icons! {
     PhoneAndroidOutlined => "outlined/phone_android",
     /// `Icons.Outlined.Flag`.
     FlagOutlined => "outlined/flag",
+    /// `Icons.Outlined.SpeakerNotesOff`.
+    SpeakerNotesOffOutlined => "outlined/speaker_notes_off",
     /// `Icons.Default.ExpandMore`.
     ExpandMore => "filled/expand_more",
     /// `Icons.Rounded.CheckCircle`.

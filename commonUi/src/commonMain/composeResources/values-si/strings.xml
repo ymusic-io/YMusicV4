@@ -849,7 +849,7 @@
     <string name="ymix_chat_empty">තවම පණිවිඩ නැත.</string>
     <string name="ymix_chat_input">කාමරයට යමක් කියන්න</string>
     <string name="ymix_chat_send">යවන්න</string>
-    <string name="ymix_chat_hint">තත්පර 3 කට පණිවිඩ 1 ක් · සබැඳි ඉවත් කෙරේ</string>
+    <string name="ymix_chat_links">සබැඳි ඉවත් කෙරේ</string>
     <string name="ymix_chat_options">පණිවිඩ විකල්ප</string>
     <string name="ymix_chat_delete">පණිවිඩය මකන්න</string>
     <string name="ymix_chat_report">පණිවිඩය වාර්තා කරන්න</string>
@@ -932,8 +932,8 @@
     <string name="ymix_tier_crown">ඔටුන්න</string>
     <string name="ymix_premium">ප්‍රිමියම්</string>
     <string name="ymix_premium_pitch">ඕනෑම ටිකට්පතක් හෝ කෝපි එකක් මිලදී ගැනීමෙන් YMusic ට සහාය ලැබෙන අතර ඔබ %1$s බවට පත් වේ, එයින් ymix කතාබස විවෘත වේ.</string>
-    <string name="ymix_chat_premium_title">කතාබස ප්‍රිමියම් ආධාරකරුවන් සඳහායි</string>
-    <string name="ymix_chat_premium_body">ඕනෑම ටිකට්පතක් හෝ කෝපි එකක් මිලදී ගැනීමෙන් ඔබ ප්‍රිමියම් වන අතර YMusic ට සහාය ලැබේ. කතාබස ආධාරකරුවන්ට පමණක් සීමා කිරීමෙන් බොට් ඈත් වේ.</string>
+    <string name="ymix_chat_join_title">කතාබසට එක් වන්න</string>
+    <string name="ymix_chat_join_body">ඕනෑම ටිකට්පතක් හෝ කෝපි එකක් කතාබස විවෘත කරන අතර YMusic පවත්වාගෙන යාමට උදව් වේ.</string>
     <string name="ymix_badge_silver_donor">රිදී පරිත්‍යාගශීලී</string>
     <string name="ymix_badge_gold_donor">රන් පරිත්‍යාගශීලී</string>
     <string name="ymix_badge_platinum_donor">ප්ලැටිනම් පරිත්‍යාගශීලී</string>

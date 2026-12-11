@@ -849,7 +849,7 @@
     <string name="ymix_chat_empty">Հաղորդագրություններ դեռ չկան։</string>
     <string name="ymix_chat_input">Ասեք ինչ-որ բան սենյակին</string>
     <string name="ymix_chat_send">Ուղարկել</string>
-    <string name="ymix_chat_hint">1 հաղորդագրություն ամեն 3 վայրկյանը մեկ · հղումները հեռացվում են</string>
+    <string name="ymix_chat_links">Հղումները հեռացվում են</string>
     <string name="ymix_chat_options">Հաղորդագրության ընտրանքներ</string>
     <string name="ymix_chat_delete">Ջնջել հաղորդագրությունը</string>
     <string name="ymix_chat_report">Բողոքել հաղորդագրության մասին</string>
@@ -932,8 +932,8 @@
     <string name="ymix_tier_crown">Թագ</string>
     <string name="ymix_premium">Պրեմիում</string>
     <string name="ymix_premium_pitch">Ցանկացած տոմսի կամ սուրճի գնումն աջակցում է YMusic-ին և ձեզ տալիս է %1$s կարգավիճակ, որը բացում է ymix-ի չատը։</string>
-    <string name="ymix_chat_premium_title">Չատը Պրեմիում աջակիցների համար է</string>
-    <string name="ymix_chat_premium_body">Ցանկացած տոմսի կամ սուրճի գնումը ձեզ տալիս է Պրեմիում և աջակցում YMusic-ին։ Չատը միայն աջակիցների համար պահելը հեռու է պահում բոտերին։</string>
+    <string name="ymix_chat_join_title">Միացեք չատին</string>
+    <string name="ymix_chat_join_body">Ցանկացած տոմս կամ սուրճ բացում է չատը և օգնում YMusic-ին շարունակել աշխատել։</string>
     <string name="ymix_badge_silver_donor">Արծաթ մակարդակի նվիրատու</string>
     <string name="ymix_badge_gold_donor">Ոսկի մակարդակի նվիրատու</string>
     <string name="ymix_badge_platinum_donor">Պլատին մակարդակի նվիրատու</string>

@@ -849,7 +849,7 @@
     <string name="ymix_chat_empty">Sõnumeid veel pole.</string>
     <string name="ymix_chat_input">Ütle toale midagi</string>
     <string name="ymix_chat_send">Saada</string>
-    <string name="ymix_chat_hint">1 sõnum iga 3 sekundi järel · lingid eemaldatakse</string>
+    <string name="ymix_chat_links">Lingid eemaldatakse</string>
     <string name="ymix_chat_options">Sõnumi valikud</string>
     <string name="ymix_chat_delete">Kustuta sõnum</string>
     <string name="ymix_chat_report">Teata sõnumist</string>
@@ -932,8 +932,8 @@
     <string name="ymix_tier_crown">Kroon</string>
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Iga piletite või kohvi ost toetab YMusicut ja sinust saab %1$s, mis avab sulle ymixi vestluse.</string>
-    <string name="ymix_chat_premium_title">Vestlus on Premium-toetajatele</string>
-    <string name="ymix_chat_premium_body">Iga piletite või kohvi ostuga saad Premiumi ja toetad YMusicut. Kui vestlus on ainult toetajatele, jäävad robotid välja.</string>
+    <string name="ymix_chat_join_title">Liitu vestlusega</string>
+    <string name="ymix_chat_join_body">Piletid või kohv avavad vestluse ja aitavad YMusicut töös hoida.</string>
     <string name="ymix_badge_silver_donor">Hõbetoetaja</string>
     <string name="ymix_badge_gold_donor">Kuldtoetaja</string>
     <string name="ymix_badge_platinum_donor">Plaatinatoetaja</string>

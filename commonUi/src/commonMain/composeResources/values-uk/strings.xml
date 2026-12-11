@@ -1031,7 +1031,7 @@
     <string name="ymix_chat_empty">Повідомлень поки немає.</string>
     <string name="ymix_chat_input">Напишіть щось у кімнату</string>
     <string name="ymix_chat_send">Надіслати</string>
-    <string name="ymix_chat_hint">1 повідомлення на 3 секунди · посилання видаляються</string>
+    <string name="ymix_chat_links">Посилання видаляються</string>
     <string name="ymix_chat_options">Параметри повідомлення</string>
     <string name="ymix_chat_delete">Видалити повідомлення</string>
     <string name="ymix_chat_report">Поскаржитися на повідомлення</string>
@@ -1128,8 +1128,8 @@
     <string name="ymix_tier_crown">Корона</string>
     <string name="ymix_premium">Преміум</string>
     <string name="ymix_premium_pitch">Будь-яка покупка квитків чи кави підтримує YMusic і дає вам статус %1$s, який відкриває чат ymix.</string>
-    <string name="ymix_chat_premium_title">Чат — для прихильників із Преміум</string>
-    <string name="ymix_chat_premium_body">Будь-яка покупка квитків чи кави дає вам Преміум і підтримує YMusic. Чат лише для прихильників захищає від ботів.</string>
+    <string name="ymix_chat_join_title">Приєднуйтеся до чату</string>
+    <string name="ymix_chat_join_body">Будь-які квитки чи кава відкривають чат і допомагають YMusic працювати.</string>
     <string name="ymix_badge_silver_donor">Срібний донатор</string>
     <string name="ymix_badge_gold_donor">Золотий донатор</string>
     <string name="ymix_badge_platinum_donor">Платиновий донатор</string>

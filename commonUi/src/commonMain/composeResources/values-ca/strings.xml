@@ -862,7 +862,7 @@
     <string name="ymix_chat_empty">Encara no hi ha missatges.</string>
     <string name="ymix_chat_input">Digues alguna cosa a la sala</string>
     <string name="ymix_chat_send">Envia</string>
-    <string name="ymix_chat_hint">1 missatge cada 3 segons · els enllaços s'eliminen</string>
+    <string name="ymix_chat_links">Els enllaços s'eliminen</string>
     <string name="ymix_chat_options">Opcions del missatge</string>
     <string name="ymix_chat_delete">Suprimeix el missatge</string>
     <string name="ymix_chat_report">Denuncia el missatge</string>
@@ -952,8 +952,8 @@
     <string name="ymix_tier_crown">Corona</string>
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Comprar entrades o un cafè dona suport a YMusic i et fa %1$s, cosa que t'obre el xat de ymix.</string>
-    <string name="ymix_chat_premium_title">El xat és per als col·laboradors Premium</string>
-    <string name="ymix_chat_premium_body">Comprar entrades o un cafè et fa Premium i dona suport a YMusic. Reservar el xat als col·laboradors manté fora els bots.</string>
+    <string name="ymix_chat_join_title">Uneix-te al xat</string>
+    <string name="ymix_chat_join_body">Qualsevol entrada o un cafè desbloqueja el xat i ajuda a mantenir YMusic en marxa.</string>
     <string name="ymix_badge_silver_donor">Donant Plata</string>
     <string name="ymix_badge_gold_donor">Donant Or</string>
     <string name="ymix_badge_platinum_donor">Donant Platí</string>

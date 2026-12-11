@@ -849,7 +849,7 @@
     <string name="ymix_chat_empty">Oraindik ez dago mezurik.</string>
     <string name="ymix_chat_input">Esan zerbait gelari</string>
     <string name="ymix_chat_send">Bidali</string>
-    <string name="ymix_chat_hint">3 segundoko mezu 1 · estekak kentzen dira</string>
+    <string name="ymix_chat_links">Estekak kentzen dira</string>
     <string name="ymix_chat_options">Mezuaren aukerak</string>
     <string name="ymix_chat_delete">Ezabatu mezua</string>
     <string name="ymix_chat_report">Salatu mezua</string>
@@ -932,8 +932,8 @@
     <string name="ymix_tier_crown">Koroa</string>
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Txartelak edo kafe bat erosteak YMusic laguntzen du eta %1$s bihurtzen zaitu; horrela, ymix-eko txata irekiko zaizu.</string>
-    <string name="ymix_chat_premium_title">Txata Premium laguntzaileentzat da</string>
-    <string name="ymix_chat_premium_body">Txartelak edo kafe bat erosteak Premium bihurtzen zaitu eta YMusic laguntzen du. Txata laguntzaileentzat soilik izateak botak kanpoan uzten ditu.</string>
+    <string name="ymix_chat_join_title">Sartu txatean</string>
+    <string name="ymix_chat_join_body">Edozein txartelek edo kafe batek txata desblokeatzen du eta YMusic martxan mantentzen laguntzen du.</string>
     <string name="ymix_badge_silver_donor">Zilarrezko laguntzailea</string>
     <string name="ymix_badge_gold_donor">Urrezko laguntzailea</string>
     <string name="ymix_badge_platinum_donor">Platinozko laguntzailea</string>

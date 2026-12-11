@@ -875,7 +875,7 @@
     <string name="ymix_chat_empty">Brak wiadomości.</string>
     <string name="ymix_chat_input">Napisz coś do pokoju</string>
     <string name="ymix_chat_send">Wyślij</string>
-    <string name="ymix_chat_hint">1 wiadomość co 3 sekundy · linki są usuwane</string>
+    <string name="ymix_chat_links">Linki są usuwane</string>
     <string name="ymix_chat_options">Opcje wiadomości</string>
     <string name="ymix_chat_delete">Usuń wiadomość</string>
     <string name="ymix_chat_report">Zgłoś wiadomość</string>
@@ -972,8 +972,8 @@
     <string name="ymix_tier_crown">Korona</string>
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Zakup dowolnych biletów lub kawy wspiera YMusic i daje Ci status %1$s, który otwiera czat ymix.</string>
-    <string name="ymix_chat_premium_title">Czat jest dla wspierających z Premium</string>
-    <string name="ymix_chat_premium_body">Zakup dowolnych biletów lub kawy daje Ci Premium i wspiera YMusic. Czat tylko dla wspierających trzyma boty z daleka.</string>
+    <string name="ymix_chat_join_title">Dołącz do czatu</string>
+    <string name="ymix_chat_join_body">Dowolne bilety lub kawa odblokowują czat i pomagają utrzymać YMusic.</string>
     <string name="ymix_badge_silver_donor">Srebrny darczyńca</string>
     <string name="ymix_badge_gold_donor">Złoty darczyńca</string>
     <string name="ymix_badge_platinum_donor">Platynowy darczyńca</string>

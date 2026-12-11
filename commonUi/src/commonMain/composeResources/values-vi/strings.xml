@@ -957,7 +957,7 @@
     <string name="ymix_chat_empty">Chưa có tin nhắn nào.</string>
     <string name="ymix_chat_input">Nói gì đó với cả phòng</string>
     <string name="ymix_chat_send">Gửi</string>
-    <string name="ymix_chat_hint">1 tin nhắn mỗi 3 giây · liên kết bị xóa</string>
+    <string name="ymix_chat_links">Liên kết bị xóa</string>
     <string name="ymix_chat_options">Tùy chọn tin nhắn</string>
     <string name="ymix_chat_delete">Xóa tin nhắn</string>
     <string name="ymix_chat_report">Báo cáo tin nhắn</string>
@@ -1033,8 +1033,8 @@
     <string name="ymix_tier_crown">Vương miện</string>
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Mua vé hoặc một ly cà phê bất kỳ là ủng hộ YMusic và giúp bạn trở thành %1$s, mở khóa phần trò chuyện ymix.</string>
-    <string name="ymix_chat_premium_title">Trò chuyện dành cho người ủng hộ Premium</string>
-    <string name="ymix_chat_premium_body">Mua vé hoặc một ly cà phê bất kỳ giúp bạn trở thành Premium và ủng hộ YMusic. Chỉ cho người ủng hộ trò chuyện giúp ngăn bot.</string>
+    <string name="ymix_chat_join_title">Tham gia trò chuyện</string>
+    <string name="ymix_chat_join_body">Mua vé hoặc một ly cà phê bất kỳ để mở khóa trò chuyện và giúp duy trì YMusic.</string>
     <string name="ymix_badge_silver_donor">Nhà tài trợ Bạc</string>
     <string name="ymix_badge_gold_donor">Nhà tài trợ Vàng</string>
     <string name="ymix_badge_platinum_donor">Nhà tài trợ Bạch kim</string>

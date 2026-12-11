@@ -836,7 +836,7 @@
     <string name="ymix_chat_empty">まだメッセージがありません。</string>
     <string name="ymix_chat_input">ルームに一言どうぞ</string>
     <string name="ymix_chat_send">送信</string>
-    <string name="ymix_chat_hint">3秒に1件まで · リンクは削除されます</string>
+    <string name="ymix_chat_links">リンクは削除されます</string>
     <string name="ymix_chat_options">メッセージのオプション</string>
     <string name="ymix_chat_delete">メッセージを削除</string>
     <string name="ymix_chat_report">メッセージを報告</string>
@@ -912,8 +912,8 @@
     <string name="ymix_tier_crown">クラウン</string>
     <string name="ymix_premium">プレミアム</string>
     <string name="ymix_premium_pitch">チケットやコーヒーを購入するとYMusicの応援になり、%1$sになってymixのチャットが使えるようになります。</string>
-    <string name="ymix_chat_premium_title">チャットはプレミアムサポーター専用です</string>
-    <string name="ymix_chat_premium_body">チケットやコーヒーを購入するとプレミアムになり、YMusicの応援にもなります。チャットをサポーター限定にすることでボットを防いでいます。</string>
+    <string name="ymix_chat_join_title">チャットに参加</string>
+    <string name="ymix_chat_join_body">チケットやコーヒーの購入でチャットが使えるようになり、YMusicの運営の支えにもなります。</string>
     <string name="ymix_badge_silver_donor">シルバーサポーター</string>
     <string name="ymix_badge_gold_donor">ゴールドサポーター</string>
     <string name="ymix_badge_platinum_donor">プラチナサポーター</string>

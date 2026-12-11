@@ -862,7 +862,7 @@
     <string name="ymix_chat_empty">Încă nu sunt mesaje.</string>
     <string name="ymix_chat_input">Spune ceva camerei</string>
     <string name="ymix_chat_send">Trimite</string>
-    <string name="ymix_chat_hint">1 mesaj la 3 secunde · linkurile sunt eliminate</string>
+    <string name="ymix_chat_links">Linkurile sunt eliminate</string>
     <string name="ymix_chat_options">Opțiuni mesaj</string>
     <string name="ymix_chat_delete">Șterge mesajul</string>
     <string name="ymix_chat_report">Raportează mesajul</string>
@@ -952,8 +952,8 @@
     <string name="ymix_tier_crown">Coroană</string>
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Orice achiziție de bilete sau o cafea susține YMusic și te face %1$s, ceea ce îți deschide chatul ymix.</string>
-    <string name="ymix_chat_premium_title">Chatul e pentru susținătorii Premium</string>
-    <string name="ymix_chat_premium_body">Orice achiziție de bilete sau o cafea te face Premium și susține YMusic. Chatul rezervat susținătorilor ține boții departe.</string>
+    <string name="ymix_chat_join_title">Intră în chat</string>
+    <string name="ymix_chat_join_body">Orice bilete sau o cafea deblochează chatul și ajută YMusic să meargă mai departe.</string>
     <string name="ymix_badge_silver_donor">Donator Argint</string>
     <string name="ymix_badge_gold_donor">Donator Aur</string>
     <string name="ymix_badge_platinum_donor">Donator Platină</string>

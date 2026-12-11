@@ -849,7 +849,7 @@
     <string name="ymix_chat_empty">Δεν υπάρχουν μηνύματα ακόμη.</string>
     <string name="ymix_chat_input">Πείτε κάτι στο δωμάτιο</string>
     <string name="ymix_chat_send">Αποστολή</string>
-    <string name="ymix_chat_hint">1 μήνυμα ανά 3 δευτερόλεπτα · οι σύνδεσμοι αφαιρούνται</string>
+    <string name="ymix_chat_links">Οι σύνδεσμοι αφαιρούνται</string>
     <string name="ymix_chat_options">Επιλογές μηνύματος</string>
     <string name="ymix_chat_delete">Διαγραφή μηνύματος</string>
     <string name="ymix_chat_report">Αναφορά μηνύματος</string>
@@ -932,8 +932,8 @@
     <string name="ymix_tier_crown">Στέμμα</string>
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Με οποιαδήποτε αγορά εισιτηρίων ή καφέ υποστηρίζετε το YMusic και γίνεστε %1$s, κάτι που σας ανοίγει τη συνομιλία του ymix.</string>
-    <string name="ymix_chat_premium_title">Η συνομιλία είναι για υποστηρικτές Premium</string>
-    <string name="ymix_chat_premium_body">Με οποιαδήποτε αγορά εισιτηρίων ή καφέ γίνεστε Premium και υποστηρίζετε το YMusic. Η συνομιλία μόνο για υποστηρικτές κρατά μακριά τα bots.</string>
+    <string name="ymix_chat_join_title">Μπείτε στη συνομιλία</string>
+    <string name="ymix_chat_join_body">Οποιαδήποτε εισιτήρια ή ένας καφές ξεκλειδώνουν τη συνομιλία και βοηθούν το YMusic να συνεχίσει.</string>
     <string name="ymix_badge_silver_donor">Ασημένιος δωρητής</string>
     <string name="ymix_badge_gold_donor">Χρυσός δωρητής</string>
     <string name="ymix_badge_platinum_donor">Πλατινένιος δωρητής</string>

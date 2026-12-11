@@ -849,7 +849,7 @@
     <string name="ymix_chat_empty">Nog geen berichten.</string>
     <string name="ymix_chat_input">Zeg iets tegen de kamer</string>
     <string name="ymix_chat_send">Verstuur</string>
-    <string name="ymix_chat_hint">1 bericht per 3 seconden · links worden verwijderd</string>
+    <string name="ymix_chat_links">Links worden verwijderd</string>
     <string name="ymix_chat_options">Berichtopties</string>
     <string name="ymix_chat_delete">Bericht verwijderen</string>
     <string name="ymix_chat_report">Bericht melden</string>
@@ -932,8 +932,8 @@
     <string name="ymix_tier_crown">Kroon</string>
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Met elke aankoop van tickets of een koffie steun je YMusic en word je %1$s, waarmee de ymix-chat voor je opengaat.</string>
-    <string name="ymix_chat_premium_title">De chat is voor Premium-supporters</string>
-    <string name="ymix_chat_premium_body">Met elke aankoop van tickets of een koffie word je Premium en steun je YMusic. Door de chat voor supporters te houden, blijven bots buiten.</string>
+    <string name="ymix_chat_join_title">Doe mee in de chat</string>
+    <string name="ymix_chat_join_body">Tickets of een koffie ontgrendelen de chat en helpen YMusic draaiende te houden.</string>
     <string name="ymix_badge_silver_donor">Zilveren donateur</string>
     <string name="ymix_badge_gold_donor">Gouden donateur</string>
     <string name="ymix_badge_platinum_donor">Platina donateur</string>

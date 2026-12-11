@@ -875,7 +875,7 @@
     <string name="ymix_chat_empty">Сообщений пока нет.</string>
     <string name="ymix_chat_input">Напишите что-нибудь в комнату</string>
     <string name="ymix_chat_send">Отправить</string>
-    <string name="ymix_chat_hint">1 сообщение в 3 секунды · ссылки удаляются</string>
+    <string name="ymix_chat_links">Ссылки удаляются</string>
     <string name="ymix_chat_options">Параметры сообщения</string>
     <string name="ymix_chat_delete">Удалить сообщение</string>
     <string name="ymix_chat_report">Пожаловаться на сообщение</string>
@@ -972,8 +972,8 @@
     <string name="ymix_tier_crown">Корона</string>
     <string name="ymix_premium">Премиум</string>
     <string name="ymix_premium_pitch">Любая покупка билетов или кофе поддерживает YMusic и даёт вам статус %1$s, который открывает чат ymix.</string>
-    <string name="ymix_chat_premium_title">Чат — для сторонников с Премиум</string>
-    <string name="ymix_chat_premium_body">Любая покупка билетов или кофе даёт вам Премиум и поддерживает YMusic. Чат только для сторонников защищает от ботов.</string>
+    <string name="ymix_chat_join_title">Присоединяйтесь к чату</string>
+    <string name="ymix_chat_join_body">Любые билеты или кофе открывают чат и помогают YMusic работать.</string>
     <string name="ymix_badge_silver_donor">Серебряный спонсор</string>
     <string name="ymix_badge_gold_donor">Золотой спонсор</string>
     <string name="ymix_badge_platinum_donor">Платиновый спонсор</string>

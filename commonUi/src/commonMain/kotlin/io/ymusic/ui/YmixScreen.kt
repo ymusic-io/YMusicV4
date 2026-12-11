@@ -26,6 +26,8 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.rememberScrollableState
 import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -55,6 +57,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -71,14 +74,15 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.ConfirmationNumber
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Headphones
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.SpeakerNotesOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -123,6 +127,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -185,17 +190,17 @@ import io.ymusic.ui.resources.ymix_cd_vote
 import io.ymusic.ui.resources.ymix_cd_voted
 import io.ymusic.ui.resources.ymix_chat_block
 import io.ymusic.ui.resources.ymix_chat_days_ago
+import io.ymusic.ui.resources.ymix_chat_delete
 import io.ymusic.ui.resources.ymix_chat_empty
-import io.ymusic.ui.resources.ymix_chat_hint
 import io.ymusic.ui.resources.ymix_chat_hours_ago
 import io.ymusic.ui.resources.ymix_chat_input
+import io.ymusic.ui.resources.ymix_chat_join_body
+import io.ymusic.ui.resources.ymix_chat_join_title
+import io.ymusic.ui.resources.ymix_chat_links
 import io.ymusic.ui.resources.ymix_chat_minutes_ago
-import io.ymusic.ui.resources.ymix_chat_delete
 import io.ymusic.ui.resources.ymix_chat_muted
 import io.ymusic.ui.resources.ymix_chat_now
 import io.ymusic.ui.resources.ymix_chat_options
-import io.ymusic.ui.resources.ymix_chat_premium_body
-import io.ymusic.ui.resources.ymix_chat_premium_title
 import io.ymusic.ui.resources.ymix_chat_report
 import io.ymusic.ui.resources.ymix_chat_reported
 import io.ymusic.ui.resources.ymix_chat_send
@@ -404,11 +409,19 @@ private object YmixMetrics {
     val CompactAvatar = 30.dp
     val ChatAvatar = 32.dp
 
-    /** The panel under the chat for an account that can't write (PB-chat-locked); off the spacing scale, its padding. */
-    val LockedPanelCorner = 16.dp
-    val LockedPanelPadding = 18.dp
-    val LockedPanelPlate = 40.dp
-    val LockedPanelIcon = 22.dp
+    /** Under the chat (CI-*): the composer's pill with the send button in it, and the bar inviting who can't write. */
+    val ComposerHeight = 44.dp
+    val ComposerCorner = ComposerHeight / 2
+    val ChatBarInset = 12.dp
+    val SendButton = 36.dp
+    val SendIcon = 18.dp
+
+    /** The paper plane's weight sits left of its middle. */
+    val SendIconShift = 2.dp
+    val InviteCorner = 18.dp
+    val InvitePlate = 36.dp
+    val InviteIcon = 19.dp
+    val InviteButtonMaxWidth = 132.dp
     val TabHeight = 36.dp
     val CompactTabHeight = 30.dp
     val NextThumb = 44.dp
@@ -1320,7 +1333,7 @@ private fun PortraitRoom(ui: YmixRoomUi, account: YmusicAccount?, chatEntries: S
             }
         }
         if (chatTab) {
-            if (room.loaded) ChatFooter(room.me, account != null, ui.actions, ui.onStore)
+            if (room.loaded) ChatFooter(room.me, account != null, ui)
         } else RankingFooter(account != null, ui.onNominate, ui.onSignIn, enabled = room.isLive)
         Spacer(Modifier.height(LocalMiniPlayerInset.current))
     }
@@ -2307,7 +2320,7 @@ private fun GreenButton(text: String, onClick: () -> Unit, modifier: Modifier = 
             .padding(horizontal = DesignSpacing.Space16),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium, color = OnYmixAccent))
+        Text(text, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium, color = OnYmixAccent, textAlign = TextAlign.Center))
     }
 }
 
@@ -2620,7 +2633,7 @@ private fun ColumnScope.ChatPanel(ui: YmixRoomUi, account: YmusicAccount?, chatE
     LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState, reverseLayout = true) {
         chatItems(chatEntries, room.chat.isEmpty(), room.reported, account?.id, ui.clock, ui.actions)
     }
-    ChatFooter(room.me, account != null, ui.actions, ui.onStore)
+    ChatFooter(room.me, account != null, ui)
 }
 
 /**
@@ -2718,24 +2731,34 @@ private fun PlayedLine(play: YmixPlay, current: Boolean) {
     )
 }
 
-/** Under the chat: the composer, the muted line for a Premium account, or for the rest the panel saying chat is closed. */
+/** Under the chat: the composer, the muted line for a Premium account, or for the rest the bar inviting them in. */
 @Composable
-private fun ChatFooter(me: YmixMe?, signedIn: Boolean, actions: YmixActions, onStore: (() -> Unit)?) {
-    HorizontalDivider(color = DesignColors.Divider)
-    when {
-        me?.canChat == true -> ChatComposer(actions)
-        signedIn && me != null && me.premium -> MutedLine()
-        else -> ChatLockedPanel(onStore)
+private fun ChatFooter(me: YmixMe?, signedIn: Boolean, ui: YmixRoomUi) {
+    Box(
+        Modifier.fillMaxWidth()
+            .padding(start = YmixMetrics.ChatBarInset, end = YmixMetrics.ChatBarInset, top = DesignSpacing.Space8, bottom = DesignSpacing.Space8),
+    ) {
+        when {
+            me?.canChat == true -> ChatComposer(ui.actions)
+            signedIn && me != null && me.premium -> MutedLine()
+            !signedIn -> ChatInvite(stringResource(Res.string.ymix_sign_in), ui.onSignIn)
+            else -> ChatInvite(stringResource(Res.string.ymix_store_get_tickets), ui.onStore)
+        }
     }
 }
 
+/** The composer's pill for an account that may not write now. */
 @Composable
 private fun MutedLine() {
-    Text(
-        stringResource(Res.string.ymix_chat_muted),
-        style = TextStyle(fontSize = 13.sp, color = DesignColors.InkMuted, textAlign = TextAlign.Center),
-        modifier = Modifier.fillMaxWidth().padding(DesignSpacing.Space16),
-    )
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = YmixMetrics.ComposerHeight).clip(RoundedCornerShape(YmixMetrics.ComposerCorner))
+            .background(DesignColors.SettingsCard).padding(horizontal = DesignSpacing.Space16, vertical = DesignSpacing.Space8),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space8),
+    ) {
+        Icon(Icons.Outlined.SpeakerNotesOff, null, Modifier.size(YmixMetrics.SendIcon), tint = DesignColors.InkSoft)
+        Text(stringResource(Res.string.ymix_chat_muted), style = TextStyle(fontSize = 14.sp, color = DesignColors.InkSoft))
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -2781,6 +2804,17 @@ private fun ChatRow(message: YmixChatMessage, clock: YmixClock, reported: Boolea
             Box {
                 ActionIcon(Icons.Default.MoreVert, stringResource(Res.string.ymix_chat_options), iconSize = 18.dp, hitSize = 36.dp) { menu = true }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    if (mine) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(Res.string.ymix_chat_delete)) },
+                            leadingIcon = { Icon(Icons.Outlined.Delete, null) },
+                            onClick = {
+                                menu = false
+                                scope.launch { attempt(actions, "delete message") { actions.room.deleteMessage(message) } }
+                            },
+                        )
+                        return@DropdownMenu
+                    }
                     DropdownMenuItem(
                         text = { Text(stringResource(Res.string.ymix_chat_report)) },
                         leadingIcon = { Icon(Icons.Outlined.Flag, null) },
@@ -2804,92 +2838,121 @@ private fun ChatRow(message: YmixChatMessage, clock: YmixClock, reported: Boolea
         }
     }
 }
-                    if (mine) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(Res.string.ymix_chat_delete)) },
-                            leadingIcon = { Icon(Icons.Outlined.Delete, null) },
-                            onClick = {
-                                menu = false
-                                scope.launch { attempt(actions, "delete message") { actions.room.deleteMessage(message) } }
-                            },
-                        )
-                        return@DropdownMenu
-                    }
 
+/** The chat's field, a pill that grows with the message and sends it (CI-chat); Enter sends too. */
 @Composable
 private fun ChatComposer(actions: YmixActions) {
     val scope = rememberCoroutineScope()
     var draft by remember { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
+    val interactions = remember { MutableInteractionSource() }
+    val focused by interactions.collectIsFocusedAsState()
+    val ready = draft.isNotBlank() && !sending
+    val shape = RoundedCornerShape(YmixMetrics.ComposerCorner)
     fun send() {
-        val text = draft.trim()
-        if (text.isEmpty() || sending) return
+        if (!ready) return
         sending = true
         scope.launch {
-            val sent = sendChat(actions, text)
+            val sent = sendChat(actions, draft.trim())
             if (sent) draft = ""
             sending = false
         }
     }
-    Row(
-        Modifier.fillMaxWidth().padding(start = DesignSpacing.Space16, end = DesignSpacing.Space8, top = DesignSpacing.Space8),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space8),
-    ) {
-        AppTextField(
-            value = draft,
-            onValueChange = { draft = it.takeCodePoints(CHAT_MAX_CHARS) },
-            label = stringResource(Res.string.ymix_chat_input),
-            modifier = Modifier.weight(1f),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-            keyboardActions = KeyboardActions(onSend = { send() }),
-        )
-        Box(
-            Modifier.size(YmixMetrics.ButtonHeight).clip(CircleShape).background(if (draft.isBlank()) DesignColors.Placeholder else YmixAccent)
-                .clickable(enabled = draft.isNotBlank() && !sending, role = Role.Button) { send() }
-                .a11yActionLabel(stringResource(Res.string.ymix_chat_send)),
-            contentAlignment = Alignment.Center,
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(DesignSpacing.Space4)) {
+        if (ChatLink.containsMatchIn(draft)) {
+            Text(
+                stringResource(Res.string.ymix_chat_links),
+                style = TextStyle(fontSize = 12.sp, color = DesignColors.InkSoft),
+                modifier = Modifier.padding(horizontal = DesignSpacing.Space16),
+            )
+        }
+        Row(
+            Modifier.fillMaxWidth().clip(shape).background(DesignColors.FieldPill)
+                .border(1.dp, if (focused) YmixAccent else Color.Transparent, shape),
+            verticalAlignment = Alignment.Bottom,
         ) {
-            Icon(Icons.AutoMirrored.Filled.Send, null, Modifier.size(20.dp), tint = OnYmixAccent)
+            BasicTextField(
+                value = draft,
+                onValueChange = { text ->
+                    val entered = text.length == draft.length + 1 && '\n' in text
+                    if (entered) send() else draft = text.replace('\n', ' ').takeCodePoints(CHAT_MAX_CHARS)
+                },
+                modifier = Modifier.weight(1f).align(Alignment.CenterVertically).tvTextFieldDpad(singleLine = true),
+                textStyle = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, color = DesignColors.Ink),
+                maxLines = CHAT_MAX_LINES,
+                cursorBrush = SolidColor(YmixAccent),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                keyboardActions = KeyboardActions(onSend = { send() }),
+                interactionSource = interactions,
+                decorationBox = { field ->
+                    Box(Modifier.padding(start = DesignSpacing.Space16, top = YmixMetrics.ChatBarInset, bottom = YmixMetrics.ChatBarInset)) {
+                        if (draft.isEmpty()) {
+                            Text(
+                                stringResource(Res.string.ymix_chat_input),
+                                style = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, color = DesignColors.InkSecondary),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        field()
+                    }
+                },
+            )
+            val left = CHAT_MAX_CHARS - draft.count { !it.isLowSurrogate() }
+            if (left <= CHAT_CHARS_LEFT_SHOWN) {
+                Box(Modifier.height(YmixMetrics.ComposerHeight).padding(start = DesignSpacing.Space8), contentAlignment = Alignment.Center) {
+                    Text(left.toString(), style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = YmixAccent))
+                }
+            }
+            Box(
+                Modifier.size(YmixMetrics.ComposerHeight).clip(CircleShape).clickable(enabled = ready, role = Role.Button) { send() }
+                    .a11yActionLabel(stringResource(Res.string.ymix_chat_send)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    Modifier.size(YmixMetrics.SendButton).clip(CircleShape).background(if (ready) YmixAccent else Color.Transparent),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.AutoMirrored.Filled.Send,
+                        null,
+                        Modifier.offset(x = YmixMetrics.SendIconShift).size(YmixMetrics.SendIcon),
+                        tint = if (ready) OnYmixAccent else DesignColors.InkFaint,
+                    )
+                }
+            }
         }
     }
-    Text(
-        stringResource(Res.string.ymix_chat_hint),
-        style = TextStyle(fontSize = 11.sp, color = DesignColors.InkSoft),
-        modifier = Modifier.padding(start = DesignSpacing.Space16, end = DesignSpacing.Space16, bottom = DesignSpacing.Space8),
-    )
 }
 
 /**
- * Under the chat for an account that isn't Premium (PB-chat-locked): chat is for Premium supporters, and the ticket shop
- * ([onGetTickets]; where the shell can't sell, the shop says to buy in the Android app).
+ * Under the chat for an account that isn't Premium (CI-locked): what opens the chat, and [onClick] the way there (the
+ * ticket shop, which says to buy in the Android app where the shell can't sell; sign-in while signed out).
  */
 @Composable
-private fun ChatLockedPanel(onGetTickets: (() -> Unit)?) {
-    val shape = RoundedCornerShape(YmixMetrics.LockedPanelCorner)
-    Column(
-        Modifier.fillMaxWidth().padding(start = DesignSpacing.Space8 + DesignSpacing.Space4, end = DesignSpacing.Space8 + DesignSpacing.Space4, top = DesignSpacing.Space8, bottom = DesignSpacing.Space8 + DesignSpacing.Space4)
-            .clip(shape).background(DesignColors.SettingsCard).border(1.dp, DesignColors.Divider, shape)
-            .padding(horizontal = YmixMetrics.LockedPanelPadding, vertical = DesignSpacing.Space16),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(DesignSpacing.Space8),
+private fun ChatInvite(button: String, onClick: (() -> Unit)?) {
+    val shape = RoundedCornerShape(YmixMetrics.InviteCorner)
+    Row(
+        Modifier.fillMaxWidth().clip(shape).background(DesignColors.SettingsCard).border(1.dp, DesignColors.Divider, shape)
+            .padding(horizontal = YmixMetrics.ChatBarInset, vertical = DesignSpacing.Space8),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(YmixMetrics.ChatBarInset),
     ) {
-        Box(Modifier.size(YmixMetrics.LockedPanelPlate).clip(CircleShape).background(YmixAccentSoft), contentAlignment = Alignment.Center) {
-            Icon(Icons.AutoMirrored.Outlined.Chat, null, Modifier.size(YmixMetrics.LockedPanelIcon), tint = YmixAccent)
+        Box(Modifier.size(YmixMetrics.InvitePlate).clip(CircleShape).background(YmixAccentSoft), contentAlignment = Alignment.Center) {
+            Icon(Icons.AutoMirrored.Outlined.Chat, null, Modifier.size(YmixMetrics.InviteIcon), tint = YmixAccent)
         }
-        Text(
-            stringResource(Res.string.ymix_chat_premium_title),
-            style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = DesignColors.InkStrong, textAlign = TextAlign.Center),
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(
-            stringResource(Res.string.ymix_chat_premium_body),
-            style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp, color = DesignColors.InkMuted, textAlign = TextAlign.Center),
-            modifier = Modifier.widthIn(max = 300.dp),
-        )
-        onGetTickets?.let { open ->
-            GreenButton(stringResource(Res.string.ymix_store_get_tickets), open, Modifier.padding(top = DesignSpacing.Space4))
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(Res.string.ymix_chat_join_title),
+                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = DesignColors.InkStrong),
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                stringResource(Res.string.ymix_chat_join_body),
+                style = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, color = DesignColors.InkMuted),
+            )
         }
+        onClick?.let { GreenButton(button, it, Modifier.widthIn(max = YmixMetrics.InviteButtonMaxWidth)) }
     }
 }
 
@@ -3419,7 +3482,7 @@ private fun refusalText(reason: String, chat: Boolean): StringResource? = when (
     "age" -> Res.string.ymix_error_age
     "region" -> Res.string.ymix_error_region
     "blocked" -> Res.string.ymix_error_blocked
-    "not_premium" -> Res.string.ymix_chat_premium_title
+    "not_premium" -> Res.string.ymix_chat_join_body
     "muted" -> Res.string.ymix_error_muted
     "too_fast" -> Res.string.ymix_error_too_fast
     "empty" -> Res.string.ymix_error_chat_empty
@@ -3452,3 +3515,13 @@ private fun minutesLabel(ms: Long): Int = ((ms + 59_999) / 60_000).toInt().coerc
 
 private const val CLOCK_TICK_MS = 1_000L
 private const val CHAT_MAX_CHARS = 200
+private const val CHAT_MAX_LINES = 4
+
+/** The composer counts down the characters left from here. */
+private const val CHAT_CHARS_LEFT_SHOWN = 20
+
+/** What the service takes out of a message. */
+private val ChatLink = Regex(
+    """(?:https?://|www\.)\S|\b[a-z0-9-]+\.(?:com|net|org|io|me|ly|gg|xyz|co|tv|app|link|site|info|biz|ru|id|in|br|vn|to|cc|us|uk|be|ws|top|live|shop|club)\b""",
+    RegexOption.IGNORE_CASE,
+)

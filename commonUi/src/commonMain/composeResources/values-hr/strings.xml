@@ -862,7 +862,7 @@
     <string name="ymix_chat_empty">Još nema poruka.</string>
     <string name="ymix_chat_input">Recite nešto sobi</string>
     <string name="ymix_chat_send">Pošalji</string>
-    <string name="ymix_chat_hint">1 poruka svake 3 sekunde · poveznice se uklanjaju</string>
+    <string name="ymix_chat_links">Poveznice se uklanjaju</string>
     <string name="ymix_chat_options">Opcije poruke</string>
     <string name="ymix_chat_delete">Izbriši poruku</string>
     <string name="ymix_chat_report">Prijavi poruku</string>
@@ -952,8 +952,8 @@
     <string name="ymix_tier_crown">Kruna</string>
     <string name="ymix_premium">Premium</string>
     <string name="ymix_premium_pitch">Kupnjom bilo kojih ulaznica ili kave podržavate YMusic i dobivate status %1$s, koji vam otvara chat u ymixu.</string>
-    <string name="ymix_chat_premium_title">Chat je za Premium podržavatelje</string>
-    <string name="ymix_chat_premium_body">Kupnjom bilo kojih ulaznica ili kave dobivate Premium i podržavate YMusic. Chat samo za podržavatelje drži botove podalje.</string>
+    <string name="ymix_chat_join_title">Pridružite se chatu</string>
+    <string name="ymix_chat_join_body">Bilo koje ulaznice ili kava otključavaju chat i pomažu da YMusic nastavi s radom.</string>
     <string name="ymix_badge_silver_donor">Srebrni donator</string>
     <string name="ymix_badge_gold_donor">Zlatni donator</string>
     <string name="ymix_badge_platinum_donor">Platinasti donator</string>
