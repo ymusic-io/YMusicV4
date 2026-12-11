@@ -931,7 +931,7 @@
     <string name="ymix_tier_diamond">ডায়মন্ড</string>
     <string name="ymix_tier_crown">ক্রাউন</string>
     <string name="ymix_premium">প্রিমিয়াম</string>
-    <string name="ymix_premium_pitch">যেকোনো টিকিট বা একটি কফি কিনলে YMusic সমর্থন পায় এবং আপনি %1$s হয়ে যান, যা ymix চ্যাট খুলে দেয়।</string>
+    <string name="ymix_premium_pitch">যেকোনো টিকিট বা একটি কফি কিনে %1$s পান এবং চ্যাটে যোগ দিন।</string>
     <string name="ymix_chat_join_title">চ্যাটে যোগ দিন</string>
     <string name="ymix_chat_join_body">যেকোনো টিকিট বা একটি কফি চ্যাট খুলে দেয় এবং YMusic চালু রাখতে সাহায্য করে।</string>
     <string name="ymix_badge_silver_donor">সিলভার দাতা</string>

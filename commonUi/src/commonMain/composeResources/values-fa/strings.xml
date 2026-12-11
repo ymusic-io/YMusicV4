@@ -931,7 +931,7 @@
     <string name="ymix_tier_diamond">الماس</string>
     <string name="ymix_tier_crown">تاج</string>
     <string name="ymix_premium">پریمیوم</string>
-    <string name="ymix_premium_pitch">خرید هر بلیت یا یک قهوه از YMusic حمایت می‌کند و شما را عضو %1$s می‌کند که گفتگوی ymix را برایتان باز می‌کند.</string>
+    <string name="ymix_premium_pitch">با خرید هر بلیت یا یک قهوه %1$s بگیرید و به گفتگو بپیوندید.</string>
     <string name="ymix_chat_join_title">به گفتگو بپیوندید</string>
     <string name="ymix_chat_join_body">خرید هر بلیت یا یک قهوه گفتگو را برایتان باز می‌کند و به ادامهٔ کار YMusic کمک می‌کند.</string>
     <string name="ymix_badge_silver_donor">حامی نقره‌ای</string>

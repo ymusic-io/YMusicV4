@@ -931,7 +931,7 @@
     <string name="ymix_tier_diamond">Almasi</string>
     <string name="ymix_tier_crown">Taji</string>
     <string name="ymix_premium">Premium</string>
-    <string name="ymix_premium_pitch">Kununua tiketi zozote au kahawa kunasaidia YMusic na kukufanya %1$s, jambo linalokufungulia gumzo la ymix.</string>
+    <string name="ymix_premium_pitch">Pata %1$s kwa tiketi zozote au kahawa, na ujiunge na gumzo.</string>
     <string name="ymix_chat_join_title">Jiunge na gumzo</string>
     <string name="ymix_chat_join_body">Tiketi zozote au kahawa hufungua gumzo na kusaidia YMusic iendelee.</string>
     <string name="ymix_badge_silver_donor">Mfadhili wa Fedha</string>

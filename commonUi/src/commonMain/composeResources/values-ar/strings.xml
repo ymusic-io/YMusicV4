@@ -1143,7 +1143,7 @@
     <string name="ymix_tier_diamond">ألماسي</string>
     <string name="ymix_tier_crown">التاج</string>
     <string name="ymix_premium">بريميوم</string>
-    <string name="ymix_premium_pitch">شراء أي تذاكر أو قهوة يدعم YMusic ويمنحك عضوية %1$s التي تفتح لك دردشة ymix.</string>
+    <string name="ymix_premium_pitch">احصل على %1$s مع أي تذاكر أو قهوة، وانضم إلى الدردشة.</string>
     <string name="ymix_chat_join_title">انضم إلى الدردشة</string>
     <string name="ymix_chat_join_body">أي تذاكر أو قهوة تفتح لك الدردشة وتساعد على استمرار YMusic.</string>
     <string name="ymix_badge_silver_donor">متبرع فضي</string>

@@ -911,7 +911,7 @@
     <string name="ymix_tier_diamond">钻石</string>
     <string name="ymix_tier_crown">皇冠</string>
     <string name="ymix_premium">高级会员</string>
-    <string name="ymix_premium_pitch">购买任意票或一杯咖啡即可支持 YMusic，并成为%1$s，解锁 ymix 聊天。</string>
+    <string name="ymix_premium_pitch">购买任意票或一杯咖啡，即可成为%1$s并加入聊天。</string>
     <string name="ymix_chat_join_title">加入聊天</string>
     <string name="ymix_chat_join_body">购买任意票或一杯咖啡即可解锁聊天，也能帮助 YMusic 持续运营。</string>
     <string name="ymix_badge_silver_donor">白银赞助者</string>

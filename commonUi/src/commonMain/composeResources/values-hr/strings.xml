@@ -951,7 +951,7 @@
     <string name="ymix_tier_diamond">Dijamant</string>
     <string name="ymix_tier_crown">Kruna</string>
     <string name="ymix_premium">Premium</string>
-    <string name="ymix_premium_pitch">Kupnjom bilo kojih ulaznica ili kave podržavate YMusic i dobivate status %1$s, koji vam otvara chat u ymixu.</string>
+    <string name="ymix_premium_pitch">Nabavite %1$s uz bilo koje ulaznice ili kavu i pridružite se chatu.</string>
     <string name="ymix_chat_join_title">Pridružite se chatu</string>
     <string name="ymix_chat_join_body">Bilo koje ulaznice ili kava otključavaju chat i pomažu da YMusic nastavi s radom.</string>
     <string name="ymix_badge_silver_donor">Srebrni donator</string>

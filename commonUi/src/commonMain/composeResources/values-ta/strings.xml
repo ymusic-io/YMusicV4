@@ -931,7 +931,7 @@
     <string name="ymix_tier_diamond">வைரம்</string>
     <string name="ymix_tier_crown">மகுடம்</string>
     <string name="ymix_premium">பிரீமியம்</string>
-    <string name="ymix_premium_pitch">ஏதேனும் டிக்கெட்டுகள் அல்லது ஒரு காபி வாங்குவது YMusic-ஐ ஆதரிக்கிறது, உங்களை %1$s ஆக்குகிறது; இதனால் ymix அரட்டை திறக்கும்.</string>
+    <string name="ymix_premium_pitch">ஏதேனும் டிக்கெட் அல்லது ஒரு காபி வாங்கி %1$s பெற்று, அரட்டையில் சேருங்கள்.</string>
     <string name="ymix_chat_join_title">அரட்டையில் சேருங்கள்</string>
     <string name="ymix_chat_join_body">ஏதேனும் டிக்கெட் அல்லது ஒரு காபி அரட்டையைத் திறக்கும், YMusic தொடர்ந்து இயங்கவும் உதவும்.</string>
     <string name="ymix_badge_silver_donor">வெள்ளி நன்கொடையாளர்</string>

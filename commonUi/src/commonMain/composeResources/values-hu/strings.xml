@@ -931,7 +931,7 @@
     <string name="ymix_tier_diamond">Gyémánt</string>
     <string name="ymix_tier_crown">Korona</string>
     <string name="ymix_premium">Premium</string>
-    <string name="ymix_premium_pitch">Bármilyen jegy vagy kávé vásárlásával támogatod a YMusicot, és %1$s tag leszel, ami megnyitja neked a ymix csevegést.</string>
+    <string name="ymix_premium_pitch">Szerezz %1$s tagságot bármilyen jeggyel vagy egy kávéval, és csatlakozz a csevegéshez.</string>
     <string name="ymix_chat_join_title">Csatlakozz a csevegéshez</string>
     <string name="ymix_chat_join_body">Bármilyen jegy vagy egy kávé megnyitja a csevegést, és segít fenntartani a YMusicot.</string>
     <string name="ymix_badge_silver_donor">Ezüst adományozó</string>

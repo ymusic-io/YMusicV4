@@ -931,7 +931,7 @@
     <string name="ymix_tier_diamond">Almaz</string>
     <string name="ymix_tier_crown">Tac</string>
     <string name="ymix_premium">Premium</string>
-    <string name="ymix_premium_pitch">İstənilən bilet və ya qəhvə alışı YMusic-i dəstəkləyir və sizə ymix çatını açan %1$s statusu verir.</string>
+    <string name="ymix_premium_pitch">İstənilən bilet və ya qəhvə ilə %1$s əldə edin və çata qoşulun.</string>
     <string name="ymix_chat_join_title">Çata qoşulun</string>
     <string name="ymix_chat_join_body">İstənilən bilet və ya qəhvə çatı açır və YMusic-in işləməsinə kömək edir.</string>
     <string name="ymix_badge_silver_donor">Gümüş ianəçi</string>

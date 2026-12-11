@@ -2062,7 +2062,7 @@ fn premium_line(tones: Tones) -> AnyElement {
                 .px_4()
                 .py(px(14.))
                 .gap_3()
-                .items_start()
+                .items_center()
                 .child(
                     div()
                         .size(px(metrics::PREMIUM_PLATE))

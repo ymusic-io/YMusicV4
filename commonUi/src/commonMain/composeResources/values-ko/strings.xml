@@ -911,7 +911,7 @@
     <string name="ymix_tier_diamond">다이아몬드</string>
     <string name="ymix_tier_crown">크라운</string>
     <string name="ymix_premium">프리미엄</string>
-    <string name="ymix_premium_pitch">티켓이나 커피를 구매하면 YMusic을 응원하고 %1$s 회원이 되어 ymix 채팅을 쓸 수 있어요.</string>
+    <string name="ymix_premium_pitch">티켓이나 커피를 구매하고 %1$s 회원이 되어 채팅에 참여하세요.</string>
     <string name="ymix_chat_join_title">채팅에 참여하세요</string>
     <string name="ymix_chat_join_body">티켓이나 커피를 구매하면 채팅이 열리고 YMusic 운영에도 큰 힘이 돼요.</string>
     <string name="ymix_badge_silver_donor">실버 후원자</string>

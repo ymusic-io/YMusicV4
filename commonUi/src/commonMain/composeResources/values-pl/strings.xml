@@ -971,7 +971,7 @@
     <string name="ymix_tier_diamond">Diamentowy</string>
     <string name="ymix_tier_crown">Korona</string>
     <string name="ymix_premium">Premium</string>
-    <string name="ymix_premium_pitch">Zakup dowolnych biletów lub kawy wspiera YMusic i daje Ci status %1$s, który otwiera czat ymix.</string>
+    <string name="ymix_premium_pitch">Zdobądź %1$s, kupując dowolne bilety lub kawę, i dołącz do czatu.</string>
     <string name="ymix_chat_join_title">Dołącz do czatu</string>
     <string name="ymix_chat_join_body">Dowolne bilety lub kawa odblokowują czat i pomagają utrzymać YMusic.</string>
     <string name="ymix_badge_silver_donor">Srebrny darczyńca</string>

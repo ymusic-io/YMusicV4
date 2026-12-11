@@ -971,7 +971,7 @@
     <string name="ymix_tier_diamond">Diamantová</string>
     <string name="ymix_tier_crown">Koruna</string>
     <string name="ymix_premium">Premium</string>
-    <string name="ymix_premium_pitch">Nákupom akýchkoľvek lístkov alebo kávy podporíte YMusic a získate status %1$s, ktorý vám otvorí chat v ymixe.</string>
+    <string name="ymix_premium_pitch">Získajte %1$s s akýmikoľvek lístkami alebo kávou a zapojte sa do chatu.</string>
     <string name="ymix_chat_join_title">Zapojte sa do chatu</string>
     <string name="ymix_chat_join_body">Akékoľvek lístky alebo káva odomknú chat a pomôžu udržať YMusic v chode.</string>
     <string name="ymix_badge_silver_donor">Strieborný darca</string>

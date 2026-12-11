@@ -931,7 +931,7 @@
     <string name="ymix_tier_diamond">Diamantea</string>
     <string name="ymix_tier_crown">Koroa</string>
     <string name="ymix_premium">Premium</string>
-    <string name="ymix_premium_pitch">Txartelak edo kafe bat erosteak YMusic laguntzen du eta %1$s bihurtzen zaitu; horrela, ymix-eko txata irekiko zaizu.</string>
+    <string name="ymix_premium_pitch">Lortu %1$s edozein txartel edo kafe batekin, eta sartu txatean.</string>
     <string name="ymix_chat_join_title">Sartu txatean</string>
     <string name="ymix_chat_join_body">Edozein txartelek edo kafe batek txata desblokeatzen du eta YMusic martxan mantentzen laguntzen du.</string>
     <string name="ymix_badge_silver_donor">Zilarrezko laguntzailea</string>

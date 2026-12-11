@@ -931,7 +931,7 @@
     <string name="ymix_tier_diamond">Διαμάντι</string>
     <string name="ymix_tier_crown">Στέμμα</string>
     <string name="ymix_premium">Premium</string>
-    <string name="ymix_premium_pitch">Με οποιαδήποτε αγορά εισιτηρίων ή καφέ υποστηρίζετε το YMusic και γίνεστε %1$s, κάτι που σας ανοίγει τη συνομιλία του ymix.</string>
+    <string name="ymix_premium_pitch">Αποκτήστε %1$s με οποιαδήποτε εισιτήρια ή έναν καφέ και μπείτε στη συνομιλία.</string>
     <string name="ymix_chat_join_title">Μπείτε στη συνομιλία</string>
     <string name="ymix_chat_join_body">Οποιαδήποτε εισιτήρια ή ένας καφές ξεκλειδώνουν τη συνομιλία και βοηθούν το YMusic να συνεχίσει.</string>
     <string name="ymix_badge_silver_donor">Ασημένιος δωρητής</string>

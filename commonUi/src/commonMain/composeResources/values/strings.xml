@@ -1096,7 +1096,7 @@
     <!-- The status of an account that bought anything; inserted into ymix_premium_pitch. -->
     <string name="ymix_premium">Premium</string>
     <!-- Account page of an account that bought nothing; %1$s = ymix_premium, shown bold. -->
-    <string name="ymix_premium_pitch">Buying any tickets or a coffee supports YMusic and makes you %1$s, which opens the ymix chat.</string>
+    <string name="ymix_premium_pitch">Get %1$s with any tickets or a coffee, and join the chat.</string>
     <!-- Under the chat for an account that can't write (not Premium). -->
     <string name="ymix_chat_join_title">Join the chat</string>
     <string name="ymix_chat_join_body">Any tickets or a coffee unlock chat, and help keep YMusic running.</string>

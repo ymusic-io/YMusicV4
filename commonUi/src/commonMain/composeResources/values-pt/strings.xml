@@ -951,7 +951,7 @@
     <string name="ymix_tier_diamond">Diamante</string>
     <string name="ymix_tier_crown">Coroa</string>
     <string name="ymix_premium">Premium</string>
-    <string name="ymix_premium_pitch">Comprar ingressos ou um café apoia o YMusic e torna você %1$s, o que abre o chat do ymix.</string>
+    <string name="ymix_premium_pitch">Obtenha %1$s com qualquer ingresso ou um café e participe do chat.</string>
     <string name="ymix_chat_join_title">Participe do chat</string>
     <string name="ymix_chat_join_body">Qualquer ingresso ou um café libera o chat e ajuda a manter o YMusic funcionando.</string>
     <string name="ymix_badge_silver_donor">Doador Prata</string>

@@ -931,7 +931,7 @@
     <string name="ymix_tier_diamond">Teemant</string>
     <string name="ymix_tier_crown">Kroon</string>
     <string name="ymix_premium">Premium</string>
-    <string name="ymix_premium_pitch">Iga piletite või kohvi ost toetab YMusicut ja sinust saab %1$s, mis avab sulle ymixi vestluse.</string>
+    <string name="ymix_premium_pitch">Hangi %1$s mis tahes piletite või kohviga ja liitu vestlusega.</string>
     <string name="ymix_chat_join_title">Liitu vestlusega</string>
     <string name="ymix_chat_join_body">Piletid või kohv avavad vestluse ja aitavad YMusicut töös hoida.</string>
     <string name="ymix_badge_silver_donor">Hõbetoetaja</string>

@@ -971,7 +971,7 @@
     <string name="ymix_tier_diamond">Алмаз</string>
     <string name="ymix_tier_crown">Корона</string>
     <string name="ymix_premium">Премиум</string>
-    <string name="ymix_premium_pitch">Любая покупка билетов или кофе поддерживает YMusic и даёт вам статус %1$s, который открывает чат ymix.</string>
+    <string name="ymix_premium_pitch">Получите %1$s за любые билеты или кофе и присоединяйтесь к чату.</string>
     <string name="ymix_chat_join_title">Присоединяйтесь к чату</string>
     <string name="ymix_chat_join_body">Любые билеты или кофе открывают чат и помогают YMusic работать.</string>
     <string name="ymix_badge_silver_donor">Серебряный спонсор</string>

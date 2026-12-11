@@ -931,7 +931,7 @@
     <string name="ymix_tier_diamond">Ադամանդ</string>
     <string name="ymix_tier_crown">Թագ</string>
     <string name="ymix_premium">Պրեմիում</string>
-    <string name="ymix_premium_pitch">Ցանկացած տոմսի կամ սուրճի գնումն աջակցում է YMusic-ին և ձեզ տալիս է %1$s կարգավիճակ, որը բացում է ymix-ի չատը։</string>
+    <string name="ymix_premium_pitch">Ստացեք %1$s ցանկացած տոմսով կամ սուրճով և միացեք չատին։</string>
     <string name="ymix_chat_join_title">Միացեք չատին</string>
     <string name="ymix_chat_join_body">Ցանկացած տոմս կամ սուրճ բացում է չատը և օգնում YMusic-ին շարունակել աշխատել։</string>
     <string name="ymix_badge_silver_donor">Արծաթ մակարդակի նվիրատու</string>

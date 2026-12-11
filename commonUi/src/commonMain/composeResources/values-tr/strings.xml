@@ -931,7 +931,7 @@
     <string name="ymix_tier_diamond">Elmas</string>
     <string name="ymix_tier_crown">Taç</string>
     <string name="ymix_premium">Premium</string>
-    <string name="ymix_premium_pitch">Herhangi bir bilet ya da kahve almak YMusic'i destekler ve size %1$s statüsü kazandırır; bu da ymix sohbetini açar.</string>
+    <string name="ymix_premium_pitch">Herhangi bir bilet ya da kahveyle %1$s edinin ve sohbete katılın.</string>
     <string name="ymix_chat_join_title">Sohbete katılın</string>
     <string name="ymix_chat_join_body">Herhangi bir bilet ya da kahve sohbeti açar ve YMusic'in yoluna devam etmesine yardımcı olur.</string>
     <string name="ymix_badge_silver_donor">Gümüş bağışçı</string>

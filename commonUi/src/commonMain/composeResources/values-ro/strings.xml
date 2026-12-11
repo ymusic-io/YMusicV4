@@ -951,7 +951,7 @@
     <string name="ymix_tier_diamond">Diamant</string>
     <string name="ymix_tier_crown">Coroană</string>
     <string name="ymix_premium">Premium</string>
-    <string name="ymix_premium_pitch">Orice achiziție de bilete sau o cafea susține YMusic și te face %1$s, ceea ce îți deschide chatul ymix.</string>
+    <string name="ymix_premium_pitch">Obține %1$s cu orice bilete sau o cafea și intră în chat.</string>
     <string name="ymix_chat_join_title">Intră în chat</string>
     <string name="ymix_chat_join_body">Orice bilete sau o cafea deblochează chatul și ajută YMusic să meargă mai departe.</string>
     <string name="ymix_badge_silver_donor">Donator Argint</string>

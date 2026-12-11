@@ -1230,6 +1230,7 @@ private fun PremiumLine() {
         Modifier.fillMaxWidth().padding(horizontal = AccountMetrics.RowInset, vertical = DesignSpacing.Space4)
             .clip(shape).background(DesignColors.SettingsCard).border(1.dp, DesignColors.Divider, shape)
             .padding(horizontal = DesignSpacing.Space16, vertical = DesignSpacing.Space16 - DesignSpacing.Space2),
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space8 + DesignSpacing.Space4),
     ) {
         Box(Modifier.size(AccountMetrics.PremiumPlate).clip(CircleShape).background(YmixAccentSoft), contentAlignment = Alignment.Center) {

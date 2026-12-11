@@ -931,7 +931,7 @@
     <string name="ymix_tier_diamond">දියමන්ති</string>
     <string name="ymix_tier_crown">ඔටුන්න</string>
     <string name="ymix_premium">ප්‍රිමියම්</string>
-    <string name="ymix_premium_pitch">ඕනෑම ටිකට්පතක් හෝ කෝපි එකක් මිලදී ගැනීමෙන් YMusic ට සහාය ලැබෙන අතර ඔබ %1$s බවට පත් වේ, එයින් ymix කතාබස විවෘත වේ.</string>
+    <string name="ymix_premium_pitch">ඕනෑම ටිකට්පතක් හෝ කෝපි එකක් සමඟ %1$s ලබාගෙන කතාබසට එක් වන්න.</string>
     <string name="ymix_chat_join_title">කතාබසට එක් වන්න</string>
     <string name="ymix_chat_join_body">ඕනෑම ටිකට්පතක් හෝ කෝපි එකක් කතාබස විවෘත කරන අතර YMusic පවත්වාගෙන යාමට උදව් වේ.</string>
     <string name="ymix_badge_silver_donor">රිදී පරිත්‍යාගශීලී</string>

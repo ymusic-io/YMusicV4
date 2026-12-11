@@ -951,7 +951,7 @@
     <string name="ymix_tier_diamond">יהלום</string>
     <string name="ymix_tier_crown">כתר</string>
     <string name="ymix_premium">פרימיום</string>
-    <string name="ymix_premium_pitch">קניית כרטיסים או קפה תומכת ב-YMusic ומעניקה לך סטטוס %1$s, שפותח לך את הצ'אט של ymix.</string>
+    <string name="ymix_premium_pitch">קבלו %1$s עם כל כרטיס או קפה והצטרפו לצ'אט.</string>
     <string name="ymix_chat_join_title">הצטרפות לצ'אט</string>
     <string name="ymix_chat_join_body">כרטיסים או קפה פותחים את הצ'אט ועוזרים ל-YMusic להמשיך לפעול.</string>
     <string name="ymix_badge_silver_donor">תורם בדרגת כסף</string>

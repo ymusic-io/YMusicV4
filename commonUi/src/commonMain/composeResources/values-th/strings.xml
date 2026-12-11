@@ -911,7 +911,7 @@
     <string name="ymix_tier_diamond">เพชร</string>
     <string name="ymix_tier_crown">มงกุฎ</string>
     <string name="ymix_premium">พรีเมียม</string>
-    <string name="ymix_premium_pitch">การซื้อตั๋วหรือกาแฟใดๆ ช่วยสนับสนุน YMusic และทำให้คุณเป็น %1$s ซึ่งเปิดแชท ymix ให้คุณ</string>
+    <string name="ymix_premium_pitch">รับ %1$s ด้วยตั๋วหรือกาแฟใดๆ แล้วมาร่วมแชทกัน</string>
     <string name="ymix_chat_join_title">ร่วมแชท</string>
     <string name="ymix_chat_join_body">ตั๋วหรือกาแฟใดๆ จะปลดล็อกแชทและช่วยให้ YMusic ดำเนินต่อไปได้</string>
     <string name="ymix_badge_silver_donor">ผู้บริจาคระดับเงิน</string>

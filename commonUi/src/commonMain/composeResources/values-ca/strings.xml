@@ -951,7 +951,7 @@
     <string name="ymix_tier_diamond">Diamant</string>
     <string name="ymix_tier_crown">Corona</string>
     <string name="ymix_premium">Premium</string>
-    <string name="ymix_premium_pitch">Comprar entrades o un cafè dona suport a YMusic i et fa %1$s, cosa que t'obre el xat de ymix.</string>
+    <string name="ymix_premium_pitch">Aconsegueix %1$s amb qualsevol entrada o un cafè i uneix-te al xat.</string>
     <string name="ymix_chat_join_title">Uneix-te al xat</string>
     <string name="ymix_chat_join_body">Qualsevol entrada o un cafè desbloqueja el xat i ajuda a mantenir YMusic en marxa.</string>
     <string name="ymix_badge_silver_donor">Donant Plata</string>

@@ -931,7 +931,7 @@
     <string name="ymix_tier_diamond">Diamond</string>
     <string name="ymix_tier_crown">Crown</string>
     <string name="ymix_premium">Premium</string>
-    <string name="ymix_premium_pitch">Ang pagbili ng kahit anong ticket o kape ay sumusuporta sa YMusic at ginagawa kang %1$s, na nagbubukas ng ymix chat para sa iyo.</string>
+    <string name="ymix_premium_pitch">Kumuha ng %1$s sa kahit anong ticket o kape, at sumali sa chat.</string>
     <string name="ymix_chat_join_title">Sumali sa chat</string>
     <string name="ymix_chat_join_body">Binubuksan ng kahit anong ticket o kape ang chat, at nakakatulong itong mapanatili ang YMusic.</string>
     <string name="ymix_badge_silver_donor">Silver donor</string>

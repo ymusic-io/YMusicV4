@@ -931,7 +931,7 @@
     <string name="ymix_tier_diamond">Dheeman</string>
     <string name="ymix_tier_crown">Taaj</string>
     <string name="ymix_premium">Premium</string>
-    <string name="ymix_premium_pitch">Iibsashada tigidh kasta ama qaxwo waxay taageertaa YMusic waxayna kaa dhigaysaa %1$s, taas oo kuu furaysa sheekeysiga ymix.</string>
+    <string name="ymix_premium_pitch">Ku hel %1$s tigidh kasta ama qaxwo, kuna biir sheekada.</string>
     <string name="ymix_chat_join_title">Ku biir sheekada</string>
     <string name="ymix_chat_join_body">Tigidh kasta ama qaxwo ayaa kuu furaysa sheekada, waxayna ka caawisaa YMusic inuu sii shaqeeyo.</string>
     <string name="ymix_badge_silver_donor">Deeq-bixiye Lacag</string>

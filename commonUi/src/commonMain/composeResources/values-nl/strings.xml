@@ -931,7 +931,7 @@
     <string name="ymix_tier_diamond">Diamant</string>
     <string name="ymix_tier_crown">Kroon</string>
     <string name="ymix_premium">Premium</string>
-    <string name="ymix_premium_pitch">Met elke aankoop van tickets of een koffie steun je YMusic en word je %1$s, waarmee de ymix-chat voor je opengaat.</string>
+    <string name="ymix_premium_pitch">Krijg %1$s met tickets of een koffie en doe mee in de chat.</string>
     <string name="ymix_chat_join_title">Doe mee in de chat</string>
     <string name="ymix_chat_join_body">Tickets of een koffie ontgrendelen de chat en helpen YMusic draaiende te houden.</string>
     <string name="ymix_badge_silver_donor">Zilveren donateur</string>
