@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">Erabiltzaile-izena edo posta</string>
     <string name="ymusic_account_password">Pasahitza</string>
     <string name="ymusic_account_password_hint">Gutxienez 6 karaktere, 123456 bezalakorik ez</string>
-    <string name="ymusic_account_confirm_password">Berretsi pasahitza</string>
-    <string name="ymusic_account_error_password_mismatch">Pasahitzak ez datoz bat</string>
     <string name="ymusic_account_new_password">Pasahitz berria</string>
     <string name="ymusic_account_current_password">Uneko pasahitza</string>
     <string name="ymusic_account_email_optional">Posta (aukerakoa)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">Posta</string>
     <string name="ymusic_account_sign_in">Hasi saioa</string>
     <string name="ymusic_account_sign_up">Sortu kontua</string>
-    <string name="ymusic_account_to_sign_up">Berria zara? Sortu kontu bat</string>
     <string name="ymusic_account_to_sign_in">Baduzu konturik? Hasi saioa</string>
     <string name="ymusic_account_forgot">Pasahitza ahaztu duzu?</string>
     <string name="ymusic_account_recover_intro">Zure kontuaren posta helbidera kode bat bidaliko dugu. Kontuak posta izan ezean, pasahitza ezin da berrezarri.</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">Ezin izan dugu posta orain bidali. Saiatu berriro geroago.</string>
     <string name="ymusic_account_error_signed_out">Saioa itxi zaizu. Hasi saioa berriro.</string>
     <string name="ymusic_account_signed_up_mail_failed">Kontua sortu da, baina ezin izan dugu posta-kodea bidali. Gehitu posta berriro geroago zure kontutik.</string>
-    <string name="ymusic_account_sign_in_subtitle">Zure ymusic kontuak txartelak gordetzen ditu gailu guztietan.</string>
+    <string name="ymusic_account_start_title">Aukeratu zer jo hurrengo</string>
+    <string name="ymusic_account_start_body">Denek doako txartelak jasotzen dituzte. ymusic kontu bat besterik ez duzu behar erabiltzeko.</string>
+    <string name="ymusic_account_start_note">Doan, postarik gabe</string>
+    <string name="ymusic_account_sign_in_subtitle">Zure ymusic kontuarekin, ez YouTubekoarekin.</string>
     <string name="ymusic_account_reset_note">Pasahitza berrezartzeak kontuan posta elektroniko bat gehitu baduzu bakarrik funtzionatzen du.</string>
     <string name="ymusic_account_sign_up_subtitle">Ezizen bat, erabiltzaile-izen bat eta pasahitz bat. Posta elektronikoa aukerakoa da.</string>
     <string name="ymusic_account_section_tickets">Txartelak</string>

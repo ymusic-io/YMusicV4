@@ -1,6 +1,6 @@
-//! The ymusic account pages (the JVM `YmusicAccountDialog`): sign in / create / recover while signed
-//! out, the account and its settings while signed in, and, opened from a room, the tickets with their
-//! history and the Play purchases. Settings shows them in a panel over the app
+//! The ymusic account pages (the JVM `YmusicAccountDialog`): the start page leading to create / sign in /
+//! recover while signed out, the account and its settings while signed in, and, opened from a room, the
+//! tickets with their history and the Play purchases. Settings shows them in a panel over the app
 //! ([`YmusicAccountDialog`]); the ymix screen hosts them in its own place ([`YmusicAccountPages::in_screen`]).
 //! A call the service guards with a captcha opens [`YmusicCaptchaDialog`] over them and continues once
 //! solved.
@@ -42,6 +42,7 @@ use crate::lazy_rows::LazyRows;
 use crate::mini_player::clock;
 use crate::spinner::Spinner;
 use crate::ymix_badges::{badge_chip, badge_colors, highlighted_label};
+use crate::ymix_brand::ymix_mark_in;
 use crate::ymix_live::ymix_thumbnail_url;
 use crate::ymusic_captcha_dialog::{CaptchaOutcome, YmusicCaptchaDialog};
 use crate::youtube_thumbnails::art_request_sources;
@@ -121,6 +122,23 @@ mod metrics {
     pub const NICKNAME_DIALOG_WIDTH: f32 = 420.;
     pub const PREMIUM_PLATE: f32 = 34.;
     pub const PREMIUM_ICON: f32 = 18.;
+    pub const PILL_OUTLINE: f32 = 1.5;
+    pub const BAR_PILL_HEIGHT: f32 = 36.;
+    pub const START_MARK: f32 = 22.;
+    pub const START_BOTTOM: f32 = 32.;
+    /// The start page's picture: below this much free height it is left out.
+    pub const PICTURE_MIN: f32 = 160.;
+    pub const PICTURE_FADE_FROM: f32 = 0.45;
+    pub const PICTURE_TOP: f32 = 8.;
+    pub const PICTURE_INSET: f32 = 10.;
+    pub const PICTURE_ROW_HEIGHT: f32 = 66.;
+    pub const PICTURE_LEADER_HEIGHT: f32 = 72.;
+    pub const PICTURE_LEADER_GAP: f32 = 8.;
+    pub const PICTURE_RANK: f32 = 18.;
+    pub const PICTURE_THUMB_WIDTH: f32 = 64.;
+    pub const PICTURE_THUMB_HEIGHT: f32 = 36.;
+    pub const PICTURE_VOTE_WIDTH: f32 = 48.;
+    pub const PICTURE_VOTE_HEIGHT: f32 = 52.;
 }
 
 const CODE_LENGTH: usize = 6;
@@ -146,6 +164,7 @@ struct Tones {
     ink_muted: Hsla,
     ink_soft: Hsla,
     ink_secondary: Hsla,
+    outline: Hsla,
     outline_soft: Hsla,
     divider: Hsla,
     surface: Hsla,
@@ -172,6 +191,7 @@ impl Tones {
             ink_muted: hex(0xC6C6C6, 0x555555),
             ink_soft: hex(0xB2B2B2, 0x666666),
             ink_secondary: theme.muted_foreground,
+            outline: theme.input,
             outline_soft: hex(0x525252, 0xD8D8D8),
             divider: theme.border,
             surface: theme.background,
@@ -204,6 +224,7 @@ impl AccountYmix {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum AccountPage {
+    Start,
     SignIn,
     SignUp,
     Recover,
@@ -298,6 +319,7 @@ struct PageForm {
     sent_at: Option<Instant>,
     /// The first field's starting text, put in when the inputs are built.
     prefill: Option<String>,
+    /// The field to focus; on the start page, which has none, its first button.
     focus_pending: Option<usize>,
     tickets: Option<HistoryPager<YmixTicketEntry>>,
     purchases: Option<HistoryPager<YmixPurchaseEntry>>,
@@ -317,6 +339,7 @@ impl PageForm {
         };
         let code_stage = matches!((state, page), (YmusicAccountState::SignedIn(account), AccountPage::BindEmail) if account.pending_email.is_some());
         let kinds = page_fields(page);
+        let focuses = !kinds.is_empty() || page == AccountPage::Start;
         Self {
             fields: Vec::new(),
             shown: vec![false; kinds.len()],
@@ -329,7 +352,7 @@ impl PageForm {
             reset_prompted: false,
             sent_at: None,
             prefill,
-            focus_pending: (!kinds.is_empty()).then_some(if code_stage { BIND_CODE } else { 0 }),
+            focus_pending: focuses.then_some(if code_stage { BIND_CODE } else { 0 }),
             tickets: (page == AccountPage::TicketHistory).then(HistoryPager::new),
             purchases: (page == AccountPage::Purchases).then(HistoryPager::new),
             task: None,
@@ -348,8 +371,7 @@ const SIGN_IN_PASSWORD: usize = 1;
 const SIGN_UP_NICKNAME: usize = 0;
 const SIGN_UP_USERNAME: usize = 1;
 const SIGN_UP_PASSWORD: usize = 2;
-const SIGN_UP_CONFIRM: usize = 3;
-const SIGN_UP_EMAIL: usize = 4;
+const SIGN_UP_EMAIL: usize = 3;
 const RECOVER_LOGIN: usize = 0;
 const RECOVER_CODE: usize = 1;
 const RECOVER_PASSWORD: usize = 2;
@@ -359,18 +381,19 @@ const CHANGE_CURRENT: usize = 0;
 const CHANGE_NEXT: usize = 1;
 const DELETE_PASSWORD: usize = 0;
 const NICKNAME_REFUSAL: &str = "nickname_";
+/// The focus stop of every page's back arrow; a page's own count from the next one.
+const BACK_STOP: usize = 0;
+const START_SIGN_UP_STOP: usize = BACK_STOP + 1;
 
 fn page_fields(page: AccountPage) -> &'static [FieldKind] {
     match page {
         AccountPage::SignIn => &[FieldKind::Text, FieldKind::Password],
-        AccountPage::SignUp => {
-            &[FieldKind::Nickname, FieldKind::Username, FieldKind::Password, FieldKind::Password, FieldKind::Email]
-        }
+        AccountPage::SignUp => &[FieldKind::Nickname, FieldKind::Username, FieldKind::Password, FieldKind::Email],
         AccountPage::Recover => &[FieldKind::Text, FieldKind::Code, FieldKind::Password],
         AccountPage::BindEmail => &[FieldKind::Email, FieldKind::Code],
         AccountPage::ChangePassword => &[FieldKind::Password, FieldKind::Password],
         AccountPage::Delete => &[FieldKind::Password],
-        AccountPage::Account | AccountPage::TicketHistory | AccountPage::Purchases => &[],
+        AccountPage::Start | AccountPage::Account | AccountPage::TicketHistory | AccountPage::Purchases => &[],
     }
 }
 
@@ -516,10 +539,11 @@ impl YmusicAccountPages {
         Self::new(accounts, Host::Screen, start_on_email, ymix, close_on_sign_in, cx)
     }
 
-    /// Debug builds: `YMUSIC_DEV_ROUTE`'s `…account:<page>` opens that page (`signup`, `recover`,
-    /// `email`, `password`, `delete`, `history`, `purchases`).
+    /// Debug builds: `YMUSIC_DEV_ROUTE`'s `…account:<page>` opens that page (`signin`, `signup`,
+    /// `recover`, `email`, `password`, `delete`, `history`, `purchases`).
     pub fn dev_page(&mut self, name: &str, cx: &mut Context<Self>) {
         let page = match name {
+            "signin" => AccountPage::SignIn,
             "signup" => AccountPage::SignUp,
             "recover" => AccountPage::Recover,
             "email" => AccountPage::BindEmail,
@@ -534,7 +558,7 @@ impl YmusicAccountPages {
 
     fn first_of(state: &YmusicAccountState, start_on_email: bool) -> AccountPage {
         match state {
-            YmusicAccountState::SignedOut => AccountPage::SignIn,
+            YmusicAccountState::SignedOut => AccountPage::Start,
             YmusicAccountState::SignedIn(_) if start_on_email => AccountPage::BindEmail,
             YmusicAccountState::SignedIn(_) => AccountPage::Account,
         }
@@ -548,10 +572,10 @@ impl YmusicAccountPages {
         }
     }
 
-    /// Signed out (here or elsewhere) on a page of the account: back to signing in.
+    /// Signed out (here or elsewhere) on a page of the account: back to the start page.
     fn leave_signed_in_pages(&mut self, cx: &mut Context<Self>) {
         if self.page.signed_in_only() && self.signed_in().is_none() {
-            self.go(AccountPage::SignIn, cx);
+            self.go(AccountPage::Start, cx);
         }
     }
 
@@ -561,13 +585,14 @@ impl YmusicAccountPages {
         let first = Self::first_of(&self.accounts.state(), self.start_on_email);
         let target = match self.page {
             page if page == first => None,
-            AccountPage::SignUp | AccountPage::Recover => Some(AccountPage::SignIn),
+            AccountPage::SignIn | AccountPage::SignUp => Some(AccountPage::Start),
+            AccountPage::Recover => Some(AccountPage::SignIn),
             AccountPage::BindEmail
             | AccountPage::ChangePassword
             | AccountPage::Delete
             | AccountPage::TicketHistory
             | AccountPage::Purchases => Some(AccountPage::Account),
-            AccountPage::SignIn | AccountPage::Account => None,
+            AccountPage::Start | AccountPage::Account => None,
         };
         match target {
             Some(page) => {
@@ -765,8 +790,8 @@ impl YmusicAccountPages {
     }
 
     /// Sign up's fields as typed, checked by the service's own rules (of the nickname only its length): the
-    /// nickname's and the name's problems, whether the password, its confirmation and the email pass. A refused
-    /// nickname stays marked until it changes.
+    /// nickname's and the name's problems, whether the password and the email pass. A refused nickname stays
+    /// marked until it changes.
     fn sign_up_check(&self, cx: &App) -> SignUpCheck {
         let typed_nickname = self.form.value(SIGN_UP_NICKNAME, cx);
         let nickname = rules::normalize_nickname(&typed_nickname);
@@ -778,7 +803,6 @@ impl YmusicAccountPages {
         };
         let name = self.form.value(SIGN_UP_USERNAME, cx).trim().to_lowercase();
         let password = self.form.value(SIGN_UP_PASSWORD, cx);
-        let confirm = self.form.value(SIGN_UP_CONFIRM, cx);
         let email = self.form.value(SIGN_UP_EMAIL, cx);
         let address = Some(email.trim().to_owned()).filter(|address| !address.is_empty());
         let name_problem = if self.form.taken_name.as_deref() == Some(name.as_str()) {
@@ -793,20 +817,8 @@ impl YmusicAccountPages {
             && !name.is_empty()
             && name_problem.is_none()
             && password_ok
-            && confirm == password
             && email_ok;
-        SignUpCheck {
-            nickname,
-            nickname_problem,
-            name,
-            password,
-            confirm,
-            address,
-            name_problem,
-            password_ok,
-            email_ok,
-            valid,
-        }
+        SignUpCheck { nickname, nickname_problem, name, password, address, name_problem, password_ok, email_ok, valid }
     }
 
     fn sign_up(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -1166,7 +1178,6 @@ struct SignUpCheck {
     nickname_problem: Option<Str>,
     name: String,
     password: String,
-    confirm: String,
     address: Option<String>,
     name_problem: Option<Str>,
     password_ok: bool,
@@ -1506,10 +1517,12 @@ impl Render for NicknameDialog {
 
 type Act = Rc<dyn Fn(&mut Window, &mut App)>;
 
-/// A page as its frame lays it out (the JVM `AccountPageFrame`): the title in the bar, the content,
-/// and the footer held at the page's foot; `scroll` false for a page whose content is its own list.
+/// A page as its frame lays it out (the JVM `AccountPageFrame`): the title in the bar and what ends the
+/// bar, the content, and the footer held at the page's foot; `scroll` false for a page whose content is
+/// its own list.
 struct PageFrame {
     title: Option<String>,
+    trailing: Option<AnyElement>,
     content: Vec<AnyElement>,
     footer: Vec<AnyElement>,
     scroll: bool,
@@ -1517,7 +1530,7 @@ struct PageFrame {
 
 impl PageFrame {
     fn new(title: Option<String>) -> Self {
-        Self { title, content: Vec::new(), footer: Vec::new(), scroll: true }
+        Self { title, trailing: None, content: Vec::new(), footer: Vec::new(), scroll: true }
     }
 }
 
@@ -1758,6 +1771,34 @@ impl Builder<'_> {
             });
         let element = Self::pressable(self.pages.focus.item(stop, element, cx), act);
         crate::a11y::disabled(element, !enabled || busy).into_any_element()
+    }
+
+    /// A pill of only its edge: a page's second action, or one in the top bar (the JVM `OutlinedPill`).
+    fn outlined_pill(
+        &mut self,
+        id: &'static str,
+        text: Str,
+        edge: Hsla,
+        ink: Hsla,
+        on_press: impl Fn(&mut YmusicAccountPages, &mut Window, &mut Context<YmusicAccountPages>) + 'static,
+        cx: &App,
+    ) -> Stateful<Div> {
+        let stop = self.next_stop();
+        let act = self.act(on_press);
+        let element = div()
+            .id(id)
+            .role(Role::Button)
+            .aria_label(t(text))
+            .flex_shrink_0()
+            .rounded_full()
+            .border(px(metrics::PILL_OUTLINE))
+            .border_color(edge)
+            .flex()
+            .items_center()
+            .justify_center()
+            .text_color(ink)
+            .child(t(text));
+        Self::pressable(self.pages.focus.item(stop, element, cx), Some(act))
     }
 
     /// A short accent text that acts (the JVM `TextLink`).
@@ -2107,31 +2148,214 @@ fn tabular() -> FontFeatures {
     FontFeatures(Arc::new(vec![("tnum".into(), 1)]))
 }
 
+/// A row of [`ranking_picture`]: its votes, its thumbnail's hue, and the widths of the bars for its title
+/// and artist.
+struct PictureSong {
+    votes: i32,
+    hue: f32,
+    title: f32,
+    artist: f32,
+}
+
+const PICTURE_SONGS: [PictureSong; 5] = [
+    PictureSong { votes: 187, hue: 205., title: 0.66, artist: 0.40 },
+    PictureSong { votes: 152, hue: 28., title: 0.52, artist: 0.34 },
+    PictureSong { votes: 97, hue: 160., title: 0.60, artist: 0.50 },
+    PictureSong { votes: 64, hue: 320., title: 0.40, artist: 0.30 },
+    PictureSong { votes: 41, hue: 45., title: 0.48, artist: 0.36 },
+];
+
+/// A decoration: a ranking like a room's, fading out at its foot, in the height the rest of the page
+/// leaves (the JVM `RankingPicture`).
+fn ranking_picture(tones: Tones) -> AnyElement {
+    let picture = container_query(move |size, _, _| {
+        let height = f32::from(size.height);
+        if height < metrics::PICTURE_MIN {
+            return div();
+        }
+        let rows_height = metrics::PICTURE_TOP
+            + metrics::PICTURE_LEADER_HEIGHT
+            + metrics::PICTURE_LEADER_GAP
+            + (PICTURE_SONGS.len() - 1) as f32 * metrics::PICTURE_ROW_HEIGHT;
+        let fade = linear_gradient(
+            180.,
+            linear_color_stop(tones.surface.opacity(0.), metrics::PICTURE_FADE_FROM),
+            linear_color_stop(tones.surface, 1.),
+        );
+        let rows = PICTURE_SONGS.iter().enumerate().map(|(index, song)| picture_row(index + 1, song, tones));
+        div()
+            .size_full()
+            .relative()
+            .overflow_hidden()
+            .child(v_flex().absolute().top_0().left_0().w_full().pt(px(metrics::PICTURE_TOP)).children(rows))
+            .child(div().absolute().top_0().left_0().w_full().h(px(rows_height.min(height))).bg(fade))
+    });
+    div().relative().flex_1().min_h_0().w_full().child(picture.absolute().inset_0()).into_any_element()
+}
+
+fn picture_row(rank: usize, song: &PictureSong, tones: Tones) -> Div {
+    let leader = rank == 1;
+    let bar = |width: f32, height: f32, ink: Hsla| div().w(relative(width)).h(px(height)).rounded_full().bg(ink);
+    let (title, artist) = (bar(song.title, 10., tones.ink_soft), bar(song.artist, 8., tones.outline));
+    let bars = v_flex().flex_1().min_w_0().gap_2().child(title).child(artist);
+    let thumb = linear_gradient(
+        135.,
+        linear_color_stop(hsla(song.hue / 360., 0.75, 0.62, 1.), 0.),
+        linear_color_stop(hsla((song.hue + 45.) % 360. / 360., 0.60, 0.30, 1.), 1.),
+    );
+    let (vote_fill, vote_edge, vote_ink) = if leader {
+        (tones.accent, tones.accent, tones.on_accent)
+    } else {
+        (transparent_black(), tones.outline, tones.ink_strong)
+    };
+    let vote = v_flex()
+        .w(px(metrics::PICTURE_VOTE_WIDTH))
+        .h(px(metrics::PICTURE_VOTE_HEIGHT))
+        .flex_shrink_0()
+        .rounded(px(12.))
+        .bg(vote_fill)
+        .border(px(metrics::PILL_OUTLINE))
+        .border_color(vote_edge)
+        .items_center()
+        .justify_center()
+        .text_size(px(13.))
+        .font_bold()
+        .font_features(tabular())
+        .text_color(vote_ink)
+        .child(Icon::new(MaterialIcon::KeyboardArrowUp).size(px(22.)).text_color(vote_ink))
+        .child(crate::ymix_view::format_count(song.votes));
+    h_flex()
+        .flex_shrink_0()
+        .gap_3()
+        .items_center()
+        .mx(px(metrics::PICTURE_INSET))
+        .map(|row| {
+            if leader {
+                row.h(px(metrics::PICTURE_LEADER_HEIGHT))
+                    .mb(px(metrics::PICTURE_LEADER_GAP))
+                    .px(px(metrics::PICTURE_INSET - metrics::PILL_OUTLINE))
+                    .rounded(px(metrics::CARD_CORNER))
+                    .bg(tones.accent_soft)
+                    .border(px(metrics::PILL_OUTLINE))
+                    .border_color(tones.accent.opacity(0.45))
+            } else {
+                row.h(px(metrics::PICTURE_ROW_HEIGHT)).px(px(metrics::PICTURE_INSET))
+            }
+        })
+        .child(
+            div()
+                .w(px(metrics::PICTURE_RANK))
+                .flex_shrink_0()
+                .text_center()
+                .text_size(px(14.))
+                .font_weight(FontWeight::EXTRA_BOLD)
+                .text_color(if leader { tones.accent } else { tones.ink_secondary })
+                .child(rank.to_string()),
+        )
+        .child(
+            div()
+                .w(px(metrics::PICTURE_THUMB_WIDTH))
+                .h(px(metrics::PICTURE_THUMB_HEIGHT))
+                .flex_shrink_0()
+                .rounded(px(6.))
+                .bg(thumb),
+        )
+        .child(bars)
+        .child(vote)
+}
+
 impl YmusicAccountPages {
+    /// The first page signed out: why an account, and both ways in (the JVM `StartPage`).
+    fn start_page(&self, builder: &mut Builder, cx: &App) -> PageFrame {
+        let mut frame = PageFrame::new(None);
+        let tones = builder.tones;
+        frame.content.push(ranking_picture(tones));
+        let create = builder.pill(
+            "ymusic-account-start-sign-up",
+            Str::YmusicAccountSignUp,
+            true,
+            false,
+            |pages, _, cx| pages.go(AccountPage::SignUp, cx),
+            cx,
+        );
+        let sign_in = builder
+            .outlined_pill(
+                "ymusic-account-start-sign-in",
+                Str::YmusicAccountSignIn,
+                tones.outline,
+                tones.ink_strong,
+                |pages, _, cx| pages.go(AccountPage::SignIn, cx),
+                cx,
+            )
+            .w_full()
+            .h(px(metrics::BUTTON_HEIGHT))
+            .text_size(px(16.))
+            .font_medium();
+        frame.content.push(
+            v_flex()
+                .w_full()
+                .flex_shrink_0()
+                .px(px(metrics::PAGE_INSET))
+                .pt_2()
+                .pb(px(metrics::START_BOTTOM))
+                .gap_3()
+                .child(ymix_mark_in(metrics::START_MARK, tones.ink_strong, cx))
+                .child(
+                    heading("ymusic-account-heading", 1, t(Str::YmusicAccountStartTitle))
+                        .text_size(px(32.))
+                        .line_height(px(36.))
+                        .font_weight(FontWeight::BLACK)
+                        .text_color(tones.ink_strong),
+                )
+                .child(
+                    label("ymusic-account-start-body", t(Str::YmusicAccountStartBody))
+                        .mb_3()
+                        .text_size(px(15.))
+                        .line_height(px(22.))
+                        .text_color(tones.ink_muted),
+                )
+                .child(create)
+                .child(sign_in)
+                .child(
+                    label("ymusic-account-start-note", t(Str::YmusicAccountStartNote))
+                        .w_full()
+                        .pt(px(2.))
+                        .text_size(px(13.))
+                        .text_center()
+                        .text_color(tones.ink_soft),
+                )
+                .into_any_element(),
+        );
+        frame
+    }
+
     fn sign_in_page(&self, builder: &mut Builder, window: &Window, cx: &App) -> PageFrame {
         let mut frame = PageFrame::new(None);
+        let tones = builder.tones;
         let filled = !self.form.value(SIGN_IN_LOGIN, cx).trim().is_empty();
         let typed = !self.form.value(SIGN_IN_PASSWORD, cx).is_empty();
+        frame.trailing = Some(
+            builder
+                .outlined_pill(
+                    "ymusic-account-to-sign-up",
+                    Str::YmusicAccountSignUp,
+                    tones.accent,
+                    tones.accent,
+                    |pages, _, cx| pages.go(AccountPage::SignUp, cx),
+                    cx,
+                )
+                .h(px(metrics::BAR_PILL_HEIGHT))
+                .px_4()
+                .text_size(px(14.))
+                .font_bold()
+                .into_any_element(),
+        );
         frame.content.push(builder.heading(
             "ymusic-account-heading",
             1,
-            t(Str::YmixSignInToVote).to_owned(),
+            t(Str::YmusicAccountSignIn).to_owned(),
             Some(t(Str::YmusicAccountSignInSubtitle).to_owned()),
         ));
-        frame.content.push(
-            h_flex()
-                .w_full()
-                .px(px(metrics::PAGE_INSET - 2.))
-                .pt_2()
-                .child(builder.link(
-                    "ymusic-account-to-sign-up",
-                    t(Str::YmusicAccountToSignUp).to_owned(),
-                    true,
-                    |pages, _, cx| pages.go(AccountPage::SignUp, cx),
-                    cx,
-                ))
-                .into_any_element(),
-        );
         let mut rows = vec![
             builder.field(SIGN_IN_LOGIN, t(Str::YmusicAccountUsernameOrEmail), None, None, window, cx),
             builder.field(SIGN_IN_PASSWORD, t(Str::YmusicAccountPassword), None, None, window, cx),
@@ -2157,7 +2381,6 @@ impl YmusicAccountPages {
             cx,
         ));
         frame.content.push(Builder::form(rows));
-        let tones = builder.tones;
         frame.footer.push(
             label("ymusic-account-reset-note", t(Str::YmusicAccountResetNote))
                 .max_w(px(300.))
@@ -2183,8 +2406,6 @@ impl YmusicAccountPages {
         let name_error = check.name_problem.filter(|_| !check.name.is_empty()).map(|problem| t(problem).to_owned());
         let password_error = (!check.password.is_empty() && !check.password_ok)
             .then(|| t(Str::YmusicAccountErrorWeakPassword).to_owned());
-        let confirm_error = (!check.confirm.is_empty() && check.confirm != check.password)
-            .then(|| t(Str::YmusicAccountErrorPasswordMismatch).to_owned());
         let email_error = (!check.email_ok).then(|| t(Str::YmusicAccountErrorInvalidEmail).to_owned());
         let mut rows = vec![
             builder.field(
@@ -2211,7 +2432,6 @@ impl YmusicAccountPages {
                 window,
                 cx,
             ),
-            builder.field(SIGN_UP_CONFIRM, t(Str::YmusicAccountConfirmPassword), None, confirm_error, window, cx),
             builder.field(
                 SIGN_UP_EMAIL,
                 t(Str::YmusicAccountEmailOptional),
@@ -2237,7 +2457,7 @@ impl YmusicAccountPages {
                     "ymusic-account-to-sign-in",
                     t(Str::YmusicAccountToSignIn).to_owned(),
                     true,
-                    |pages, window, cx| pages.back(window, cx),
+                    |pages, _, cx| pages.go(AccountPage::SignIn, cx),
                     cx,
                 )
                 .into_any_element(),
@@ -2676,15 +2896,23 @@ impl YmusicAccountPages {
             .into_any_element()
     }
 
-    /// The page's bar: the back arrow and the title, in the app bar's place in a screen (the JVM
-    /// `AccountPageFrame`'s top row / `ReplaceAppBar`).
-    fn bar(&self, title: Option<String>, tones: Tones, cx: &mut Context<Self>) -> AnyElement {
+    /// The page's bar: the back arrow, the title and `trailing` at its end, in the app bar's place in a
+    /// screen (the JVM `AccountPageFrame`'s top row / `ReplaceAppBar`).
+    fn bar(
+        &self,
+        title: Option<String>,
+        trailing: Option<AnyElement>,
+        tones: Tones,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let end = trailing
+            .map(|trailing| h_flex().when(title.is_none(), |end| end.flex_1()).justify_end().mr_2().child(trailing));
         let back = cx.listener(|pages, _: &ClickEvent, window, cx| pages.back(window, cx));
         match self.host {
             Host::Screen => crate::shell::top_bar(cx)
                 .child(
                     self.focus.button(
-                        0,
+                        BACK_STOP,
                         action_icon("ymusic-account-back", auto_mirrored(MaterialIcon::ArrowBack), t(Str::CdBack))
                             .on_click(back),
                         cx,
@@ -2700,6 +2928,7 @@ impl YmusicAccountPages {
                             .font_semibold(),
                     )
                 })
+                .children(end)
                 .into_any_element(),
             Host::Dialog => h_flex()
                 .w_full()
@@ -2709,7 +2938,7 @@ impl YmusicAccountPages {
                 .items_center()
                 .child(
                     self.focus.button(
-                        0,
+                        BACK_STOP,
                         sized_action_icon(
                             "ymusic-account-back",
                             auto_mirrored(MaterialIcon::ArrowBack),
@@ -2733,12 +2962,13 @@ impl YmusicAccountPages {
                             .text_color(tones.ink_strong),
                     )
                 })
+                .children(end)
                 .into_any_element(),
         }
     }
 
     fn frame(&self, frame: PageFrame, tones: Tones, window: &Window, cx: &mut Context<Self>) -> AnyElement {
-        let PageFrame { title, content, footer, scroll } = frame;
+        let PageFrame { title, trailing, content, footer, scroll } = frame;
         let footer = (!footer.is_empty()).then(|| {
             v_flex()
                 .w_full()
@@ -2763,8 +2993,7 @@ impl YmusicAccountPages {
                     v_flex()
                         .w_full()
                         .min_h_full()
-                        .justify_between()
-                        .child(v_flex().w_full().children(content))
+                        .child(v_flex().w_full().flex_grow(1.).children(content))
                         .children(footer),
                 )
                 .into_any_element()
@@ -2778,7 +3007,7 @@ impl YmusicAccountPages {
                 .children(footer)
                 .into_any_element()
         };
-        let bar = self.bar(title, tones, cx);
+        let bar = self.bar(title, trailing, tones, cx);
         match self.host {
             Host::Screen => v_flex()
                 .size_full()
@@ -2994,10 +3223,13 @@ impl Render for YmusicAccountPages {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.leave_signed_in_pages(cx);
         self.ensure_fields(window, cx);
-        if let Some(field) = self.form.focus_pending.take()
-            && let Some(input) = self.form.fields.get(field).cloned()
-        {
-            window.defer(cx, move |window, cx| input.update(cx, |input, cx| input.focus(window, cx)));
+        if let Some(field) = self.form.focus_pending.take() {
+            if let Some(input) = self.form.fields.get(field).cloned() {
+                window.defer(cx, move |window, cx| input.update(cx, |input, cx| input.focus(window, cx)));
+            } else if self.page == AccountPage::Start {
+                let create = self.focus.handle(START_SIGN_UP_STOP, cx);
+                window.defer(cx, move |window, cx| create.focus(window, cx));
+            }
         }
         if self.history_waiting() {
             cx.on_next_frame(window, |pages, window, cx| pages.load_near_end(window, cx));
@@ -3012,11 +3244,12 @@ impl Render for YmusicAccountPages {
             cx.defer_in(window, |pages, window, cx| pages.edit_nickname(window, cx));
         }
         let has_store = self.ymix.as_ref().is_some_and(|ymix| ymix.store.is_some());
-        let mut builder = Builder { pages: &*self, weak: cx.entity().downgrade(), tones, stop: 1 };
+        let mut builder = Builder { pages: &*self, weak: cx.entity().downgrade(), tones, stop: BACK_STOP + 1 };
         let frame = match (self.page, &account) {
             (AccountPage::SignUp, _) => self.sign_up_page(&mut builder, window, cx),
+            (AccountPage::SignIn, _) => self.sign_in_page(&mut builder, window, cx),
             (AccountPage::Recover, _) => self.recover_page(&mut builder, window, cx),
-            (AccountPage::SignIn, _) | (_, None) => self.sign_in_page(&mut builder, window, cx),
+            (AccountPage::Start, _) | (_, None) => self.start_page(&mut builder, cx),
             (AccountPage::BindEmail, Some(_)) => self.bind_email_page(&mut builder, window, cx),
             (AccountPage::ChangePassword, Some(_)) => self.change_password_page(&mut builder, window, cx),
             (AccountPage::Delete, Some(_)) => self.delete_page(&mut builder, window, cx),

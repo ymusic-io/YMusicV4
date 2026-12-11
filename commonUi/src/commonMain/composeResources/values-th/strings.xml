@@ -698,8 +698,6 @@
     <string name="ymusic_account_username_or_email">ชื่อผู้ใช้หรืออีเมล</string>
     <string name="ymusic_account_password">รหัสผ่าน</string>
     <string name="ymusic_account_password_hint">อย่างน้อย 6 ตัวอักษร และไม่ใช่แบบ 123456</string>
-    <string name="ymusic_account_confirm_password">ยืนยันรหัสผ่าน</string>
-    <string name="ymusic_account_error_password_mismatch">รหัสผ่านไม่ตรงกัน</string>
     <string name="ymusic_account_new_password">รหัสผ่านใหม่</string>
     <string name="ymusic_account_current_password">รหัสผ่านปัจจุบัน</string>
     <string name="ymusic_account_email_optional">อีเมล (ไม่บังคับ)</string>
@@ -707,7 +705,6 @@
     <string name="ymusic_account_email">อีเมล</string>
     <string name="ymusic_account_sign_in">เข้าสู่ระบบ</string>
     <string name="ymusic_account_sign_up">สร้างบัญชี</string>
-    <string name="ymusic_account_to_sign_up">เพิ่งมาใหม่? สร้างบัญชี</string>
     <string name="ymusic_account_to_sign_in">มีบัญชีอยู่แล้ว? เข้าสู่ระบบ</string>
     <string name="ymusic_account_forgot">ลืมรหัสผ่าน?</string>
     <string name="ymusic_account_recover_intro">เราจะส่งรหัสไปยังอีเมลของบัญชี หากบัญชีไม่มีอีเมล จะรีเซ็ตรหัสผ่านไม่ได้</string>
@@ -751,7 +748,10 @@
     <string name="ymusic_account_error_mail">ตอนนี้ส่งอีเมลไม่ได้ ลองใหม่ภายหลัง</string>
     <string name="ymusic_account_error_signed_out">คุณถูกออกจากระบบ เข้าสู่ระบบอีกครั้ง</string>
     <string name="ymusic_account_signed_up_mail_failed">สร้างบัญชีแล้ว แต่ส่งรหัสทางอีเมลไม่ได้ เพิ่มอีเมลอีกครั้งจากบัญชีของคุณภายหลัง</string>
-    <string name="ymusic_account_sign_in_subtitle">บัญชี ymusic เก็บตั๋วของคุณไว้ในทุกอุปกรณ์</string>
+    <string name="ymusic_account_start_title">เลือกเพลงที่จะเล่นถัดไป</string>
+    <string name="ymusic_account_start_body">ทุกคนได้ตั๋วฟรี แค่มีบัญชี ymusic ก็ใช้ได้เลย</string>
+    <string name="ymusic_account_start_note">ฟรี ไม่ต้องใช้อีเมล</string>
+    <string name="ymusic_account_sign_in_subtitle">ด้วยบัญชี ymusic ไม่ใช่บัญชี YouTube</string>
     <string name="ymusic_account_reset_note">รีเซ็ตรหัสผ่านได้เฉพาะเมื่อคุณเพิ่มอีเมลในบัญชีแล้ว</string>
     <string name="ymusic_account_sign_up_subtitle">ชื่อเล่น ชื่อผู้ใช้ และรหัสผ่าน อีเมลไม่บังคับ</string>
     <string name="ymusic_account_section_tickets">ตั๋ว</string>

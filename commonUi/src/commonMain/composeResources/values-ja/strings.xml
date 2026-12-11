@@ -698,8 +698,6 @@
     <string name="ymusic_account_username_or_email">ユーザー名またはメールアドレス</string>
     <string name="ymusic_account_password">パスワード</string>
     <string name="ymusic_account_password_hint">6文字以上、123456 のようなものは不可</string>
-    <string name="ymusic_account_confirm_password">パスワード（確認）</string>
-    <string name="ymusic_account_error_password_mismatch">パスワードが一致しません</string>
     <string name="ymusic_account_new_password">新しいパスワード</string>
     <string name="ymusic_account_current_password">現在のパスワード</string>
     <string name="ymusic_account_email_optional">メールアドレス(任意)</string>
@@ -707,7 +705,6 @@
     <string name="ymusic_account_email">メールアドレス</string>
     <string name="ymusic_account_sign_in">ログイン</string>
     <string name="ymusic_account_sign_up">アカウントを作成</string>
-    <string name="ymusic_account_to_sign_up">初めてですか？アカウントを作成</string>
     <string name="ymusic_account_to_sign_in">アカウントをお持ちですか？ログイン</string>
     <string name="ymusic_account_forgot">パスワードをお忘れですか？</string>
     <string name="ymusic_account_recover_intro">アカウントのメールアドレスにコードを送信します。アカウントにメールアドレスがない場合、パスワードは再設定できません。</string>
@@ -751,7 +748,10 @@
     <string name="ymusic_account_error_mail">今はメールを送信できませんでした。後でもう一度お試しください。</string>
     <string name="ymusic_account_error_signed_out">ログアウトされました。もう一度ログインしてください。</string>
     <string name="ymusic_account_signed_up_mail_failed">アカウントを作成しましたが、メールのコードを送信できませんでした。後でアカウントからメールアドレスを再度追加してください。</string>
-    <string name="ymusic_account_sign_in_subtitle">ymusic アカウントがチケットをすべてのデバイスで保持します。</string>
+    <string name="ymusic_account_start_title">次に流れる曲を選びましょう</string>
+    <string name="ymusic_account_start_body">無料チケットは全員に配られます。使うのに必要なのはymusicアカウントだけです。</string>
+    <string name="ymusic_account_start_note">無料・メールアドレス不要</string>
+    <string name="ymusic_account_sign_in_subtitle">YouTubeではなく、ymusicアカウントでログインします。</string>
     <string name="ymusic_account_reset_note">パスワードのリセットは、アカウントにメールを追加している場合のみ使えます。</string>
     <string name="ymusic_account_sign_up_subtitle">ニックネーム、ユーザー名、パスワードだけ。メールは任意です。</string>
     <string name="ymusic_account_section_tickets">チケット</string>

@@ -737,8 +737,6 @@
     <string name="ymusic_account_username_or_email">Имя пользователя или email</string>
     <string name="ymusic_account_password">Пароль</string>
     <string name="ymusic_account_password_hint">Не менее 6 символов, ничего вроде 123456</string>
-    <string name="ymusic_account_confirm_password">Повторите пароль</string>
-    <string name="ymusic_account_error_password_mismatch">Пароли не совпадают</string>
     <string name="ymusic_account_new_password">Новый пароль</string>
     <string name="ymusic_account_current_password">Текущий пароль</string>
     <string name="ymusic_account_email_optional">Email (необязательно)</string>
@@ -746,7 +744,6 @@
     <string name="ymusic_account_email">Email</string>
     <string name="ymusic_account_sign_in">Войти</string>
     <string name="ymusic_account_sign_up">Создать аккаунт</string>
-    <string name="ymusic_account_to_sign_up">Впервые здесь? Создайте аккаунт</string>
     <string name="ymusic_account_to_sign_in">Уже есть аккаунт? Войдите</string>
     <string name="ymusic_account_forgot">Забыли пароль?</string>
     <string name="ymusic_account_recover_intro">Мы отправим код на адрес электронной почты вашего аккаунта. Если в аккаунте нет email, пароль сбросить нельзя.</string>
@@ -790,7 +787,10 @@
     <string name="ymusic_account_error_mail">Сейчас не удалось отправить письмо. Попробуйте позже.</string>
     <string name="ymusic_account_error_signed_out">Вы вышли из аккаунта. Войдите снова.</string>
     <string name="ymusic_account_signed_up_mail_failed">Аккаунт создан, но код по email отправить не удалось. Позже добавьте email в аккаунте ещё раз.</string>
-    <string name="ymusic_account_sign_in_subtitle">Аккаунт ymusic хранит ваши билеты на всех устройствах.</string>
+    <string name="ymusic_account_start_title">Выберите, что сыграет дальше</string>
+    <string name="ymusic_account_start_body">Каждый получает бесплатные билеты. Чтобы их использовать, нужен только аккаунт ymusic.</string>
+    <string name="ymusic_account_start_note">Бесплатно, email не нужен</string>
+    <string name="ymusic_account_sign_in_subtitle">Через аккаунт ymusic, а не YouTube.</string>
     <string name="ymusic_account_reset_note">Сбросить пароль можно, только если к аккаунту привязана почта.</string>
     <string name="ymusic_account_sign_up_subtitle">Никнейм, имя пользователя и пароль. Почта необязательна.</string>
     <string name="ymusic_account_section_tickets">Билеты</string>

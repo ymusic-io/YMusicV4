@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">Όνομα χρήστη ή email</string>
     <string name="ymusic_account_password">Κωδικός πρόσβασης</string>
     <string name="ymusic_account_password_hint">Τουλάχιστον 6 χαρακτήρες, τίποτα σαν 123456</string>
-    <string name="ymusic_account_confirm_password">Επιβεβαίωση κωδικού</string>
-    <string name="ymusic_account_error_password_mismatch">Οι κωδικοί δεν ταιριάζουν</string>
     <string name="ymusic_account_new_password">Νέος κωδικός πρόσβασης</string>
     <string name="ymusic_account_current_password">Τρέχων κωδικός πρόσβασης</string>
     <string name="ymusic_account_email_optional">Email (προαιρετικό)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">Email</string>
     <string name="ymusic_account_sign_in">Σύνδεση</string>
     <string name="ymusic_account_sign_up">Δημιουργία λογαριασμού</string>
-    <string name="ymusic_account_to_sign_up">Νέος εδώ; Δημιούργησε λογαριασμό</string>
     <string name="ymusic_account_to_sign_in">Έχεις ήδη λογαριασμό; Συνδέσου</string>
     <string name="ymusic_account_forgot">Ξέχασες τον κωδικό;</string>
     <string name="ymusic_account_recover_intro">Θα στείλουμε έναν κωδικό στη διεύθυνση email του λογαριασμού σου. Χωρίς email στον λογαριασμό, ο κωδικός δεν μπορεί να επαναφερθεί.</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">Δεν μπορέσαμε να στείλουμε το email τώρα. Δοκίμασε ξανά αργότερα.</string>
     <string name="ymusic_account_error_signed_out">Αποσυνδέθηκες. Συνδέσου ξανά.</string>
     <string name="ymusic_account_signed_up_mail_failed">Ο λογαριασμός δημιουργήθηκε, αλλά δεν μπορέσαμε να στείλουμε τον κωδικό με email. Πρόσθεσε ξανά το email αργότερα από τον λογαριασμό σου.</string>
-    <string name="ymusic_account_sign_in_subtitle">Ο λογαριασμός ymusic κρατά τα εισιτήρια σε κάθε συσκευή.</string>
+    <string name="ymusic_account_start_title">Διαλέξτε τι θα παίξει μετά</string>
+    <string name="ymusic_account_start_body">Όλοι παίρνουν δωρεάν εισιτήρια. Χρειάζεστε μόνο έναν λογαριασμό ymusic για να τα χρησιμοποιήσετε.</string>
+    <string name="ymusic_account_start_note">Δωρεάν, χωρίς email</string>
+    <string name="ymusic_account_sign_in_subtitle">Με τον λογαριασμό ymusic, όχι με τον λογαριασμό YouTube.</string>
     <string name="ymusic_account_reset_note">Η επαναφορά κωδικού λειτουργεί μόνο αν έχεις προσθέσει email στον λογαριασμό.</string>
     <string name="ymusic_account_sign_up_subtitle">Ένα ψευδώνυμο, ένα όνομα χρήστη και ένας κωδικός. Το email είναι προαιρετικό.</string>
     <string name="ymusic_account_section_tickets">Εισιτήρια</string>

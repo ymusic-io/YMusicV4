@@ -724,8 +724,6 @@
     <string name="ymusic_account_username_or_email">Nome de usuário ou e-mail</string>
     <string name="ymusic_account_password">Senha</string>
     <string name="ymusic_account_password_hint">Pelo menos 6 caracteres, nada como 123456</string>
-    <string name="ymusic_account_confirm_password">Confirmar senha</string>
-    <string name="ymusic_account_error_password_mismatch">As senhas não coincidem</string>
     <string name="ymusic_account_new_password">Nova senha</string>
     <string name="ymusic_account_current_password">Senha atual</string>
     <string name="ymusic_account_email_optional">E-mail (opcional)</string>
@@ -733,7 +731,6 @@
     <string name="ymusic_account_email">E-mail</string>
     <string name="ymusic_account_sign_in">Entrar</string>
     <string name="ymusic_account_sign_up">Criar conta</string>
-    <string name="ymusic_account_to_sign_up">Novo por aqui? Crie uma conta</string>
     <string name="ymusic_account_to_sign_in">Já tem uma conta? Entre</string>
     <string name="ymusic_account_forgot">Esqueceu a senha?</string>
     <string name="ymusic_account_recover_intro">Enviaremos um código para o e-mail da sua conta. Sem um e-mail na conta, a senha não pode ser redefinida.</string>
@@ -777,7 +774,10 @@
     <string name="ymusic_account_error_mail">Não conseguimos enviar o e-mail agora. Tente de novo mais tarde.</string>
     <string name="ymusic_account_error_signed_out">Você foi desconectado. Entre novamente.</string>
     <string name="ymusic_account_signed_up_mail_failed">Conta criada, mas não conseguimos enviar o código por e-mail. Adicione o e-mail de novo mais tarde na sua conta.</string>
-    <string name="ymusic_account_sign_in_subtitle">Sua conta ymusic guarda seus ingressos em todos os aparelhos.</string>
+    <string name="ymusic_account_start_title">Escolha o que toca a seguir</string>
+    <string name="ymusic_account_start_body">Todos ganham ingressos grátis. Você só precisa de uma conta ymusic para usá-los.</string>
+    <string name="ymusic_account_start_note">Grátis, sem precisar de e-mail</string>
+    <string name="ymusic_account_sign_in_subtitle">Com sua conta ymusic, não a do YouTube.</string>
     <string name="ymusic_account_reset_note">A redefinição de senha só funciona se você adicionou um e-mail à conta.</string>
     <string name="ymusic_account_sign_up_subtitle">Um apelido, um nome de usuário e uma senha. O e-mail é opcional.</string>
     <string name="ymusic_account_section_tickets">Ingressos</string>

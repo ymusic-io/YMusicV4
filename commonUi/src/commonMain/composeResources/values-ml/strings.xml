@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">ഉപയോക്തൃനാമം അല്ലെങ്കിൽ ഇമെയിൽ</string>
     <string name="ymusic_account_password">പാസ്‌വേഡ്</string>
     <string name="ymusic_account_password_hint">കുറഞ്ഞത് 6 അക്ഷരങ്ങൾ, 123456 പോലെയല്ലാത്തത്</string>
-    <string name="ymusic_account_confirm_password">പാസ്‌വേഡ് സ്ഥിരീകരിക്കുക</string>
-    <string name="ymusic_account_error_password_mismatch">പാസ്‌വേഡുകൾ പൊരുത്തപ്പെടുന്നില്ല</string>
     <string name="ymusic_account_new_password">പുതിയ പാസ്‌വേഡ്</string>
     <string name="ymusic_account_current_password">നിലവിലെ പാസ്‌വേഡ്</string>
     <string name="ymusic_account_email_optional">ഇമെയിൽ (ഓപ്ഷണൽ)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">ഇമെയിൽ</string>
     <string name="ymusic_account_sign_in">സൈൻ ഇൻ</string>
     <string name="ymusic_account_sign_up">അക്കൗണ്ട് സൃഷ്ടിക്കുക</string>
-    <string name="ymusic_account_to_sign_up">ഇവിടെ പുതിയതാണോ? അക്കൗണ്ട് സൃഷ്ടിക്കുക</string>
     <string name="ymusic_account_to_sign_in">ഇതിനകം അക്കൗണ്ട് ഉണ്ടോ? സൈൻ ഇൻ ചെയ്യുക</string>
     <string name="ymusic_account_forgot">പാസ്‌വേഡ് മറന്നോ?</string>
     <string name="ymusic_account_recover_intro">നിങ്ങളുടെ അക്കൗണ്ടിലെ ഇമെയിൽ വിലാസത്തിലേക്ക് ഞങ്ങൾ ഒരു കോഡ് അയയ്ക്കും. അക്കൗണ്ടിൽ ഇമെയിൽ ഇല്ലെങ്കിൽ പാസ്‌വേഡ് റീസെറ്റ് ചെയ്യാനാകില്ല.</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">ഇപ്പോൾ ഇമെയിൽ അയയ്ക്കാൻ കഴിഞ്ഞില്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="ymusic_account_error_signed_out">നിങ്ങൾ സൈൻ ഔട്ട് ആയി. വീണ്ടും സൈൻ ഇൻ ചെയ്യുക.</string>
     <string name="ymusic_account_signed_up_mail_failed">അക്കൗണ്ട് സൃഷ്ടിച്ചു, പക്ഷേ ഇമെയിൽ കോഡ് അയയ്ക്കാൻ കഴിഞ്ഞില്ല. പിന്നീട് നിങ്ങളുടെ അക്കൗണ്ടിൽ നിന്ന് ഇമെയിൽ വീണ്ടും ചേർക്കുക.</string>
-    <string name="ymusic_account_sign_in_subtitle">നിങ്ങളുടെ ymusic അക്കൗണ്ട് എല്ലാ ഉപകരണങ്ങളിലും ടിക്കറ്റുകൾ സൂക്ഷിക്കുന്നു.</string>
+    <string name="ymusic_account_start_title">അടുത്തതായി എന്ത് പ്ലേ ചെയ്യണമെന്ന് തിരഞ്ഞെടുക്കൂ</string>
+    <string name="ymusic_account_start_body">എല്ലാവർക്കും സൗജന്യ ടിക്കറ്റുകൾ ലഭിക്കും. അവ ഉപയോഗിക്കാൻ ഒരു ymusic അക്കൗണ്ട് മാത്രം മതി.</string>
+    <string name="ymusic_account_start_note">സൗജന്യം, ഇമെയിൽ വേണ്ട</string>
+    <string name="ymusic_account_sign_in_subtitle">നിങ്ങളുടെ ymusic അക്കൗണ്ട് ഉപയോഗിച്ച്, YouTube അക്കൗണ്ട് അല്ല.</string>
     <string name="ymusic_account_reset_note">അക്കൗണ്ടിൽ ഇമെയിൽ ചേർത്തിട്ടുണ്ടെങ്കിൽ മാത്രമേ പാസ്‌വേഡ് റീസെറ്റ് പ്രവർത്തിക്കൂ.</string>
     <string name="ymusic_account_sign_up_subtitle">ഒരു വിളിപ്പേരും ഉപയോക്തൃനാമവും പാസ്‌വേഡും. ഇമെയിൽ ഓപ്ഷണലാണ്.</string>
     <string name="ymusic_account_section_tickets">ടിക്കറ്റുകൾ</string>

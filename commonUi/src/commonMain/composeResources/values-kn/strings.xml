@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">ಬಳಕೆದಾರ ಹೆಸರು ಅಥವಾ ಇಮೇಲ್</string>
     <string name="ymusic_account_password">ಪಾಸ್‌ವರ್ಡ್</string>
     <string name="ymusic_account_password_hint">ಕನಿಷ್ಠ 6 ಅಕ್ಷರಗಳು, 123456 ತರಹ ಅಲ್ಲ</string>
-    <string name="ymusic_account_confirm_password">ಪಾಸ್‌ವರ್ಡ್ ದೃಢೀಕರಿಸಿ</string>
-    <string name="ymusic_account_error_password_mismatch">ಪಾಸ್‌ವರ್ಡ್‌ಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ</string>
     <string name="ymusic_account_new_password">ಹೊಸ ಪಾಸ್‌ವರ್ಡ್</string>
     <string name="ymusic_account_current_password">ಪ್ರಸ್ತುತ ಪಾಸ್‌ವರ್ಡ್</string>
     <string name="ymusic_account_email_optional">ಇಮೇಲ್ (ಐಚ್ಛಿಕ)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">ಇಮೇಲ್</string>
     <string name="ymusic_account_sign_in">ಸೈನ್ ಇನ್</string>
     <string name="ymusic_account_sign_up">ಖಾತೆ ರಚಿಸಿ</string>
-    <string name="ymusic_account_to_sign_up">ಇಲ್ಲಿ ಹೊಸಬರೇ? ಖಾತೆ ರಚಿಸಿ</string>
     <string name="ymusic_account_to_sign_in">ಈಗಾಗಲೇ ಖಾತೆ ಇದೆಯೇ? ಸೈನ್ ಇನ್ ಮಾಡಿ</string>
     <string name="ymusic_account_forgot">ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?</string>
     <string name="ymusic_account_recover_intro">ನಿಮ್ಮ ಖಾತೆಯ ಇಮೇಲ್ ವಿಳಾಸಕ್ಕೆ ಕೋಡ್ ಕಳುಹಿಸುತ್ತೇವೆ. ಖಾತೆಯಲ್ಲಿ ಇಮೇಲ್ ಇಲ್ಲದಿದ್ದರೆ ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">ನಾವು ಈಗ ಇಮೇಲ್ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="ymusic_account_error_signed_out">ನೀವು ಸೈನ್ ಔಟ್ ಆಗಿದ್ದೀರಿ. ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.</string>
     <string name="ymusic_account_signed_up_mail_failed">ಖಾತೆ ರಚಿಸಲಾಗಿದೆ, ಆದರೆ ಇಮೇಲ್ ಕೋಡ್ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ನಂತರ ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಇಮೇಲ್ ಅನ್ನು ಮತ್ತೆ ಸೇರಿಸಿ.</string>
-    <string name="ymusic_account_sign_in_subtitle">ನಿಮ್ಮ ymusic ಖಾತೆ ಪ್ರತಿಯೊಂದು ಸಾಧನದಲ್ಲೂ ಟಿಕೆಟ್ ಇಡುತ್ತದೆ.</string>
+    <string name="ymusic_account_start_title">ಮುಂದೆ ಏನು ಪ್ಲೇ ಆಗಬೇಕೆಂದು ಆರಿಸಿ</string>
+    <string name="ymusic_account_start_body">ಪ್ರತಿಯೊಬ್ಬರಿಗೂ ಉಚಿತ ಟಿಕೆಟ್‌ಗಳು ಸಿಗುತ್ತವೆ. ಅವುಗಳನ್ನು ಬಳಸಲು ನಿಮಗೆ ymusic ಖಾತೆ ಮಾತ್ರ ಬೇಕು.</string>
+    <string name="ymusic_account_start_note">ಉಚಿತ, ಇಮೇಲ್ ಬೇಕಿಲ್ಲ</string>
+    <string name="ymusic_account_sign_in_subtitle">ನಿಮ್ಮ ymusic ಖಾತೆಯಿಂದ, YouTube ಖಾತೆಯಿಂದ ಅಲ್ಲ.</string>
     <string name="ymusic_account_reset_note">ಖಾತೆಗೆ ಇಮೇಲ್ ಸೇರಿಸಿದ್ದರೆ ಮಾತ್ರ ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಕೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ.</string>
     <string name="ymusic_account_sign_up_subtitle">ಅಡ್ಡಹೆಸರು, ಬಳಕೆದಾರ ಹೆಸರು ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್. ಇಮೇಲ್ ಐಚ್ಛಿಕ.</string>
     <string name="ymusic_account_section_tickets">ಟಿಕೆಟ್‌ಗಳು</string>

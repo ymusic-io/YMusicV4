@@ -698,8 +698,6 @@
     <string name="ymusic_account_username_or_email">Nama pengguna atau email</string>
     <string name="ymusic_account_password">Kata sandi</string>
     <string name="ymusic_account_password_hint">Minimal 6 karakter, bukan yang seperti 123456</string>
-    <string name="ymusic_account_confirm_password">Konfirmasi kata sandi</string>
-    <string name="ymusic_account_error_password_mismatch">Kata sandi tidak cocok</string>
     <string name="ymusic_account_new_password">Kata sandi baru</string>
     <string name="ymusic_account_current_password">Kata sandi saat ini</string>
     <string name="ymusic_account_email_optional">Email (opsional)</string>
@@ -707,7 +705,6 @@
     <string name="ymusic_account_email">Email</string>
     <string name="ymusic_account_sign_in">Masuk</string>
     <string name="ymusic_account_sign_up">Buat akun</string>
-    <string name="ymusic_account_to_sign_up">Baru di sini? Buat akun</string>
     <string name="ymusic_account_to_sign_in">Sudah punya akun? Masuk</string>
     <string name="ymusic_account_forgot">Lupa kata sandi?</string>
     <string name="ymusic_account_recover_intro">Kami akan mengirim kode ke alamat email di akun Anda. Tanpa email di akun, kata sandi tidak bisa direset.</string>
@@ -751,7 +748,10 @@
     <string name="ymusic_account_error_mail">Kami tidak bisa mengirim email sekarang. Coba lagi nanti.</string>
     <string name="ymusic_account_error_signed_out">Anda telah keluar. Masuk lagi.</string>
     <string name="ymusic_account_signed_up_mail_failed">Akun dibuat, tetapi kami tidak bisa mengirim kode email. Tambahkan email lagi dari akun Anda nanti.</string>
-    <string name="ymusic_account_sign_in_subtitle">Akun ymusic menyimpan tiket kamu di semua perangkat.</string>
+    <string name="ymusic_account_start_title">Pilih apa yang diputar berikutnya</string>
+    <string name="ymusic_account_start_body">Semua orang mendapat tiket gratis. Anda hanya perlu akun ymusic untuk memakainya.</string>
+    <string name="ymusic_account_start_note">Gratis, tanpa email</string>
+    <string name="ymusic_account_sign_in_subtitle">Dengan akun ymusic, bukan akun YouTube.</string>
     <string name="ymusic_account_reset_note">Reset kata sandi hanya bisa jika kamu sudah menambahkan email ke akun.</string>
     <string name="ymusic_account_sign_up_subtitle">Nama panggilan, nama pengguna, dan kata sandi. Email opsional.</string>
     <string name="ymusic_account_section_tickets">Tiket</string>

@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">Username o email</string>
     <string name="ymusic_account_password">Password</string>
     <string name="ymusic_account_password_hint">Hindi bababa sa 6 na character, hindi tulad ng 123456</string>
-    <string name="ymusic_account_confirm_password">Kumpirmahin ang password</string>
-    <string name="ymusic_account_error_password_mismatch">Hindi magkatugma ang mga password</string>
     <string name="ymusic_account_new_password">Bagong password</string>
     <string name="ymusic_account_current_password">Kasalukuyang password</string>
     <string name="ymusic_account_email_optional">Email (opsyonal)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">Email</string>
     <string name="ymusic_account_sign_in">Mag-sign in</string>
     <string name="ymusic_account_sign_up">Gumawa ng account</string>
-    <string name="ymusic_account_to_sign_up">Bago ka rito? Gumawa ng account</string>
     <string name="ymusic_account_to_sign_in">May account ka na? Mag-sign in</string>
     <string name="ymusic_account_forgot">Nakalimutan ang password?</string>
     <string name="ymusic_account_recover_intro">Magpapadala kami ng code sa email address ng account mo. Kung walang email ang account, hindi ma-reset ang password.</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">Hindi namin maipadala ang email ngayon. Subukan ulit mamaya.</string>
     <string name="ymusic_account_error_signed_out">Na-sign out ka. Mag-sign in ulit.</string>
     <string name="ymusic_account_signed_up_mail_failed">Nagawa ang account, pero hindi namin naipadala ang email code. Idagdag ulit ang email mula sa account mo mamaya.</string>
-    <string name="ymusic_account_sign_in_subtitle">Iniingatan ng ymusic account mo ang tickets mo sa bawat device.</string>
+    <string name="ymusic_account_start_title">Piliin kung ano ang susunod na patutugtugin</string>
+    <string name="ymusic_account_start_body">Bawat isa ay nakakakuha ng mga libreng ticket. Kailangan mo lang ng ymusic account para magamit ang mga ito.</string>
+    <string name="ymusic_account_start_note">Libre, hindi kailangan ng email</string>
+    <string name="ymusic_account_sign_in_subtitle">Gamit ang ymusic account mo, hindi ang YouTube account mo.</string>
     <string name="ymusic_account_reset_note">Gumagana lang ang pag-reset ng password kung nagdagdag ka ng email sa account mo.</string>
     <string name="ymusic_account_sign_up_subtitle">Palayaw, username at password. Opsyonal ang email.</string>
     <string name="ymusic_account_section_tickets">Tickets</string>

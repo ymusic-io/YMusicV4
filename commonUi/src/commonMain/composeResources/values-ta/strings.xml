@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">பயனர்பெயர் அல்லது மின்னஞ்சல்</string>
     <string name="ymusic_account_password">கடவுச்சொல்</string>
     <string name="ymusic_account_password_hint">குறைந்தது 6 எழுத்துகள், 123456 போன்றது அல்ல</string>
-    <string name="ymusic_account_confirm_password">கடவுச்சொல்லை உறுதிப்படுத்து</string>
-    <string name="ymusic_account_error_password_mismatch">கடவுச்சொற்கள் பொருந்தவில்லை</string>
     <string name="ymusic_account_new_password">புதிய கடவுச்சொல்</string>
     <string name="ymusic_account_current_password">தற்போதைய கடவுச்சொல்</string>
     <string name="ymusic_account_email_optional">மின்னஞ்சல் (விருப்பம்)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">மின்னஞ்சல்</string>
     <string name="ymusic_account_sign_in">உள்நுழை</string>
     <string name="ymusic_account_sign_up">கணக்கை உருவாக்கு</string>
-    <string name="ymusic_account_to_sign_up">இங்கு புதியவரா? கணக்கை உருவாக்குங்கள்</string>
     <string name="ymusic_account_to_sign_in">ஏற்கனவே கணக்கு உள்ளதா? உள்நுழையுங்கள்</string>
     <string name="ymusic_account_forgot">கடவுச்சொல்லை மறந்துவிட்டீர்களா?</string>
     <string name="ymusic_account_recover_intro">உங்கள் கணக்கிலுள்ள மின்னஞ்சல் முகவரிக்கு ஒரு குறியீட்டை அனுப்புவோம். கணக்கில் மின்னஞ்சல் இல்லையெனில் கடவுச்சொல்லை மீட்டமைக்க முடியாது.</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">இப்போது மின்னஞ்சலை அனுப்ப முடியவில்லை. பிறகு மீண்டும் முயற்சிக்கவும்.</string>
     <string name="ymusic_account_error_signed_out">நீங்கள் வெளியேற்றப்பட்டீர்கள். மீண்டும் உள்நுழையுங்கள்.</string>
     <string name="ymusic_account_signed_up_mail_failed">கணக்கு உருவாக்கப்பட்டது, ஆனால் மின்னஞ்சல் குறியீட்டை அனுப்ப முடியவில்லை. பிறகு உங்கள் கணக்கிலிருந்து மின்னஞ்சலை மீண்டும் சேர்க்கவும்.</string>
-    <string name="ymusic_account_sign_in_subtitle">உங்கள் ymusic கணக்கு ஒவ்வொரு சாதனத்திலும் டிக்கெட்டுகளை வைத்திருக்கும்.</string>
+    <string name="ymusic_account_start_title">அடுத்து எது இயங்க வேண்டும் என்பதைத் தேர்ந்தெடுங்கள்</string>
+    <string name="ymusic_account_start_body">ஒவ்வொருவருக்கும் இலவச டிக்கெட்டுகள் கிடைக்கும். அவற்றைப் பயன்படுத்த ஒரு ymusic கணக்கு மட்டும் போதும்.</string>
+    <string name="ymusic_account_start_note">இலவசம், மின்னஞ்சல் தேவையில்லை</string>
+    <string name="ymusic_account_sign_in_subtitle">உங்கள் ymusic கணக்கில், YouTube கணக்கில் அல்ல.</string>
     <string name="ymusic_account_reset_note">கணக்கில் மின்னஞ்சல் சேர்த்திருந்தால் மட்டுமே கடவுச்சொல் மீட்டமைப்பு வேலை செய்யும்.</string>
     <string name="ymusic_account_sign_up_subtitle">புனைபெயர், பயனர்பெயர், கடவுச்சொல். மின்னஞ்சல் விருப்பத்திற்குரியது.</string>
     <string name="ymusic_account_section_tickets">டிக்கெட்டுகள்</string>

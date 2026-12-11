@@ -819,8 +819,6 @@
     <string name="ymusic_account_username_or_email">Tên người dùng hoặc email</string>
     <string name="ymusic_account_password">Mật khẩu</string>
     <string name="ymusic_account_password_hint">Ít nhất 6 ký tự, không dùng kiểu 123456</string>
-    <string name="ymusic_account_confirm_password">Nhập lại mật khẩu</string>
-    <string name="ymusic_account_error_password_mismatch">Mật khẩu không khớp</string>
     <string name="ymusic_account_new_password">Mật khẩu mới</string>
     <string name="ymusic_account_current_password">Mật khẩu hiện tại</string>
     <string name="ymusic_account_email_optional">Email (không bắt buộc)</string>
@@ -828,7 +826,6 @@
     <string name="ymusic_account_email">Email</string>
     <string name="ymusic_account_sign_in">Đăng nhập</string>
     <string name="ymusic_account_sign_up">Tạo tài khoản</string>
-    <string name="ymusic_account_to_sign_up">Bạn mới đến? Tạo tài khoản</string>
     <string name="ymusic_account_to_sign_in">Đã có tài khoản? Đăng nhập</string>
     <string name="ymusic_account_forgot">Quên mật khẩu?</string>
     <string name="ymusic_account_recover_intro">Chúng tôi sẽ gửi mã đến email của tài khoản. Nếu tài khoản không có email, không thể đặt lại mật khẩu.</string>
@@ -872,7 +869,10 @@
     <string name="ymusic_account_error_mail">Hiện chưa gửi được email. Hãy thử lại sau.</string>
     <string name="ymusic_account_error_signed_out">Bạn đã bị đăng xuất. Hãy đăng nhập lại.</string>
     <string name="ymusic_account_signed_up_mail_failed">Đã tạo tài khoản, nhưng chưa gửi được mã qua email. Hãy thêm lại email trong tài khoản sau.</string>
-    <string name="ymusic_account_sign_in_subtitle">Tài khoản ymusic giữ vé của bạn trên mọi thiết bị.</string>
+    <string name="ymusic_account_start_title">Chọn bài phát tiếp theo</string>
+    <string name="ymusic_account_start_body">Mọi người đều nhận vé miễn phí. Bạn chỉ cần tài khoản ymusic để dùng vé.</string>
+    <string name="ymusic_account_start_note">Miễn phí, không cần email</string>
+    <string name="ymusic_account_sign_in_subtitle">Bằng tài khoản ymusic, không phải tài khoản YouTube.</string>
     <string name="ymusic_account_reset_note">Chỉ đặt lại mật khẩu được nếu bạn đã thêm email vào tài khoản.</string>
     <string name="ymusic_account_sign_up_subtitle">Biệt danh, tên người dùng và mật khẩu. Email là tùy chọn.</string>
     <string name="ymusic_account_section_tickets">Vé</string>

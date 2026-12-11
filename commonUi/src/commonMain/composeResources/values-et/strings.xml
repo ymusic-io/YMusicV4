@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">Kasutajanimi või e-post</string>
     <string name="ymusic_account_password">Parool</string>
     <string name="ymusic_account_password_hint">Vähemalt 6 märki, mitte midagi nagu 123456</string>
-    <string name="ymusic_account_confirm_password">Kinnita parool</string>
-    <string name="ymusic_account_error_password_mismatch">Paroolid ei ühti</string>
     <string name="ymusic_account_new_password">Uus parool</string>
     <string name="ymusic_account_current_password">Praegune parool</string>
     <string name="ymusic_account_email_optional">E-post (valikuline)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">E-post</string>
     <string name="ymusic_account_sign_in">Logi sisse</string>
     <string name="ymusic_account_sign_up">Loo konto</string>
-    <string name="ymusic_account_to_sign_up">Oled siin uus? Loo konto</string>
     <string name="ymusic_account_to_sign_in">Konto juba olemas? Logi sisse</string>
     <string name="ymusic_account_forgot">Unustasid parooli?</string>
     <string name="ymusic_account_recover_intro">Saadame koodi sinu konto e-posti aadressile. Ilma e-postita kontol ei saa parooli lähtestada.</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">Me ei saanud e-kirja praegu saata. Proovi hiljem uuesti.</string>
     <string name="ymusic_account_error_signed_out">Sind logiti välja. Logi uuesti sisse.</string>
     <string name="ymusic_account_signed_up_mail_failed">Konto loodi, kuid e-posti koodi ei õnnestunud saata. Lisa e-post hiljem oma kontol uuesti.</string>
-    <string name="ymusic_account_sign_in_subtitle">Sinu ymusicu konto hoiab pileteid igas seadmes.</string>
+    <string name="ymusic_account_start_title">Vali, mis järgmisena mängib</string>
+    <string name="ymusic_account_start_body">Igaüks saab tasuta pileteid. Nende kasutamiseks on vaja ainult ymusicu kontot.</string>
+    <string name="ymusic_account_start_note">Tasuta, e-posti pole vaja</string>
+    <string name="ymusic_account_sign_in_subtitle">Sinu ymusicu kontoga, mitte YouTube'i kontoga.</string>
     <string name="ymusic_account_reset_note">Parooli lähtestamine töötab ainult siis, kui oled kontole e-posti lisanud.</string>
     <string name="ymusic_account_sign_up_subtitle">Hüüdnimi, kasutajanimi ja parool. E-post on valikuline.</string>
     <string name="ymusic_account_section_tickets">Piletid</string>

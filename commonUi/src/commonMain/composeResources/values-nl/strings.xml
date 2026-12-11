@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">Gebruikersnaam of e-mail</string>
     <string name="ymusic_account_password">Wachtwoord</string>
     <string name="ymusic_account_password_hint">Minstens 6 tekens, niets als 123456</string>
-    <string name="ymusic_account_confirm_password">Wachtwoord bevestigen</string>
-    <string name="ymusic_account_error_password_mismatch">Wachtwoorden komen niet overeen</string>
     <string name="ymusic_account_new_password">Nieuw wachtwoord</string>
     <string name="ymusic_account_current_password">Huidig wachtwoord</string>
     <string name="ymusic_account_email_optional">E-mail (optioneel)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">E-mail</string>
     <string name="ymusic_account_sign_in">Inloggen</string>
     <string name="ymusic_account_sign_up">Account maken</string>
-    <string name="ymusic_account_to_sign_up">Nieuw hier? Maak een account</string>
     <string name="ymusic_account_to_sign_in">Al een account? Log in</string>
     <string name="ymusic_account_forgot">Wachtwoord vergeten?</string>
     <string name="ymusic_account_recover_intro">We mailen een code naar het adres van je account. Zonder e-mail op het account kan het wachtwoord niet worden gereset.</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">We konden de e-mail nu niet versturen. Probeer het later opnieuw.</string>
     <string name="ymusic_account_error_signed_out">Je bent uitgelogd. Log opnieuw in.</string>
     <string name="ymusic_account_signed_up_mail_failed">Account gemaakt, maar we konden de e-mailcode niet versturen. Voeg het e-mailadres later opnieuw toe via je account.</string>
-    <string name="ymusic_account_sign_in_subtitle">Je ymusic-account bewaart je tickets op elk apparaat.</string>
+    <string name="ymusic_account_start_title">Kies wat er daarna speelt</string>
+    <string name="ymusic_account_start_body">Iedereen krijgt gratis tickets. Je hebt alleen een ymusic-account nodig om ze te gebruiken.</string>
+    <string name="ymusic_account_start_note">Gratis, geen e-mail nodig</string>
+    <string name="ymusic_account_sign_in_subtitle">Met je ymusic-account, niet je YouTube-account.</string>
     <string name="ymusic_account_reset_note">Wachtwoord herstellen werkt alleen als je een e-mailadres aan je account hebt toegevoegd.</string>
     <string name="ymusic_account_sign_up_subtitle">Een bijnaam, een gebruikersnaam en een wachtwoord. E-mail is optioneel.</string>
     <string name="ymusic_account_section_tickets">Tickets</string>

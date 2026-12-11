@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">نام کاربری یا ایمیل</string>
     <string name="ymusic_account_password">گذرواژه</string>
     <string name="ymusic_account_password_hint">حداقل ۶ نویسه، نه چیزی شبیه ۱۲۳۴۵۶</string>
-    <string name="ymusic_account_confirm_password">تأیید رمز</string>
-    <string name="ymusic_account_error_password_mismatch">رمزها یکسان نیستند</string>
     <string name="ymusic_account_new_password">گذرواژه جدید</string>
     <string name="ymusic_account_current_password">گذرواژه فعلی</string>
     <string name="ymusic_account_email_optional">ایمیل (اختیاری)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">ایمیل</string>
     <string name="ymusic_account_sign_in">ورود</string>
     <string name="ymusic_account_sign_up">ساخت حساب</string>
-    <string name="ymusic_account_to_sign_up">تازه آمده‌اید؟ حساب بسازید</string>
     <string name="ymusic_account_to_sign_in">حساب دارید؟ وارد شوید</string>
     <string name="ymusic_account_forgot">گذرواژه را فراموش کرده‌اید؟</string>
     <string name="ymusic_account_recover_intro">یک کد به نشانی ایمیل حساب شما می‌فرستیم. بدون ایمیل در حساب، گذرواژه بازنشانی نمی‌شود.</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">اکنون نتوانستیم ایمیل را بفرستیم. بعداً دوباره امتحان کنید.</string>
     <string name="ymusic_account_error_signed_out">از حساب خارج شدید. دوباره وارد شوید.</string>
     <string name="ymusic_account_signed_up_mail_failed">حساب ساخته شد، اما نتوانستیم کد ایمیلی را بفرستیم. بعداً ایمیل را دوباره از حساب خود اضافه کنید.</string>
-    <string name="ymusic_account_sign_in_subtitle">حساب ymusic بلیت‌های شما را در همهٔ دستگاه‌ها نگه می‌دارد.</string>
+    <string name="ymusic_account_start_title">انتخاب کنید چه چیزی بعداً پخش شود</string>
+    <string name="ymusic_account_start_body">همه بلیت رایگان می‌گیرند. برای استفاده از آن‌ها فقط یک حساب ymusic لازم دارید.</string>
+    <string name="ymusic_account_start_note">رایگان، بدون نیاز به ایمیل</string>
+    <string name="ymusic_account_sign_in_subtitle">با حساب ymusic خود، نه حساب YouTube.</string>
     <string name="ymusic_account_reset_note">بازنشانی رمز فقط وقتی کار می‌کند که ایمیلی به حسابتان افزوده باشید.</string>
     <string name="ymusic_account_sign_up_subtitle">یک نام مستعار، یک نام کاربری و یک رمز. ایمیل اختیاری است.</string>
     <string name="ymusic_account_section_tickets">بلیت‌ها</string>

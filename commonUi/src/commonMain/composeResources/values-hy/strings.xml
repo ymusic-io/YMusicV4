@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">Օգտանուն կամ էլ. փոստ</string>
     <string name="ymusic_account_password">Գաղտնաբառ</string>
     <string name="ymusic_account_password_hint">Առնվազն 6 նիշ, ոչ 123456-ի նման</string>
-    <string name="ymusic_account_confirm_password">Հաստատեք գաղտնաբառը</string>
-    <string name="ymusic_account_error_password_mismatch">Գաղտնաբառերը չեն համընկնում</string>
     <string name="ymusic_account_new_password">Նոր գաղտնաբառ</string>
     <string name="ymusic_account_current_password">Ընթացիկ գաղտնաբառ</string>
     <string name="ymusic_account_email_optional">Էլ. փոստ (ըստ ցանկության)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">Էլ. փոստ</string>
     <string name="ymusic_account_sign_in">Մուտք</string>
     <string name="ymusic_account_sign_up">Ստեղծել հաշիվ</string>
-    <string name="ymusic_account_to_sign_up">Առաջին անգա՞մ եք այստեղ։ Ստեղծեք հաշիվ</string>
     <string name="ymusic_account_to_sign_in">Արդեն հաշիվ ունե՞ք։ Մուտք գործեք</string>
     <string name="ymusic_account_forgot">Մոռացե՞լ եք գաղտնաբառը</string>
     <string name="ymusic_account_recover_intro">Կոդ կուղարկենք ձեր հաշվի էլ. փոստի հասցեին։ Եթե հաշվում էլ. փոստ չկա, գաղտնաբառը հնարավոր չէ վերականգնել։</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">Այժմ չհաջողվեց ուղարկել նամակը։ Փորձեք ավելի ուշ։</string>
     <string name="ymusic_account_error_signed_out">Դուք դուրս եկաք հաշվից։ Նորից մուտք գործեք։</string>
     <string name="ymusic_account_signed_up_mail_failed">Հաշիվը ստեղծվեց, բայց էլ. փոստի կոդը չհաջողվեց ուղարկել։ Ավելի ուշ նորից ավելացրեք էլ. փոստը ձեր հաշվից։</string>
-    <string name="ymusic_account_sign_in_subtitle">Ձեր ymusic հաշիվը պահում է տոմսերը բոլոր սարքերում։</string>
+    <string name="ymusic_account_start_title">Ընտրեք՝ ինչ նվագի հաջորդը</string>
+    <string name="ymusic_account_start_body">Բոլորը ստանում են անվճար տոմսեր։ Դրանք օգտագործելու համար միայն ymusic հաշիվ է պետք։</string>
+    <string name="ymusic_account_start_note">Անվճար, առանց էլ. փոստի</string>
+    <string name="ymusic_account_sign_in_subtitle">Ձեր ymusic հաշվով, ոչ թե YouTube-ի հաշվով։</string>
     <string name="ymusic_account_reset_note">Գաղտնաբառի վերակայումն աշխատում է միայն եթե հաշվին էլ. փոստ եք ավելացրել։</string>
     <string name="ymusic_account_sign_up_subtitle">Մականուն, օգտանուն և գաղտնաբառ։ Էլ. փոստը պարտադիր չէ։</string>
     <string name="ymusic_account_section_tickets">Տոմսեր</string>

@@ -105,6 +105,8 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   a reader counts it, the service's refusal, the date it may change again; it opens by itself once after a moderator
   reset), then the private `@username` and the donor badge (`BadgeChip`, its full name); an account that bought nothing
   sees what makes it Premium (`PremiumLine`) instead. No Premium tag there: Premium shows only in the drawer.
+  Signed out the account opens on its start page (`StartPage`: Create account or Sign in under a decorative ranking, left out
+  where there is little height; no keyboard yet); the sign-in page keeps Create account in its top bar.
   Sign-up asks for the nickname first, then the private username. Every account field has its `FieldKind` (its keyboard
   and what a password manager is told); going back from a form cancels its autofill, so only one that went through is
   offered for saving. **Buy me a coffee** (`YmixCoffee.kt`, Android's drawer

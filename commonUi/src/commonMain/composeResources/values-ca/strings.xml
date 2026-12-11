@@ -724,8 +724,6 @@
     <string name="ymusic_account_username_or_email">Nom d'usuari o correu</string>
     <string name="ymusic_account_password">Contrasenya</string>
     <string name="ymusic_account_password_hint">Almenys 6 caràcters, res com 123456</string>
-    <string name="ymusic_account_confirm_password">Confirma la contrasenya</string>
-    <string name="ymusic_account_error_password_mismatch">Les contrasenyes no coincideixen</string>
     <string name="ymusic_account_new_password">Contrasenya nova</string>
     <string name="ymusic_account_current_password">Contrasenya actual</string>
     <string name="ymusic_account_email_optional">Correu (opcional)</string>
@@ -733,7 +731,6 @@
     <string name="ymusic_account_email">Correu</string>
     <string name="ymusic_account_sign_in">Inicia la sessió</string>
     <string name="ymusic_account_sign_up">Crea un compte</string>
-    <string name="ymusic_account_to_sign_up">Ets nou aquí? Crea un compte</string>
     <string name="ymusic_account_to_sign_in">Ja tens un compte? Inicia la sessió</string>
     <string name="ymusic_account_forgot">Has oblidat la contrasenya?</string>
     <string name="ymusic_account_recover_intro">Enviarem un codi al correu del teu compte. Sense un correu al compte, la contrasenya no es pot restablir.</string>
@@ -777,7 +774,10 @@
     <string name="ymusic_account_error_mail">Ara no hem pogut enviar el correu. Torna-ho a provar més tard.</string>
     <string name="ymusic_account_error_signed_out">S'ha tancat la teva sessió. Torna a iniciar-la.</string>
     <string name="ymusic_account_signed_up_mail_failed">Compte creat, però no hem pogut enviar el codi per correu. Torna a afegir el correu més tard des del teu compte.</string>
-    <string name="ymusic_account_sign_in_subtitle">El teu compte de ymusic guarda les entrades a tots els dispositius.</string>
+    <string name="ymusic_account_start_title">Tria què sona a continuació</string>
+    <string name="ymusic_account_start_body">Tothom rep bitllets gratuïts. Només et cal un compte de ymusic per usar-los.</string>
+    <string name="ymusic_account_start_note">Gratis, no cal correu</string>
+    <string name="ymusic_account_sign_in_subtitle">Amb el teu compte de ymusic, no amb el de YouTube.</string>
     <string name="ymusic_account_reset_note">El restabliment de la contrasenya només funciona si has afegit un correu al compte.</string>
     <string name="ymusic_account_sign_up_subtitle">Un sobrenom, un nom d'usuari i una contrasenya. El correu és opcional.</string>
     <string name="ymusic_account_section_tickets">Entrades</string>

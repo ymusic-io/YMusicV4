@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">Kullanıcı adı veya e-posta</string>
     <string name="ymusic_account_password">Şifre</string>
     <string name="ymusic_account_password_hint">En az 6 karakter, 123456 gibi olmasın</string>
-    <string name="ymusic_account_confirm_password">Şifreyi onayla</string>
-    <string name="ymusic_account_error_password_mismatch">Şifreler eşleşmiyor</string>
     <string name="ymusic_account_new_password">Yeni şifre</string>
     <string name="ymusic_account_current_password">Mevcut şifre</string>
     <string name="ymusic_account_email_optional">E-posta (isteğe bağlı)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">E-posta</string>
     <string name="ymusic_account_sign_in">Giriş yap</string>
     <string name="ymusic_account_sign_up">Hesap oluştur</string>
-    <string name="ymusic_account_to_sign_up">Burada yeni misin? Hesap oluştur</string>
     <string name="ymusic_account_to_sign_in">Zaten hesabın var mı? Giriş yap</string>
     <string name="ymusic_account_forgot">Şifreni mi unuttun?</string>
     <string name="ymusic_account_recover_intro">Hesabındaki e-posta adresine bir kod göndereceğiz. Hesapta e-posta yoksa şifre sıfırlanamaz.</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">E-postayı şu an gönderemedik. Daha sonra tekrar dene.</string>
     <string name="ymusic_account_error_signed_out">Oturumun kapatıldı. Tekrar giriş yap.</string>
     <string name="ymusic_account_signed_up_mail_failed">Hesap oluşturuldu ancak e-posta kodunu gönderemedik. E-postayı daha sonra hesabından yeniden ekle.</string>
-    <string name="ymusic_account_sign_in_subtitle">ymusic hesabın biletlerini her cihazda saklar.</string>
+    <string name="ymusic_account_start_title">Sırada ne çalacağını seçin</string>
+    <string name="ymusic_account_start_body">Herkes ücretsiz bilet alır. Kullanmak için yalnızca bir ymusic hesabı yeter.</string>
+    <string name="ymusic_account_start_note">Ücretsiz, e-posta gerekmez</string>
+    <string name="ymusic_account_sign_in_subtitle">YouTube hesabınla değil, ymusic hesabınla.</string>
     <string name="ymusic_account_reset_note">Şifre sıfırlama yalnızca hesabına e-posta eklediysen çalışır.</string>
     <string name="ymusic_account_sign_up_subtitle">Bir takma ad, bir kullanıcı adı ve bir şifre. E-posta isteğe bağlı.</string>
     <string name="ymusic_account_section_tickets">Biletler</string>

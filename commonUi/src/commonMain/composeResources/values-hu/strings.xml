@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">Felhasználónév vagy e-mail</string>
     <string name="ymusic_account_password">Jelszó</string>
     <string name="ymusic_account_password_hint">Legalább 6 karakter, semmi olyan, mint a 123456</string>
-    <string name="ymusic_account_confirm_password">Jelszó megerősítése</string>
-    <string name="ymusic_account_error_password_mismatch">A jelszavak nem egyeznek</string>
     <string name="ymusic_account_new_password">Új jelszó</string>
     <string name="ymusic_account_current_password">Jelenlegi jelszó</string>
     <string name="ymusic_account_email_optional">E-mail (nem kötelező)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">E-mail</string>
     <string name="ymusic_account_sign_in">Bejelentkezés</string>
     <string name="ymusic_account_sign_up">Fiók létrehozása</string>
-    <string name="ymusic_account_to_sign_up">Új vagy itt? Hozz létre egy fiókot</string>
     <string name="ymusic_account_to_sign_in">Már van fiókod? Jelentkezz be</string>
     <string name="ymusic_account_forgot">Elfelejtetted a jelszavad?</string>
     <string name="ymusic_account_recover_intro">Küldünk egy kódot a fiókod e-mail-címére. E-mail nélkül a fiók jelszava nem állítható vissza.</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">Most nem tudtuk elküldeni az e-mailt. Próbáld újra később.</string>
     <string name="ymusic_account_error_signed_out">Kijelentkeztettünk. Jelentkezz be újra.</string>
     <string name="ymusic_account_signed_up_mail_failed">A fiók létrejött, de az e-mailes kódot nem tudtuk elküldeni. Később add hozzá újra az e-mail-címet a fiókodban.</string>
-    <string name="ymusic_account_sign_in_subtitle">A ymusic-fiókod minden eszközön megőrzi a jegyeidet.</string>
+    <string name="ymusic_account_start_title">Válaszd ki, mi szóljon következőként</string>
+    <string name="ymusic_account_start_body">Mindenki kap ingyenes jegyeket. A felhasználásukhoz csak egy ymusic-fiók kell.</string>
+    <string name="ymusic_account_start_note">Ingyenes, e-mail nem kell</string>
+    <string name="ymusic_account_sign_in_subtitle">A ymusic-fiókoddal, nem a YouTube-fiókoddal.</string>
     <string name="ymusic_account_reset_note">A jelszó visszaállítása csak akkor működik, ha adtál meg e-mailt a fiókhoz.</string>
     <string name="ymusic_account_sign_up_subtitle">Becenév, felhasználónév és jelszó. Az e-mail nem kötelező.</string>
     <string name="ymusic_account_section_tickets">Jegyek</string>

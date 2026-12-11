@@ -698,8 +698,6 @@
     <string name="ymusic_account_username_or_email">Nama pengguna atau e-mel</string>
     <string name="ymusic_account_password">Kata laluan</string>
     <string name="ymusic_account_password_hint">Sekurang-kurangnya 6 aksara, bukan seperti 123456</string>
-    <string name="ymusic_account_confirm_password">Sahkan kata laluan</string>
-    <string name="ymusic_account_error_password_mismatch">Kata laluan tidak sepadan</string>
     <string name="ymusic_account_new_password">Kata laluan baharu</string>
     <string name="ymusic_account_current_password">Kata laluan semasa</string>
     <string name="ymusic_account_email_optional">E-mel (pilihan)</string>
@@ -707,7 +705,6 @@
     <string name="ymusic_account_email">E-mel</string>
     <string name="ymusic_account_sign_in">Log masuk</string>
     <string name="ymusic_account_sign_up">Cipta akaun</string>
-    <string name="ymusic_account_to_sign_up">Baru di sini? Cipta akaun</string>
     <string name="ymusic_account_to_sign_in">Sudah ada akaun? Log masuk</string>
     <string name="ymusic_account_forgot">Lupa kata laluan?</string>
     <string name="ymusic_account_recover_intro">Kami akan menghantar kod ke alamat e-mel pada akaun anda. Tanpa e-mel pada akaun, kata laluan tidak boleh ditetapkan semula.</string>
@@ -751,7 +748,10 @@
     <string name="ymusic_account_error_mail">Kami tidak dapat menghantar e-mel sekarang. Cuba lagi kemudian.</string>
     <string name="ymusic_account_error_signed_out">Anda telah dilog keluar. Log masuk semula.</string>
     <string name="ymusic_account_signed_up_mail_failed">Akaun dicipta, tetapi kami tidak dapat menghantar kod e-mel. Tambah semula e-mel dari akaun anda kemudian.</string>
-    <string name="ymusic_account_sign_in_subtitle">Akaun ymusic anda menyimpan tiket pada setiap peranti.</string>
+    <string name="ymusic_account_start_title">Pilih apa yang dimainkan seterusnya</string>
+    <string name="ymusic_account_start_body">Setiap orang mendapat tiket percuma. Anda hanya perlukan akaun ymusic untuk menggunakannya.</string>
+    <string name="ymusic_account_start_note">Percuma, tanpa e-mel</string>
+    <string name="ymusic_account_sign_in_subtitle">Dengan akaun ymusic anda, bukan akaun YouTube.</string>
     <string name="ymusic_account_reset_note">Tetapan semula kata laluan hanya berfungsi jika anda menambah e-mel pada akaun.</string>
     <string name="ymusic_account_sign_up_subtitle">Nama panggilan, nama pengguna dan kata laluan. E-mel adalah pilihan.</string>
     <string name="ymusic_account_section_tickets">Tiket</string>

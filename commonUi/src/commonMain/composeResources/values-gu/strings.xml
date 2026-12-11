@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">વપરાશકર્તા નામ અથવા ઇમેઇલ</string>
     <string name="ymusic_account_password">પાસવર્ડ</string>
     <string name="ymusic_account_password_hint">ઓછામાં ઓછા 6 અક્ષરો, 123456 જેવું કંઈ નહીં</string>
-    <string name="ymusic_account_confirm_password">પાસવર્ડની પુષ્ટિ કરો</string>
-    <string name="ymusic_account_error_password_mismatch">પાસવર્ડ મેળ ખાતા નથી</string>
     <string name="ymusic_account_new_password">નવો પાસવર્ડ</string>
     <string name="ymusic_account_current_password">વર્તમાન પાસવર્ડ</string>
     <string name="ymusic_account_email_optional">ઇમેઇલ (વૈકલ્પિક)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">ઇમેઇલ</string>
     <string name="ymusic_account_sign_in">સાઇન ઇન</string>
     <string name="ymusic_account_sign_up">એકાઉન્ટ બનાવો</string>
-    <string name="ymusic_account_to_sign_up">અહીં નવા છો? એકાઉન્ટ બનાવો</string>
     <string name="ymusic_account_to_sign_in">પહેલેથી એકાઉન્ટ છે? સાઇન ઇન કરો</string>
     <string name="ymusic_account_forgot">પાસવર્ડ ભૂલી ગયા?</string>
     <string name="ymusic_account_recover_intro">અમે તમારા એકાઉન્ટના ઇમેઇલ સરનામે કોડ મોકલીશું. એકાઉન્ટમાં ઇમેઇલ ન હોય તો પાસવર્ડ રીસેટ થઈ શકતો નથી.</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">અમે હમણાં ઇમેઇલ મોકલી શક્યા નહીં. પછી ફરી પ્રયાસ કરો.</string>
     <string name="ymusic_account_error_signed_out">તમને સાઇન આઉટ કરાયા. ફરી સાઇન ઇન કરો.</string>
     <string name="ymusic_account_signed_up_mail_failed">એકાઉન્ટ બન્યું, પણ અમે ઇમેઇલ કોડ મોકલી શક્યા નહીં. પછીથી તમારા એકાઉન્ટમાંથી ઇમેઇલ ફરી ઉમેરો.</string>
-    <string name="ymusic_account_sign_in_subtitle">તમારું ymusic એકાઉન્ટ દરેક ડિવાઇસ પર તમારી ટિકિટ રાખે છે.</string>
+    <string name="ymusic_account_start_title">આગળ શું વાગશે તે પસંદ કરો</string>
+    <string name="ymusic_account_start_body">દરેકને મફત ટિકિટો મળે છે. તેને વાપરવા માટે ફક્ત ymusic એકાઉન્ટ જોઈએ.</string>
+    <string name="ymusic_account_start_note">મફત, ઇમેઇલની જરૂર નથી</string>
+    <string name="ymusic_account_sign_in_subtitle">તમારા ymusic એકાઉન્ટથી, YouTube એકાઉન્ટથી નહીં.</string>
     <string name="ymusic_account_reset_note">તમે એકાઉન્ટમાં ઇમેઇલ ઉમેર્યો હોય તો જ પાસવર્ડ રીસેટ થાય છે.</string>
     <string name="ymusic_account_sign_up_subtitle">ઉપનામ, વપરાશકર્તા નામ અને પાસવર્ડ. ઇમેઇલ વૈકલ્પિક છે.</string>
     <string name="ymusic_account_section_tickets">ટિકિટ</string>

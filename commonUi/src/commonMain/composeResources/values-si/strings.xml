@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">පරිශීලක නාමය හෝ ඊමේල්</string>
     <string name="ymusic_account_password">මුරපදය</string>
     <string name="ymusic_account_password_hint">අවම වශයෙන් අක්ෂර 6ක්, 123456 වැනි දෙයක් නොවේ</string>
-    <string name="ymusic_account_confirm_password">මුරපදය තහවුරු කරන්න</string>
-    <string name="ymusic_account_error_password_mismatch">මුරපද නොගැළපේ</string>
     <string name="ymusic_account_new_password">නව මුරපදය</string>
     <string name="ymusic_account_current_password">වත්මන් මුරපදය</string>
     <string name="ymusic_account_email_optional">ඊමේල් (විකල්ප)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">ඊමේල්</string>
     <string name="ymusic_account_sign_in">පිවිසෙන්න</string>
     <string name="ymusic_account_sign_up">ගිණුමක් සාදන්න</string>
-    <string name="ymusic_account_to_sign_up">මෙහි අලුත්ද? ගිණුමක් සාදන්න</string>
     <string name="ymusic_account_to_sign_in">දැනටමත් ගිණුමක් තිබේද? පිවිසෙන්න</string>
     <string name="ymusic_account_forgot">මුරපදය අමතකද?</string>
     <string name="ymusic_account_recover_intro">ඔබේ ගිණුමේ ඊමේල් ලිපිනයට කේතයක් එවන්නෙමු. ගිණුමේ ඊමේල් නොමැති නම් මුරපදය යළි සැකසිය නොහැක.</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">අපට දැන් ඊමේල් යැවිය නොහැකි විය. පසුව නැවත උත්සාහ කරන්න.</string>
     <string name="ymusic_account_error_signed_out">ඔබ ඉවත් කර ඇත. නැවත පිවිසෙන්න.</string>
     <string name="ymusic_account_signed_up_mail_failed">ගිණුම සාදා ඇත, නමුත් අපට ඊමේල් කේතය යැවිය නොහැකි විය. පසුව ඔබේ ගිණුමෙන් ඊමේල් නැවත එක් කරන්න.</string>
-    <string name="ymusic_account_sign_in_subtitle">ඔබගේ ymusic ගිණුම සෑම උපාංගයකම ටිකට් තබා ගනී.</string>
+    <string name="ymusic_account_start_title">ඊළඟට වාදනය වන්නේ කුමක්දැයි තෝරන්න</string>
+    <string name="ymusic_account_start_body">සෑම කෙනෙකුටම නොමිලේ ටිකට්පත් ලැබේ. ඒවා භාවිතා කිරීමට ymusic ගිණුමක් පමණක් අවශ්‍යයි.</string>
+    <string name="ymusic_account_start_note">නොමිලේ, ඊමේල් අවශ්‍ය නැත</string>
+    <string name="ymusic_account_sign_in_subtitle">ඔබගේ ymusic ගිණුමෙන්, YouTube ගිණුමෙන් නොවේ.</string>
     <string name="ymusic_account_reset_note">ගිණුමට ඊමේල් එකක් එක් කර ඇත්නම් පමණක් මුරපදය යළි සැකසිය හැක.</string>
     <string name="ymusic_account_sign_up_subtitle">අන්වර්ථ නාමයක්, පරිශීලක නාමයක් සහ මුරපදයක්. ඊමේල් විකල්පයකි.</string>
     <string name="ymusic_account_section_tickets">ටිකට්</string>

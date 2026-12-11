@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">ইউজারনেম বা ইমেইল</string>
     <string name="ymusic_account_password">পাসওয়ার্ড</string>
     <string name="ymusic_account_password_hint">কমপক্ষে ৬ অক্ষর, ১২৩৪৫৬-এর মতো কিছু নয়</string>
-    <string name="ymusic_account_confirm_password">পাসওয়ার্ড নিশ্চিত করুন</string>
-    <string name="ymusic_account_error_password_mismatch">পাসওয়ার্ড মিলছে না</string>
     <string name="ymusic_account_new_password">নতুন পাসওয়ার্ড</string>
     <string name="ymusic_account_current_password">বর্তমান পাসওয়ার্ড</string>
     <string name="ymusic_account_email_optional">ইমেইল (ঐচ্ছিক)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">ইমেইল</string>
     <string name="ymusic_account_sign_in">সাইন ইন</string>
     <string name="ymusic_account_sign_up">অ্যাকাউন্ট তৈরি করুন</string>
-    <string name="ymusic_account_to_sign_up">নতুন? অ্যাকাউন্ট তৈরি করুন</string>
     <string name="ymusic_account_to_sign_in">আগে থেকেই অ্যাকাউন্ট আছে? সাইন ইন করুন</string>
     <string name="ymusic_account_forgot">পাসওয়ার্ড ভুলে গেছেন?</string>
     <string name="ymusic_account_recover_intro">আপনার অ্যাকাউন্টের ইমেইল ঠিকানায় আমরা একটি কোড পাঠাব। অ্যাকাউন্টে ইমেইল না থাকলে পাসওয়ার্ড রিসেট করা যাবে না।</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">এখন ইমেইল পাঠানো যায়নি। পরে আবার চেষ্টা করুন।</string>
     <string name="ymusic_account_error_signed_out">আপনি সাইন আউট হয়ে গেছেন। আবার সাইন ইন করুন।</string>
     <string name="ymusic_account_signed_up_mail_failed">অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু ইমেইল কোড পাঠানো যায়নি। পরে আপনার অ্যাকাউন্ট থেকে ইমেইলটি আবার যোগ করুন।</string>
-    <string name="ymusic_account_sign_in_subtitle">আপনার ymusic অ্যাকাউন্ট প্রতিটি ডিভাইসে আপনার টিকিট রাখে।</string>
+    <string name="ymusic_account_start_title">পরে কী চলবে তা বেছে নিন</string>
+    <string name="ymusic_account_start_body">প্রত্যেকে বিনামূল্যের টিকিট পান। এগুলো ব্যবহার করতে শুধু একটি ymusic অ্যাকাউন্ট লাগবে।</string>
+    <string name="ymusic_account_start_note">বিনামূল্যে, ইমেইল লাগবে না</string>
+    <string name="ymusic_account_sign_in_subtitle">আপনার ymusic অ্যাকাউন্ট দিয়ে, YouTube অ্যাকাউন্ট দিয়ে নয়।</string>
     <string name="ymusic_account_reset_note">অ্যাকাউন্টে ইমেল যোগ করলে তবেই পাসওয়ার্ড রিসেট কাজ করে।</string>
     <string name="ymusic_account_sign_up_subtitle">একটি ডাকনাম, একটি ইউজারনেম আর একটি পাসওয়ার্ড। ইমেল ঐচ্ছিক।</string>
     <string name="ymusic_account_section_tickets">টিকিট</string>

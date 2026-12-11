@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">Gebruikersnaam of e-pos</string>
     <string name="ymusic_account_password">Wagwoord</string>
     <string name="ymusic_account_password_hint">Minstens 6 karakters, niks soos 123456</string>
-    <string name="ymusic_account_confirm_password">Bevestig wagwoord</string>
-    <string name="ymusic_account_error_password_mismatch">Wagwoorde stem nie ooreen nie</string>
     <string name="ymusic_account_new_password">Nuwe wagwoord</string>
     <string name="ymusic_account_current_password">Huidige wagwoord</string>
     <string name="ymusic_account_email_optional">E-pos (opsioneel)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">E-pos</string>
     <string name="ymusic_account_sign_in">Meld aan</string>
     <string name="ymusic_account_sign_up">Skep rekening</string>
-    <string name="ymusic_account_to_sign_up">Nuut hier? Skep 'n rekening</string>
     <string name="ymusic_account_to_sign_in">Het jy reeds 'n rekening? Meld aan</string>
     <string name="ymusic_account_forgot">Wagwoord vergeet?</string>
     <string name="ymusic_account_recover_intro">Ons stuur 'n kode na die e-posadres van jou rekening. Sonder 'n e-pos op die rekening kan die wagwoord nie teruggestel word nie.</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">Ons kon nie nou die e-pos stuur nie. Probeer later weer.</string>
     <string name="ymusic_account_error_signed_out">Jy is afgemeld. Meld weer aan.</string>
     <string name="ymusic_account_signed_up_mail_failed">Rekening geskep, maar ons kon nie die e-poskode stuur nie. Voeg die e-pos later weer vanaf jou rekening by.</string>
-    <string name="ymusic_account_sign_in_subtitle">Jou ymusic-rekening hou jou kaartjies op elke toestel.</string>
+    <string name="ymusic_account_start_title">Kies wat volgende speel</string>
+    <string name="ymusic_account_start_body">Almal kry gratis kaartjies. Jy het net 'n ymusic-rekening nodig om hulle te gebruik.</string>
+    <string name="ymusic_account_start_note">Gratis, geen e-pos nodig nie</string>
+    <string name="ymusic_account_sign_in_subtitle">Met jou ymusic-rekening, nie jou YouTube-rekening nie.</string>
     <string name="ymusic_account_reset_note">Wagwoordherstel werk net as jy ’n e-pos by jou rekening gevoeg het.</string>
     <string name="ymusic_account_sign_up_subtitle">'n Bynaam, 'n gebruikersnaam en 'n wagwoord. E-pos is opsioneel.</string>
     <string name="ymusic_account_section_tickets">Kaartjies</string>

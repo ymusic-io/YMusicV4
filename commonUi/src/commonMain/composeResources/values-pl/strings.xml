@@ -737,8 +737,6 @@
     <string name="ymusic_account_username_or_email">Nazwa użytkownika lub e-mail</string>
     <string name="ymusic_account_password">Hasło</string>
     <string name="ymusic_account_password_hint">Co najmniej 6 znaków, nic w stylu 123456</string>
-    <string name="ymusic_account_confirm_password">Potwierdź hasło</string>
-    <string name="ymusic_account_error_password_mismatch">Hasła nie są takie same</string>
     <string name="ymusic_account_new_password">Nowe hasło</string>
     <string name="ymusic_account_current_password">Obecne hasło</string>
     <string name="ymusic_account_email_optional">E-mail (opcjonalnie)</string>
@@ -746,7 +744,6 @@
     <string name="ymusic_account_email">E-mail</string>
     <string name="ymusic_account_sign_in">Zaloguj się</string>
     <string name="ymusic_account_sign_up">Utwórz konto</string>
-    <string name="ymusic_account_to_sign_up">Pierwszy raz tutaj? Utwórz konto</string>
     <string name="ymusic_account_to_sign_in">Masz już konto? Zaloguj się</string>
     <string name="ymusic_account_forgot">Nie pamiętasz hasła?</string>
     <string name="ymusic_account_recover_intro">Wyślemy kod na adres e-mail przypisany do konta. Bez e-maila na koncie nie można zresetować hasła.</string>
@@ -790,7 +787,10 @@
     <string name="ymusic_account_error_mail">Nie udało się teraz wysłać e-maila. Spróbuj później.</string>
     <string name="ymusic_account_error_signed_out">Zostałeś wylogowany. Zaloguj się ponownie.</string>
     <string name="ymusic_account_signed_up_mail_failed">Konto utworzone, ale nie udało się wysłać kodu e-mailem. Dodaj e-mail ponownie później w ustawieniach konta.</string>
-    <string name="ymusic_account_sign_in_subtitle">Konto ymusic przechowuje bilety na każdym urządzeniu.</string>
+    <string name="ymusic_account_start_title">Wybierz, co zagra dalej</string>
+    <string name="ymusic_account_start_body">Każdy dostaje darmowe bilety. Wystarczy konto ymusic, żeby ich użyć.</string>
+    <string name="ymusic_account_start_note">Za darmo, bez e-maila</string>
+    <string name="ymusic_account_sign_in_subtitle">Na konto ymusic, nie na konto YouTube.</string>
     <string name="ymusic_account_reset_note">Reset hasła działa tylko wtedy, gdy dodałeś do konta e-mail.</string>
     <string name="ymusic_account_sign_up_subtitle">Pseudonim, nazwa użytkownika i hasło. E-mail jest opcjonalny.</string>
     <string name="ymusic_account_section_tickets">Bilety</string>

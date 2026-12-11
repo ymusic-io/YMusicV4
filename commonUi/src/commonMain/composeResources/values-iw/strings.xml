@@ -724,8 +724,6 @@
     <string name="ymusic_account_username_or_email">שם משתמש או אימייל</string>
     <string name="ymusic_account_password">סיסמה</string>
     <string name="ymusic_account_password_hint">לפחות 6 תווים, לא משהו כמו 123456</string>
-    <string name="ymusic_account_confirm_password">אימות סיסמה</string>
-    <string name="ymusic_account_error_password_mismatch">הסיסמאות לא תואמות</string>
     <string name="ymusic_account_new_password">סיסמה חדשה</string>
     <string name="ymusic_account_current_password">סיסמה נוכחית</string>
     <string name="ymusic_account_email_optional">אימייל (אופציונלי)</string>
@@ -733,7 +731,6 @@
     <string name="ymusic_account_email">אימייל</string>
     <string name="ymusic_account_sign_in">התחברות</string>
     <string name="ymusic_account_sign_up">יצירת חשבון</string>
-    <string name="ymusic_account_to_sign_up">חדש כאן? צור חשבון</string>
     <string name="ymusic_account_to_sign_in">כבר יש לך חשבון? התחבר</string>
     <string name="ymusic_account_forgot">שכחת סיסמה?</string>
     <string name="ymusic_account_recover_intro">נשלח קוד לכתובת האימייל של החשבון שלך. בלי אימייל בחשבון אי אפשר לאפס את הסיסמה.</string>
@@ -777,7 +774,10 @@
     <string name="ymusic_account_error_mail">לא הצלחנו לשלוח את האימייל כרגע. נסה שוב מאוחר יותר.</string>
     <string name="ymusic_account_error_signed_out">נותקת. התחבר שוב.</string>
     <string name="ymusic_account_signed_up_mail_failed">החשבון נוצר, אבל לא הצלחנו לשלוח את קוד האימייל. הוסף את האימייל שוב מהחשבון שלך מאוחר יותר.</string>
-    <string name="ymusic_account_sign_in_subtitle">חשבון ymusic שומר את הכרטיסים שלך בכל מכשיר.</string>
+    <string name="ymusic_account_start_title">בחר מה יתנגן אחר כך</string>
+    <string name="ymusic_account_start_body">כל אחד מקבל כרטיסי חינם. צריך רק חשבון ymusic כדי להשתמש בהם.</string>
+    <string name="ymusic_account_start_note">חינם, בלי אימייל</string>
+    <string name="ymusic_account_sign_in_subtitle">עם חשבון ymusic שלך, לא עם חשבון YouTube.</string>
     <string name="ymusic_account_reset_note">איפוס סיסמה עובד רק אם הוספת אימייל לחשבון.</string>
     <string name="ymusic_account_sign_up_subtitle">כינוי, שם משתמש וסיסמה. האימייל אופציונלי.</string>
     <string name="ymusic_account_section_tickets">כרטיסים</string>

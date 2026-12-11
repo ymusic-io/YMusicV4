@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">İstifadəçi adı və ya e-poçt</string>
     <string name="ymusic_account_password">Parol</string>
     <string name="ymusic_account_password_hint">Ən azı 6 simvol, 123456 kimi olmasın</string>
-    <string name="ymusic_account_confirm_password">Parolu təsdiqləyin</string>
-    <string name="ymusic_account_error_password_mismatch">Parollar uyğun gəlmir</string>
     <string name="ymusic_account_new_password">Yeni parol</string>
     <string name="ymusic_account_current_password">Cari parol</string>
     <string name="ymusic_account_email_optional">E-poçt (ixtiyari)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">E-poçt</string>
     <string name="ymusic_account_sign_in">Daxil ol</string>
     <string name="ymusic_account_sign_up">Hesab yarat</string>
-    <string name="ymusic_account_to_sign_up">Burada yenisən? Hesab yarat</string>
     <string name="ymusic_account_to_sign_in">Artıq hesabın var? Daxil ol</string>
     <string name="ymusic_account_forgot">Parolu unutmusan?</string>
     <string name="ymusic_account_recover_intro">Hesabındakı e-poçt ünvanına kod göndərəcəyik. Hesabda e-poçt yoxdursa, parol sıfırlana bilməz.</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">E-poçtu indi göndərə bilmədik. Sonra yenidən sına.</string>
     <string name="ymusic_account_error_signed_out">Hesabdan çıxarıldın. Yenidən daxil ol.</string>
     <string name="ymusic_account_signed_up_mail_failed">Hesab yaradıldı, lakin e-poçt kodunu göndərə bilmədik. E-poçtu sonra hesabından yenidən əlavə et.</string>
-    <string name="ymusic_account_sign_in_subtitle">ymusic hesabınız biletlərinizi hər cihazda saxlayır.</string>
+    <string name="ymusic_account_start_title">Növbəti nəyin oxunacağını seç</string>
+    <string name="ymusic_account_start_body">Hər kəs pulsuz biletlər alır. Onlardan istifadə etmək üçün sadəcə ymusic hesabı lazımdır.</string>
+    <string name="ymusic_account_start_note">Pulsuz, e-poçt tələb olunmur</string>
+    <string name="ymusic_account_sign_in_subtitle">YouTube hesabınla yox, ymusic hesabınla.</string>
     <string name="ymusic_account_reset_note">Parolun bərpası yalnız hesabınıza e-poçt əlavə etmisinizsə işləyir.</string>
     <string name="ymusic_account_sign_up_subtitle">Ləqəb, istifadəçi adı və parol. E-poçt istəyə bağlıdır.</string>
     <string name="ymusic_account_section_tickets">Biletlər</string>

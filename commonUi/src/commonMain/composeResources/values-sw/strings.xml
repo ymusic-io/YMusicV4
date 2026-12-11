@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">Jina la mtumiaji au barua pepe</string>
     <string name="ymusic_account_password">Nenosiri</string>
     <string name="ymusic_account_password_hint">Angalau herufi 6, si kitu kama 123456</string>
-    <string name="ymusic_account_confirm_password">Thibitisha nenosiri</string>
-    <string name="ymusic_account_error_password_mismatch">Manenosiri hayalingani</string>
     <string name="ymusic_account_new_password">Nenosiri jipya</string>
     <string name="ymusic_account_current_password">Nenosiri la sasa</string>
     <string name="ymusic_account_email_optional">Barua pepe (hiari)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">Barua pepe</string>
     <string name="ymusic_account_sign_in">Ingia</string>
     <string name="ymusic_account_sign_up">Fungua akaunti</string>
-    <string name="ymusic_account_to_sign_up">Mgeni hapa? Fungua akaunti</string>
     <string name="ymusic_account_to_sign_in">Tayari una akaunti? Ingia</string>
     <string name="ymusic_account_forgot">Umesahau nenosiri?</string>
     <string name="ymusic_account_recover_intro">Tutatuma msimbo kwa barua pepe ya akaunti yako. Bila barua pepe kwenye akaunti, nenosiri haliwezi kuwekwa upya.</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">Hatukuweza kutuma barua pepe sasa. Jaribu tena baadaye.</string>
     <string name="ymusic_account_error_signed_out">Umetolewa. Ingia tena.</string>
     <string name="ymusic_account_signed_up_mail_failed">Akaunti imefunguliwa, lakini hatukuweza kutuma msimbo wa barua pepe. Ongeza barua pepe tena kutoka kwa akaunti yako baadaye.</string>
-    <string name="ymusic_account_sign_in_subtitle">Akaunti yako ya ymusic huhifadhi tiketi kwenye kila kifaa.</string>
+    <string name="ymusic_account_start_title">Chagua kinachochezwa kinachofuata</string>
+    <string name="ymusic_account_start_body">Kila mtu hupata tiketi za bure. Unahitaji tu akaunti ya ymusic kuzitumia.</string>
+    <string name="ymusic_account_start_note">Bure, barua pepe haihitajiki</string>
+    <string name="ymusic_account_sign_in_subtitle">Kwa akaunti yako ya ymusic, si ya YouTube.</string>
     <string name="ymusic_account_reset_note">Kuweka upya nenosiri hufanya kazi tu ikiwa uliongeza barua pepe kwenye akaunti.</string>
     <string name="ymusic_account_sign_up_subtitle">Jina la utani, jina la mtumiaji na nenosiri. Barua pepe ni hiari.</string>
     <string name="ymusic_account_section_tickets">Tiketi</string>

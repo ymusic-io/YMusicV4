@@ -698,8 +698,6 @@
     <string name="ymusic_account_username_or_email">用户名或邮箱</string>
     <string name="ymusic_account_password">密码</string>
     <string name="ymusic_account_password_hint">至少 6 个字符，不能是 123456 这类</string>
-    <string name="ymusic_account_confirm_password">确认密码</string>
-    <string name="ymusic_account_error_password_mismatch">两次输入的密码不一致</string>
     <string name="ymusic_account_new_password">新密码</string>
     <string name="ymusic_account_current_password">当前密码</string>
     <string name="ymusic_account_email_optional">邮箱（可选）</string>
@@ -707,7 +705,6 @@
     <string name="ymusic_account_email">邮箱</string>
     <string name="ymusic_account_sign_in">登录</string>
     <string name="ymusic_account_sign_up">创建账号</string>
-    <string name="ymusic_account_to_sign_up">新用户？创建账号</string>
     <string name="ymusic_account_to_sign_in">已有账号？登录</string>
     <string name="ymusic_account_forgot">忘记密码？</string>
     <string name="ymusic_account_recover_intro">我们会把验证码发送到你账号的邮箱。如果账号没有邮箱，则无法重置密码。</string>
@@ -751,7 +748,10 @@
     <string name="ymusic_account_error_mail">暂时无法发送邮件，请稍后再试。</string>
     <string name="ymusic_account_error_signed_out">你已退出登录，请重新登录。</string>
     <string name="ymusic_account_signed_up_mail_failed">账号已创建，但验证码邮件发送失败。请稍后在账号中重新添加邮箱。</string>
-    <string name="ymusic_account_sign_in_subtitle">你的 ymusic 账号会在所有设备上保留你的票。</string>
+    <string name="ymusic_account_start_title">选择接下来播放什么</string>
+    <string name="ymusic_account_start_body">每个人都能获得免费票。只需要一个 ymusic 账号就能使用。</string>
+    <string name="ymusic_account_start_note">免费，无需邮箱</string>
+    <string name="ymusic_account_sign_in_subtitle">使用 ymusic 账号，不是 YouTube 账号。</string>
     <string name="ymusic_account_reset_note">只有在账号添加了邮箱时才能重置密码。</string>
     <string name="ymusic_account_sign_up_subtitle">昵称、用户名和密码，邮箱可选。</string>
     <string name="ymusic_account_section_tickets">票</string>

@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">Magaca isticmaalaha ama iimaylka</string>
     <string name="ymusic_account_password">Furaha sirta ah</string>
     <string name="ymusic_account_password_hint">Ugu yaraan 6 xaraf, wax sida 123456 ma noqon karo</string>
-    <string name="ymusic_account_confirm_password">Xaqiiji furaha</string>
-    <string name="ymusic_account_error_password_mismatch">Furayaashu isma lahan</string>
     <string name="ymusic_account_new_password">Furaha sirta ah ee cusub</string>
     <string name="ymusic_account_current_password">Furaha sirta ah ee hadda</string>
     <string name="ymusic_account_email_optional">Iimayl (ikhtiyaari)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">Iimayl</string>
     <string name="ymusic_account_sign_in">Gal</string>
     <string name="ymusic_account_sign_up">Samee akoon</string>
-    <string name="ymusic_account_to_sign_up">Halkan ma cusub tahay? Samee akoon</string>
     <string name="ymusic_account_to_sign_in">Hore ma u haysatay akoon? Gal</string>
     <string name="ymusic_account_forgot">Ma illowday furaha sirta ah?</string>
     <string name="ymusic_account_recover_intro">Waxaan koodh u diri doonnaa iimaylka akoonkaaga. Haddii akoonku iimayl lahayn, furaha sirta ah dib looma dejin karo.</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">Ma dirin karnay iimaylka hadda. Isku day mar dambe.</string>
     <string name="ymusic_account_error_signed_out">Waa laga saaray. Dib u gal.</string>
     <string name="ymusic_account_signed_up_mail_failed">Akoonka waa la sameeyay, laakiin ma dirin karnay koodhka iimaylka. Dib ugu dar iimaylka akoonkaaga mar dambe.</string>
-    <string name="ymusic_account_sign_in_subtitle">Akoonkaaga ymusic wuxuu tigidhadaada ku hayaa qalab kasta.</string>
+    <string name="ymusic_account_start_title">Dooro waxa xiga ee la ciyaarayo</string>
+    <string name="ymusic_account_start_body">Qof walba wuxuu helaa tigidho bilaash ah. Waxaad u baahan tahay oo keliya akoon ymusic si aad u isticmaasho.</string>
+    <string name="ymusic_account_start_note">Bilaash, iimayl looma baahna</string>
+    <string name="ymusic_account_sign_in_subtitle">Akoonkaaga ymusic, maaha kan YouTube.</string>
     <string name="ymusic_account_reset_note">Dib-u-dejinta furaha waxay shaqaysaa oo kaliya haddii aad akoonka ku dartay iimayl.</string>
     <string name="ymusic_account_sign_up_subtitle">Naanays, magac isticmaale iyo fure. Iimaylku waa ikhtiyaari.</string>
     <string name="ymusic_account_section_tickets">Tigidhada</string>

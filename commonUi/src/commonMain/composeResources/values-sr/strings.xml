@@ -724,8 +724,6 @@
     <string name="ymusic_account_username_or_email">Корисничко име или имејл</string>
     <string name="ymusic_account_password">Лозинка</string>
     <string name="ymusic_account_password_hint">Најмање 6 знакова, ништа као 123456</string>
-    <string name="ymusic_account_confirm_password">Потврди лозинку</string>
-    <string name="ymusic_account_error_password_mismatch">Лозинке се не подударају</string>
     <string name="ymusic_account_new_password">Нова лозинка</string>
     <string name="ymusic_account_current_password">Тренутна лозинка</string>
     <string name="ymusic_account_email_optional">Имејл (опционо)</string>
@@ -733,7 +731,6 @@
     <string name="ymusic_account_email">Имејл</string>
     <string name="ymusic_account_sign_in">Пријави се</string>
     <string name="ymusic_account_sign_up">Направи налог</string>
-    <string name="ymusic_account_to_sign_up">Нов си овде? Направи налог</string>
     <string name="ymusic_account_to_sign_in">Већ имаш налог? Пријави се</string>
     <string name="ymusic_account_forgot">Заборављена лозинка?</string>
     <string name="ymusic_account_recover_intro">Послаћемо кôд на имејл адресу твог налога. Без имејла на налогу, лозинка се не може ресетовати.</string>
@@ -777,7 +774,10 @@
     <string name="ymusic_account_error_mail">Тренутно нисмо могли да пошаљемо имејл. Покушај поново касније.</string>
     <string name="ymusic_account_error_signed_out">Одјављен си. Пријави се поново.</string>
     <string name="ymusic_account_signed_up_mail_failed">Налог је направљен, али нисмо могли да пошаљемо кôд имејлом. Поново додај имејл касније из свог налога.</string>
-    <string name="ymusic_account_sign_in_subtitle">Твој ymusic налог чува карте на сваком уређају.</string>
+    <string name="ymusic_account_start_title">Изаберите шта свира следеће</string>
+    <string name="ymusic_account_start_body">Свако добија бесплатне улазнице. Потребан вам је само ymusic налог да бисте их искористили.</string>
+    <string name="ymusic_account_start_note">Бесплатно, имејл није потребан</string>
+    <string name="ymusic_account_sign_in_subtitle">Својим ymusic налогом, не YouTube налогом.</string>
     <string name="ymusic_account_reset_note">Ресетовање лозинке ради само ако си налогу додао имејл.</string>
     <string name="ymusic_account_sign_up_subtitle">Надимак, корисничко име и лозинка. Имејл није обавезан.</string>
     <string name="ymusic_account_section_tickets">Карте</string>

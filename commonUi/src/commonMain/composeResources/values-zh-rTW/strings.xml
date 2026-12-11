@@ -698,8 +698,6 @@
     <string name="ymusic_account_username_or_email">使用者名稱或電子郵件</string>
     <string name="ymusic_account_password">密碼</string>
     <string name="ymusic_account_password_hint">至少 6 個字元，不能是 123456 這類</string>
-    <string name="ymusic_account_confirm_password">確認密碼</string>
-    <string name="ymusic_account_error_password_mismatch">兩次輸入的密碼不一致</string>
     <string name="ymusic_account_new_password">新密碼</string>
     <string name="ymusic_account_current_password">目前的密碼</string>
     <string name="ymusic_account_email_optional">電子郵件（選填）</string>
@@ -707,7 +705,6 @@
     <string name="ymusic_account_email">電子郵件</string>
     <string name="ymusic_account_sign_in">登入</string>
     <string name="ymusic_account_sign_up">建立帳號</string>
-    <string name="ymusic_account_to_sign_up">新朋友？建立帳號</string>
     <string name="ymusic_account_to_sign_in">已有帳號？登入</string>
     <string name="ymusic_account_forgot">忘記密碼？</string>
     <string name="ymusic_account_recover_intro">我們會將驗證碼寄到你帳號的電子郵件地址。如果帳號沒有電子郵件，就無法重設密碼。</string>
@@ -751,7 +748,10 @@
     <string name="ymusic_account_error_mail">目前無法寄出郵件，請稍後再試。</string>
     <string name="ymusic_account_error_signed_out">你已登出，請重新登入。</string>
     <string name="ymusic_account_signed_up_mail_failed">帳號已建立，但驗證碼郵件寄送失敗。請稍後在帳號中重新新增電子郵件。</string>
-    <string name="ymusic_account_sign_in_subtitle">你的 ymusic 帳號會在所有裝置上保留你的票。</string>
+    <string name="ymusic_account_start_title">選擇接下來播放什麼</string>
+    <string name="ymusic_account_start_body">每個人都能獲得免費票券。只需要一個 ymusic 帳號就能使用。</string>
+    <string name="ymusic_account_start_note">免費，不需要電子郵件</string>
+    <string name="ymusic_account_sign_in_subtitle">使用 ymusic 帳號，不是 YouTube 帳號。</string>
     <string name="ymusic_account_reset_note">只有在帳號新增了電子郵件時才能重設密碼。</string>
     <string name="ymusic_account_sign_up_subtitle">暱稱、使用者名稱和密碼，電子郵件可選。</string>
     <string name="ymusic_account_section_tickets">票</string>

@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">उपयोगकर्ता नाम या ईमेल</string>
     <string name="ymusic_account_password">पासवर्ड</string>
     <string name="ymusic_account_password_hint">कम से कम 6 अक्षर, 123456 जैसा कुछ नहीं</string>
-    <string name="ymusic_account_confirm_password">पासवर्ड की पुष्टि करें</string>
-    <string name="ymusic_account_error_password_mismatch">पासवर्ड मेल नहीं खाते</string>
     <string name="ymusic_account_new_password">नया पासवर्ड</string>
     <string name="ymusic_account_current_password">मौजूदा पासवर्ड</string>
     <string name="ymusic_account_email_optional">ईमेल (वैकल्पिक)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">ईमेल</string>
     <string name="ymusic_account_sign_in">साइन इन करें</string>
     <string name="ymusic_account_sign_up">खाता बनाएं</string>
-    <string name="ymusic_account_to_sign_up">यहाँ नए हैं? खाता बनाएं</string>
     <string name="ymusic_account_to_sign_in">पहले से खाता है? साइन इन करें</string>
     <string name="ymusic_account_forgot">पासवर्ड भूल गए?</string>
     <string name="ymusic_account_recover_intro">हम आपके खाते के ईमेल पते पर एक कोड भेजेंगे। खाते में ईमेल न होने पर पासवर्ड रीसेट नहीं हो सकता।</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">हम अभी ईमेल नहीं भेज पाए। बाद में दोबारा कोशिश करें।</string>
     <string name="ymusic_account_error_signed_out">आप साइन आउट हो गए। फिर से साइन इन करें।</string>
     <string name="ymusic_account_signed_up_mail_failed">खाता बन गया, लेकिन हम ईमेल कोड नहीं भेज पाए। बाद में अपने खाते से ईमेल दोबारा जोड़ें।</string>
-    <string name="ymusic_account_sign_in_subtitle">आपका ymusic खाता हर डिवाइस पर आपके टिकट रखता है।</string>
+    <string name="ymusic_account_start_title">चुनें कि आगे क्या चलेगा</string>
+    <string name="ymusic_account_start_body">हर किसी को मुफ़्त टिकट मिलते हैं। इन्हें इस्तेमाल करने के लिए बस एक ymusic खाता चाहिए।</string>
+    <string name="ymusic_account_start_note">मुफ़्त, ईमेल की ज़रूरत नहीं</string>
+    <string name="ymusic_account_sign_in_subtitle">अपने ymusic खाते से, YouTube खाते से नहीं।</string>
     <string name="ymusic_account_reset_note">पासवर्ड रीसेट तभी होता है जब आपने खाते में ईमेल जोड़ा हो।</string>
     <string name="ymusic_account_sign_up_subtitle">एक उपनाम, एक उपयोगकर्ता नाम और एक पासवर्ड। ईमेल वैकल्पिक है।</string>
     <string name="ymusic_account_section_tickets">टिकट</string>

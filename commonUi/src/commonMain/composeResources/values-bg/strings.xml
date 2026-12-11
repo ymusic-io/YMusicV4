@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">Потребителско име или имейл</string>
     <string name="ymusic_account_password">Парола</string>
     <string name="ymusic_account_password_hint">Поне 6 знака, нищо като 123456</string>
-    <string name="ymusic_account_confirm_password">Потвърди паролата</string>
-    <string name="ymusic_account_error_password_mismatch">Паролите не съвпадат</string>
     <string name="ymusic_account_new_password">Нова парола</string>
     <string name="ymusic_account_current_password">Текуща парола</string>
     <string name="ymusic_account_email_optional">Имейл (по избор)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">Имейл</string>
     <string name="ymusic_account_sign_in">Вход</string>
     <string name="ymusic_account_sign_up">Създай акаунт</string>
-    <string name="ymusic_account_to_sign_up">Нов си тук? Създай акаунт</string>
     <string name="ymusic_account_to_sign_in">Вече имаш акаунт? Влез</string>
     <string name="ymusic_account_forgot">Забравена парола?</string>
     <string name="ymusic_account_recover_intro">Ще изпратим код на имейл адреса на акаунта ти. Без имейл в акаунта паролата не може да се нулира.</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">Не можахме да изпратим имейла в момента. Опитай пак по-късно.</string>
     <string name="ymusic_account_error_signed_out">Беше изведен от акаунта. Влез отново.</string>
     <string name="ymusic_account_signed_up_mail_failed">Акаунтът е създаден, но не успяхме да изпратим кода по имейл. Добави имейла отново от акаунта си по-късно.</string>
-    <string name="ymusic_account_sign_in_subtitle">Профилът ти в ymusic пази билетите на всяко устройство.</string>
+    <string name="ymusic_account_start_title">Изберете какво да звучи следващо</string>
+    <string name="ymusic_account_start_body">Всеки получава безплатни билети. Нужен ви е само акаунт в ymusic, за да ги използвате.</string>
+    <string name="ymusic_account_start_note">Безплатно, без имейл</string>
+    <string name="ymusic_account_sign_in_subtitle">С акаунта ви в ymusic, не с този в YouTube.</string>
     <string name="ymusic_account_reset_note">Нулирането на паролата работи само ако си добавил имейл към профила.</string>
     <string name="ymusic_account_sign_up_subtitle">Псевдоним, потребителско име и парола. Имейлът не е задължителен.</string>
     <string name="ymusic_account_section_tickets">Билети</string>

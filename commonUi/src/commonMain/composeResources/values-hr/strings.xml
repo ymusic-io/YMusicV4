@@ -724,8 +724,6 @@
     <string name="ymusic_account_username_or_email">Korisničko ime ili e-pošta</string>
     <string name="ymusic_account_password">Lozinka</string>
     <string name="ymusic_account_password_hint">Najmanje 6 znakova, ništa poput 123456</string>
-    <string name="ymusic_account_confirm_password">Potvrdi lozinku</string>
-    <string name="ymusic_account_error_password_mismatch">Lozinke se ne podudaraju</string>
     <string name="ymusic_account_new_password">Nova lozinka</string>
     <string name="ymusic_account_current_password">Trenutna lozinka</string>
     <string name="ymusic_account_email_optional">E-pošta (neobavezno)</string>
@@ -733,7 +731,6 @@
     <string name="ymusic_account_email">E-pošta</string>
     <string name="ymusic_account_sign_in">Prijava</string>
     <string name="ymusic_account_sign_up">Izradi račun</string>
-    <string name="ymusic_account_to_sign_up">Novi si ovdje? Izradi račun</string>
     <string name="ymusic_account_to_sign_in">Već imaš račun? Prijavi se</string>
     <string name="ymusic_account_forgot">Zaboravljena lozinka?</string>
     <string name="ymusic_account_recover_intro">Poslat ćemo kôd na adresu e-pošte tvojeg računa. Bez e-pošte na računu lozinka se ne može poništiti.</string>
@@ -777,7 +774,10 @@
     <string name="ymusic_account_error_mail">Trenutačno nismo mogli poslati e-poštu. Pokušaj ponovno kasnije.</string>
     <string name="ymusic_account_error_signed_out">Odjavljen si. Prijavi se ponovno.</string>
     <string name="ymusic_account_signed_up_mail_failed">Račun je izrađen, ali nismo mogli poslati kôd e-poštom. Ponovno dodaj e-poštu kasnije iz svojeg računa.</string>
-    <string name="ymusic_account_sign_in_subtitle">Tvoj ymusic račun čuva ulaznice na svakom uređaju.</string>
+    <string name="ymusic_account_start_title">Odaberite što svira sljedeće</string>
+    <string name="ymusic_account_start_body">Svatko dobiva besplatne ulaznice. Za korištenje vam treba samo ymusic račun.</string>
+    <string name="ymusic_account_start_note">Besplatno, e-pošta nije potrebna</string>
+    <string name="ymusic_account_sign_in_subtitle">Svojim ymusic računom, ne YouTube računom.</string>
     <string name="ymusic_account_reset_note">Ponovno postavljanje lozinke radi samo ako si računu dodao e-poštu.</string>
     <string name="ymusic_account_sign_up_subtitle">Nadimak, korisničko ime i lozinka. E-pošta nije obavezna.</string>
     <string name="ymusic_account_section_tickets">Ulaznice</string>

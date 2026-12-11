@@ -737,8 +737,6 @@
     <string name="ymusic_account_username_or_email">Uživatelské jméno nebo e-mail</string>
     <string name="ymusic_account_password">Heslo</string>
     <string name="ymusic_account_password_hint">Alespoň 6 znaků, nic jako 123456</string>
-    <string name="ymusic_account_confirm_password">Potvrzení hesla</string>
-    <string name="ymusic_account_error_password_mismatch">Hesla se neshodují</string>
     <string name="ymusic_account_new_password">Nové heslo</string>
     <string name="ymusic_account_current_password">Současné heslo</string>
     <string name="ymusic_account_email_optional">E-mail (volitelné)</string>
@@ -746,7 +744,6 @@
     <string name="ymusic_account_email">E-mail</string>
     <string name="ymusic_account_sign_in">Přihlásit se</string>
     <string name="ymusic_account_sign_up">Vytvořit účet</string>
-    <string name="ymusic_account_to_sign_up">Jste tu nový? Vytvořte si účet</string>
     <string name="ymusic_account_to_sign_in">Už máte účet? Přihlaste se</string>
     <string name="ymusic_account_forgot">Zapomněl(a) jsi heslo?</string>
     <string name="ymusic_account_recover_intro">Pošleme kód na e-mailovou adresu vašeho účtu. Bez e-mailu u účtu nelze heslo obnovit.</string>
@@ -790,7 +787,10 @@
     <string name="ymusic_account_error_mail">E-mail se teď nepodařilo odeslat. Zkuste to později.</string>
     <string name="ymusic_account_error_signed_out">Byli jste odhlášeni. Přihlaste se znovu.</string>
     <string name="ymusic_account_signed_up_mail_failed">Účet byl vytvořen, ale e-mailový kód se nepodařilo odeslat. E-mail přidejte později znovu ve svém účtu.</string>
-    <string name="ymusic_account_sign_in_subtitle">Účet ymusic uchovává lístky na všech zařízeních.</string>
+    <string name="ymusic_account_start_title">Vyberte, co se bude hrát dál</string>
+    <string name="ymusic_account_start_body">Každý dostává bezplatné tikety. K jejich použití stačí účet ymusic.</string>
+    <string name="ymusic_account_start_note">Zdarma, bez e-mailu</string>
+    <string name="ymusic_account_sign_in_subtitle">Pomocí účtu ymusic, ne účtu YouTube.</string>
     <string name="ymusic_account_reset_note">Obnovení hesla funguje, jen pokud jste k účtu přidali e-mail.</string>
     <string name="ymusic_account_sign_up_subtitle">Přezdívka, uživatelské jméno a heslo. E-mail je volitelný.</string>
     <string name="ymusic_account_section_tickets">Lístky</string>

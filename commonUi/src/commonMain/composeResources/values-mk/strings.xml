@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">Корисничко име или е-пошта</string>
     <string name="ymusic_account_password">Лозинка</string>
     <string name="ymusic_account_password_hint">Најмалку 6 знаци, ништо како 123456</string>
-    <string name="ymusic_account_confirm_password">Потврди лозинка</string>
-    <string name="ymusic_account_error_password_mismatch">Лозинките не се совпаѓаат</string>
     <string name="ymusic_account_new_password">Нова лозинка</string>
     <string name="ymusic_account_current_password">Тековна лозинка</string>
     <string name="ymusic_account_email_optional">Е-пошта (по избор)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">Е-пошта</string>
     <string name="ymusic_account_sign_in">Најава</string>
     <string name="ymusic_account_sign_up">Создај профил</string>
-    <string name="ymusic_account_to_sign_up">Нов си овде? Создај профил</string>
     <string name="ymusic_account_to_sign_in">Веќе имаш профил? Најави се</string>
     <string name="ymusic_account_forgot">Ја заборави лозинката?</string>
     <string name="ymusic_account_recover_intro">Ќе испратиме код на адресата на е-пошта на твојот профил. Без е-пошта на профилот, лозинката не може да се ресетира.</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">Моментално не можевме да ја испратиме е-поштата. Обиди се повторно подоцна.</string>
     <string name="ymusic_account_error_signed_out">Беше одјавен. Најави се повторно.</string>
     <string name="ymusic_account_signed_up_mail_failed">Профилот е создаден, но не можевме да го испратиме кодот по е-пошта. Додај ја е-поштата повторно подоцна од твојот профил.</string>
-    <string name="ymusic_account_sign_in_subtitle">Твојата ymusic сметка ги чува билетите на секој уред.</string>
+    <string name="ymusic_account_start_title">Изберете што ќе свири следно</string>
+    <string name="ymusic_account_start_body">Секој добива бесплатни билети. Ви треба само ymusic профил за да ги искористите.</string>
+    <string name="ymusic_account_start_note">Бесплатно, без е-пошта</string>
+    <string name="ymusic_account_sign_in_subtitle">Со вашиот ymusic профил, не со оној на YouTube.</string>
     <string name="ymusic_account_reset_note">Ресетирањето лозинка работи само ако додадовте е-пошта во сметката.</string>
     <string name="ymusic_account_sign_up_subtitle">Прекар, корисничко име и лозинка. Е-поштата не е задолжителна.</string>
     <string name="ymusic_account_section_tickets">Билети</string>

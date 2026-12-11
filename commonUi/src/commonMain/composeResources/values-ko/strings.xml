@@ -698,8 +698,6 @@
     <string name="ymusic_account_username_or_email">사용자 이름 또는 이메일</string>
     <string name="ymusic_account_password">비밀번호</string>
     <string name="ymusic_account_password_hint">6자 이상, 123456 같은 것은 안 돼요</string>
-    <string name="ymusic_account_confirm_password">비밀번호 확인</string>
-    <string name="ymusic_account_error_password_mismatch">비밀번호가 일치하지 않아요</string>
     <string name="ymusic_account_new_password">새 비밀번호</string>
     <string name="ymusic_account_current_password">현재 비밀번호</string>
     <string name="ymusic_account_email_optional">이메일(선택)</string>
@@ -707,7 +705,6 @@
     <string name="ymusic_account_email">이메일</string>
     <string name="ymusic_account_sign_in">로그인</string>
     <string name="ymusic_account_sign_up">계정 만들기</string>
-    <string name="ymusic_account_to_sign_up">처음이신가요? 계정을 만드세요</string>
     <string name="ymusic_account_to_sign_in">이미 계정이 있나요? 로그인</string>
     <string name="ymusic_account_forgot">비밀번호를 잊으셨나요?</string>
     <string name="ymusic_account_recover_intro">계정의 이메일 주소로 코드를 보내드려요. 계정에 이메일이 없으면 비밀번호를 재설정할 수 없어요.</string>
@@ -751,7 +748,10 @@
     <string name="ymusic_account_error_mail">지금은 이메일을 보낼 수 없었어요. 나중에 다시 시도하세요.</string>
     <string name="ymusic_account_error_signed_out">로그아웃되었어요. 다시 로그인하세요.</string>
     <string name="ymusic_account_signed_up_mail_failed">계정은 만들어졌지만 이메일 코드를 보내지 못했어요. 나중에 계정에서 이메일을 다시 추가하세요.</string>
-    <string name="ymusic_account_sign_in_subtitle">ymusic 계정이 모든 기기에서 티켓을 유지해 줘요.</string>
+    <string name="ymusic_account_start_title">다음에 재생할 곡을 골라 보세요</string>
+    <string name="ymusic_account_start_body">모두에게 무료 티켓이 지급돼요. 사용하려면 ymusic 계정만 있으면 돼요.</string>
+    <string name="ymusic_account_start_note">무료, 이메일 필요 없음</string>
+    <string name="ymusic_account_sign_in_subtitle">YouTube 계정이 아니라 ymusic 계정으로 로그인해요.</string>
     <string name="ymusic_account_reset_note">계정에 이메일을 추가한 경우에만 비밀번호를 재설정할 수 있어요.</string>
     <string name="ymusic_account_sign_up_subtitle">닉네임, 사용자 이름, 비밀번호만 있으면 돼요. 이메일은 선택이에요.</string>
     <string name="ymusic_account_section_tickets">티켓</string>

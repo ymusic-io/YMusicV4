@@ -895,8 +895,6 @@
     <string name="ymusic_account_username_or_email">اسم المستخدم أو البريد الإلكتروني</string>
     <string name="ymusic_account_password">كلمة المرور</string>
     <string name="ymusic_account_password_hint">6 أحرف على الأقل، وليست مثل 123456</string>
-    <string name="ymusic_account_confirm_password">تأكيد كلمة المرور</string>
-    <string name="ymusic_account_error_password_mismatch">كلمتا المرور غير متطابقتين</string>
     <string name="ymusic_account_new_password">كلمة مرور جديدة</string>
     <string name="ymusic_account_current_password">كلمة المرور الحالية</string>
     <string name="ymusic_account_email_optional">البريد الإلكتروني (اختياري)</string>
@@ -904,7 +902,6 @@
     <string name="ymusic_account_email">البريد الإلكتروني</string>
     <string name="ymusic_account_sign_in">تسجيل الدخول</string>
     <string name="ymusic_account_sign_up">إنشاء حساب</string>
-    <string name="ymusic_account_to_sign_up">جديد هنا؟ أنشئ حسابًا</string>
     <string name="ymusic_account_to_sign_in">لديك حساب؟ سجّل الدخول</string>
     <string name="ymusic_account_forgot">نسيت كلمة المرور؟</string>
     <string name="ymusic_account_recover_intro">سنرسل رمزًا إلى البريد الإلكتروني المرتبط بحسابك. بدون بريد إلكتروني في الحساب لا يمكن إعادة تعيين كلمة المرور.</string>
@@ -948,7 +945,10 @@
     <string name="ymusic_account_error_mail">تعذّر إرسال البريد الإلكتروني الآن. حاول لاحقًا.</string>
     <string name="ymusic_account_error_signed_out">تم تسجيل خروجك. سجّل الدخول مرة أخرى.</string>
     <string name="ymusic_account_signed_up_mail_failed">تم إنشاء الحساب، لكن تعذّر إرسال رمز البريد الإلكتروني. أضف البريد الإلكتروني مرة أخرى من حسابك لاحقًا.</string>
-    <string name="ymusic_account_sign_in_subtitle">يحتفظ حساب ymusic بتذاكرك على كل أجهزتك.</string>
+    <string name="ymusic_account_start_title">اختر ما سيُشغَّل بعد ذلك</string>
+    <string name="ymusic_account_start_body">يحصل الجميع على تذاكر مجانية. كل ما تحتاجه لاستخدامها هو حساب ymusic.</string>
+    <string name="ymusic_account_start_note">مجانًا، دون بريد إلكتروني</string>
+    <string name="ymusic_account_sign_in_subtitle">بحساب ymusic، وليس حساب YouTube.</string>
     <string name="ymusic_account_reset_note">لا تعمل إعادة تعيين كلمة المرور إلا إذا أضفت بريدًا إلكترونيًا إلى حسابك.</string>
     <string name="ymusic_account_sign_up_subtitle">اسم مستعار واسم مستخدم وكلمة مرور. البريد الإلكتروني اختياري.</string>
     <string name="ymusic_account_section_tickets">التذاكر</string>

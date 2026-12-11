@@ -711,8 +711,6 @@
     <string name="ymusic_account_username_or_email">Benutzername oder E-Mail</string>
     <string name="ymusic_account_password">Passwort</string>
     <string name="ymusic_account_password_hint">Mindestens 6 Zeichen, nichts wie 123456</string>
-    <string name="ymusic_account_confirm_password">Passwort bestätigen</string>
-    <string name="ymusic_account_error_password_mismatch">Die Passwörter stimmen nicht überein</string>
     <string name="ymusic_account_new_password">Neues Passwort</string>
     <string name="ymusic_account_current_password">Aktuelles Passwort</string>
     <string name="ymusic_account_email_optional">E-Mail (optional)</string>
@@ -720,7 +718,6 @@
     <string name="ymusic_account_email">E-Mail</string>
     <string name="ymusic_account_sign_in">Anmelden</string>
     <string name="ymusic_account_sign_up">Konto erstellen</string>
-    <string name="ymusic_account_to_sign_up">Neu hier? Konto erstellen</string>
     <string name="ymusic_account_to_sign_in">Schon ein Konto? Anmelden</string>
     <string name="ymusic_account_forgot">Passwort vergessen?</string>
     <string name="ymusic_account_recover_intro">Wir senden einen Code an die E-Mail-Adresse deines Kontos. Ohne E-Mail im Konto kann das Passwort nicht zurückgesetzt werden.</string>
@@ -764,7 +761,10 @@
     <string name="ymusic_account_error_mail">Wir konnten die E-Mail gerade nicht senden. Versuch es später erneut.</string>
     <string name="ymusic_account_error_signed_out">Du wurdest abgemeldet. Melde dich erneut an.</string>
     <string name="ymusic_account_signed_up_mail_failed">Konto erstellt, aber wir konnten den E-Mail-Code nicht senden. Füge die E-Mail später in deinem Konto erneut hinzu.</string>
-    <string name="ymusic_account_sign_in_subtitle">Dein ymusic-Konto behält deine Tickets auf jedem Gerät.</string>
+    <string name="ymusic_account_start_title">Bestimme, was als Nächstes läuft</string>
+    <string name="ymusic_account_start_body">Alle bekommen Gratis-Tickets. Du brauchst nur ein ymusic-Konto, um sie zu nutzen.</string>
+    <string name="ymusic_account_start_note">Kostenlos, keine E-Mail nötig</string>
+    <string name="ymusic_account_sign_in_subtitle">Mit deinem ymusic-Konto, nicht mit deinem YouTube-Konto.</string>
     <string name="ymusic_account_reset_note">Das Zurücksetzen des Passworts klappt nur, wenn dein Konto eine E-Mail hat.</string>
     <string name="ymusic_account_sign_up_subtitle">Ein Spitzname, ein Benutzername und ein Passwort. E-Mail ist optional.</string>
     <string name="ymusic_account_section_tickets">Tickets</string>

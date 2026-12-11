@@ -724,8 +724,6 @@
     <string name="ymusic_account_username_or_email">Nume de utilizator sau e-mail</string>
     <string name="ymusic_account_password">Parolă</string>
     <string name="ymusic_account_password_hint">Cel puțin 6 caractere, nimic precum 123456</string>
-    <string name="ymusic_account_confirm_password">Confirmă parola</string>
-    <string name="ymusic_account_error_password_mismatch">Parolele nu se potrivesc</string>
     <string name="ymusic_account_new_password">Parolă nouă</string>
     <string name="ymusic_account_current_password">Parola actuală</string>
     <string name="ymusic_account_email_optional">E-mail (opțional)</string>
@@ -733,7 +731,6 @@
     <string name="ymusic_account_email">E-mail</string>
     <string name="ymusic_account_sign_in">Conectează-te</string>
     <string name="ymusic_account_sign_up">Creează cont</string>
-    <string name="ymusic_account_to_sign_up">Ești nou aici? Creează un cont</string>
     <string name="ymusic_account_to_sign_in">Ai deja un cont? Conectează-te</string>
     <string name="ymusic_account_forgot">Ai uitat parola?</string>
     <string name="ymusic_account_recover_intro">Vom trimite un cod la adresa de e-mail a contului tău. Fără un e-mail pe cont, parola nu poate fi resetată.</string>
@@ -777,7 +774,10 @@
     <string name="ymusic_account_error_mail">Nu am putut trimite e-mailul acum. Încearcă din nou mai târziu.</string>
     <string name="ymusic_account_error_signed_out">Ai fost deconectat. Conectează-te din nou.</string>
     <string name="ymusic_account_signed_up_mail_failed">Contul a fost creat, dar nu am putut trimite codul prin e-mail. Adaugă din nou e-mailul mai târziu din cont.</string>
-    <string name="ymusic_account_sign_in_subtitle">Contul ymusic îți păstrează biletele pe fiecare dispozitiv.</string>
+    <string name="ymusic_account_start_title">Alege ce se redă în continuare</string>
+    <string name="ymusic_account_start_body">Toată lumea primește bilete gratuite. Ai nevoie doar de un cont ymusic ca să le folosești.</string>
+    <string name="ymusic_account_start_note">Gratuit, fără e-mail</string>
+    <string name="ymusic_account_sign_in_subtitle">Cu contul ymusic, nu cu cel de YouTube.</string>
     <string name="ymusic_account_reset_note">Resetarea parolei funcționează doar dacă ai adăugat un e-mail în cont.</string>
     <string name="ymusic_account_sign_up_subtitle">O poreclă, un nume de utilizator și o parolă. E-mailul e opțional.</string>
     <string name="ymusic_account_section_tickets">Bilete</string>

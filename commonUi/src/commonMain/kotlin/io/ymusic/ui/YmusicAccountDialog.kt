@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -40,6 +39,7 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.automirrored.outlined.Undo
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.ConfirmationNumber
 import androidx.compose.material.icons.outlined.Edit
@@ -74,13 +74,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentDataType
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalAutofillManager
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDataType
 import androidx.compose.ui.semantics.contentDescription
@@ -97,6 +103,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -130,7 +137,6 @@ import io.ymusic.ui.resources.ymix_purchase_added
 import io.ymusic.ui.resources.ymix_purchase_ended
 import io.ymusic.ui.resources.ymix_purchase_refunded
 import io.ymusic.ui.resources.ymix_purchases_note
-import io.ymusic.ui.resources.ymix_sign_in_to_vote
 import io.ymusic.ui.resources.ymix_store_get_more
 import io.ymusic.ui.resources.ymix_ticket_count
 import io.ymusic.ui.resources.ymusic_account_add_email
@@ -138,7 +144,6 @@ import io.ymusic.ui.resources.ymusic_account_change_email
 import io.ymusic.ui.resources.ymusic_account_change_password
 import io.ymusic.ui.resources.ymusic_account_code
 import io.ymusic.ui.resources.ymusic_account_code_sent
-import io.ymusic.ui.resources.ymusic_account_confirm_password
 import io.ymusic.ui.resources.ymusic_account_current_password
 import io.ymusic.ui.resources.ymusic_account_delete
 import io.ymusic.ui.resources.ymusic_account_delete_confirm
@@ -162,7 +167,6 @@ import io.ymusic.ui.resources.ymusic_account_error_nickname_length
 import io.ymusic.ui.resources.ymusic_account_error_nickname_not_allowed
 import io.ymusic.ui.resources.ymusic_account_error_nickname_taken
 import io.ymusic.ui.resources.ymusic_account_error_not_verified
-import io.ymusic.ui.resources.ymusic_account_error_password_mismatch
 import io.ymusic.ui.resources.ymusic_account_error_reserved_username
 import io.ymusic.ui.resources.ymusic_account_error_signed_out
 import io.ymusic.ui.resources.ymusic_account_error_too_many
@@ -199,9 +203,11 @@ import io.ymusic.ui.resources.ymusic_account_sign_out
 import io.ymusic.ui.resources.ymusic_account_sign_up
 import io.ymusic.ui.resources.ymusic_account_sign_up_subtitle
 import io.ymusic.ui.resources.ymusic_account_signed_up_mail_failed
+import io.ymusic.ui.resources.ymusic_account_start_body
+import io.ymusic.ui.resources.ymusic_account_start_note
+import io.ymusic.ui.resources.ymusic_account_start_title
 import io.ymusic.ui.resources.ymusic_account_title
 import io.ymusic.ui.resources.ymusic_account_to_sign_in
-import io.ymusic.ui.resources.ymusic_account_to_sign_up
 import io.ymusic.ui.resources.ymusic_account_username
 import io.ymusic.ui.resources.ymusic_account_username_hint
 import io.ymusic.ui.resources.ymusic_account_username_or_email
@@ -281,7 +287,7 @@ internal class AccountYmix(
     val onClaimPremium: (() -> Unit)?,
 )
 
-private enum class AccountPage { SIGN_IN, SIGN_UP, RECOVER, ACCOUNT, BIND_EMAIL, CHANGE_PASSWORD, DELETE, TICKET_HISTORY, PURCHASES }
+private enum class AccountPage { START, SIGN_IN, SIGN_UP, RECOVER, ACCOUNT, BIND_EMAIL, CHANGE_PASSWORD, DELETE, TICKET_HISTORY, PURCHASES }
 
 private val SIGNED_IN_PAGES = setOf(
     AccountPage.ACCOUNT,
@@ -328,11 +334,11 @@ internal fun YmusicAccountInScreen(
 private val LocalAccountInScreen = staticCompositionLocalOf { false }
 
 /**
- * The ymusic account as pages: sign in / create / recover while signed out, the account and its settings while signed
- * in ([startOnEmail] opens on adding an email), hosted by [container] with what back does. Opened signed out with
- * [closeOnSignIn] (to sign in for what the opener does next: a vote, a purchase), they close once signed in instead of
- * going on to the account. A call the service guards with a captcha opens [YmusicCaptchaDialog] over it and continues
- * once solved.
+ * The ymusic account as pages: the start page leading to create / sign in / recover while signed out, the account and its
+ * settings while signed in ([startOnEmail] opens on adding an email), hosted by [container] with what back does. Opened
+ * signed out with [closeOnSignIn] (to sign in for what the opener does next: a vote, a purchase), they close once signed
+ * in instead of going on to the account. A call the service guards with a captcha opens [YmusicCaptchaDialog] over it and
+ * continues once solved.
  */
 @Composable
 private fun YmusicAccountPages(
@@ -346,18 +352,18 @@ private fun YmusicAccountPages(
 ) {
     val state by accounts.state.collectAsStateWithLifecycle()
     val first = when {
-        state !is YmusicAccountState.SignedIn -> AccountPage.SIGN_IN
+        state !is YmusicAccountState.SignedIn -> AccountPage.START
         startOnEmail -> AccountPage.BIND_EMAIL
         else -> AccountPage.ACCOUNT
     }
     var page by remember { mutableStateOf(first) }
-    val openedSignedOut = remember { first == AccountPage.SIGN_IN }
+    val openedSignedOut = remember { first == AccountPage.START }
     var notice by remember { mutableStateOf<UiText?>(null) }
     var captcha by remember { mutableStateOf<CaptchaRequest?>(null) }
     val log = remember(logger) { logger?.fork("ymusic-account") }
 
     LaunchedEffect(state) {
-        if (state is YmusicAccountState.SignedOut && page in SIGNED_IN_PAGES) page = AccountPage.SIGN_IN
+        if (state is YmusicAccountState.SignedOut && page in SIGNED_IN_PAGES) page = AccountPage.START
     }
 
     suspend fun solveCaptcha(ticket: String): CaptchaOutcome {
@@ -378,10 +384,11 @@ private fun YmusicAccountPages(
         autofill?.cancel()
         when (page) {
             first -> onDismiss()
-            AccountPage.SIGN_UP, AccountPage.RECOVER -> page = AccountPage.SIGN_IN
+            AccountPage.SIGN_IN, AccountPage.SIGN_UP -> page = AccountPage.START
+            AccountPage.RECOVER -> page = AccountPage.SIGN_IN
             AccountPage.BIND_EMAIL, AccountPage.CHANGE_PASSWORD, AccountPage.DELETE, AccountPage.TICKET_HISTORY, AccountPage.PURCHASES ->
                 page = AccountPage.ACCOUNT
-            AccountPage.SIGN_IN, AccountPage.ACCOUNT -> onDismiss()
+            AccountPage.START, AccountPage.ACCOUNT -> onDismiss()
         }
     }
     val signedInFromSignedOut: () -> Unit = {
@@ -390,7 +397,14 @@ private fun YmusicAccountPages(
     }
     container(back) {
         when {
-            page == AccountPage.SIGN_UP -> SignUpPage(context, back) { mailFailed ->
+            page == AccountPage.SIGN_UP -> SignUpPage(
+                context,
+                back,
+                toSignIn = {
+                    autofill?.cancel()
+                    page = AccountPage.SIGN_IN
+                },
+            ) { mailFailed ->
                 if (mailFailed) {
                     notice = UiText.Resource(Res.string.ymusic_account_signed_up_mail_failed)
                     page = AccountPage.ACCOUNT
@@ -399,12 +413,17 @@ private fun YmusicAccountPages(
                 }
             }
             page == AccountPage.RECOVER -> RecoverPage(context, back, onRecovered = signedInFromSignedOut)
-            signedIn == null || page == AccountPage.SIGN_IN -> SignInPage(
+            page == AccountPage.SIGN_IN -> SignInPage(
                 context,
                 back,
                 onSignedIn = signedInFromSignedOut,
                 toSignUp = { page = AccountPage.SIGN_UP },
                 toRecover = { page = AccountPage.RECOVER },
+            )
+            signedIn == null || page == AccountPage.START -> StartPage(
+                back,
+                toSignUp = { page = AccountPage.SIGN_UP },
+                toSignIn = { page = AccountPage.SIGN_IN },
             )
             page == AccountPage.BIND_EMAIL -> BindEmailPage(context, signedIn.account, back) { page = AccountPage.ACCOUNT }
             page == AccountPage.CHANGE_PASSWORD -> ChangePasswordPage(context, signedIn.account, back) {
@@ -499,13 +518,29 @@ private object AccountMetrics {
     val RowInset = 20.dp
     val FormTop = 28.dp
     val FormGap = 18.dp
+    val StartGap = 12.dp
+
+    /** The start page keeps a phone's height, centred, on a tall window. */
+    val StartMaxHeight = 900.dp
+    val TopBarPill = 36.dp
+
+    /** The start page's picture: below [PictureMin] of free height it is left out. */
+    val PictureMin = 160.dp
+    val PictureInset = 10.dp
+    val PictureRowVertical = 7.dp
+    val PictureRank = 18.dp
+    val PictureThumbWidth = 64.dp
+    val PictureThumbHeight = 36.dp
+    val PictureVoteWidth = 48.dp
+    val PictureVoteHeight = 52.dp
 }
 
-/** One page: the back arrow (and [title]), the scrolling [content], then [footer] held at the bottom. */
+/** One page: the back arrow (and [title], and [trailing] at the bar's end), the scrolling [content], then [footer] held at the bottom. */
 @Composable
 private fun AccountPageFrame(
     title: String?,
     onBack: () -> Unit,
+    trailing: (@Composable () -> Unit)? = null,
     footer: (@Composable ColumnScope.() -> Unit)? = null,
     scroll: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
@@ -515,7 +550,8 @@ private fun AccountPageFrame(
         ElevatedBarColumn {
             AppBarRow {
                 ActionIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.cd_back), onClick = onBack)
-                title?.let { AppBarTitle(it) }
+                if (title != null) AppBarTitle(title) else Spacer(Modifier.weight(1f))
+                trailing?.invoke()
             }
         }
     }
@@ -527,9 +563,16 @@ private fun AccountPageFrame(
                 horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space4),
             ) {
                 ActionIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.cd_back), hitSize = 44.dp, tint = DesignColors.Ink, onClick = onBack)
-                title?.let {
-                    Text(it, style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold, color = DesignColors.InkStrong), modifier = Modifier.semantics { heading() })
+                if (title != null) {
+                    Text(
+                        title,
+                        style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold, color = DesignColors.InkStrong),
+                        modifier = Modifier.weight(1f).semantics { heading() },
+                    )
+                } else {
+                    Spacer(Modifier.weight(1f))
                 }
+                trailing?.invoke()
             }
         }
         val footerBlock: (@Composable () -> Unit)? = footer?.let {
@@ -561,14 +604,13 @@ private fun AccountPageFrame(
 }
 
 @Composable
-private fun PageHeading(title: String, subtitle: String?, action: (@Composable () -> Unit)? = null) {
+private fun PageHeading(title: String, subtitle: String?) {
     Column(
         Modifier.fillMaxWidth().padding(start = AccountMetrics.PageInset, end = AccountMetrics.PageInset, top = DesignSpacing.Space8),
         verticalArrangement = Arrangement.spacedBy(DesignSpacing.Space8),
     ) {
         Text(title, style = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Bold, color = DesignColors.InkStrong), modifier = Modifier.semantics { heading() })
         subtitle?.let { Text(it, style = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, color = DesignColors.InkMuted)) }
-        action?.invoke()
     }
 }
 
@@ -697,12 +739,19 @@ private fun LabeledField(
 
 /** The page's main action, a full-width pill; a spinner while [busy]. */
 @Composable
-private fun PillButton(text: String, enabled: Boolean, busy: Boolean = false, destructive: Boolean = false, onClick: () -> Unit) {
+private fun PillButton(
+    text: String,
+    enabled: Boolean,
+    busy: Boolean = false,
+    destructive: Boolean = false,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
     val fill = if (destructive) MaterialTheme.colorScheme.error else YmixAccent
     val ink = if (destructive) MaterialTheme.colorScheme.onError else OnYmixAccent
     val shape = RoundedCornerShape(50)
     Box(
-        Modifier.fillMaxWidth().height(AccountMetrics.ButtonHeight).clip(shape)
+        modifier.fillMaxWidth().height(AccountMetrics.ButtonHeight).clip(shape)
             .background(if (enabled) fill else fill.copy(alpha = 0.38f))
             .clickable(enabled = enabled && !busy, role = Role.Button, onClick = onClick)
             .focusRing(shape),
@@ -713,6 +762,20 @@ private fun PillButton(text: String, enabled: Boolean, busy: Boolean = false, de
         } else {
             Text(text, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium, color = ink))
         }
+    }
+}
+
+/** A pill of only its [edge]: a page's second action, or one in the top bar. [modifier] sizes it. */
+@Composable
+private fun OutlinedPill(text: String, style: TextStyle, edge: Color, modifier: Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(50)
+    Box(
+        modifier.clip(shape).border(1.5.dp, edge, shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = DesignSpacing.Space16),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -790,6 +853,127 @@ private fun refusalText(reason: String): StringResource? = when (reason) {
     else -> null
 }
 
+/** The first page signed out: why an account, and both ways in. */
+@Composable
+private fun StartPage(onBack: () -> Unit, toSignUp: () -> Unit, toSignIn: () -> Unit) {
+    AccountPageFrame(title = null, onBack = onBack, scroll = false) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            val height = minOf(maxHeight, AccountMetrics.StartMaxHeight)
+            Column(Modifier.fillMaxWidth().height(height).verticalScroll(rememberScrollState()).heightIn(min = height)) {
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                    if (maxHeight >= AccountMetrics.PictureMin) RankingPicture()
+                }
+                Column(
+                    Modifier.fillMaxWidth()
+                        .padding(start = AccountMetrics.PageInset, end = AccountMetrics.PageInset, top = DesignSpacing.Space8, bottom = DesignSpacing.Space32),
+                    verticalArrangement = Arrangement.spacedBy(AccountMetrics.StartGap),
+                ) {
+                    YmixMark(22.sp)
+                    Text(
+                        stringResource(Res.string.ymusic_account_start_title),
+                        style = TextStyle(fontSize = 32.sp, lineHeight = 36.sp, fontWeight = FontWeight.Black, color = DesignColors.InkStrong),
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(
+                        stringResource(Res.string.ymusic_account_start_body),
+                        style = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, color = DesignColors.InkMuted),
+                        modifier = Modifier.padding(bottom = AccountMetrics.StartGap),
+                    )
+                    val createFocus = remember { FocusRequester() }
+                    if (!platformUsesTouch) LaunchedEffect(Unit) { createFocus.requestFocus() }
+                    PillButton(stringResource(Res.string.ymusic_account_sign_up), enabled = true, modifier = Modifier.focusRequester(createFocus), onClick = toSignUp)
+                    OutlinedPill(
+                        stringResource(Res.string.ymusic_account_sign_in),
+                        TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Medium, color = DesignColors.InkStrong),
+                        edge = DesignColors.Outline,
+                        modifier = Modifier.fillMaxWidth().height(AccountMetrics.ButtonHeight),
+                        onClick = toSignIn,
+                    )
+                    Text(
+                        stringResource(Res.string.ymusic_account_start_note),
+                        style = TextStyle(fontSize = 13.sp, color = DesignColors.InkSoft, textAlign = TextAlign.Center),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** A row of [RankingPicture]: its votes, its thumbnail's hue, and the widths of the bars for its title and artist. */
+private class PictureSong(val votes: Int, val hue: Float, val title: Float, val artist: Float)
+
+private val PICTURE_SONGS = listOf(
+    PictureSong(187, hue = 205f, title = 0.66f, artist = 0.40f),
+    PictureSong(152, hue = 28f, title = 0.52f, artist = 0.34f),
+    PictureSong(97, hue = 160f, title = 0.60f, artist = 0.50f),
+    PictureSong(64, hue = 320f, title = 0.40f, artist = 0.30f),
+    PictureSong(41, hue = 45f, title = 0.48f, artist = 0.36f),
+)
+
+/** A decoration: a ranking like a room's, fading out at its foot. */
+@Composable
+private fun RankingPicture() {
+    // A picture's numbers don't grow with the font size.
+    CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density)) {
+        Column(
+            Modifier.fillMaxWidth().a11ySilent()
+                .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen, clip = true)
+                .drawWithContent {
+                    drawContent()
+                    drawRect(Brush.verticalGradient(0.45f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+                }
+                .wrapContentHeight(Alignment.Top, unbounded = true)
+                .padding(start = AccountMetrics.PictureInset, end = AccountMetrics.PictureInset, top = DesignSpacing.Space8),
+        ) {
+            PICTURE_SONGS.forEachIndexed { index, song -> PictureRow(index + 1, song) }
+        }
+    }
+}
+
+@Composable
+private fun PictureRow(rank: Int, song: PictureSong) {
+    val first = rank == 1
+    val card = RoundedCornerShape(AccountMetrics.CardCorner)
+    Row(
+        Modifier.fillMaxWidth().then(
+            if (first) {
+                Modifier.padding(bottom = DesignSpacing.Space8).clip(card).background(YmixAccentSoft).border(1.5.dp, YmixAccent.copy(alpha = 0.45f), card)
+                    .padding(AccountMetrics.PictureInset)
+            } else {
+                Modifier.padding(horizontal = AccountMetrics.PictureInset, vertical = AccountMetrics.PictureRowVertical)
+            },
+        ),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AccountMetrics.StartGap),
+    ) {
+        Text(
+            rank.toString(),
+            style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (first) YmixAccent else DesignColors.InkSecondary, textAlign = TextAlign.Center),
+            modifier = Modifier.width(AccountMetrics.PictureRank),
+        )
+        Box(
+            Modifier.size(AccountMetrics.PictureThumbWidth, AccountMetrics.PictureThumbHeight).clip(RoundedCornerShape(6.dp))
+                .background(Brush.linearGradient(listOf(Color.hsl(song.hue, 0.75f, 0.62f), Color.hsl((song.hue + 45f) % 360f, 0.60f, 0.30f)))),
+        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DesignSpacing.Space8)) {
+            Box(Modifier.fillMaxWidth(song.title).height(10.dp).clip(CircleShape).background(DesignColors.InkSoft))
+            Box(Modifier.fillMaxWidth(song.artist).height(8.dp).clip(CircleShape).background(DesignColors.Outline))
+        }
+        val vote = RoundedCornerShape(12.dp)
+        val ink = if (first) OnYmixAccent else DesignColors.InkStrong
+        Column(
+            Modifier.size(AccountMetrics.PictureVoteWidth, AccountMetrics.PictureVoteHeight)
+                .then(if (first) Modifier.background(YmixAccent, vote) else Modifier.border(1.5.dp, DesignColors.Outline, vote)),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Icon(Icons.Default.KeyboardArrowUp, null, Modifier.size(22.dp), tint = ink)
+            Text(formatCount(song.votes), style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink, fontFeatureSettings = "tnum"))
+        }
+    }
+}
+
 @Composable
 private fun SignInPage(context: AccountContext, onBack: () -> Unit, onSignedIn: () -> Unit, toSignUp: () -> Unit, toRecover: () -> Unit) {
     val scope = rememberCoroutineScope()
@@ -825,6 +1009,15 @@ private fun SignInPage(context: AccountContext, onBack: () -> Unit, onSignedIn: 
     AccountPageFrame(
         title = null,
         onBack = onBack,
+        trailing = {
+            OutlinedPill(
+                stringResource(Res.string.ymusic_account_sign_up),
+                TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = YmixAccent),
+                edge = YmixAccent,
+                modifier = Modifier.padding(end = DesignSpacing.Space8).height(AccountMetrics.TopBarPill),
+                onClick = toSignUp,
+            )
+        },
         footer = {
             Text(
                 stringResource(Res.string.ymusic_account_reset_note),
@@ -833,10 +1026,7 @@ private fun SignInPage(context: AccountContext, onBack: () -> Unit, onSignedIn: 
             )
         },
     ) {
-        // Up here the keyboard, open from the start, does not cover it.
-        PageHeading(stringResource(Res.string.ymix_sign_in_to_vote), stringResource(Res.string.ymusic_account_sign_in_subtitle)) {
-            TextLink(stringResource(Res.string.ymusic_account_to_sign_up), Modifier.offset(x = -DesignSpacing.Space2), onClick = toSignUp)
-        }
+        PageHeading(stringResource(Res.string.ymusic_account_sign_in), stringResource(Res.string.ymusic_account_sign_in_subtitle))
         Form {
             val passwordFocus = remember { FocusRequester() }
             LabeledField(
@@ -868,14 +1058,13 @@ private class SignUpToken(val value: String) {
  * waits until all of them pass. A refused nickname shows under its field until it is changed.
  */
 @Composable
-private fun SignUpPage(context: AccountContext, onBack: () -> Unit, onSignedUp: (mailFailed: Boolean) -> Unit) {
+private fun SignUpPage(context: AccountContext, onBack: () -> Unit, toSignIn: () -> Unit, onSignedUp: (mailFailed: Boolean) -> Unit) {
     val scope = rememberCoroutineScope()
     var nickname by remember { mutableStateOf("") }
     var nicknameRefusal by remember { mutableStateOf<Pair<String, String>?>(null) }
     var username by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var confirm by remember { mutableStateOf("") }
     var takenName by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<UiText?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -896,7 +1085,7 @@ private fun SignUpPage(context: AccountContext, onBack: () -> Unit, onSignedUp: 
     }
     val passwordOk = YmusicAccountRules.passwordAcceptable(password, name.ifEmpty { null })
     val emailOk = address == null || YmusicAccountRules.normalizeEmail(address) != null
-    val valid = nicknameOk && nicknameProblem == null && name.isNotEmpty() && nameProblem == null && passwordOk && confirm == password && emailOk
+    val valid = nicknameOk && nicknameProblem == null && name.isNotEmpty() && nameProblem == null && passwordOk && emailOk
 
     fun submit() {
         if (busy || !valid) return
@@ -932,12 +1121,11 @@ private fun SignUpPage(context: AccountContext, onBack: () -> Unit, onSignedUp: 
         }
     }
 
-    AccountPageFrame(title = null, onBack = onBack, footer = { TextLink(stringResource(Res.string.ymusic_account_to_sign_in), onClick = onBack) }) {
+    AccountPageFrame(title = null, onBack = onBack, footer = { TextLink(stringResource(Res.string.ymusic_account_to_sign_in), onClick = toSignIn) }) {
         PageHeading(stringResource(Res.string.ymusic_account_sign_up), stringResource(Res.string.ymusic_account_sign_up_subtitle))
         Form {
             val usernameFocus = remember { FocusRequester() }
             val passwordFocus = remember { FocusRequester() }
-            val confirmFocus = remember { FocusRequester() }
             val emailFocus = remember { FocusRequester() }
             LabeledField(
                 stringResource(Res.string.ymusic_account_nickname),
@@ -971,15 +1159,6 @@ private fun SignUpPage(context: AccountContext, onBack: () -> Unit, onSignedUp: 
                 hint = stringResource(Res.string.ymusic_account_password_hint),
                 error = if (password.isNotEmpty() && !passwordOk) UiText.Resource(Res.string.ymusic_account_error_weak_password) else null,
                 focus = passwordFocus,
-                next = confirmFocus,
-            )
-            LabeledField(
-                stringResource(Res.string.ymusic_account_confirm_password),
-                confirm,
-                { confirm = it },
-                FieldKind.NEW_PASSWORD,
-                error = if (confirm.isNotEmpty() && confirm != password) UiText.Resource(Res.string.ymusic_account_error_password_mismatch) else null,
-                focus = confirmFocus,
                 next = emailFocus,
             )
             LabeledField(

@@ -893,8 +893,6 @@
     <string name="ymusic_account_username_or_email">Ім'я користувача або email</string>
     <string name="ymusic_account_password">Пароль</string>
     <string name="ymusic_account_password_hint">Щонайменше 6 символів, нічого на кшталт 123456</string>
-    <string name="ymusic_account_confirm_password">Повторіть пароль</string>
-    <string name="ymusic_account_error_password_mismatch">Паролі не збігаються</string>
     <string name="ymusic_account_new_password">Новий пароль</string>
     <string name="ymusic_account_current_password">Поточний пароль</string>
     <string name="ymusic_account_email_optional">Email (необов'язково)</string>
@@ -902,7 +900,6 @@
     <string name="ymusic_account_email">Email</string>
     <string name="ymusic_account_sign_in">Увійти</string>
     <string name="ymusic_account_sign_up">Створити обліковий запис</string>
-    <string name="ymusic_account_to_sign_up">Вперше тут? Створіть обліковий запис</string>
     <string name="ymusic_account_to_sign_in">Уже маєте обліковий запис? Увійдіть</string>
     <string name="ymusic_account_forgot">Забули пароль?</string>
     <string name="ymusic_account_recover_intro">Ми надішлемо код на адресу електронної пошти вашого облікового запису. Якщо в обліковому записі немає email, пароль скинути не можна.</string>
@@ -946,7 +943,10 @@
     <string name="ymusic_account_error_mail">Зараз не вдалося надіслати листа. Спробуйте пізніше.</string>
     <string name="ymusic_account_error_signed_out">Ви вийшли з облікового запису. Увійдіть знову.</string>
     <string name="ymusic_account_signed_up_mail_failed">Обліковий запис створено, але код на email надіслати не вдалося. Пізніше додайте email в обліковому записі ще раз.</string>
-    <string name="ymusic_account_sign_in_subtitle">Акаунт ymusic зберігає ваші квитки на всіх пристроях.</string>
+    <string name="ymusic_account_start_title">Оберіть, що зазвучить далі</string>
+    <string name="ymusic_account_start_body">Кожен отримує безкоштовні квитки. Щоб ними скористатися, потрібен лише обліковий запис ymusic.</string>
+    <string name="ymusic_account_start_note">Безкоштовно, email не потрібен</string>
+    <string name="ymusic_account_sign_in_subtitle">Через обліковий запис ymusic, а не YouTube.</string>
     <string name="ymusic_account_reset_note">Скинути пароль можна, лише якщо до акаунта додано пошту.</string>
     <string name="ymusic_account_sign_up_subtitle">Нікнейм, ім'я користувача та пароль. Пошта необов'язкова.</string>
     <string name="ymusic_account_section_tickets">Квитки</string>
