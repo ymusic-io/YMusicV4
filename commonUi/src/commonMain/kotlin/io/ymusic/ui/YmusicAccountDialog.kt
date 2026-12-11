@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -1197,6 +1198,8 @@ private fun AccountHeader(account: YmusicAccount, me: YmixMe?, onEditNickname: (
                 ActionIcon(
                     Icons.Outlined.Edit,
                     stringResource(Res.string.ymusic_account_edit_nickname),
+                    // The tap area adds no height, which would push the name off the avatar's middle.
+                    Modifier.height(AccountMetrics.NicknameEditIcon).wrapContentHeight(unbounded = true),
                     iconSize = AccountMetrics.NicknameEditIcon,
                     hitSize = AccountMetrics.NicknameEditHit,
                     tint = DesignColors.InkMuted,

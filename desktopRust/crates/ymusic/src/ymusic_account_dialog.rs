@@ -1853,7 +1853,12 @@ impl Builder<'_> {
                                     .font_weight(FontWeight::EXTRA_BOLD)
                                     .text_color(tones.ink_strong),
                             )
-                            .child(self.pages.focus.button(stop, pencil, cx)),
+                            // The tap area adds no height, which would push the name off the avatar's middle.
+                            .child(
+                                div()
+                                    .my(px((metrics::NICKNAME_EDIT_ICON - metrics::NICKNAME_EDIT_HIT) / 2.))
+                                    .child(self.pages.focus.button(stop, pencil, cx)),
+                            ),
                     )
                     .child(
                         h_flex()
