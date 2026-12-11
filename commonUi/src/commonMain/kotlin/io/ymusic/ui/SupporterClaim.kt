@@ -31,7 +31,6 @@ import io.ymusic.ui.resources.ymix_claim_body
 import io.ymusic.ui.resources.ymix_claim_later
 import io.ymusic.ui.resources.ymix_claim_title
 import io.ymusic.ui.resources.ymusic_account_row_signed_in
-import io.ymusic.ui.resources.ymusic_account_sign_in
 import io.ymusic.ymix.YmixPurchaseResult
 import io.ymusic.ymix.YmixRefusal
 import io.ymusic.ymix.YmixStore
@@ -72,10 +71,10 @@ class SupporterClaim(
 
     private var unclaimed = false
 
-    /** Prompts once Google and the service say the license is there and unclaimed; asks them until they have answered. */
-    suspend fun check(app: StoreApp) {
+    /** Prompts once [signedIn], Google and the service say the license is there and unclaimed; asks them until they have answered. */
+    suspend fun check(app: StoreApp, signedIn: Boolean) {
         if (app == StoreApp.MISSING) return forget()
-        if (app != StoreApp.READY || answer.value.isNotEmpty() || unclaimed) return
+        if (!signedIn || app != StoreApp.READY || answer.value.isNotEmpty() || unclaimed) return
         try {
             val license = billing.license() ?: return
             if (store.supporterClaimed(license.signedData, license.signature)) {
@@ -128,8 +127,8 @@ class SupporterClaim(
 }
 
 /**
- * The "Claim Premium" prompt ([SupporterClaim]), for the signed-in account, which it names, or to sign in first; then
- * the thank-you a purchase gets.
+ * The "Claim Premium" prompt ([SupporterClaim]) for the signed-in account, which it names; then the thank-you a purchase
+ * gets.
  */
 @Composable
 internal fun SupporterClaimDialog(graph: AppGraph, onOpenYmix: () -> Unit) {
@@ -144,9 +143,9 @@ internal fun SupporterClaimDialog(graph: AppGraph, onOpenYmix: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<Throwable?>(null) }
     var thanks by remember { mutableStateOf<PurchaseThanks?>(null) }
-    var showAccount by remember { mutableStateOf(false) }
-    var accountOnEmail by remember { mutableStateOf(false) }
-    LaunchedEffect(claim, app) { claim.check(app) }
+    var addingEmail by remember { mutableStateOf(false) }
+    val signedIn = account != null
+    LaunchedEffect(claim, app, signedIn) { claim.check(app, signedIn) }
 
     val dismiss: () -> Unit = {
         error = null
@@ -184,15 +183,12 @@ internal fun SupporterClaimDialog(graph: AppGraph, onOpenYmix: () -> Unit) {
                         thanks = null
                         onOpenYmix()
                     },
-                    onAddEmail = if (account != null && account.email == null) ({
-                        accountOnEmail = true
-                        showAccount = true
-                    }) else null,
+                    onAddEmail = if (account != null && account.email == null) ({ addingEmail = true }) else null,
                     onDone = { thanks = null },
                 )
             }
         }
-        prompting -> ElevatedBarDialog(
+        prompting && account != null -> ElevatedBarDialog(
             title = stringResource(Res.string.ymix_claim_title),
             onDismiss = dismiss,
             dismissOnClickOutside = false,
@@ -204,11 +200,8 @@ internal fun SupporterClaimDialog(graph: AppGraph, onOpenYmix: () -> Unit) {
                     DialogSecondaryButton(stringResource(Res.string.cd_close), onClick = dismiss)
                 } else {
                     DialogSecondaryButton(stringResource(Res.string.ymix_claim_later), enabled = !busy, onClick = dismiss)
-                    TextButton(onClick = { if (account == null) showAccount = true else submit() }, enabled = !busy) {
-                        Text(
-                            stringResource(if (account == null) Res.string.ymusic_account_sign_in else Res.string.ymix_claim_title),
-                            color = if (busy) DesignColors.InkSoft else YmixAccent,
-                        )
+                    TextButton(onClick = submit, enabled = !busy) {
+                        Text(stringResource(Res.string.ymix_claim_title), color = if (busy) DesignColors.InkSoft else YmixAccent)
                     }
                 }
             },
@@ -218,22 +211,17 @@ internal fun SupporterClaimDialog(graph: AppGraph, onOpenYmix: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(DesignSpacing.Space8 + DesignSpacing.Space4),
             ) {
                 Text(stringResource(Res.string.ymix_claim_body), style = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, color = DesignColors.Ink))
-                account?.let {
-                    val name = "${it.nickname} (@${it.username})"
-                    Text(
-                        boldPart(stringResource(Res.string.ymusic_account_row_signed_in, name), name, SpanStyle(fontWeight = FontWeight.Bold, color = DesignColors.InkStrong)),
-                        style = TextStyle(fontSize = 13.sp, color = DesignColors.InkMuted),
-                    )
-                }
+                val name = "${account.nickname} (@${account.username})"
+                Text(
+                    boldPart(stringResource(Res.string.ymusic_account_row_signed_in, name), name, SpanStyle(fontWeight = FontWeight.Bold, color = DesignColors.InkStrong)),
+                    style = TextStyle(fontSize = 13.sp, color = DesignColors.InkMuted),
+                )
                 error?.let { Text(storeErrorText(it).resolve(), style = TextStyle(fontSize = 14.sp, color = MaterialTheme.colorScheme.error)) }
             }
         }
     }
-    if (showAccount) {
-        YmusicAccountDialog(accounts, graph.logger, closeOnSignIn = true, startOnEmail = accountOnEmail) {
-            showAccount = false
-            accountOnEmail = false
-        }
+    if (addingEmail) {
+        YmusicAccountDialog(accounts, graph.logger, closeOnSignIn = true, startOnEmail = true) { addingEmail = false }
     }
 }
 
