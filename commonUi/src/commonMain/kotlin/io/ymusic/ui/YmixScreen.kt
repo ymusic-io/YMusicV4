@@ -1241,7 +1241,7 @@ private fun PortraitRoom(ui: YmixRoomUi, account: YmusicAccount?, chatEntries: S
     val rankingList = rememberLazyListState()
     val rankingFocus = rememberFocusReleasedOffScreen(rankingList)
     val chatLines = rememberLazyListState()
-    FollowChat(chatLines, { room.chat.size + ui.plays.size }, entered = chatTab, newestFirst = true)
+    FollowChat(chatLines, { room.chat.size + ui.plays.size }, entered = chatTab)
     if (chatTab) ChatOnScreen(ui.views) else RankingOnScreen(ui.views)
     var radioPx by remember { mutableIntStateOf(0) }
     val collapse = rememberSaveable { mutableFloatStateOf(0f) }
@@ -1295,7 +1295,7 @@ private fun PortraitRoom(ui: YmixRoomUi, account: YmusicAccount?, chatEntries: S
             when {
                 !room.loaded -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { RoomStatusMark(room.connection) }
                 chatTab -> LazyColumn(Modifier.fillMaxSize(), state = chatLines, reverseLayout = true) {
-                    chatItems(chatEntries, room.chat.isEmpty(), room.reported, account?.id, ui.clock, ui.actions, newestFirst = true)
+                    chatItems(chatEntries, room.chat.isEmpty(), room.reported, account?.id, ui.clock, ui.actions)
                 }
                 else -> LazyColumn(
                     Modifier.fillMaxSize().leaderCard(rankingList, room.leader, lead, DesignSpacing.Space16 - YmixMetrics.LeaderOutset),
@@ -2606,33 +2606,31 @@ private fun ColumnScope.ChatPanel(ui: YmixRoomUi, account: YmusicAccount?, chatE
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { RoomStatusMark(room.connection) }
         return
     }
-    LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState, verticalArrangement = Arrangement.Bottom) {
+    LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState, reverseLayout = true) {
         chatItems(chatEntries, room.chat.isEmpty(), room.reported, account?.id, ui.clock, ui.actions)
     }
     ChatFooter(room.me, account != null, ui.actions, ui.onStore)
 }
 
 /**
- * The chat's scroll: on [entered] it opens at its newest line; while the reader sits at the end a new line ([lines], read
- * in an effect) keeps it there, and once they scroll back new lines leave their place alone. The end is judged when a
- * scroll settles, so a line arriving is never mistaken for the reader scrolling away. [newestFirst]: a reversed list,
- * its newest line item 0.
+ * The scroll of a chat's reversed list, its newest line item 0: on [entered] it opens there; while the reader sits at the
+ * end a new line ([lines], read in an effect) keeps it there, and once they scroll back new lines leave their place alone.
+ * The end is judged when a scroll settles, so a line arriving is never mistaken for the reader scrolling away.
  */
 @Composable
-private fun FollowChat(list: LazyListState, lines: () -> Int, entered: Boolean, newestFirst: Boolean = false) {
+private fun FollowChat(list: LazyListState, lines: () -> Int, entered: Boolean) {
     var atEnd by remember(list) { mutableStateOf(true) }
     val currentLines by rememberUpdatedState(lines)
-    suspend fun toEnd() = list.scrollToItem(if (newestFirst) 0 else (list.layoutInfo.totalItemsCount - 1).coerceAtLeast(0))
     LaunchedEffect(list) {
         snapshotFlow { list.isScrollInProgress }.drop(1).collect { scrolling ->
-            if (!scrolling) atEnd = if (newestFirst) !list.canScrollBackward else !list.canScrollForward
+            if (!scrolling) atEnd = !list.canScrollBackward
         }
     }
     LaunchedEffect(list, entered) {
         if (!entered) return@LaunchedEffect
         atEnd = true
-        toEnd()
-        snapshotFlow { currentLines() }.drop(1).collect { if (atEnd) toEnd() }
+        list.scrollToItem(0)
+        snapshotFlow { currentLines() }.drop(1).collect { if (atEnd) list.scrollToItem(0) }
     }
 }
 
@@ -2657,8 +2655,8 @@ private fun chatEntries(chat: List<YmixChatMessage>, nowSeq: Long?, seen: List<Y
 }
 
 /**
- * The empty state and the chat's lines, oldest first (newest first for a reversed list, [newestFirst]); a play shows as a
- * line where it began. [entries] is read only here, so the lines are built once a chat on screen needs them.
+ * The empty state and the chat's lines, newest first for a reversed list; a play shows as a line where it began.
+ * [entries] is read only here, so the lines are built once a chat on screen needs them.
  */
 private fun LazyListScope.chatItems(
     entries: State<List<ChatEntry>>,
@@ -2667,7 +2665,6 @@ private fun LazyListScope.chatItems(
     accountId: Long?,
     clock: YmixClock,
     actions: YmixActions,
-    newestFirst: Boolean = false,
 ) {
     if (empty) {
         item(key = "chat-empty") {
@@ -2678,7 +2675,7 @@ private fun LazyListScope.chatItems(
             )
         }
     }
-    items(if (newestFirst) entries.value.asReversed() else entries.value, key = { entry -> if (entry is ChatEntry.Message) "chat:" + entry.message.id else "play:" + (entry as ChatEntry.Played).play.seq }) { entry ->
+    items(entries.value.asReversed(), key = { entry -> if (entry is ChatEntry.Message) "chat:" + entry.message.id else "play:" + (entry as ChatEntry.Played).play.seq }) { entry ->
         when (entry) {
             is ChatEntry.Played -> PlayedLine(entry.play, entry.current)
             is ChatEntry.Message -> ChatRow(
