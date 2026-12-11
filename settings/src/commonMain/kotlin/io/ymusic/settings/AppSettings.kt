@@ -171,6 +171,9 @@ object AppSettings {
     /** The one-time "a vote uses a ticket" hint was shown on this install. */
     val ymixVoteHintShown = BoolSetting("ymix.voteHintShown", false)
 
+    /** "Claim Premium" for this device's Support Development app: `later` = put off, `claimed` = an account has it; empty = not asked yet. */
+    val ymixSupporterClaim = StringSetting("ymix.supporterClaim", "")
+
     /** The engine.js / player.js revision last loaded on this device (0 = never): reported before the bundle boots. */
     val lastLoadedEngineJsVer = IntSetting("telemetry.lastLoadedEngineJsVer", 0)
     val lastLoadedPlayerJsVer = IntSetting("telemetry.lastLoadedPlayerJsVer", 0)

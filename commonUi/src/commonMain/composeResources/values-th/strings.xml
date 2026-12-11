@@ -984,6 +984,13 @@
     <string name="ymix_no_ticket_support">การรับตั๋วช่วยสนับสนุนการพัฒนา YMusic ตั๋วคือคำขอบคุณไว้สนุกใน ymix</string>
     <string name="ymix_store_purchase_blocked">การซื้อถูกพักไว้สำหรับบัญชีนี้</string>
     <string name="ymix_error_refund_blocked">การโหวตถูกพักไว้สำหรับบัญชีนี้หลังจากมีการคืนเงินการซื้อ</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">รับพรีเมียม</string>
+    <string name="ymix_claim_body">ขอบคุณที่ซื้อ Support Development! บัญชีของคุณจะได้รับพรีเมียมและตั๋ว ymix รับได้ครั้งเดียว สำหรับบัญชีเดียว</string>
+    <string name="ymix_claim_later">ไว้ทีหลัง</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">บัญชี Google นี้รับพรีเมียมไปแล้ว</string>
+    <string name="ymix_claim_not_bought">บัญชี Google นี้ไม่ได้ซื้อ Support Development</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">ติดตั้ง Support Development</string>
     <string name="ymix_store_app_install_body">การซื้อทำผ่านแอป Support Development ของเราใน Google Play ซึ่งเป็นแอปแบบชำระเงิน เมื่อซื้อแล้ว บัญชีของคุณจะได้รับพรีเมียมและตั๋ว ymix ด้วย</string>

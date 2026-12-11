@@ -1016,6 +1016,13 @@
     <string name="ymix_no_ticket_support">Sinusuportahan ng pagkuha ng ticket ang pag-develop ng YMusic. Pasasalamat ang mga ito para mag-enjoy ka sa ymix.</string>
     <string name="ymix_store_purchase_blocked">Naka-pause ang mga pagbili para sa account na ito.</string>
     <string name="ymix_error_refund_blocked">Naka-pause ang pagboto para sa account na ito dahil sa isang na-refund na pagbili.</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">Kunin ang Premium</string>
+    <string name="ymix_claim_body">Salamat sa pagbili ng Support Development! Makakakuha ang account mo ng Premium at mga ymix ticket. Isang beses lang ito makukuha, para sa isang account.</string>
+    <string name="ymix_claim_later">Hindi ngayon</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">Nakuha na ang Premium gamit ang Google account na ito.</string>
+    <string name="ymix_claim_not_bought">Hindi pa nabibili ng Google account na ito ang Support Development.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">I-install ang Support Development</string>
     <string name="ymix_store_app_install_body">Ginagawa ang mga pagbili sa Support Development app namin sa Google Play. May bayad ang app: kapag binili mo ito, makakakuha rin ang account mo ng Premium at mga ymix ticket.</string>

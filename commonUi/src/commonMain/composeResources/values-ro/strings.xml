@@ -1048,6 +1048,13 @@
     <string name="ymix_no_ticket_support">Cumpărând bilete susții dezvoltarea YMusic. Ele sunt un mulțumesc, ca să te distrezi în ymix.</string>
     <string name="ymix_store_purchase_blocked">Achizițiile sunt suspendate pentru acest cont.</string>
     <string name="ymix_error_refund_blocked">Votul este suspendat pentru acest cont după o achiziție rambursată.</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">Obține Premium</string>
+    <string name="ymix_claim_body">Mulțumim că ai cumpărat Support Development! Contul tău primește Premium și bilete ymix. Le poți obține o singură dată, pentru un singur cont.</string>
+    <string name="ymix_claim_later">Nu acum</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">Premium a fost deja obținut cu acest cont Google.</string>
+    <string name="ymix_claim_not_bought">Acest cont Google nu a cumpărat Support Development.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">Instalează Support Development</string>
     <string name="ymix_store_app_install_body">Achizițiile se fac prin aplicația noastră Support Development din Google Play. Este contra cost: cumpărând-o, contul tău primește și Premium și bilete ymix.</string>

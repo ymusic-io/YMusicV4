@@ -984,6 +984,13 @@
     <string name="ymix_no_ticket_support">Mendapatkan tiket menyokong pembangunan YMusic. Tiket ialah tanda terima kasih untuk berseronok di ymix.</string>
     <string name="ymix_store_purchase_blocked">Pembelian dijeda untuk akaun ini.</string>
     <string name="ymix_error_refund_blocked">Pengundian dijeda untuk akaun ini selepas pembelian yang dibayar balik.</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">Tuntut Premium</string>
+    <string name="ymix_claim_body">Terima kasih kerana membeli Support Development! Akaun anda mendapat Premium dan tiket ymix. Ia boleh dituntut sekali, untuk satu akaun.</string>
+    <string name="ymix_claim_later">Bukan sekarang</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">Premium sudah dituntut dengan akaun Google ini.</string>
+    <string name="ymix_claim_not_bought">Akaun Google ini belum membeli Support Development.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">Pasang Support Development</string>
     <string name="ymix_store_app_install_body">Pembelian dibuat melalui aplikasi kami, Support Development, di Google Play. Ia aplikasi berbayar: dengan membelinya, akaun anda turut mendapat Premium dan tiket ymix.</string>

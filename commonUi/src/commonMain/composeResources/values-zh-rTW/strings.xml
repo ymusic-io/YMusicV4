@@ -984,6 +984,13 @@
     <string name="ymix_no_ticket_support">取得票券可以支持 YMusic 的開發。票券是一份謝意，拿去 ymix 裡玩吧。</string>
     <string name="ymix_store_purchase_blocked">此帳號的購買已暫停。</string>
     <string name="ymix_error_refund_blocked">由於一筆購買已退款，此帳號的投票已暫停。</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">領取高級會員</string>
+    <string name="ymix_claim_body">感謝購買 Support Development！你的帳號會獲得高級會員和 ymix 票券。只能領取一次，用於一個帳號。</string>
+    <string name="ymix_claim_later">以後再說</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">這個 Google 帳號已領取過高級會員。</string>
+    <string name="ymix_claim_not_bought">這個 Google 帳號未購買 Support Development。</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">安裝 Support Development</string>
     <string name="ymix_store_app_install_body">購買是透過我們在 Google Play 上的 Support Development 應用程式進行。這是付費應用程式：購買後，你的帳號也會獲得高級會員和 ymix 票券。</string>

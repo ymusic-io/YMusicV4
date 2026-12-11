@@ -97,6 +97,7 @@ import io.ymusic.ui.resources.cd_back
 import io.ymusic.ui.resources.dialog_cancel
 import io.ymusic.ui.resources.dialog_save
 import io.ymusic.ui.resources.retry
+import io.ymusic.ui.resources.ymix_claim_title
 import io.ymusic.ui.resources.ymix_coffee_count
 import io.ymusic.ui.resources.ymix_coffee_monthly_count
 import io.ymusic.ui.resources.ymix_free_ticket_ready
@@ -267,6 +268,8 @@ internal class AccountYmix(
     val clock: YmixClock,
     val onGetMore: (() -> Unit)?,
     val store: YmixStore?,
+    /** Opens "Claim Premium" again ([SupporterClaim.putOff]). */
+    val onClaimPremium: (() -> Unit)?,
 )
 
 private enum class AccountPage { SIGN_IN, SIGN_UP, RECOVER, ACCOUNT, BIND_EMAIL, CHANGE_PASSWORD, DELETE, TICKET_HISTORY, PURCHASES }
@@ -1008,7 +1011,12 @@ private fun AccountOverview(
             Text(it.resolve(), style = TextStyle(fontSize = 13.sp, color = DesignColors.Ink), modifier = Modifier.padding(horizontal = AccountMetrics.RowInset, vertical = DesignSpacing.Space4))
         }
 
-        if (ymix != null && me != null && !me.premium) PremiumLine()
+        val onClaimPremium = ymix?.onClaimPremium
+        if (onClaimPremium != null) {
+            AccountRow(Icons.Outlined.CardGiftcard, stringResource(Res.string.ymix_claim_title), chevron = true, onClick = onClaimPremium)
+        } else if (ymix != null && me != null && !me.premium) {
+            PremiumLine()
+        }
         if (ymix != null && me != null) {
             SectionLabel(stringResource(Res.string.ymusic_account_section_tickets))
             TicketsRow(me, ymix)
@@ -1576,7 +1584,7 @@ private fun TicketHistoryPage(ymix: AccountYmix, store: YmixStore, log: Logger?,
     }
 }
 
-private fun AccountYmix.copy(onGetMore: (() -> Unit)?): AccountYmix = AccountYmix(me, clock, onGetMore, store)
+private fun AccountYmix.copy(onGetMore: (() -> Unit)?): AccountYmix = AccountYmix(me, clock, onGetMore, store, onClaimPremium)
 
 private fun localDate(epochMs: Long): LocalDate = Instant.fromEpochMilliseconds(epochMs).toLocalDateTime(TimeZone.currentSystemDefault()).date
 

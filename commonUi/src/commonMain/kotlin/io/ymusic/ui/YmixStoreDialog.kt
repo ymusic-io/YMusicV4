@@ -73,6 +73,8 @@ import io.ymusic.ui.resources.cd_close
 import io.ymusic.ui.resources.dialog_cancel
 import io.ymusic.ui.resources.retry
 import io.ymusic.ui.resources.ymix_buy_on_android
+import io.ymusic.ui.resources.ymix_claim_not_bought
+import io.ymusic.ui.resources.ymix_claim_taken
 import io.ymusic.ui.resources.ymix_shop_admit
 import io.ymusic.ui.resources.ymix_shop_buy
 import io.ymusic.ui.resources.ymix_shop_intro
@@ -572,6 +574,8 @@ internal fun storeErrorText(error: Throwable): UiText {
         "${YmixRefusal.REFUSAL_PREFIX}invalid_purchase" -> Res.string.ymix_store_error_invalid_purchase
         "${YmixRefusal.REFUSAL_PREFIX}purchase_other_account" -> Res.string.ymix_store_error_other_account
         "${YmixRefusal.REFUSAL_PREFIX}billing_unavailable" -> Res.string.ymix_store_error_billing_unavailable
+        "${YmixRefusal.REFUSAL_PREFIX}already_claimed" -> Res.string.ymix_claim_taken
+        "${YmixRefusal.REFUSAL_PREFIX}not_licensed" -> Res.string.ymix_claim_not_bought
         StoreBillingException.PLAY_UNAVAILABLE -> Res.string.ymix_store_error_play_unavailable
         NETWORK_CODE -> Res.string.ymix_store_error_network
         else -> null

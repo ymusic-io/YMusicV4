@@ -1080,6 +1080,13 @@
     <string name="ymix_no_ticket_support">Покупка билетов поддерживает развитие YMusic. Они — благодарность, чтобы развлекаться в ymix.</string>
     <string name="ymix_store_purchase_blocked">Покупки для этого аккаунта приостановлены.</string>
     <string name="ymix_error_refund_blocked">Голосование для этого аккаунта приостановлено после возврата средств за покупку.</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">Получить Премиум</string>
+    <string name="ymix_claim_body">Спасибо, что купили Support Development! Ваш аккаунт получает Премиум и билеты ymix. Получить их можно один раз и для одного аккаунта.</string>
+    <string name="ymix_claim_later">Не сейчас</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">Премиум уже получен с этим аккаунтом Google.</string>
+    <string name="ymix_claim_not_bought">Этот аккаунт Google не покупал Support Development.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">Установите Support Development</string>
     <string name="ymix_store_app_install_body">Покупки проходят через наше приложение Support Development в Google Play. Оно платное: вместе с ним ваш аккаунт получает Премиум и билеты ymix.</string>

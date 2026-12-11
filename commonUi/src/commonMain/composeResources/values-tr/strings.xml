@@ -1016,6 +1016,13 @@
     <string name="ymix_no_ticket_support">Bilet almak YMusic'in geliştirilmesini destekler. Biletler, ymix'te eğlenmeniz için bir teşekkürdür.</string>
     <string name="ymix_store_purchase_blocked">Bu hesap için satın almalar duraklatıldı.</string>
     <string name="ymix_error_refund_blocked">İade edilen bir satın alma nedeniyle bu hesap için oy verme duraklatıldı.</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">Premium'u al</string>
+    <string name="ymix_claim_body">Support Development'ı satın aldığın için teşekkürler! Hesabın Premium ve ymix biletleri kazanır. Bir kez, tek bir hesap için alınabilir.</string>
+    <string name="ymix_claim_later">Şimdi değil</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">Premium bu Google hesabıyla zaten alınmış.</string>
+    <string name="ymix_claim_not_bought">Bu Google hesabı Support Development'ı satın almamış.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">Support Development'ı yükle</string>
     <string name="ymix_store_app_install_body">Satın alımlar Google Play'deki Support Development uygulamamız üzerinden yapılır. Ücretli bir uygulamadır: satın alırsan hesabın Premium ve ymix biletleri de kazanır.</string>

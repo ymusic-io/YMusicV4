@@ -1048,6 +1048,13 @@
     <string name="ymix_no_ticket_support">Куповина карата подржава развој YMusic-а. Оне су захвалница за забаву у ymix-у.</string>
     <string name="ymix_store_purchase_blocked">Куповине су паузиране за овај налог.</string>
     <string name="ymix_error_refund_blocked">Гласање је паузирано за овај налог након рефундиране куповине.</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">Преузми Премијум</string>
+    <string name="ymix_claim_body">Хвала што сте купили Support Development! Ваш налог добија Премијум и карте за ymix. Можете их преузети једном, за један налог.</string>
+    <string name="ymix_claim_later">Не сада</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">Премијум је већ преузет овим Google налогом.</string>
+    <string name="ymix_claim_not_bought">Овај Google налог није купио Support Development.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">Инсталирајте Support Development</string>
     <string name="ymix_store_app_install_body">Куповине иду преко наше апликације Support Development на Google Play-у. Она се плаћа: њеном куповином ваш налог добија и Премијум и карте за ymix.</string>

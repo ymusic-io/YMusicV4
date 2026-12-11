@@ -1016,6 +1016,13 @@
     <string name="ymix_no_ticket_support">Kaartjies kry ondersteun YMusic se ontwikkeling. Hulle is 'n dankie om mee pret te hê in ymix.</string>
     <string name="ymix_store_purchase_blocked">Aankope is vir hierdie rekening onderbreek.</string>
     <string name="ymix_error_refund_blocked">Stem is vir hierdie rekening onderbreek ná 'n terugbetaalde aankoop.</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">Eis Premium op</string>
+    <string name="ymix_claim_body">Dankie dat jy Support Development gekoop het! Jou rekening kry Premium en ymix-kaartjies. Jy kan dit een keer opeis, vir een rekening.</string>
+    <string name="ymix_claim_later">Nie nou nie</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">Premium is reeds met hierdie Google-rekening opgeëis.</string>
+    <string name="ymix_claim_not_bought">Hierdie Google-rekening het nie Support Development gekoop nie.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">Installeer Support Development</string>
     <string name="ymix_store_app_install_body">Aankope word deur ons Support Development-app op Google Play gemaak. Dit is 'n betaalde app: as jy dit koop, kry jou rekening ook Premium en ymix-kaartjies.</string>

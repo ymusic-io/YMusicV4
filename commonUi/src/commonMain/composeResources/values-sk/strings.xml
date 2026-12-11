@@ -1080,6 +1080,13 @@
     <string name="ymix_no_ticket_support">Kúpou lístkov podporujete vývoj YMusic. Sú poďakovaním na zábavu v ymix.</string>
     <string name="ymix_store_purchase_blocked">Nákupy sú pre tento účet pozastavené.</string>
     <string name="ymix_error_refund_blocked">Hlasovanie je pre tento účet pozastavené po vrátení peňazí za nákup.</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">Získať Premium</string>
+    <string name="ymix_claim_body">Ďakujeme, že ste si kúpili Support Development! Váš účet dostane Premium a lístky do ymix. Získať ich možno raz, pre jeden účet.</string>
+    <string name="ymix_claim_later">Teraz nie</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">Premium už bolo s týmto účtom Google získané.</string>
+    <string name="ymix_claim_not_bought">Tento účet Google si Support Development nekúpil.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">Nainštalujte Support Development</string>
     <string name="ymix_store_app_install_body">Nákupy prebiehajú cez našu aplikáciu Support Development v Google Play. Je platená: jej kúpou váš účet získa aj Premium a lístky do ymix.</string>

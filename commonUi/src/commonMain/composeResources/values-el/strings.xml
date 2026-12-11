@@ -1016,6 +1016,13 @@
     <string name="ymix_no_ticket_support">Με τα εισιτήρια υποστηρίζετε την ανάπτυξη του YMusic. Είναι ένα ευχαριστώ για να διασκεδάσετε στο ymix.</string>
     <string name="ymix_store_purchase_blocked">Οι αγορές έχουν τεθεί σε παύση για αυτόν τον λογαριασμό.</string>
     <string name="ymix_error_refund_blocked">Η ψηφοφορία έχει τεθεί σε παύση για αυτόν τον λογαριασμό μετά από επιστροφή χρημάτων για μια αγορά.</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">Απόκτηση Premium</string>
+    <string name="ymix_claim_body">Ευχαριστούμε που αγοράσατε το Support Development! Ο λογαριασμός σας παίρνει Premium και εισιτήρια ymix. Ισχύει μία φορά, για έναν λογαριασμό.</string>
+    <string name="ymix_claim_later">Όχι τώρα</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">Το Premium έχει ήδη αποκτηθεί με αυτόν τον λογαριασμό Google.</string>
+    <string name="ymix_claim_not_bought">Αυτός ο λογαριασμός Google δεν έχει αγοράσει το Support Development.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">Εγκατάσταση του Support Development</string>
     <string name="ymix_store_app_install_body">Οι αγορές γίνονται μέσω της εφαρμογής μας Support Development στο Google Play. Είναι επί πληρωμή: αγοράζοντάς την, ο λογαριασμός σας παίρνει και Premium και εισιτήρια ymix.</string>

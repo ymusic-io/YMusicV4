@@ -962,11 +962,14 @@ internal fun rememberYmixVoting(graph: AppGraph, roomVotes: YmixVotes, log: Logg
 @Composable
 internal fun accountYmix(voting: YmixVoting, me: YmixMe?, clock: YmixClock): AccountYmix {
     val graph = voting.graph
+    val claim = graph.supporterClaim
+    val claimPutOff = claim?.putOff?.collectAsStateWithLifecycle()?.value == true
     return AccountYmix(
         me,
         clock,
         voting.onStore,
         graph.ymixStore,
+        if (claimPutOff) claim::prompt else null,
     )
 }
 

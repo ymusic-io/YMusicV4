@@ -984,6 +984,13 @@
     <string name="ymix_no_ticket_support">チケットの入手はYMusicの開発を支えます。ymixで楽しんでいただくためのお礼です。</string>
     <string name="ymix_store_purchase_blocked">このアカウントでは購入が一時停止されています。</string>
     <string name="ymix_error_refund_blocked">返金された購入があるため、このアカウントでは投票が一時停止されています。</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">プレミアムを受け取る</string>
+    <string name="ymix_claim_body">Support Developmentをご購入いただきありがとうございます。アカウントにプレミアムとymixのチケットが付きます。受け取れるのは1回、1つのアカウントだけです。</string>
+    <string name="ymix_claim_later">後で</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">このGoogleアカウントではすでにプレミアムを受け取っています。</string>
+    <string name="ymix_claim_not_bought">このGoogleアカウントはSupport Developmentを購入していません。</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">Support Developmentをインストール</string>
     <string name="ymix_store_app_install_body">購入はGoogle PlayのアプリSupport Developmentを通して行います。有料アプリで、購入するとアカウントにプレミアムとymixのチケットも付きます。</string>

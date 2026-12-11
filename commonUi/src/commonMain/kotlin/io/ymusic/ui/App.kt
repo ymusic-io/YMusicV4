@@ -1372,6 +1372,7 @@ private fun AppRoot(
                 }
                 UpdateDialog(graph, recheck = updateRecheck)
                 UpgradeSnackbar(graph, snackbarHostState)
+                if (showYmix) SupporterClaimDialog(graph, onOpenYmix = { openSection(AppSection.Ymix) })
                 if (checkingUpdate) {
                     CheckUpdateDialog(graph) { found ->
                         checkingUpdate = false

@@ -1016,6 +1016,13 @@
     <string name="ymix_no_ticket_support">Helitaanka tigidhada waxay taageertaa horumarinta YMusic. Waa mahadcelin aad ugu raaxaysato ymix.</string>
     <string name="ymix_store_purchase_blocked">Iibsashada waa laga hakiyay akoonkan.</string>
     <string name="ymix_error_refund_blocked">Codeynta waa laga hakiyay akoonkan ka dib iibsasho lacagteeda la celiyay.</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">Hel Premium</string>
+    <string name="ymix_claim_body">Waad ku mahadsan tahay iibsashada Support Development! Akoonkaagu wuxuu helayaa Premium iyo tigidhada ymix. Hal mar ayaa la heli karaa, hal akoon.</string>
+    <string name="ymix_claim_later">Hadda maya</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">Premium hore ayaa loogu helay akoonkan Google.</string>
+    <string name="ymix_claim_not_bought">Akoonkan Google ma iibsan Support Development.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">Ku rakib Support Development</string>
     <string name="ymix_store_app_install_body">Iibsashadu waxay ku dhacdaa barnaamijkayaga Support Development ee Google Play. Waa barnaamij lacag ah: markaad iibsato, akoonkaagu wuxuu sidoo kale helayaa Premium iyo tigidhada ymix.</string>

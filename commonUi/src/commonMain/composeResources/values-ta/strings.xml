@@ -1016,6 +1016,13 @@
     <string name="ymix_no_ticket_support">டிக்கெட்டுகளைப் பெறுவது YMusic-இன் மேம்பாட்டை ஆதரிக்கிறது. அவை ymix-இல் மகிழ்வதற்கான ஒரு நன்றி.</string>
     <string name="ymix_store_purchase_blocked">இந்தக் கணக்கிற்கு வாங்குதல்கள் இடைநிறுத்தப்பட்டுள்ளன.</string>
     <string name="ymix_error_refund_blocked">பணம் திருப்பியளிக்கப்பட்ட வாங்குதலுக்குப் பிறகு இந்தக் கணக்கிற்கு வாக்களிப்பு இடைநிறுத்தப்பட்டுள்ளது.</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">பிரீமியத்தைப் பெறுங்கள்</string>
+    <string name="ymix_claim_body">Support Development வாங்கியதற்கு நன்றி! உங்கள் கணக்கிற்கு பிரீமியமும் ymix டிக்கெட்டுகளும் கிடைக்கும். இதை ஒருமுறை, ஒரு கணக்கிற்கு மட்டுமே பெறலாம்.</string>
+    <string name="ymix_claim_later">இப்போது வேண்டாம்</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">இந்த Google கணக்கில் பிரீமியம் ஏற்கெனவே பெறப்பட்டுள்ளது.</string>
+    <string name="ymix_claim_not_bought">இந்த Google கணக்கு Support Development-ஐ வாங்கவில்லை.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">Support Development-ஐ நிறுவுங்கள்</string>
     <string name="ymix_store_app_install_body">வாங்குதல்கள் Google Play-இல் உள்ள எங்கள் Support Development பயன்பாட்டின் மூலம் நடக்கும். இது கட்டணப் பயன்பாடு: வாங்கினால் உங்கள் கணக்கிற்கு பிரீமியமும் ymix டிக்கெட்டுகளும் கிடைக்கும்.</string>

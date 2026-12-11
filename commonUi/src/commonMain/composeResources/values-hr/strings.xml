@@ -1048,6 +1048,13 @@
     <string name="ymix_no_ticket_support">Nabavom ulaznica podržavate razvoj YMusica. One su zahvala za zabavu u ymixu.</string>
     <string name="ymix_store_purchase_blocked">Kupnje su pauzirane za ovaj račun.</string>
     <string name="ymix_error_refund_blocked">Glasanje je pauzirano za ovaj račun nakon povrata novca za kupnju.</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">Preuzmi Premium</string>
+    <string name="ymix_claim_body">Hvala što ste kupili Support Development! Vaš račun dobiva Premium i ulaznice za ymix. Možete ih preuzeti jednom, za jedan račun.</string>
+    <string name="ymix_claim_later">Ne sada</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">Premium je već preuzet s ovim Google računom.</string>
+    <string name="ymix_claim_not_bought">Ovaj Google račun nije kupio Support Development.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">Instalirajte Support Development</string>
     <string name="ymix_store_app_install_body">Kupnje idu preko naše aplikacije Support Development na Google Playu. Plaća se: njezinom kupnjom vaš račun dobiva i Premium i ulaznice za ymix.</string>

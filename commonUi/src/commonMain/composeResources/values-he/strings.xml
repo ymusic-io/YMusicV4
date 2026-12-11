@@ -1048,6 +1048,13 @@
     <string name="ymix_no_ticket_support">קבלת כרטיסים תומכת בפיתוח של YMusic. הם תודה, בשביל הכיף ב-ymix.</string>
     <string name="ymix_store_purchase_blocked">הרכישות מושהות בחשבון הזה.</string>
     <string name="ymix_error_refund_blocked">ההצבעה מושהית בחשבון הזה לאחר החזר כספי על רכישה.</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">קבלת פרימיום</string>
+    <string name="ymix_claim_body">תודה שקניתם את Support Development! החשבון שלכם מקבל פרימיום וכרטיסי ymix. אפשר לקבל זאת פעם אחת, לחשבון אחד.</string>
+    <string name="ymix_claim_later">לא עכשיו</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">כבר התקבל פרימיום עם חשבון Google הזה.</string>
+    <string name="ymix_claim_not_bought">חשבון Google הזה לא קנה את Support Development.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">התקנת Support Development</string>
     <string name="ymix_store_app_install_body">הרכישות נעשות דרך האפליקציה שלנו Support Development ב-Google Play. זו אפליקציה בתשלום: קנייה שלה נותנת לחשבון גם פרימיום וכרטיסי ymix.</string>

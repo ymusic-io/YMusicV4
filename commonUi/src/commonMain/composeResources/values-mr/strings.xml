@@ -1016,6 +1016,13 @@
     <string name="ymix_no_ticket_support">तिकिटे घेतल्याने YMusic च्या विकासाला पाठिंबा मिळतो. ती ymix मध्ये मजा करण्यासाठी धन्यवादाची भेट आहेत.</string>
     <string name="ymix_store_purchase_blocked">या खात्यासाठी खरेदी तात्पुरती थांबवली आहे.</string>
     <string name="ymix_error_refund_blocked">परतावा मिळालेल्या खरेदीनंतर या खात्यासाठी मतदान तात्पुरते थांबवले आहे.</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">प्रीमियम मिळवा</string>
+    <string name="ymix_claim_body">Support Development खरेदी केल्याबद्दल धन्यवाद! तुमच्या खात्याला प्रीमियम आणि ymix तिकिटे मिळतात. हे एकदाच, एका खात्यासाठी मिळवता येते.</string>
+    <string name="ymix_claim_later">आता नाही</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">या Google खात्याने प्रीमियम आधीच मिळवले आहे.</string>
+    <string name="ymix_claim_not_bought">या Google खात्याने Support Development खरेदी केलेले नाही.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">Support Development इंस्टॉल करा</string>
     <string name="ymix_store_app_install_body">खरेदी Google Play वरील आमच्या Support Development ॲपद्वारे होते. हे सशुल्क ॲप आहे: ते खरेदी केल्यास तुमच्या खात्याला प्रीमियम आणि ymix तिकिटेही मिळतात.</string>

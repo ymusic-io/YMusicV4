@@ -1016,6 +1016,13 @@
     <string name="ymix_no_ticket_support">Տոմսեր ստանալով՝ աջակցում եք YMusic-ի զարգացմանը։ Դրանք շնորհակալություն են՝ ymix-ում զվարճանալու համար։</string>
     <string name="ymix_store_purchase_blocked">Այս հաշվի համար գնումները կասեցված են։</string>
     <string name="ymix_error_refund_blocked">Այս հաշվի համար քվեարկությունը կասեցված է գնման գումարի վերադարձից հետո։</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">Ստանալ Պրեմիում</string>
+    <string name="ymix_claim_body">Շնորհակալություն Support Development-ը գնելու համար։ Ձեր հաշիվը ստանում է Պրեմիում և ymix-ի տոմսեր։ Կարելի է ստանալ մեկ անգամ, մեկ հաշվի համար։</string>
+    <string name="ymix_claim_later">Ոչ հիմա</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">Այս Google հաշվով Պրեմիում արդեն ստացվել է։</string>
+    <string name="ymix_claim_not_bought">Այս Google հաշիվը չի գնել Support Development-ը։</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">Տեղադրել Support Development-ը</string>
     <string name="ymix_store_app_install_body">Գնումները կատարվում են Google Play-ի մեր Support Development հավելվածով։ Այն վճարովի է․ գնելով այն՝ ձեր հաշիվը ստանում է նաև Պրեմիում և ymix-ի տոմսեր։</string>

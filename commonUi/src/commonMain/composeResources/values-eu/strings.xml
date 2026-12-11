@@ -1016,6 +1016,13 @@
     <string name="ymix_no_ticket_support">Txartelak lortzeak YMusicen garapena laguntzen du. Esker gisa dira, ymixen ondo pasatzeko.</string>
     <string name="ymix_store_purchase_blocked">Kontu honen erosketak etenda daude.</string>
     <string name="ymix_error_refund_blocked">Kontu honetan bozkatzea etenda dago itzulitako erosketa baten ondoren.</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">Eskuratu Premium</string>
+    <string name="ymix_claim_body">Eskerrik asko Support Development erosteagatik! Zure kontuak Premium eta ymix txartelak jasoko ditu. Behin bakarrik eskura daiteke, kontu baterako.</string>
+    <string name="ymix_claim_later">Orain ez</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">Premium eskuratu da jada Google kontu honekin.</string>
+    <string name="ymix_claim_not_bought">Google kontu honek ez du Support Development erosi.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">Instalatu Support Development</string>
     <string name="ymix_store_app_install_body">Erosketak Google Play-ko gure Support Development aplikazioaren bidez egiten dira. Ordainpekoa da: erosiz gero, zure kontuak Premium eta ymix txartelak ere jasoko ditu.</string>

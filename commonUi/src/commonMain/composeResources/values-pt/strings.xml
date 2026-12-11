@@ -1048,6 +1048,13 @@
     <string name="ymix_no_ticket_support">Obter ingressos apoia o desenvolvimento do YMusic. Eles são um agradecimento para você se divertir no ymix.</string>
     <string name="ymix_store_purchase_blocked">As compras estão pausadas para esta conta.</string>
     <string name="ymix_error_refund_blocked">A votação está pausada para esta conta após uma compra reembolsada.</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">Resgatar Premium</string>
+    <string name="ymix_claim_body">Obrigado por comprar o Support Development! Sua conta recebe Premium e ingressos do ymix. O resgate vale uma vez, para uma conta.</string>
+    <string name="ymix_claim_later">Agora não</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">O Premium já foi resgatado com esta conta do Google.</string>
+    <string name="ymix_claim_not_bought">Esta conta do Google não comprou o Support Development.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">Instale o Support Development</string>
     <string name="ymix_store_app_install_body">As compras são feitas pelo nosso app Support Development no Google Play. Ele é pago: ao comprá-lo, sua conta também recebe Premium e ingressos do ymix.</string>

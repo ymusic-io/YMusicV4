@@ -337,6 +337,11 @@ class AppGraph(
         YmixPurchases(billing, store, accounts, processScope, logger, badgeNow = { ymixRoom?.me?.value?.badge })
     }
 
+    /** "Claim Premium" for an owner of the Support Development app; null without [storeBilling] or a service. */
+    val supporterClaim: SupporterClaim? = storeBilling?.let { billing ->
+        ymixStore?.let { store -> SupporterClaim(billing, store, settings, processScope, logger) }
+    }
+
     /** The player's live mode for [ymixRoom]. */
     val ymixLive: YmixLive? by lazy { ymixRoom?.let { YmixLive(player, it, processScope, logger) } }
 

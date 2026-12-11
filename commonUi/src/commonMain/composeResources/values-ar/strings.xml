@@ -1276,6 +1276,13 @@
     <string name="ymix_no_ticket_support">الحصول على التذاكر يدعم تطوير YMusic. إنها هدية شكر لتستمتع بها في ymix.</string>
     <string name="ymix_store_purchase_blocked">عمليات الشراء متوقفة مؤقتًا لهذا الحساب.</string>
     <string name="ymix_error_refund_blocked">التصويت متوقف مؤقتًا لهذا الحساب بعد استرداد مبلغ عملية شراء.</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">الحصول على بريميوم</string>
+    <string name="ymix_claim_body">شكرًا لشرائك Support Development! يحصل حسابك على بريميوم وتذاكر ymix. يمكنك الحصول عليها مرة واحدة ولحساب واحد.</string>
+    <string name="ymix_claim_later">ليس الآن</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">تم الحصول على بريميوم من قبل بحساب Google هذا.</string>
+    <string name="ymix_claim_not_bought">لم يشترِ حساب Google هذا تطبيق Support Development.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
     <string name="ymix_store_app_install">تثبيت Support Development</string>
     <string name="ymix_store_app_install_body">تتم عمليات الشراء عبر تطبيقنا Support Development على Google Play. إنه تطبيق مدفوع، وشراؤه يمنح حسابك أيضًا بريميوم وتذاكر ymix.</string>
