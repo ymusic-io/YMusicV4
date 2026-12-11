@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -28,6 +29,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -48,7 +50,6 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -69,6 +70,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentDataType
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -76,13 +79,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalAutofillManager
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDataType
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -363,7 +371,10 @@ private fun YmusicAccountPages(
 
     val context = AccountContext(accounts, log, ::solveCaptcha)
     val signedIn = state as? YmusicAccountState.SignedIn
+    val autofill = LocalAutofillManager.current
     val back: () -> Unit = {
+        // What was typed goes no further: a password manager is not to offer saving it.
+        autofill?.cancel()
         when (page) {
             first -> onDismiss()
             AccountPage.SIGN_UP, AccountPage.RECOVER -> page = AccountPage.SIGN_IN
@@ -549,13 +560,14 @@ private fun AccountPageFrame(
 }
 
 @Composable
-private fun PageHeading(title: String, subtitle: String?) {
+private fun PageHeading(title: String, subtitle: String?, action: (@Composable () -> Unit)? = null) {
     Column(
         Modifier.fillMaxWidth().padding(start = AccountMetrics.PageInset, end = AccountMetrics.PageInset, top = DesignSpacing.Space8),
         verticalArrangement = Arrangement.spacedBy(DesignSpacing.Space8),
     ) {
         Text(title, style = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Bold, color = DesignColors.InkStrong), modifier = Modifier.semantics { heading() })
         subtitle?.let { Text(it, style = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, color = DesignColors.InkMuted)) }
+        action?.invoke()
     }
 }
 
@@ -569,25 +581,59 @@ private fun Form(content: @Composable ColumnScope.() -> Unit) {
 }
 
 /**
+ * What a field holds: the keyboard it opens and what a password manager is told. The "new" hints come with the plain
+ * ones because Bitwarden reads only those.
+ */
+private enum class FieldKind(
+    val keyboard: KeyboardType,
+    val contentType: ContentType?,
+    val capitalization: KeyboardCapitalization = KeyboardCapitalization.None,
+) {
+    NICKNAME(KeyboardType.Text, null, KeyboardCapitalization.Words),
+    USERNAME(KeyboardType.Ascii, ContentType.NewUsername + ContentType.Username),
+    USERNAME_OR_EMAIL(KeyboardType.Email, ContentType.Username + ContentType.EmailAddress),
+    EMAIL(KeyboardType.Email, ContentType.EmailAddress),
+    PASSWORD(KeyboardType.Password, ContentType.Password),
+    NEW_PASSWORD(KeyboardType.Password, ContentType.NewPassword + ContentType.Password),
+    ;
+
+    val secret: Boolean get() = this == PASSWORD || this == NEW_PASSWORD
+}
+
+/** A field's keyboard action: on to the [next] field, else [onDone] with the keyboard put away. */
+private fun fieldActions(next: FocusRequester?, onDone: (() -> Unit)?) = KeyboardActions(
+    onNext = { next?.requestFocus() },
+    onDone = {
+        defaultKeyboardAction(ImeAction.Done)
+        onDone?.invoke()
+    },
+)
+
+private fun fieldAction(next: FocusRequester?): ImeAction = if (next != null) ImeAction.Next else ImeAction.Done
+
+/**
  * A labelled box field, the label above (unless [labelShown] is false: a dialog titled by it) and [hint] (or [error],
- * red) under it; [password] adds the show/hide eye, [counter] a count at its end.
+ * red) under it; a secret [kind] adds the show/hide eye, [counter] a count at its end. The keyboard's action goes to the
+ * field that [next] focuses, or is [onDone].
  */
 @Composable
 private fun LabeledField(
     label: String,
     value: String,
     onChange: (String) -> Unit,
+    kind: FieldKind,
     hint: String? = null,
     error: UiText? = null,
-    password: Boolean = false,
-    keyboardType: KeyboardType = KeyboardType.Text,
+    focus: FocusRequester = remember { FocusRequester() },
+    next: FocusRequester? = null,
+    onDone: (() -> Unit)? = null,
     autoFocus: Boolean = false,
     counter: String? = null,
     labelShown: Boolean = true,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val focus = remember { FocusRequester() }
+    val password = kind.secret
     var shown by remember { mutableStateOf(false) }
     if (autoFocus) LaunchedEffect(Unit) { focus.requestFocus() }
     val errorColor = MaterialTheme.colorScheme.error
@@ -606,9 +652,18 @@ private fun LabeledField(
             textStyle = TextStyle(fontSize = 16.sp, color = DesignColors.Ink),
             cursorBrush = SolidColor(YmixAccent),
             visualTransformation = if (password && !shown) PasswordVisualTransformation() else VisualTransformation.None,
-            keyboardOptions = KeyboardOptions(keyboardType = if (password) KeyboardType.Password else keyboardType),
+            keyboardOptions = KeyboardOptions(
+                capitalization = kind.capitalization,
+                autoCorrectEnabled = false,
+                keyboardType = kind.keyboard,
+                imeAction = fieldAction(next),
+            ),
+            keyboardActions = fieldActions(next, onDone),
             interactionSource = interaction,
-            modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = label },
+            modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics {
+                contentDescription = label
+                kind.contentType?.let { contentType = it }
+            },
             decorationBox = { inner ->
                 Row(
                     Modifier.fillMaxWidth().height(AccountMetrics.FieldHeight).clip(shape).background(DesignColors.Surface)
@@ -775,14 +830,23 @@ private fun SignInPage(context: AccountContext, onBack: () -> Unit, onSignedIn: 
                 style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp, color = DesignColors.InkSoft, textAlign = TextAlign.Center),
                 modifier = Modifier.widthIn(max = 300.dp),
             )
-            HorizontalDivider(color = DesignColors.Divider)
-            TextLink(stringResource(Res.string.ymusic_account_to_sign_up), onClick = toSignUp)
         },
     ) {
-        PageHeading(stringResource(Res.string.ymix_sign_in_to_vote), stringResource(Res.string.ymusic_account_sign_in_subtitle))
+        // Up here the keyboard, open from the start, does not cover it.
+        PageHeading(stringResource(Res.string.ymix_sign_in_to_vote), stringResource(Res.string.ymusic_account_sign_in_subtitle)) {
+            TextLink(stringResource(Res.string.ymusic_account_to_sign_up), Modifier.offset(x = -DesignSpacing.Space2), onClick = toSignUp)
+        }
         Form {
-            LabeledField(stringResource(Res.string.ymusic_account_username_or_email), login, { login = it }, autoFocus = true)
-            LabeledField(stringResource(Res.string.ymusic_account_password), password, { password = it }, password = true)
+            val passwordFocus = remember { FocusRequester() }
+            LabeledField(
+                stringResource(Res.string.ymusic_account_username_or_email),
+                login,
+                { login = it },
+                FieldKind.USERNAME_OR_EMAIL,
+                next = passwordFocus,
+                autoFocus = true,
+            )
+            LabeledField(stringResource(Res.string.ymusic_account_password), password, { password = it }, FieldKind.PASSWORD, focus = passwordFocus, onDone = ::submit)
             TextLink(stringResource(Res.string.ymusic_account_forgot), Modifier.align(Alignment.End), onClick = toRecover)
             ErrorLine(error)
             PillButton(stringResource(Res.string.ymusic_account_sign_in), enabled = login.isNotBlank() && password.isNotEmpty(), busy = busy, onClick = ::submit)
@@ -870,43 +934,62 @@ private fun SignUpPage(context: AccountContext, onBack: () -> Unit, onSignedUp: 
     AccountPageFrame(title = null, onBack = onBack, footer = { TextLink(stringResource(Res.string.ymusic_account_to_sign_in), onClick = onBack) }) {
         PageHeading(stringResource(Res.string.ymusic_account_sign_up), stringResource(Res.string.ymusic_account_sign_up_subtitle))
         Form {
+            val usernameFocus = remember { FocusRequester() }
+            val passwordFocus = remember { FocusRequester() }
+            val confirmFocus = remember { FocusRequester() }
+            val emailFocus = remember { FocusRequester() }
             LabeledField(
                 stringResource(Res.string.ymusic_account_nickname),
                 nickname,
                 { nickname = it },
+                FieldKind.NICKNAME,
                 hint = stringResource(Res.string.ymusic_account_nickname_hint),
                 error = nicknameProblem?.let { UiText.Resource(it) },
+                next = usernameFocus,
                 autoFocus = true,
             )
-            LabeledField(
-                stringResource(Res.string.ymusic_account_username),
-                username,
-                { username = it.lowercase() },
-                hint = stringResource(Res.string.ymusic_account_username_hint),
-                error = nameProblem?.takeIf { name.isNotEmpty() }?.let { UiText.Resource(it) },
-            )
+            // Compose tells a password manager the fields last to first, but what has a content data type at once: this puts
+            // the username ahead of the email, the first of which Bitwarden saves as the login.
+            Box(Modifier.semantics { contentDataType = ContentDataType.None }) {
+                LabeledField(
+                    stringResource(Res.string.ymusic_account_username),
+                    username,
+                    { username = it.lowercase() },
+                    FieldKind.USERNAME,
+                    hint = stringResource(Res.string.ymusic_account_username_hint),
+                    error = nameProblem?.takeIf { name.isNotEmpty() }?.let { UiText.Resource(it) },
+                    focus = usernameFocus,
+                    next = passwordFocus,
+                )
+            }
             LabeledField(
                 stringResource(Res.string.ymusic_account_password),
                 password,
                 { password = it },
+                FieldKind.NEW_PASSWORD,
                 hint = stringResource(Res.string.ymusic_account_password_hint),
                 error = if (password.isNotEmpty() && !passwordOk) UiText.Resource(Res.string.ymusic_account_error_weak_password) else null,
-                password = true,
+                focus = passwordFocus,
+                next = confirmFocus,
             )
             LabeledField(
                 stringResource(Res.string.ymusic_account_confirm_password),
                 confirm,
                 { confirm = it },
+                FieldKind.NEW_PASSWORD,
                 error = if (confirm.isNotEmpty() && confirm != password) UiText.Resource(Res.string.ymusic_account_error_password_mismatch) else null,
-                password = true,
+                focus = confirmFocus,
+                next = emailFocus,
             )
             LabeledField(
                 stringResource(Res.string.ymusic_account_email_optional),
                 email,
                 { email = it },
+                FieldKind.EMAIL,
                 hint = stringResource(Res.string.ymusic_account_email_hint),
                 error = if (emailOk) null else UiText.Resource(Res.string.ymusic_account_error_invalid_email),
-                keyboardType = KeyboardType.Email,
+                focus = emailFocus,
+                onDone = ::submit,
             )
             ErrorLine(error)
             PillButton(stringResource(Res.string.ymusic_account_sign_up), enabled = valid, busy = busy, onClick = ::submit)
@@ -923,6 +1006,34 @@ private fun RecoverPage(context: AccountContext, onBack: () -> Unit, onRecovered
     var sent by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<UiText?>(null) }
+    val canSend = login.isNotBlank()
+    val canSet = code.length == CODE_LENGTH && password.isNotEmpty()
+
+    fun send() {
+        if (!canSend || busy) return
+        error = null
+        scope.launch {
+            context.attempt("recovery request", { busy = it }, { error = it }) {
+                context.accounts.recover(login.trim().lowercase())
+                sent = true
+            }
+        }
+    }
+
+    fun setPassword() {
+        if (!canSet || busy) return
+        error = null
+        if (!YmusicAccountRules.passwordAcceptable(password, null)) {
+            error = UiText.Resource(Res.string.ymusic_account_error_weak_password)
+            return
+        }
+        scope.launch {
+            context.attempt("recovery", { busy = it }, { error = it }) {
+                context.accounts.recoverConfirm(login.trim().lowercase(), code, password)
+                onRecovered()
+            }
+        }
+    }
 
     AccountPageFrame(title = null, onBack = onBack) {
         PageHeading(
@@ -931,41 +1042,31 @@ private fun RecoverPage(context: AccountContext, onBack: () -> Unit, onRecovered
         )
         Form {
             if (!sent) {
-                LabeledField(stringResource(Res.string.ymusic_account_username_or_email), login, { login = it }, autoFocus = true)
+                LabeledField(
+                    stringResource(Res.string.ymusic_account_username_or_email),
+                    login,
+                    { login = it },
+                    FieldKind.USERNAME_OR_EMAIL,
+                    onDone = ::send,
+                    autoFocus = true,
+                )
                 ErrorLine(error)
-                PillButton(stringResource(Res.string.ymusic_account_send_code), enabled = login.isNotBlank(), busy = busy) {
-                    error = null
-                    scope.launch {
-                        context.attempt("recovery request", { busy = it }, { error = it }) {
-                            context.accounts.recover(login.trim().lowercase())
-                            sent = true
-                        }
-                    }
-                }
+                PillButton(stringResource(Res.string.ymusic_account_send_code), enabled = canSend, busy = busy, onClick = ::send)
                 return@Form
             }
-            CodeBoxes(code) { code = it }
+            val passwordFocus = remember { FocusRequester() }
+            CodeBoxes(code, next = passwordFocus) { code = it }
             LabeledField(
                 stringResource(Res.string.ymusic_account_new_password),
                 password,
                 { password = it },
+                FieldKind.NEW_PASSWORD,
                 hint = stringResource(Res.string.ymusic_account_password_hint),
-                password = true,
+                focus = passwordFocus,
+                onDone = ::setPassword,
             )
             ErrorLine(error)
-            PillButton(stringResource(Res.string.ymusic_account_set_password), enabled = code.length == CODE_LENGTH && password.isNotEmpty(), busy = busy) {
-                error = null
-                if (!YmusicAccountRules.passwordAcceptable(password, null)) {
-                    error = UiText.Resource(Res.string.ymusic_account_error_weak_password)
-                    return@PillButton
-                }
-                scope.launch {
-                    context.attempt("recovery", { busy = it }, { error = it }) {
-                        context.accounts.recoverConfirm(login.trim().lowercase(), code, password)
-                        onRecovered()
-                    }
-                }
-            }
+            PillButton(stringResource(Res.string.ymusic_account_set_password), enabled = canSet, busy = busy, onClick = ::setPassword)
         }
     }
 }
@@ -1212,8 +1313,10 @@ private fun NicknameDialog(context: AccountContext, account: YmusicAccount, onDi
                 stringResource(Res.string.ymusic_account_nickname),
                 nickname,
                 { nickname = it },
+                FieldKind.NICKNAME,
                 hint = stringResource(Res.string.ymusic_account_nickname_edit_hint),
                 error = shownError,
+                onDone = ::save,
                 autoFocus = true,
                 counter = "$length/${YmusicAccountRules.NICKNAME_MAX}",
                 labelShown = false,
@@ -1308,6 +1411,23 @@ private fun BindEmailPage(context: AccountContext, account: YmusicAccount, onBac
         }
     }
 
+    fun sendTyped() {
+        if (email.isBlank() || busy) return
+        val address = YmusicAccountRules.normalizeEmail(email)
+        if (address == null) error = UiText.Resource(Res.string.ymusic_account_error_invalid_email) else send(address)
+    }
+
+    fun verify() {
+        if (code.length != CODE_LENGTH || busy) return
+        error = null
+        scope.launch {
+            context.attempt("verifying an email", { busy = it }, { error = it }) {
+                context.accounts.verifyEmail(code)
+                onBound()
+            }
+        }
+    }
+
     AccountPageFrame(title = stringResource(Res.string.ymusic_account_recovery_email), onBack = onBack) {
         Row(
             Modifier.fillMaxWidth().padding(start = AccountMetrics.PageInset, end = AccountMetrics.PageInset, top = DesignSpacing.Space4),
@@ -1320,32 +1440,17 @@ private fun BindEmailPage(context: AccountContext, account: YmusicAccount, onBac
         if (!askCode) {
             PageHeading(stringResource(Res.string.ymusic_account_add_email), stringResource(Res.string.ymusic_account_email_hint))
             Form {
-                LabeledField(stringResource(Res.string.ymusic_account_email), email, { email = it }, keyboardType = KeyboardType.Email, autoFocus = true)
+                LabeledField(stringResource(Res.string.ymusic_account_email), email, { email = it }, FieldKind.EMAIL, onDone = ::sendTyped, autoFocus = true)
                 ErrorLine(error)
-                PillButton(stringResource(Res.string.ymusic_account_send_code), enabled = email.isNotBlank(), busy = busy) {
-                    val address = YmusicAccountRules.normalizeEmail(email)
-                    if (address == null) {
-                        error = UiText.Resource(Res.string.ymusic_account_error_invalid_email)
-                        return@PillButton
-                    }
-                    send(address)
-                }
+                PillButton(stringResource(Res.string.ymusic_account_send_code), enabled = email.isNotBlank(), busy = busy, onClick = ::sendTyped)
             }
             return@AccountPageFrame
         }
         PageHeading(stringResource(Res.string.ymusic_account_enter_code), stringResource(Res.string.ymusic_account_code_sent, email))
         Form {
-            CodeBoxes(code) { code = it }
+            CodeBoxes(code, onDone = ::verify) { code = it }
             ErrorLine(error)
-            PillButton(stringResource(Res.string.ymusic_account_verify), enabled = code.length == CODE_LENGTH, busy = busy) {
-                error = null
-                scope.launch {
-                    context.attempt("verifying an email", { busy = it }, { error = it }) {
-                        context.accounts.verifyEmail(code)
-                        onBound()
-                    }
-                }
-            }
+            PillButton(stringResource(Res.string.ymusic_account_verify), enabled = code.length == CODE_LENGTH, busy = busy, onClick = ::verify)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 TextLink(stringResource(Res.string.ymusic_account_change_email)) {
                     code = ""
@@ -1396,31 +1501,45 @@ private fun ChangePasswordPage(context: AccountContext, account: YmusicAccount, 
     var next by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<UiText?>(null) }
+    val canSubmit = current.isNotEmpty() && next.isNotEmpty()
+
+    fun submit() {
+        if (!canSubmit || busy) return
+        if (!YmusicAccountRules.passwordAcceptable(next, account.username)) {
+            error = UiText.Resource(Res.string.ymusic_account_error_weak_password)
+            return
+        }
+        error = null
+        scope.launch {
+            context.attempt("changing the password", { busy = it }, { error = it }) {
+                context.accounts.changePassword(current, next)
+                onChanged()
+            }
+        }
+    }
 
     AccountPageFrame(title = stringResource(Res.string.ymusic_account_change_password), onBack = onBack) {
         Form {
-            LabeledField(stringResource(Res.string.ymusic_account_current_password), current, { current = it }, password = true, autoFocus = true)
+            val nextFocus = remember { FocusRequester() }
+            LabeledField(
+                stringResource(Res.string.ymusic_account_current_password),
+                current,
+                { current = it },
+                FieldKind.PASSWORD,
+                next = nextFocus,
+                autoFocus = true,
+            )
             LabeledField(
                 stringResource(Res.string.ymusic_account_new_password),
                 next,
                 { next = it },
+                FieldKind.NEW_PASSWORD,
                 hint = stringResource(Res.string.ymusic_account_password_hint),
-                password = true,
+                focus = nextFocus,
+                onDone = ::submit,
             )
             ErrorLine(error)
-            PillButton(stringResource(Res.string.ymusic_account_change_password), enabled = current.isNotEmpty() && next.isNotEmpty(), busy = busy) {
-                if (!YmusicAccountRules.passwordAcceptable(next, account.username)) {
-                    error = UiText.Resource(Res.string.ymusic_account_error_weak_password)
-                    return@PillButton
-                }
-                error = null
-                scope.launch {
-                    context.attempt("changing the password", { busy = it }, { error = it }) {
-                        context.accounts.changePassword(current, next)
-                        onChanged()
-                    }
-                }
-            }
+            PillButton(stringResource(Res.string.ymusic_account_change_password), enabled = canSubmit, busy = busy, onClick = ::submit)
         }
     }
 }
@@ -1435,7 +1554,7 @@ private fun DeletePage(context: AccountContext, onBack: () -> Unit, onDeleted: (
     AccountPageFrame(title = stringResource(Res.string.ymusic_account_delete), onBack = onBack) {
         Form {
             Text(stringResource(Res.string.ymusic_account_delete_confirm), style = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, color = DesignColors.Ink))
-            LabeledField(stringResource(Res.string.ymusic_account_password), password, { password = it }, password = true, autoFocus = true)
+            LabeledField(stringResource(Res.string.ymusic_account_password), password, { password = it }, FieldKind.PASSWORD, autoFocus = true)
             ErrorLine(error)
             PillButton(stringResource(Res.string.ymusic_account_delete), enabled = password.isNotEmpty(), busy = busy, destructive = true) {
                 error = null
@@ -1452,7 +1571,7 @@ private fun DeletePage(context: AccountContext, onBack: () -> Unit, onDeleted: (
 
 /** The 6-digit code as six boxes over one hidden field; the box the next digit goes in is outlined. */
 @Composable
-private fun CodeBoxes(code: String, onChange: (String) -> Unit) {
+private fun CodeBoxes(code: String, next: FocusRequester? = null, onDone: (() -> Unit)? = null, onChange: (String) -> Unit) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     val label = stringResource(Res.string.ymusic_account_code)
@@ -1460,7 +1579,8 @@ private fun CodeBoxes(code: String, onChange: (String) -> Unit) {
         value = code,
         onValueChange = { typed -> onChange(typed.filter { it in '0'..'9' }.take(CODE_LENGTH)) },
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword, imeAction = fieldAction(next)),
+        keyboardActions = fieldActions(next, onDone),
         cursorBrush = SolidColor(Color.Transparent),
         modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = label },
         decorationBox = {

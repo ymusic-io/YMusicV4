@@ -618,22 +618,45 @@ impl YmusicAccountPages {
                 }
             });
             let subscription =
-                cx.subscribe_in(&input, window, move |_: &mut Self, input, event: &InputEvent, window, cx| {
-                    if let InputEvent::Change = event {
-                        let raw = input.read(cx).value().to_string();
-                        let cleaned = match kind {
-                            FieldKind::Username => raw.to_lowercase(),
-                            FieldKind::Code => raw.chars().filter(char::is_ascii_digit).take(CODE_LENGTH).collect(),
-                            _ => raw.clone(),
-                        };
-                        if cleaned != raw {
-                            input.update(cx, |input, cx| input.set_value(cleaned, window, cx));
+                cx.subscribe_in(&input, window, move |pages: &mut Self, input, event: &InputEvent, window, cx| {
+                    match event {
+                        InputEvent::Change => {
+                            let raw = input.read(cx).value().to_string();
+                            let cleaned = match kind {
+                                FieldKind::Username => raw.to_lowercase(),
+                                FieldKind::Code => raw.chars().filter(char::is_ascii_digit).take(CODE_LENGTH).collect(),
+                                _ => raw.clone(),
+                            };
+                            if cleaned != raw {
+                                input.update(cx, |input, cx| input.set_value(cleaned, window, cx));
+                            }
                         }
+                        InputEvent::PressEnter { .. } => pages.entered(index, window, cx),
+                        _ => {}
                     }
                     cx.notify();
                 });
             self.form.fields.push(input);
             self.form._subscriptions.push(subscription);
+        }
+    }
+
+    /// Enter in `field`: on to the page's next field, or the page's action in its last (the JVM
+    /// `fieldActions`).
+    fn entered(&mut self, field: usize, window: &mut Window, cx: &mut Context<Self>) {
+        match (self.page, field) {
+            (AccountPage::SignIn, SIGN_IN_PASSWORD) => self.sign_in(window, cx),
+            (AccountPage::SignUp, SIGN_UP_EMAIL) => self.sign_up(window, cx),
+            (AccountPage::Recover, RECOVER_LOGIN) => self.send_recovery_code(window, cx),
+            (AccountPage::Recover, RECOVER_PASSWORD) => self.recover(window, cx),
+            (AccountPage::BindEmail, BIND_EMAIL) => self.bind_email(window, cx),
+            (AccountPage::BindEmail, BIND_CODE) => self.verify_email(window, cx),
+            (AccountPage::ChangePassword, CHANGE_NEXT) => self.change_password(window, cx),
+            _ => {
+                if let Some(next) = self.form.fields.get(field + 1) {
+                    next.update(cx, |input, cx| input.focus(window, cx));
+                }
+            }
         }
     }
 
@@ -2090,6 +2113,20 @@ impl YmusicAccountPages {
             t(Str::YmixSignInToVote).to_owned(),
             Some(t(Str::YmusicAccountSignInSubtitle).to_owned()),
         ));
+        frame.content.push(
+            h_flex()
+                .w_full()
+                .px(px(metrics::PAGE_INSET - 2.))
+                .pt_2()
+                .child(builder.link(
+                    "ymusic-account-to-sign-up",
+                    t(Str::YmusicAccountToSignUp).to_owned(),
+                    true,
+                    |pages, _, cx| pages.go(AccountPage::SignUp, cx),
+                    cx,
+                ))
+                .into_any_element(),
+        );
         let mut rows = vec![
             builder.field(SIGN_IN_LOGIN, t(Str::YmusicAccountUsernameOrEmail), None, None, window, cx),
             builder.field(SIGN_IN_PASSWORD, t(Str::YmusicAccountPassword), None, None, window, cx),
@@ -2123,18 +2160,6 @@ impl YmusicAccountPages {
                 .line_height(px(19.))
                 .text_center()
                 .text_color(tones.ink_soft)
-                .into_any_element(),
-        );
-        frame.footer.push(div().w_full().h(px(1.)).bg(tones.divider).into_any_element());
-        frame.footer.push(
-            builder
-                .link(
-                    "ymusic-account-to-sign-up",
-                    t(Str::YmusicAccountToSignUp).to_owned(),
-                    true,
-                    |pages, _, cx| pages.go(AccountPage::SignUp, cx),
-                    cx,
-                )
                 .into_any_element(),
         );
         frame

@@ -105,7 +105,9 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   a reader counts it, the service's refusal, the date it may change again; it opens by itself once after a moderator
   reset), then the private `@username` and the donor badge (`BadgeChip`, its full name); an account that bought nothing
   sees what makes it Premium (`PremiumLine`) instead. No Premium tag there: Premium shows only in the drawer.
-  Sign-up asks for the nickname first, then the private username. **Buy me a coffee** (`YmixCoffee.kt`, Android's drawer
+  Sign-up asks for the nickname first, then the private username. Every account field has its `FieldKind` (its keyboard
+  and what a password manager is told); going back from a form cancels its autofill, so only one that went through is
+  offered for saving. **Buy me a coffee** (`YmixCoffee.kt`, Android's drawer
   `AppSection.Coffee`, key `donate`, listed by `coffeeListed`: a ymix service and `AppGraph.storeBilling`) is the coffee page: One-time / Monthly, the service's `coffee` products (consumables `coffee_N`,
   subscriptions `coffee_monthly_N`, N = coffees, read from the id) with Play's prices and their tickets, bought
   through `YmixPurchases`; a credited coffee turns it into the thank-you (`PurchaseThanksBody`, PB-thanks-*: thanks by
