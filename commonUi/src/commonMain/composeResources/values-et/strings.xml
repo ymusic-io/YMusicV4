@@ -824,7 +824,7 @@
     <string name="ymix_listen_only_hint">Siin saad kuulata. Hääled loetakse ülemaailmses toas ja sinu riigi toas.</string>
     <string name="ymix_vote">Hääleta</string>
     <string name="ymix_voted">Hääletatud</string>
-    <string name="ymix_sign_in_hint">Vali, mis järgmisena mängib. Igaüks saab iga 10 minuti tagant tasuta pileti.</string>
+    <string name="ymix_sign_in_hint">Vali, mis järgmisena mängib. Igaüks saab iga %1$d min tagant tasuta pileti.</string>
     <string name="ymix_sign_in_to_vote">Hääletamiseks logi sisse</string>
     <string name="ymix_nominate_search">Otsi lugusid</string>
     <string name="ymix_nothing_found">Midagi ei leitud.</string>
@@ -843,7 +843,7 @@
     <string name="ymix_listen_only">Ainult kuulamine</string>
     <string name="ymix_cannot_vote_in_room">Toas %1$s ei saa sa hääletada</string>
     <string name="ymix_no_ticket_title">Sul on piletid otsas</string>
-    <string name="ymix_no_ticket_body">Sinu tasuta pilet tuleb tagasi 10 minutit pärast kasutamist.</string>
+    <string name="ymix_no_ticket_body">Sinu tasuta pilet tuleb tagasi %1$d min pärast kasutamist.</string>
     <string name="ymix_next_free_ticket">JÄRGMINE TASUTA PILET</string>
     <string name="ymix_no_ticket_wait">Ootan</string>
     <string name="ymix_chat_empty">Sõnumeid veel pole.</string>

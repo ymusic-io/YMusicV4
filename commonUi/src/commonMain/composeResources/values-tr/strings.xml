@@ -824,7 +824,7 @@
     <string name="ymix_listen_only_hint">Burada dinleyebilirsiniz. Oylar Genel odada ve bulunduğunuz ülkenin odasında sayılır.</string>
     <string name="ymix_vote">Oy ver</string>
     <string name="ymix_voted">Oy verildi</string>
-    <string name="ymix_sign_in_hint">Sırada ne çalacağını seçin. Herkes 10 dakikada bir ücretsiz bilet alır.</string>
+    <string name="ymix_sign_in_hint">Sırada ne çalacağını seçin. Herkes %1$d dakikada bir ücretsiz bilet alır.</string>
     <string name="ymix_sign_in_to_vote">Oy vermek için giriş yapın</string>
     <string name="ymix_nominate_search">Şarkı ara</string>
     <string name="ymix_nothing_found">Hiçbir şey bulunamadı.</string>
@@ -843,7 +843,7 @@
     <string name="ymix_listen_only">Yalnızca dinleme</string>
     <string name="ymix_cannot_vote_in_room">%1$s odasında oy veremezsin</string>
     <string name="ymix_no_ticket_title">Biletiniz kalmadı</string>
-    <string name="ymix_no_ticket_body">Ücretsiz biletiniz kullandıktan 10 dakika sonra geri gelir.</string>
+    <string name="ymix_no_ticket_body">Ücretsiz biletiniz kullandıktan %1$d dk sonra geri gelir.</string>
     <string name="ymix_next_free_ticket">SIRADAKİ ÜCRETSİZ BİLET</string>
     <string name="ymix_no_ticket_wait">Beklerim</string>
     <string name="ymix_chat_empty">Henüz mesaj yok.</string>

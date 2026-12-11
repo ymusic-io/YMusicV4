@@ -672,7 +672,7 @@ internal fun YmixScreen(graph: AppGraph) {
             onDismiss = { showRooms = false },
         )
     }
-    YmixVotingDialogs(voting, roomView.me, clock, accountInScreen = true)
+    YmixVotingDialogs(voting, roomView.me, clock, roomView.rules.freeTicketMs, accountInScreen = true)
 }
 
 /**
@@ -990,11 +990,11 @@ internal fun accountYmix(voting: YmixVoting, me: YmixMe?, clock: YmixClock): Acc
 }
 
 /**
- * The dialogs [voting] opens; [me] and [clock] for the ticket, account and store ones; [accountInScreen]: the account
- * pages are the screen's own, not a dialog.
+ * The dialogs [voting] opens; [me] and [clock] for the ticket, account and store ones, [freeTicketMs] for the ticket one;
+ * [accountInScreen]: the account pages are the screen's own, not a dialog.
  */
 @Composable
-internal fun YmixVotingDialogs(voting: YmixVoting, me: YmixMe?, clock: YmixClock, accountInScreen: Boolean = false) {
+internal fun YmixVotingDialogs(voting: YmixVoting, me: YmixMe?, clock: YmixClock, freeTicketMs: Long, accountInScreen: Boolean = false) {
     val accounts = voting.actions.accounts
     if (voting.showAccount && accounts != null && !accountInScreen) {
         YmusicAccountDialog(
@@ -1011,6 +1011,7 @@ internal fun YmixVotingDialogs(voting: YmixVoting, me: YmixMe?, clock: YmixClock
     voting.noTicket?.let { target ->
         NoTicketDialog(
             me,
+            freeTicketMs,
             clock,
             onGetTickets = voting.onStore?.let { open ->
                 {
@@ -1334,7 +1335,7 @@ private fun PortraitRoom(ui: YmixRoomUi, account: YmusicAccount?, chatEntries: S
         }
         if (chatTab) {
             if (room.loaded) ChatFooter(room.me, account != null, ui)
-        } else RankingFooter(account != null, ui.onNominate, ui.onSignIn, enabled = room.isLive)
+        } else RankingFooter(account != null, room.rules.freeTicketMs, ui.onNominate, ui.onSignIn, enabled = room.isLive)
         Spacer(Modifier.height(LocalMiniPlayerInset.current))
     }
 }
@@ -2025,7 +2026,7 @@ private fun ColumnScope.RankingPanel(ui: YmixRoomUi, signedIn: Boolean) {
             )
         }
     }
-    RankingFooter(signedIn, ui.onNominate, ui.onSignIn, enabled = room.isLive)
+    RankingFooter(signedIn, room.rules.freeTicketMs, ui.onNominate, ui.onSignIn, enabled = room.isLive)
 }
 
 /** The listen-only hint, the empty state and the chart [top] with their vote boxes; a row's rank is its position, and [lead] heads #1's card with its countdown. */
@@ -2204,7 +2205,7 @@ internal fun LiveRoomTitle(room: LiveRoomView) {
 /** The dialogs a vote from Now Playing opens. */
 @Composable
 internal fun LiveRoomDialogs(room: LiveRoomView) {
-    YmixVotingDialogs(room.voting, room.me, room.clock)
+    YmixVotingDialogs(room.voting, room.me, room.clock, room.rules.freeTicketMs)
 }
 
 /** [room]'s #1 card behind the rows of [list]. */
@@ -2285,7 +2286,7 @@ private fun LeadHeader(lead: LeadRound, modifier: Modifier) {
 
 /** Under the ranking: Nominate a song, or why and how to sign in. */
 @Composable
-private fun RankingFooter(signedIn: Boolean, onNominate: () -> Unit, onSignIn: () -> Unit, enabled: Boolean) {
+private fun RankingFooter(signedIn: Boolean, freeTicketMs: Long, onNominate: () -> Unit, onSignIn: () -> Unit, enabled: Boolean) {
     if (signedIn) {
         Box(
             Modifier.padding(start = DesignSpacing.Space16, end = DesignSpacing.Space16, top = DesignSpacing.Space8, bottom = YmixMetrics.BlockGap)
@@ -2307,7 +2308,11 @@ private fun RankingFooter(signedIn: Boolean, onNominate: () -> Unit, onSignIn: (
             horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space16),
         ) {
             Icon(Icons.Outlined.ConfirmationNumber, null, tint = YmixAccent)
-            Text(stringResource(Res.string.ymix_sign_in_hint), style = TextStyle(fontSize = 13.sp, color = DesignColors.InkMuted), modifier = Modifier.weight(1f))
+            Text(
+                stringResource(Res.string.ymix_sign_in_hint, minutesLabel(freeTicketMs)),
+                style = TextStyle(fontSize = 13.sp, color = DesignColors.InkMuted),
+                modifier = Modifier.weight(1f),
+            )
             GreenButton(stringResource(Res.string.ymix_sign_in_to_vote), onSignIn)
         }
     }
@@ -3284,7 +3289,7 @@ private fun RoomRow(info: YmixRoomInfo, current: Boolean, ownCountry: Boolean, o
 }
 
 @Composable
-private fun NoTicketDialog(me: YmixMe?, clock: YmixClock, onGetTickets: (() -> Unit)?, onVote: () -> Unit, onDismiss: () -> Unit) {
+private fun NoTicketDialog(me: YmixMe?, freeTicketMs: Long, clock: YmixClock, onGetTickets: (() -> Unit)?, onVote: () -> Unit, onDismiss: () -> Unit) {
     val held by remember(me, clock) { derivedStateOf { me?.tickets(clock.now) ?: 0 } }
     val ready = held > 0
     ElevatedBarDialog(
@@ -3313,7 +3318,7 @@ private fun NoTicketDialog(me: YmixMe?, clock: YmixClock, onGetTickets: (() -> U
                 Icon(Icons.Outlined.ConfirmationNumber, null, Modifier.size(30.dp), tint = YmixAccent)
             }
             Text(
-                stringResource(Res.string.ymix_no_ticket_body),
+                stringResource(Res.string.ymix_no_ticket_body, minutesLabel(freeTicketMs)),
                 style = TextStyle(fontSize = 14.sp, color = DesignColors.InkMuted, textAlign = TextAlign.Center),
             )
             if (ready) {

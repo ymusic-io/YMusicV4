@@ -811,7 +811,7 @@
     <string name="ymix_listen_only_hint">Anda boleh mendengar di sini. Undi dikira dalam Global dan dalam bilik negara anda.</string>
     <string name="ymix_vote">Undi</string>
     <string name="ymix_voted">Diundi</string>
-    <string name="ymix_sign_in_hint">Pilih apa yang dimainkan seterusnya. Setiap orang mendapat tiket percuma setiap 10 minit.</string>
+    <string name="ymix_sign_in_hint">Pilih apa yang dimainkan seterusnya. Setiap orang mendapat tiket percuma setiap %1$d min.</string>
     <string name="ymix_sign_in_to_vote">Log masuk untuk mengundi</string>
     <string name="ymix_nominate_search">Cari lagu</string>
     <string name="ymix_nothing_found">Tiada hasil.</string>
@@ -830,7 +830,7 @@
     <string name="ymix_listen_only">Mendengar sahaja</string>
     <string name="ymix_cannot_vote_in_room">Anda tidak boleh mengundi dalam bilik %1$s</string>
     <string name="ymix_no_ticket_title">Tiket anda sudah habis</string>
-    <string name="ymix_no_ticket_body">Tiket percuma anda kembali 10 minit selepas digunakan.</string>
+    <string name="ymix_no_ticket_body">Tiket percuma anda kembali %1$d min selepas digunakan.</string>
     <string name="ymix_next_free_ticket">TIKET PERCUMA SETERUSNYA DALAM</string>
     <string name="ymix_no_ticket_wait">Saya akan tunggu</string>
     <string name="ymix_chat_empty">Belum ada mesej.</string>

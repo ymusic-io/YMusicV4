@@ -811,7 +811,7 @@
     <string name="ymix_listen_only_hint">คุณฟังได้ที่นี่ โหวตจะนับในห้องทั่วโลกและห้องของประเทศที่คุณอยู่</string>
     <string name="ymix_vote">โหวต</string>
     <string name="ymix_voted">โหวตแล้ว</string>
-    <string name="ymix_sign_in_hint">เลือกเพลงที่จะเล่นถัดไป ทุกคนได้ตั๋วฟรีทุก 10 นาที</string>
+    <string name="ymix_sign_in_hint">เลือกเพลงที่จะเล่นถัดไป ทุกคนได้ตั๋วฟรีทุก %1$d นาที</string>
     <string name="ymix_sign_in_to_vote">เข้าสู่ระบบเพื่อโหวต</string>
     <string name="ymix_nominate_search">ค้นหาเพลง</string>
     <string name="ymix_nothing_found">ไม่พบรายการ</string>
@@ -830,7 +830,7 @@
     <string name="ymix_listen_only">ฟังอย่างเดียว</string>
     <string name="ymix_cannot_vote_in_room">คุณโหวตในห้อง %1$s ไม่ได้</string>
     <string name="ymix_no_ticket_title">ตั๋วของคุณหมดแล้ว</string>
-    <string name="ymix_no_ticket_body">ตั๋วฟรีของคุณจะกลับมา 10 นาทีหลังจากใช้</string>
+    <string name="ymix_no_ticket_body">ตั๋วฟรีของคุณจะกลับมา %1$d นาทีหลังจากใช้</string>
     <string name="ymix_next_free_ticket">ตั๋วฟรีใบถัดไปใน</string>
     <string name="ymix_no_ticket_wait">ฉันจะรอ</string>
     <string name="ymix_chat_empty">ยังไม่มีข้อความ</string>

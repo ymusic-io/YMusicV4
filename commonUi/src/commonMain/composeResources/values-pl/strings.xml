@@ -850,7 +850,7 @@
     <string name="ymix_listen_only_hint">Tutaj możesz słuchać. Głosy liczą się w pokoju Globalnym i w pokoju twojego kraju.</string>
     <string name="ymix_vote">Zagłosuj</string>
     <string name="ymix_voted">Zagłosowano</string>
-    <string name="ymix_sign_in_hint">Wybierz, co zagra dalej. Każdy dostaje darmowy bilet co 10 minut.</string>
+    <string name="ymix_sign_in_hint">Wybierz, co zagra dalej. Każdy dostaje darmowy bilet co %1$d min.</string>
     <string name="ymix_sign_in_to_vote">Zaloguj się, aby głosować</string>
     <string name="ymix_nominate_search">Szukaj utworów</string>
     <string name="ymix_nothing_found">Nic nie znaleziono.</string>
@@ -869,7 +869,7 @@
     <string name="ymix_listen_only">Tylko słuchanie</string>
     <string name="ymix_cannot_vote_in_room">Nie możesz głosować w pokoju %1$s</string>
     <string name="ymix_no_ticket_title">Skończyły ci się bilety</string>
-    <string name="ymix_no_ticket_body">Twój darmowy bilet wraca 10 minut po użyciu.</string>
+    <string name="ymix_no_ticket_body">Twój darmowy bilet wraca %1$d min po użyciu.</string>
     <string name="ymix_next_free_ticket">NASTĘPNY DARMOWY BILET ZA</string>
     <string name="ymix_no_ticket_wait">Poczekam</string>
     <string name="ymix_chat_empty">Brak wiadomości.</string>

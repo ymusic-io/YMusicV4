@@ -824,7 +824,7 @@
     <string name="ymix_listen_only_hint">Makakapakinig ka rito. Binibilang ang mga boto sa Global at sa room ng bansang kinaroroonan mo.</string>
     <string name="ymix_vote">Bumoto</string>
     <string name="ymix_voted">Nakaboto</string>
-    <string name="ymix_sign_in_hint">Piliin kung ano ang susunod na patutugtugin. Bawat isa ay nakakakuha ng libreng ticket kada 10 minuto.</string>
+    <string name="ymix_sign_in_hint">Piliin kung ano ang susunod na patutugtugin. Bawat isa ay nakakakuha ng libreng ticket kada %1$d min.</string>
     <string name="ymix_sign_in_to_vote">Mag-sign in para bumoto</string>
     <string name="ymix_nominate_search">Maghanap ng kanta</string>
     <string name="ymix_nothing_found">Walang nakita.</string>
@@ -843,7 +843,7 @@
     <string name="ymix_listen_only">Pakikinig lang</string>
     <string name="ymix_cannot_vote_in_room">Hindi ka puwedeng bumoto sa %1$s room</string>
     <string name="ymix_no_ticket_title">Naubos na ang iyong mga ticket</string>
-    <string name="ymix_no_ticket_body">Babalik ang iyong libreng ticket 10 minuto matapos mo itong gamitin.</string>
+    <string name="ymix_no_ticket_body">Babalik ang iyong libreng ticket %1$d min matapos mo itong gamitin.</string>
     <string name="ymix_next_free_ticket">SUSUNOD NA LIBRENG TICKET SA LOOB NG</string>
     <string name="ymix_no_ticket_wait">Maghihintay ako</string>
     <string name="ymix_chat_empty">Wala pang mensahe.</string>

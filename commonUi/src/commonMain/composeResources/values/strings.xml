@@ -985,7 +985,8 @@
     <string name="ymix_listen_only_hint">You can listen here. Votes count in Global and in the room for the country you're in.</string>
     <string name="ymix_vote">Vote</string>
     <string name="ymix_voted">Voted</string>
-    <string name="ymix_sign_in_hint">Pick what plays next. Everyone gets a free ticket every 10 minutes.</string>
+    <!-- %1$d = the minutes between free tickets, set by the server. -->
+    <string name="ymix_sign_in_hint">Pick what plays next. Everyone gets a free ticket every %1$d min.</string>
     <string name="ymix_sign_in_to_vote">Sign in to vote</string>
     <string name="ymix_nominate_search">Search songs</string>
     <string name="ymix_nothing_found">Nothing found.</string>
@@ -1004,7 +1005,8 @@
     <string name="ymix_listen_only">Listen only</string>
     <string name="ymix_cannot_vote_in_room">You can't vote in the %1$s room</string>
     <string name="ymix_no_ticket_title">You're out of tickets</string>
-    <string name="ymix_no_ticket_body">Your free ticket comes back 10 minutes after you use it.</string>
+    <!-- %1$d = the minutes between free tickets, set by the server. -->
+    <string name="ymix_no_ticket_body">Your free ticket comes back %1$d min after you use it.</string>
     <string name="ymix_next_free_ticket">NEXT FREE TICKET IN</string>
     <string name="ymix_no_ticket_wait">I'll wait</string>
     <string name="ymix_chat_empty">No messages yet.</string>

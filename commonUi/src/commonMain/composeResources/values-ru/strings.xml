@@ -850,7 +850,7 @@
     <string name="ymix_listen_only_hint">Здесь можно только слушать. Голоса учитываются в Глобальной комнате и в комнате вашей страны.</string>
     <string name="ymix_vote">Голосовать</string>
     <string name="ymix_voted">Вы проголосовали</string>
-    <string name="ymix_sign_in_hint">Выберите, что сыграет дальше. Каждый получает бесплатный билет раз в 10 минут.</string>
+    <string name="ymix_sign_in_hint">Выберите, что сыграет дальше. Каждый получает бесплатный билет раз в %1$d мин.</string>
     <string name="ymix_sign_in_to_vote">Войдите, чтобы голосовать</string>
     <string name="ymix_nominate_search">Поиск песен</string>
     <string name="ymix_nothing_found">Ничего не найдено.</string>
@@ -869,7 +869,7 @@
     <string name="ymix_listen_only">Только прослушивание</string>
     <string name="ymix_cannot_vote_in_room">В комнате «%1$s» голосовать нельзя</string>
     <string name="ymix_no_ticket_title">У вас закончились билеты</string>
-    <string name="ymix_no_ticket_body">Бесплатный билет возвращается через 10 минут после использования.</string>
+    <string name="ymix_no_ticket_body">Бесплатный билет возвращается через %1$d мин после использования.</string>
     <string name="ymix_next_free_ticket">СЛЕДУЮЩИЙ БЕСПЛАТНЫЙ БИЛЕТ ЧЕРЕЗ</string>
     <string name="ymix_no_ticket_wait">Подожду</string>
     <string name="ymix_chat_empty">Сообщений пока нет.</string>

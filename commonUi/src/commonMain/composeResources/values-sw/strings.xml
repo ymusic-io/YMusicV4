@@ -824,7 +824,7 @@
     <string name="ymix_listen_only_hint">Unaweza kusikiliza hapa. Kura huhesabiwa katika Dunia nzima na katika chumba cha nchi uliyopo.</string>
     <string name="ymix_vote">Piga kura</string>
     <string name="ymix_voted">Umepiga kura</string>
-    <string name="ymix_sign_in_hint">Chagua kinachochezwa kinachofuata. Kila mtu hupata tiketi ya bure kila baada ya dakika 10.</string>
+    <string name="ymix_sign_in_hint">Chagua kinachochezwa kinachofuata. Kila mtu hupata tiketi ya bure kila baada ya dak %1$d.</string>
     <string name="ymix_sign_in_to_vote">Ingia ili upige kura</string>
     <string name="ymix_nominate_search">Tafuta nyimbo</string>
     <string name="ymix_nothing_found">Hakuna kilichopatikana.</string>
@@ -843,7 +843,7 @@
     <string name="ymix_listen_only">Kusikiliza tu</string>
     <string name="ymix_cannot_vote_in_room">Huwezi kupiga kura katika chumba cha %1$s</string>
     <string name="ymix_no_ticket_title">Tiketi zako zimeisha</string>
-    <string name="ymix_no_ticket_body">Tiketi yako ya bure hurudi dakika 10 baada ya kuitumia.</string>
+    <string name="ymix_no_ticket_body">Tiketi yako ya bure hurudi dak %1$d baada ya kuitumia.</string>
     <string name="ymix_next_free_ticket">TIKETI YA BURE INAYOFUATA BAADA YA</string>
     <string name="ymix_no_ticket_wait">Nitasubiri</string>
     <string name="ymix_chat_empty">Bado hakuna ujumbe.</string>

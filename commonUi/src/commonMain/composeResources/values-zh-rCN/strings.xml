@@ -811,7 +811,7 @@
     <string name="ymix_listen_only_hint">你可以在这里收听。投票会计入全球房间和你所在国家的房间。</string>
     <string name="ymix_vote">投票</string>
     <string name="ymix_voted">已投票</string>
-    <string name="ymix_sign_in_hint">选择接下来播放什么。每个人每 10 分钟可获得一张免费票。</string>
+    <string name="ymix_sign_in_hint">选择接下来播放什么。每个人每 %1$d 分钟可获得一张免费票。</string>
     <string name="ymix_sign_in_to_vote">登录后即可投票</string>
     <string name="ymix_nominate_search">搜索歌曲</string>
     <string name="ymix_nothing_found">未找到任何内容。</string>
@@ -830,7 +830,7 @@
     <string name="ymix_listen_only">仅可收听</string>
     <string name="ymix_cannot_vote_in_room">你不能在%1$s房间投票</string>
     <string name="ymix_no_ticket_title">你的票用完了</string>
-    <string name="ymix_no_ticket_body">免费票会在使用 10 分钟后恢复。</string>
+    <string name="ymix_no_ticket_body">免费票会在使用 %1$d 分钟后恢复。</string>
     <string name="ymix_next_free_ticket">下一张免费票将在以下时间后到来</string>
     <string name="ymix_no_ticket_wait">我再等等</string>
     <string name="ymix_chat_empty">还没有消息。</string>

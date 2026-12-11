@@ -824,7 +824,7 @@
     <string name="ymix_listen_only_hint">Այստեղ կարող եք լսել։ Ձայները հաշվվում են Համաշխարհային սենյակում և ձեր երկրի սենյակում։</string>
     <string name="ymix_vote">Քվեարկել</string>
     <string name="ymix_voted">Քվեարկվել է</string>
-    <string name="ymix_sign_in_hint">Ընտրեք՝ ինչ նվագի հաջորդը։ Յուրաքանչյուրը ստանում է անվճար տոմս ամեն 10 րոպեն մեկ։</string>
+    <string name="ymix_sign_in_hint">Ընտրեք՝ ինչ նվագի հաջորդը։ Յուրաքանչյուրը ստանում է անվճար տոմս ամեն %1$d րոպեն մեկ։</string>
     <string name="ymix_sign_in_to_vote">Մուտք գործեք՝ քվեարկելու համար</string>
     <string name="ymix_nominate_search">Որոնել երգեր</string>
     <string name="ymix_nothing_found">Ոչինչ չի գտնվել։</string>
@@ -843,7 +843,7 @@
     <string name="ymix_listen_only">Միայն լսել</string>
     <string name="ymix_cannot_vote_in_room">Դուք չեք կարող քվեարկել %1$s սենյակում</string>
     <string name="ymix_no_ticket_title">Ձեր տոմսերը վերջացել են</string>
-    <string name="ymix_no_ticket_body">Ձեր անվճար տոմսը վերադառնում է օգտագործումից 10 րոպե անց։</string>
+    <string name="ymix_no_ticket_body">Ձեր անվճար տոմսը վերադառնում է օգտագործումից %1$d րոպե անց։</string>
     <string name="ymix_next_free_ticket">ՀԱՋՈՐԴ ԱՆՎՃԱՐ ՏՈՄՍԸ</string>
     <string name="ymix_no_ticket_wait">Կսպասեմ</string>
     <string name="ymix_chat_empty">Հաղորդագրություններ դեռ չկան։</string>

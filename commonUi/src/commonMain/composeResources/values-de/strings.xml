@@ -824,7 +824,7 @@
     <string name="ymix_listen_only_hint">Du kannst hier zuhören. Stimmen zählen in Global und im Raum deines Landes.</string>
     <string name="ymix_vote">Abstimmen</string>
     <string name="ymix_voted">Abgestimmt</string>
-    <string name="ymix_sign_in_hint">Bestimme, was als Nächstes läuft. Alle bekommen alle 10 Minuten ein Gratis-Ticket.</string>
+    <string name="ymix_sign_in_hint">Bestimme, was als Nächstes läuft. Alle bekommen alle %1$d Min. ein Gratis-Ticket.</string>
     <string name="ymix_sign_in_to_vote">Melde dich an, um abzustimmen</string>
     <string name="ymix_nominate_search">Songs suchen</string>
     <string name="ymix_nothing_found">Nichts gefunden.</string>
@@ -843,7 +843,7 @@
     <string name="ymix_listen_only">Nur zuhören</string>
     <string name="ymix_cannot_vote_in_room">Im Raum %1$s kannst du nicht abstimmen</string>
     <string name="ymix_no_ticket_title">Du hast keine Tickets mehr</string>
-    <string name="ymix_no_ticket_body">Dein Gratis-Ticket kommt 10 Minuten nach der Nutzung zurück.</string>
+    <string name="ymix_no_ticket_body">Dein Gratis-Ticket kommt %1$d Min. nach der Nutzung zurück.</string>
     <string name="ymix_next_free_ticket">NÄCHSTES GRATIS-TICKET IN</string>
     <string name="ymix_no_ticket_wait">Ich warte</string>
     <string name="ymix_chat_empty">Noch keine Nachrichten.</string>

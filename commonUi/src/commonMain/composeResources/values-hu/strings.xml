@@ -824,7 +824,7 @@
     <string name="ymix_listen_only_hint">Itt hallgathatsz. A szavazatok a Globális szobában és az országod szobájában számítanak.</string>
     <string name="ymix_vote">Szavazok</string>
     <string name="ymix_voted">Szavaztál</string>
-    <string name="ymix_sign_in_hint">Válaszd ki, mi szóljon következőként. Mindenki 10 percenként kap egy ingyenes jegyet.</string>
+    <string name="ymix_sign_in_hint">Válaszd ki, mi szóljon következőként. Mindenki %1$d percenként kap egy ingyenes jegyet.</string>
     <string name="ymix_sign_in_to_vote">Jelentkezz be a szavazáshoz</string>
     <string name="ymix_nominate_search">Dalok keresése</string>
     <string name="ymix_nothing_found">Nincs találat.</string>
@@ -843,7 +843,7 @@
     <string name="ymix_listen_only">Csak hallgatás</string>
     <string name="ymix_cannot_vote_in_room">A(z) %1$s szobában nem szavazhatsz</string>
     <string name="ymix_no_ticket_title">Elfogytak a jegyeid</string>
-    <string name="ymix_no_ticket_body">Az ingyenes jegyed a felhasználás után 10 perccel visszajön.</string>
+    <string name="ymix_no_ticket_body">Az ingyenes jegyed a felhasználás után %1$d perccel visszajön.</string>
     <string name="ymix_next_free_ticket">KÖVETKEZŐ INGYENES JEGY</string>
     <string name="ymix_no_ticket_wait">Várok</string>
     <string name="ymix_chat_empty">Még nincs üzenet.</string>

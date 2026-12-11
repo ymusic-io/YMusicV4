@@ -824,7 +824,7 @@
     <string name="ymix_listen_only_hint">Halkan waad dhegeysan kartaa. Codadku waxay ka dhaqmaan Caalami iyo qolka dalkaaga.</string>
     <string name="ymix_vote">Codee</string>
     <string name="ymix_voted">La codeeyay</string>
-    <string name="ymix_sign_in_hint">Dooro waxa xiga ee la ciyaarayo. Qof walba wuxuu helaa tigidh bilaash ah 10 daqiiqo kasta.</string>
+    <string name="ymix_sign_in_hint">Dooro waxa xiga ee la ciyaarayo. Qof walba wuxuu helaa tigidh bilaash ah %1$d daqiiqo kasta.</string>
     <string name="ymix_sign_in_to_vote">Gal si aad u codayso</string>
     <string name="ymix_nominate_search">Raadi hees</string>
     <string name="ymix_nothing_found">Waxba lama helin.</string>
@@ -843,7 +843,7 @@
     <string name="ymix_listen_only">Dhegeysi kaliya</string>
     <string name="ymix_cannot_vote_in_room">Kuma codeyn kartid qolka %1$s</string>
     <string name="ymix_no_ticket_title">Tigidhadaadii way dhammaadeen</string>
-    <string name="ymix_no_ticket_body">Tigidhkaaga bilaashka ah wuu soo laabtaa 10 daqiiqo ka dib marka aad isticmaasho.</string>
+    <string name="ymix_no_ticket_body">Tigidhkaaga bilaashka ah wuu soo laabtaa %1$d daqiiqo ka dib marka aad isticmaasho.</string>
     <string name="ymix_next_free_ticket">TIGIDHKA BILAASHKA AH EE XIGA</string>
     <string name="ymix_no_ticket_wait">Waan sugayaa</string>
     <string name="ymix_chat_empty">Fariin ma jirto wali.</string>

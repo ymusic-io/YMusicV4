@@ -811,7 +811,7 @@
     <string name="ymix_listen_only_hint">여기서는 들을 수 있어요. 투표는 글로벌과 현재 있는 국가의 방에서 집계돼요.</string>
     <string name="ymix_vote">투표</string>
     <string name="ymix_voted">투표함</string>
-    <string name="ymix_sign_in_hint">다음에 재생할 곡을 골라 보세요. 모두에게 10분마다 무료 티켓이 지급돼요.</string>
+    <string name="ymix_sign_in_hint">다음에 재생할 곡을 골라 보세요. 모두에게 %1$d분마다 무료 티켓이 지급돼요.</string>
     <string name="ymix_sign_in_to_vote">투표하려면 로그인하세요</string>
     <string name="ymix_nominate_search">곡 검색</string>
     <string name="ymix_nothing_found">결과가 없어요.</string>
@@ -830,7 +830,7 @@
     <string name="ymix_listen_only">듣기 전용</string>
     <string name="ymix_cannot_vote_in_room">%1$s 방에서는 투표할 수 없어요</string>
     <string name="ymix_no_ticket_title">티켓을 모두 사용했어요</string>
-    <string name="ymix_no_ticket_body">무료 티켓은 사용하고 10분 후에 다시 생겨요.</string>
+    <string name="ymix_no_ticket_body">무료 티켓은 사용하고 %1$d분 후에 다시 생겨요.</string>
     <string name="ymix_next_free_ticket">다음 무료 티켓까지</string>
     <string name="ymix_no_ticket_wait">기다릴게요</string>
     <string name="ymix_chat_empty">아직 메시지가 없어요.</string>

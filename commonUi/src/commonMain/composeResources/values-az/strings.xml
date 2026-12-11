@@ -824,7 +824,7 @@
     <string name="ymix_listen_only_hint">Burada dinləyə bilərsən. Səslər Qlobal otaqda və ölkənin otağında hesablanır.</string>
     <string name="ymix_vote">Səs ver</string>
     <string name="ymix_voted">Səs verildi</string>
-    <string name="ymix_sign_in_hint">Növbəti nəyin oxunacağını seç. Hər kəs 10 dəqiqədən bir pulsuz bilet alır.</string>
+    <string name="ymix_sign_in_hint">Növbəti nəyin oxunacağını seç. Hər kəs %1$d dəqiqədən bir pulsuz bilet alır.</string>
     <string name="ymix_sign_in_to_vote">Səs vermək üçün daxil ol</string>
     <string name="ymix_nominate_search">Mahnı axtar</string>
     <string name="ymix_nothing_found">Heç nə tapılmadı.</string>
@@ -843,7 +843,7 @@
     <string name="ymix_listen_only">Yalnız dinləmək</string>
     <string name="ymix_cannot_vote_in_room">%1$s otağında səs verə bilməzsiniz</string>
     <string name="ymix_no_ticket_title">Biletin qalmayıb</string>
-    <string name="ymix_no_ticket_body">Pulsuz biletin istifadədən 10 dəqiqə sonra qayıdır.</string>
+    <string name="ymix_no_ticket_body">Pulsuz biletin istifadədən %1$d dəq sonra qayıdır.</string>
     <string name="ymix_next_free_ticket">NÖVBƏTİ PULSUZ BİLET</string>
     <string name="ymix_no_ticket_wait">Gözləyəcəm</string>
     <string name="ymix_chat_empty">Hələ mesaj yoxdur.</string>

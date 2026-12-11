@@ -1008,7 +1008,7 @@
     <string name="ymix_listen_only_hint">يمكنك الاستماع هنا. تُحتسب الأصوات في الغرفة العالمية وفي غرفة بلدك.</string>
     <string name="ymix_vote">صوّت</string>
     <string name="ymix_voted">تم التصويت</string>
-    <string name="ymix_sign_in_hint">اختر ما سيُشغَّل بعد ذلك. يحصل الجميع على تذكرة مجانية كل 10 دقائق.</string>
+    <string name="ymix_sign_in_hint">اختر ما سيُشغَّل بعد ذلك. يحصل الجميع على تذكرة مجانية كل %1$d د.</string>
     <string name="ymix_sign_in_to_vote">سجّل الدخول للتصويت</string>
     <string name="ymix_nominate_search">ابحث عن أغانٍ</string>
     <string name="ymix_nothing_found">لم يتم العثور على شيء.</string>
@@ -1027,7 +1027,7 @@
     <string name="ymix_listen_only">للاستماع فقط</string>
     <string name="ymix_cannot_vote_in_room">لا يمكنك التصويت في غرفة %1$s</string>
     <string name="ymix_no_ticket_title">نفدت تذاكرك</string>
-    <string name="ymix_no_ticket_body">تعود تذكرتك المجانية بعد 10 دقائق من استخدامها.</string>
+    <string name="ymix_no_ticket_body">تعود تذكرتك المجانية بعد %1$d د من استخدامها.</string>
     <string name="ymix_next_free_ticket">التذكرة المجانية التالية خلال</string>
     <string name="ymix_no_ticket_wait">سأنتظر</string>
     <string name="ymix_chat_empty">لا توجد رسائل بعد.</string>

@@ -811,7 +811,7 @@
     <string name="ymix_listen_only_hint">Anda bisa mendengarkan di sini. Suara dihitung di Global dan di ruangan negara Anda.</string>
     <string name="ymix_vote">Pilih</string>
     <string name="ymix_voted">Dipilih</string>
-    <string name="ymix_sign_in_hint">Pilih apa yang diputar berikutnya. Semua orang mendapat tiket gratis setiap 10 menit.</string>
+    <string name="ymix_sign_in_hint">Pilih apa yang diputar berikutnya. Semua orang mendapat tiket gratis setiap %1$d mnt.</string>
     <string name="ymix_sign_in_to_vote">Masuk untuk memilih</string>
     <string name="ymix_nominate_search">Cari lagu</string>
     <string name="ymix_nothing_found">Tidak ditemukan.</string>
@@ -830,7 +830,7 @@
     <string name="ymix_listen_only">Hanya mendengarkan</string>
     <string name="ymix_cannot_vote_in_room">Kamu tidak bisa memberi suara di ruang %1$s</string>
     <string name="ymix_no_ticket_title">Tiket Anda habis</string>
-    <string name="ymix_no_ticket_body">Tiket gratis Anda kembali 10 menit setelah digunakan.</string>
+    <string name="ymix_no_ticket_body">Tiket gratis Anda kembali %1$d mnt setelah digunakan.</string>
     <string name="ymix_next_free_ticket">TIKET GRATIS BERIKUTNYA DALAM</string>
     <string name="ymix_no_ticket_wait">Saya tunggu</string>
     <string name="ymix_chat_empty">Belum ada pesan.</string>

@@ -824,7 +824,7 @@
     <string name="ymix_listen_only_hint">Hemen entzun dezakezu. Botoak Globalean eta zure herrialdeko gelan zenbatzen dira.</string>
     <string name="ymix_vote">Bozkatu</string>
     <string name="ymix_voted">Bozkatuta</string>
-    <string name="ymix_sign_in_hint">Aukeratu zer jo hurrengo. Denek doako txartel bat jasotzen dute 10 minuturo.</string>
+    <string name="ymix_sign_in_hint">Aukeratu zer jo hurrengo. Denek doako txartel bat jasotzen dute %1$d minuturo.</string>
     <string name="ymix_sign_in_to_vote">Hasi saioa bozkatzeko</string>
     <string name="ymix_nominate_search">Bilatu abestiak</string>
     <string name="ymix_nothing_found">Ez da ezer aurkitu.</string>
@@ -843,7 +843,7 @@
     <string name="ymix_listen_only">Entzuteko soilik</string>
     <string name="ymix_cannot_vote_in_room">Ezin duzu %1$s gelan bozkatu</string>
     <string name="ymix_no_ticket_title">Txartelak amaitu zaizkizu</string>
-    <string name="ymix_no_ticket_body">Zure doako txartela erabili eta 10 minutura itzultzen da.</string>
+    <string name="ymix_no_ticket_body">Zure doako txartela erabili eta %1$d minutura itzultzen da.</string>
     <string name="ymix_next_free_ticket">HURRENGO DOAKO TXARTELA</string>
     <string name="ymix_no_ticket_wait">Itxarongo dut</string>
     <string name="ymix_chat_empty">Oraindik ez dago mezurik.</string>

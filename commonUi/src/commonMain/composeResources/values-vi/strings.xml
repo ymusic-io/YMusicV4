@@ -932,7 +932,7 @@
     <string name="ymix_listen_only_hint">Bạn có thể nghe ở đây. Phiếu bầu được tính ở Toàn cầu và ở phòng của quốc gia bạn.</string>
     <string name="ymix_vote">Bầu chọn</string>
     <string name="ymix_voted">Đã bầu</string>
-    <string name="ymix_sign_in_hint">Chọn bài phát tiếp theo. Mọi người nhận một vé miễn phí mỗi 10 phút.</string>
+    <string name="ymix_sign_in_hint">Chọn bài phát tiếp theo. Mọi người nhận một vé miễn phí mỗi %1$d phút.</string>
     <string name="ymix_sign_in_to_vote">Đăng nhập để bầu chọn</string>
     <string name="ymix_nominate_search">Tìm bài hát</string>
     <string name="ymix_nothing_found">Không tìm thấy gì.</string>
@@ -951,7 +951,7 @@
     <string name="ymix_listen_only">Chỉ nghe</string>
     <string name="ymix_cannot_vote_in_room">Bạn không thể bình chọn trong phòng %1$s</string>
     <string name="ymix_no_ticket_title">Bạn đã hết vé</string>
-    <string name="ymix_no_ticket_body">Vé miễn phí của bạn quay lại sau 10 phút kể từ khi dùng.</string>
+    <string name="ymix_no_ticket_body">Vé miễn phí của bạn quay lại sau %1$d phút kể từ khi dùng.</string>
     <string name="ymix_next_free_ticket">VÉ MIỄN PHÍ TIẾP THEO SAU</string>
     <string name="ymix_no_ticket_wait">Tôi sẽ đợi</string>
     <string name="ymix_chat_empty">Chưa có tin nhắn nào.</string>

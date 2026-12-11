@@ -824,7 +824,7 @@
     <string name="ymix_listen_only_hint">Овде можете само да слушате. Гласовите се бројат во Глобалната соба и во собата на вашата држава.</string>
     <string name="ymix_vote">Гласај</string>
     <string name="ymix_voted">Гласано</string>
-    <string name="ymix_sign_in_hint">Изберете што ќе свири следно. Секој добива бесплатен билет на секои 10 минути.</string>
+    <string name="ymix_sign_in_hint">Изберете што ќе свири следно. Секој добива бесплатен билет на секои %1$d мин.</string>
     <string name="ymix_sign_in_to_vote">Најавете се за да гласате</string>
     <string name="ymix_nominate_search">Пребарај песни</string>
     <string name="ymix_nothing_found">Не е пронајдено ништо.</string>
@@ -843,7 +843,7 @@
     <string name="ymix_listen_only">Само слушање</string>
     <string name="ymix_cannot_vote_in_room">Не можеш да гласаш во собата %1$s</string>
     <string name="ymix_no_ticket_title">Ви снемаа билети</string>
-    <string name="ymix_no_ticket_body">Вашиот бесплатен билет се враќа 10 минути откако ќе го искористите.</string>
+    <string name="ymix_no_ticket_body">Вашиот бесплатен билет се враќа %1$d мин откако ќе го искористите.</string>
     <string name="ymix_next_free_ticket">СЛЕДЕН БЕСПЛАТЕН БИЛЕТ ЗА</string>
     <string name="ymix_no_ticket_wait">Ќе почекам</string>
     <string name="ymix_chat_empty">Сè уште нема пораки.</string>

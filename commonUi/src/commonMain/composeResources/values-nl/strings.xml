@@ -824,7 +824,7 @@
     <string name="ymix_listen_only_hint">Je kunt hier luisteren. Stemmen tellen mee in Wereldwijd en in de kamer van je land.</string>
     <string name="ymix_vote">Stem</string>
     <string name="ymix_voted">Gestemd</string>
-    <string name="ymix_sign_in_hint">Kies wat er daarna speelt. Iedereen krijgt elke 10 minuten een gratis ticket.</string>
+    <string name="ymix_sign_in_hint">Kies wat er daarna speelt. Iedereen krijgt elke %1$d min een gratis ticket.</string>
     <string name="ymix_sign_in_to_vote">Log in om te stemmen</string>
     <string name="ymix_nominate_search">Nummers zoeken</string>
     <string name="ymix_nothing_found">Niets gevonden.</string>
@@ -843,7 +843,7 @@
     <string name="ymix_listen_only">Alleen luisteren</string>
     <string name="ymix_cannot_vote_in_room">Je kunt niet stemmen in de kamer %1$s</string>
     <string name="ymix_no_ticket_title">Je hebt geen tickets meer</string>
-    <string name="ymix_no_ticket_body">Je gratis ticket komt 10 minuten nadat je het hebt gebruikt terug.</string>
+    <string name="ymix_no_ticket_body">Je gratis ticket komt %1$d min nadat je het hebt gebruikt terug.</string>
     <string name="ymix_next_free_ticket">VOLGEND GRATIS TICKET OVER</string>
     <string name="ymix_no_ticket_wait">Ik wacht</string>
     <string name="ymix_chat_empty">Nog geen berichten.</string>

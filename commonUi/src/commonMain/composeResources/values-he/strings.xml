@@ -837,7 +837,7 @@
     <string name="ymix_listen_only_hint">אפשר להאזין כאן. הצבעות נספרות בגלובלי ובחדר של המדינה שבה אתה נמצא.</string>
     <string name="ymix_vote">הצבעה</string>
     <string name="ymix_voted">הצבעת</string>
-    <string name="ymix_sign_in_hint">בחר מה יתנגן אחר כך. כל אחד מקבל כרטיס חינם כל 10 דקות.</string>
+    <string name="ymix_sign_in_hint">בחר מה יתנגן אחר כך. כל אחד מקבל כרטיס חינם כל %1$d דק'.</string>
     <string name="ymix_sign_in_to_vote">היכנס כדי להצביע</string>
     <string name="ymix_nominate_search">חיפוש שירים</string>
     <string name="ymix_nothing_found">לא נמצא דבר.</string>
@@ -856,7 +856,7 @@
     <string name="ymix_listen_only">האזנה בלבד</string>
     <string name="ymix_cannot_vote_in_room">אי אפשר להצביע בחדר %1$s</string>
     <string name="ymix_no_ticket_title">נגמרו לך הכרטיסים</string>
-    <string name="ymix_no_ticket_body">כרטיס החינם שלך חוזר 10 דקות אחרי שהשתמשת בו.</string>
+    <string name="ymix_no_ticket_body">כרטיס החינם שלך חוזר %1$d דק' אחרי שהשתמשת בו.</string>
     <string name="ymix_next_free_ticket">כרטיס החינם הבא בעוד</string>
     <string name="ymix_no_ticket_wait">אחכה</string>
     <string name="ymix_chat_empty">אין עדיין הודעות.</string>

@@ -837,7 +837,7 @@
     <string name="ymix_listen_only_hint">Ovdje možete slušati. Glasovi se broje u Globalnoj sobi i u sobi vaše države.</string>
     <string name="ymix_vote">Glasaj</string>
     <string name="ymix_voted">Glasano</string>
-    <string name="ymix_sign_in_hint">Odaberite što svira sljedeće. Svatko dobiva besplatnu ulaznicu svakih 10 minuta.</string>
+    <string name="ymix_sign_in_hint">Odaberite što svira sljedeće. Svatko dobiva besplatnu ulaznicu svakih %1$d min.</string>
     <string name="ymix_sign_in_to_vote">Prijavite se za glasanje</string>
     <string name="ymix_nominate_search">Traži pjesme</string>
     <string name="ymix_nothing_found">Ništa nije pronađeno.</string>
@@ -856,7 +856,7 @@
     <string name="ymix_listen_only">Samo slušanje</string>
     <string name="ymix_cannot_vote_in_room">Ne možeš glasati u sobi %1$s</string>
     <string name="ymix_no_ticket_title">Ostali ste bez ulaznica</string>
-    <string name="ymix_no_ticket_body">Vaša besplatna ulaznica vraća se 10 minuta nakon uporabe.</string>
+    <string name="ymix_no_ticket_body">Vaša besplatna ulaznica vraća se %1$d min nakon uporabe.</string>
     <string name="ymix_next_free_ticket">SLJEDEĆA BESPLATNA ULAZNICA ZA</string>
     <string name="ymix_no_ticket_wait">Pričekat ću</string>
     <string name="ymix_chat_empty">Još nema poruka.</string>

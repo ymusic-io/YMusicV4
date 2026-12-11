@@ -824,7 +824,7 @@
     <string name="ymix_listen_only_hint">நீங்கள் இங்கே கேட்கலாம். வாக்குகள் உலகளாவிய அறையிலும் உங்கள் நாட்டின் அறையிலும் கணக்கிடப்படும்.</string>
     <string name="ymix_vote">வாக்களி</string>
     <string name="ymix_voted">வாக்களித்தீர்கள்</string>
-    <string name="ymix_sign_in_hint">அடுத்து எது இயங்க வேண்டும் என்பதைத் தேர்ந்தெடுங்கள். ஒவ்வொருவருக்கும் 10 நிமிடங்களுக்கு ஒரு இலவச டிக்கெட் கிடைக்கும்.</string>
+    <string name="ymix_sign_in_hint">அடுத்து எது இயங்க வேண்டும் என்பதைத் தேர்ந்தெடுங்கள். ஒவ்வொருவருக்கும் %1$d நிமிடத்துக்கு ஒரு இலவச டிக்கெட் கிடைக்கும்.</string>
     <string name="ymix_sign_in_to_vote">வாக்களிக்க உள்நுழையுங்கள்</string>
     <string name="ymix_nominate_search">பாடல்களைத் தேடு</string>
     <string name="ymix_nothing_found">எதுவும் கிடைக்கவில்லை.</string>
@@ -843,7 +843,7 @@
     <string name="ymix_listen_only">கேட்க மட்டும்</string>
     <string name="ymix_cannot_vote_in_room">%1$s அறையில் நீங்கள் வாக்களிக்க முடியாது</string>
     <string name="ymix_no_ticket_title">உங்கள் டிக்கெட்டுகள் தீர்ந்துவிட்டன</string>
-    <string name="ymix_no_ticket_body">உங்கள் இலவச டிக்கெட் பயன்படுத்திய 10 நிமிடங்களுக்குப் பிறகு திரும்பும்.</string>
+    <string name="ymix_no_ticket_body">உங்கள் இலவச டிக்கெட் பயன்படுத்திய %1$d நிமிடத்துக்குப் பிறகு திரும்பும்.</string>
     <string name="ymix_next_free_ticket">அடுத்த இலவச டிக்கெட்</string>
     <string name="ymix_no_ticket_wait">நான் காத்திருக்கிறேன்</string>
     <string name="ymix_chat_empty">இன்னும் செய்திகள் இல்லை.</string>

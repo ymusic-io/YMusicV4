@@ -850,7 +850,7 @@
     <string name="ymix_listen_only_hint">Tu môžete počúvať. Hlasy sa počítajú v Globálnej miestnosti a v miestnosti vašej krajiny.</string>
     <string name="ymix_vote">Hlasovať</string>
     <string name="ymix_voted">Hlasované</string>
-    <string name="ymix_sign_in_hint">Vyberte, čo sa bude hrať ďalej. Každý dostane bezplatný tiket každých 10 minút.</string>
+    <string name="ymix_sign_in_hint">Vyberte, čo sa bude hrať ďalej. Každý dostane bezplatný tiket každých %1$d min.</string>
     <string name="ymix_sign_in_to_vote">Na hlasovanie sa prihláste</string>
     <string name="ymix_nominate_search">Hľadať skladby</string>
     <string name="ymix_nothing_found">Nič sa nenašlo.</string>
@@ -869,7 +869,7 @@
     <string name="ymix_listen_only">Len počúvanie</string>
     <string name="ymix_cannot_vote_in_room">V miestnosti %1$s nemôžete hlasovať</string>
     <string name="ymix_no_ticket_title">Minuli sa vám tikety</string>
-    <string name="ymix_no_ticket_body">Váš bezplatný tiket sa vráti 10 minút po použití.</string>
+    <string name="ymix_no_ticket_body">Váš bezplatný tiket sa vráti %1$d min po použití.</string>
     <string name="ymix_next_free_ticket">ĎALŠÍ BEZPLATNÝ TIKET ZA</string>
     <string name="ymix_no_ticket_wait">Počkám si</string>
     <string name="ymix_chat_empty">Zatiaľ žiadne správy.</string>

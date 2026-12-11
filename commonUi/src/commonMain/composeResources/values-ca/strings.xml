@@ -837,7 +837,7 @@
     <string name="ymix_listen_only_hint">Aquí pots escoltar. Els vots compten a Global i a la sala del teu país.</string>
     <string name="ymix_vote">Vota</string>
     <string name="ymix_voted">Votat</string>
-    <string name="ymix_sign_in_hint">Tria què sona a continuació. Tothom rep un bitllet gratuït cada 10 minuts.</string>
+    <string name="ymix_sign_in_hint">Tria què sona a continuació. Tothom rep un bitllet gratuït cada %1$d min.</string>
     <string name="ymix_sign_in_to_vote">Inicia la sessió per votar</string>
     <string name="ymix_nominate_search">Cerca cançons</string>
     <string name="ymix_nothing_found">No s'ha trobat res.</string>
@@ -856,7 +856,7 @@
     <string name="ymix_listen_only">Només escoltar</string>
     <string name="ymix_cannot_vote_in_room">No pots votar a la sala %1$s</string>
     <string name="ymix_no_ticket_title">T'has quedat sense bitllets</string>
-    <string name="ymix_no_ticket_body">El teu bitllet gratuït torna 10 minuts després d'usar-lo.</string>
+    <string name="ymix_no_ticket_body">El teu bitllet gratuït torna %1$d min després d'usar-lo.</string>
     <string name="ymix_next_free_ticket">PROPER BITLLET GRATUÏT D'AQUÍ A</string>
     <string name="ymix_no_ticket_wait">Esperaré</string>
     <string name="ymix_chat_empty">Encara no hi ha missatges.</string>

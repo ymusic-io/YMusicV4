@@ -824,7 +824,7 @@
     <string name="ymix_listen_only_hint">तुम्ही येथे ऐकू शकता. मते ग्लोबलमध्ये आणि तुमच्या देशाच्या रूममध्ये मोजली जातात.</string>
     <string name="ymix_vote">मत द्या</string>
     <string name="ymix_voted">मत दिले</string>
-    <string name="ymix_sign_in_hint">पुढे काय वाजेल ते निवडा. प्रत्येकाला दर 10 मिनिटांनी एक मोफत तिकीट मिळते.</string>
+    <string name="ymix_sign_in_hint">पुढे काय वाजेल ते निवडा. प्रत्येकाला दर %1$d मिनिटांनी एक मोफत तिकीट मिळते.</string>
     <string name="ymix_sign_in_to_vote">मत देण्यासाठी साइन इन करा</string>
     <string name="ymix_nominate_search">गाणी शोधा</string>
     <string name="ymix_nothing_found">काहीही सापडले नाही.</string>
@@ -843,7 +843,7 @@
     <string name="ymix_listen_only">फक्त ऐकण्यासाठी</string>
     <string name="ymix_cannot_vote_in_room">तुम्ही %1$s रूममध्ये मत देऊ शकत नाही</string>
     <string name="ymix_no_ticket_title">तुमची तिकिटे संपली</string>
-    <string name="ymix_no_ticket_body">तुमचे मोफत तिकीट वापरल्यानंतर 10 मिनिटांनी परत येते.</string>
+    <string name="ymix_no_ticket_body">तुमचे मोफत तिकीट वापरल्यानंतर %1$d मिनिटांनी परत येते.</string>
     <string name="ymix_next_free_ticket">पुढील मोफत तिकीट</string>
     <string name="ymix_no_ticket_wait">मी वाट पाहीन</string>
     <string name="ymix_chat_empty">अजून संदेश नाहीत.</string>

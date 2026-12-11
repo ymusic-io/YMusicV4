@@ -824,7 +824,7 @@
     <string name="ymix_listen_only_hint">Μπορείτε να ακούτε εδώ. Οι ψήφοι μετρούν στο Παγκόσμιο και στο δωμάτιο της χώρας σας.</string>
     <string name="ymix_vote">Ψηφίστε</string>
     <string name="ymix_voted">Ψηφίσατε</string>
-    <string name="ymix_sign_in_hint">Διαλέξτε τι θα παίξει μετά. Όλοι παίρνουν ένα δωρεάν εισιτήριο κάθε 10 λεπτά.</string>
+    <string name="ymix_sign_in_hint">Διαλέξτε τι θα παίξει μετά. Όλοι παίρνουν ένα δωρεάν εισιτήριο κάθε %1$d λεπτά.</string>
     <string name="ymix_sign_in_to_vote">Συνδεθείτε για να ψηφίσετε</string>
     <string name="ymix_nominate_search">Αναζήτηση τραγουδιών</string>
     <string name="ymix_nothing_found">Δεν βρέθηκε τίποτα.</string>
@@ -843,7 +843,7 @@
     <string name="ymix_listen_only">Μόνο ακρόαση</string>
     <string name="ymix_cannot_vote_in_room">Δεν μπορείς να ψηφίσεις στο δωμάτιο %1$s</string>
     <string name="ymix_no_ticket_title">Τελείωσαν τα εισιτήριά σας</string>
-    <string name="ymix_no_ticket_body">Το δωρεάν εισιτήριό σας επιστρέφει 10 λεπτά αφού το χρησιμοποιήσετε.</string>
+    <string name="ymix_no_ticket_body">Το δωρεάν εισιτήριό σας επιστρέφει %1$d λεπτά αφού το χρησιμοποιήσετε.</string>
     <string name="ymix_next_free_ticket">ΕΠΟΜΕΝΟ ΔΩΡΕΑΝ ΕΙΣΙΤΗΡΙΟ ΣΕ</string>
     <string name="ymix_no_ticket_wait">Θα περιμένω</string>
     <string name="ymix_chat_empty">Δεν υπάρχουν μηνύματα ακόμη.</string>

@@ -837,7 +837,7 @@
     <string name="ymix_listen_only_hint">Aici poți asculta. Voturile contează în Global și în camera țării tale.</string>
     <string name="ymix_vote">Votează</string>
     <string name="ymix_voted">Votat</string>
-    <string name="ymix_sign_in_hint">Alege ce se redă în continuare. Toată lumea primește un bilet gratuit la fiecare 10 minute.</string>
+    <string name="ymix_sign_in_hint">Alege ce se redă în continuare. Toată lumea primește un bilet gratuit la fiecare %1$d min.</string>
     <string name="ymix_sign_in_to_vote">Conectează-te ca să votezi</string>
     <string name="ymix_nominate_search">Caută melodii</string>
     <string name="ymix_nothing_found">Nu s-a găsit nimic.</string>
@@ -856,7 +856,7 @@
     <string name="ymix_listen_only">Doar ascultare</string>
     <string name="ymix_cannot_vote_in_room">Nu poți vota în camera %1$s</string>
     <string name="ymix_no_ticket_title">Ai rămas fără bilete</string>
-    <string name="ymix_no_ticket_body">Biletul tău gratuit revine la 10 minute după ce îl folosești.</string>
+    <string name="ymix_no_ticket_body">Biletul tău gratuit revine la %1$d min după ce îl folosești.</string>
     <string name="ymix_next_free_ticket">URMĂTORUL BILET GRATUIT ÎN</string>
     <string name="ymix_no_ticket_wait">Aștept</string>
     <string name="ymix_chat_empty">Încă nu sunt mesaje.</string>

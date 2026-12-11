@@ -824,7 +824,7 @@
     <string name="ymix_listen_only_hint">ඔබට මෙහි සවන් දිය හැක. ඡන්ද ගෝලීය කාමරයේත් ඔබගේ රටේ කාමරයේත් ගණන් ගනී.</string>
     <string name="ymix_vote">ඡන්දය දෙන්න</string>
     <string name="ymix_voted">ඡන්දය දුන්නා</string>
-    <string name="ymix_sign_in_hint">ඊළඟට වාදනය වන්නේ කුමක්දැයි තෝරන්න. සෑම කෙනෙකුටම මිනිත්තු 10 කට වරක් නොමිලේ ටිකට්පතක් ලැබේ.</string>
+    <string name="ymix_sign_in_hint">ඊළඟට වාදනය වන්නේ කුමක්දැයි තෝරන්න. සෑම කෙනෙකුටම මිනිත්තු %1$d කට වරක් නොමිලේ ටිකට්පතක් ලැබේ.</string>
     <string name="ymix_sign_in_to_vote">ඡන්දය දීමට පුරන්න</string>
     <string name="ymix_nominate_search">ගීත සොයන්න</string>
     <string name="ymix_nothing_found">කිසිවක් හමු නොවීය.</string>
@@ -843,7 +843,7 @@
     <string name="ymix_listen_only">සවන් දීමට පමණි</string>
     <string name="ymix_cannot_vote_in_room">ඔබට %1$s කාමරයේ ඡන්දය දිය නොහැක</string>
     <string name="ymix_no_ticket_title">ඔබගේ ටිකට්පත් අවසන්</string>
-    <string name="ymix_no_ticket_body">ඔබගේ නොමිලේ ටිකට්පත භාවිතා කර මිනිත්තු 10 කින් නැවත ලැබේ.</string>
+    <string name="ymix_no_ticket_body">ඔබගේ නොමිලේ ටිකට්පත භාවිතා කර මිනිත්තු %1$d කින් නැවත ලැබේ.</string>
     <string name="ymix_next_free_ticket">ඊළඟ නොමිලේ ටිකට්පත</string>
     <string name="ymix_no_ticket_wait">මම බලා සිටිමි</string>
     <string name="ymix_chat_empty">තවම පණිවිඩ නැත.</string>

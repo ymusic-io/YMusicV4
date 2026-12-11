@@ -837,7 +837,7 @@
     <string name="ymix_listen_only_hint">Овде можете да слушате. Гласови се рачунају у Глобалној соби и у соби ваше државе.</string>
     <string name="ymix_vote">Гласај</string>
     <string name="ymix_voted">Гласано</string>
-    <string name="ymix_sign_in_hint">Изаберите шта свира следеће. Свако добија бесплатну улазницу на сваких 10 минута.</string>
+    <string name="ymix_sign_in_hint">Изаберите шта свира следеће. Свако добија бесплатну улазницу на сваких %1$d мин.</string>
     <string name="ymix_sign_in_to_vote">Пријавите се да бисте гласали</string>
     <string name="ymix_nominate_search">Претражи песме</string>
     <string name="ymix_nothing_found">Ништа није пронађено.</string>
@@ -856,7 +856,7 @@
     <string name="ymix_listen_only">Само слушање</string>
     <string name="ymix_cannot_vote_in_room">Не можеш да гласаш у соби %1$s</string>
     <string name="ymix_no_ticket_title">Остали сте без улазница</string>
-    <string name="ymix_no_ticket_body">Ваша бесплатна улазница се враћа 10 минута након употребе.</string>
+    <string name="ymix_no_ticket_body">Ваша бесплатна улазница се враћа %1$d мин након употребе.</string>
     <string name="ymix_next_free_ticket">СЛЕДЕЋА БЕСПЛАТНА УЛАЗНИЦА ЗА</string>
     <string name="ymix_no_ticket_wait">Сачекаћу</string>
     <string name="ymix_chat_empty">Још нема порука.</string>

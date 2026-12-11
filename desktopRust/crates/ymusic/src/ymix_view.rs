@@ -3145,6 +3145,7 @@ impl YmixView {
                 .on_click(cx.listener(|view, _, _, cx| view.start_nominating(cx)));
             div().w_full().px_4().pt_2().pb(px(BLOCK_GAP)).child(self.focus.button(STOP_FIND, nominate, cx).w_full())
         } else {
+            let every = minutes_label(self.voting.room.state().rules.free_ticket_ms);
             let sign_in = green_button("ymix-sign-in-to-vote", t(Str::YmixSignInToVote), tones, cx)
                 .on_click(cx.listener(|view, _, window, cx| view.open_account(window, cx)));
             v_flex().w_full().child(div().h(px(1.)).w_full().bg(tones.divider)).child(
@@ -3155,7 +3156,7 @@ impl YmixView {
                     .items_center()
                     .child(Icon::new(MaterialIcon::ConfirmationNumberOutlined).size(px(24.)).text_color(tones.accent))
                     .child(
-                        label("ymix-sign-in-hint", t(Str::YmixSignInHint))
+                        label("ymix-sign-in-hint", tf(Str::YmixSignInHint, &[&every]))
                             .flex_1()
                             .min_w_0()
                             .text_size(px(13.))
@@ -5136,6 +5137,7 @@ impl Render for NoTicketDialog {
         let room = self.voting.room.clone();
         let server_now = room.server_now();
         let me = room.state().me.clone();
+        let every = minutes_label(room.state().rules.free_ticket_ms);
         let held = me.as_ref().map_or(0, |me| me.tickets(server_now));
         let ready = held > 0;
         let countdown = me.filter(|_| !ready).map(|me| {
@@ -5183,7 +5185,7 @@ impl Render for NoTicketDialog {
                     .child(Icon::new(MaterialIcon::ConfirmationNumberOutlined).size(px(30.)).text_color(tones.accent)),
             )
             .child(
-                label("ymix-no-ticket-body", t(Str::YmixNoTicketBody))
+                label("ymix-no-ticket-body", tf(Str::YmixNoTicketBody, &[&every]))
                     .text_center()
                     .text_size(px(14.))
                     .text_color(tones.ink_muted),

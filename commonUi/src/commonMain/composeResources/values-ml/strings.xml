@@ -824,7 +824,7 @@
     <string name="ymix_listen_only_hint">നിങ്ങൾക്ക് ഇവിടെ കേൾക്കാം. വോട്ടുകൾ ഗ്ലോബലിലും നിങ്ങളുടെ രാജ്യത്തിന്റെ റൂമിലും കണക്കാക്കും.</string>
     <string name="ymix_vote">വോട്ട് ചെയ്യുക</string>
     <string name="ymix_voted">വോട്ട് ചെയ്തു</string>
-    <string name="ymix_sign_in_hint">അടുത്തതായി എന്ത് പ്ലേ ചെയ്യണമെന്ന് തിരഞ്ഞെടുക്കൂ. എല്ലാവർക്കും ഓരോ 10 മിനിറ്റിലും ഒരു സൗജന്യ ടിക്കറ്റ് ലഭിക്കും.</string>
+    <string name="ymix_sign_in_hint">അടുത്തതായി എന്ത് പ്ലേ ചെയ്യണമെന്ന് തിരഞ്ഞെടുക്കൂ. എല്ലാവർക്കും ഓരോ %1$d മിനിറ്റിലും ഒരു സൗജന്യ ടിക്കറ്റ് ലഭിക്കും.</string>
     <string name="ymix_sign_in_to_vote">വോട്ട് ചെയ്യാൻ സൈൻ ഇൻ ചെയ്യുക</string>
     <string name="ymix_nominate_search">പാട്ടുകൾ തിരയുക</string>
     <string name="ymix_nothing_found">ഒന്നും കണ്ടെത്തിയില്ല.</string>
@@ -843,7 +843,7 @@
     <string name="ymix_listen_only">കേൾക്കാൻ മാത്രം</string>
     <string name="ymix_cannot_vote_in_room">%1$s റൂമിൽ നിങ്ങൾക്ക് വോട്ട് ചെയ്യാനാകില്ല</string>
     <string name="ymix_no_ticket_title">നിങ്ങളുടെ ടിക്കറ്റുകൾ തീർന്നു</string>
-    <string name="ymix_no_ticket_body">നിങ്ങളുടെ സൗജന്യ ടിക്കറ്റ് ഉപയോഗിച്ച് 10 മിനിറ്റിനു ശേഷം തിരികെ വരും.</string>
+    <string name="ymix_no_ticket_body">നിങ്ങളുടെ സൗജന്യ ടിക്കറ്റ് ഉപയോഗിച്ച് %1$d മിനിറ്റിനു ശേഷം തിരികെ വരും.</string>
     <string name="ymix_next_free_ticket">അടുത്ത സൗജന്യ ടിക്കറ്റ്</string>
     <string name="ymix_no_ticket_wait">ഞാൻ കാത്തിരിക്കാം</string>
     <string name="ymix_chat_empty">ഇതുവരെ സന്ദേശങ്ങളില്ല.</string>

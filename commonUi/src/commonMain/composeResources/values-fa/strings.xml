@@ -824,7 +824,7 @@
     <string name="ymix_listen_only_hint">می‌توانید اینجا گوش دهید. رأی‌ها در اتاق جهانی و اتاق کشور شما شمرده می‌شوند.</string>
     <string name="ymix_vote">رأی بده</string>
     <string name="ymix_voted">رأی دادید</string>
-    <string name="ymix_sign_in_hint">انتخاب کنید چه چیزی بعداً پخش شود. هر کس هر ۱۰ دقیقه یک بلیت رایگان می‌گیرد.</string>
+    <string name="ymix_sign_in_hint">انتخاب کنید چه چیزی بعداً پخش شود. هر کس هر %1$d دقیقه یک بلیت رایگان می‌گیرد.</string>
     <string name="ymix_sign_in_to_vote">برای رأی دادن وارد شوید</string>
     <string name="ymix_nominate_search">جستجوی آهنگ</string>
     <string name="ymix_nothing_found">چیزی پیدا نشد.</string>
@@ -843,7 +843,7 @@
     <string name="ymix_listen_only">فقط گوش دادن</string>
     <string name="ymix_cannot_vote_in_room">نمی‌توانید در اتاق %1$s رأی دهید</string>
     <string name="ymix_no_ticket_title">بلیت‌هایتان تمام شد</string>
-    <string name="ymix_no_ticket_body">بلیت رایگان شما ۱۰ دقیقه پس از استفاده برمی‌گردد.</string>
+    <string name="ymix_no_ticket_body">بلیت رایگان شما %1$d دقیقه پس از استفاده برمی‌گردد.</string>
     <string name="ymix_next_free_ticket">بلیت رایگان بعدی تا</string>
     <string name="ymix_no_ticket_wait">صبر می‌کنم</string>
     <string name="ymix_chat_empty">هنوز پیامی نیست.</string>

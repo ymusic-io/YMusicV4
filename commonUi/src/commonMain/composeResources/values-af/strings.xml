@@ -824,7 +824,7 @@
     <string name="ymix_listen_only_hint">Jy kan hier luister. Stemme tel in Wêreldwyd en in die kamer vir jou land.</string>
     <string name="ymix_vote">Stem</string>
     <string name="ymix_voted">Gestem</string>
-    <string name="ymix_sign_in_hint">Kies wat volgende speel. Almal kry elke 10 minute 'n gratis kaartjie.</string>
+    <string name="ymix_sign_in_hint">Kies wat volgende speel. Almal kry elke %1$d min 'n gratis kaartjie.</string>
     <string name="ymix_sign_in_to_vote">Meld aan om te stem</string>
     <string name="ymix_nominate_search">Soek liedjies</string>
     <string name="ymix_nothing_found">Niks gevind nie.</string>
@@ -843,7 +843,7 @@
     <string name="ymix_listen_only">Slegs luister</string>
     <string name="ymix_cannot_vote_in_room">Jy kan nie in die %1$s-kamer stem nie</string>
     <string name="ymix_no_ticket_title">Jou kaartjies is op</string>
-    <string name="ymix_no_ticket_body">Jou gratis kaartjie kom 10 minute nadat jy dit gebruik het terug.</string>
+    <string name="ymix_no_ticket_body">Jou gratis kaartjie kom %1$d min nadat jy dit gebruik het terug.</string>
     <string name="ymix_next_free_ticket">VOLGENDE GRATIS KAARTJIE OOR</string>
     <string name="ymix_no_ticket_wait">Ek sal wag</string>
     <string name="ymix_chat_empty">Nog geen boodskappe nie.</string>

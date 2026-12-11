@@ -1006,7 +1006,7 @@
     <string name="ymix_listen_only_hint">Тут можна лише слухати. Голоси враховуються в Глобальній кімнаті та в кімнаті вашої країни.</string>
     <string name="ymix_vote">Голосувати</string>
     <string name="ymix_voted">Ви проголосували</string>
-    <string name="ymix_sign_in_hint">Оберіть, що зазвучить далі. Кожен отримує безкоштовний квиток раз на 10 хвилин.</string>
+    <string name="ymix_sign_in_hint">Оберіть, що зазвучить далі. Кожен отримує безкоштовний квиток раз на %1$d хв.</string>
     <string name="ymix_sign_in_to_vote">Увійдіть, щоб голосувати</string>
     <string name="ymix_nominate_search">Пошук пісень</string>
     <string name="ymix_nothing_found">Нічого не знайдено.</string>
@@ -1025,7 +1025,7 @@
     <string name="ymix_listen_only">Лише прослуховування</string>
     <string name="ymix_cannot_vote_in_room">У кімнаті «%1$s» голосувати не можна</string>
     <string name="ymix_no_ticket_title">У вас закінчилися квитки</string>
-    <string name="ymix_no_ticket_body">Безкоштовний квиток повертається через 10 хвилин після використання.</string>
+    <string name="ymix_no_ticket_body">Безкоштовний квиток повертається через %1$d хв після використання.</string>
     <string name="ymix_next_free_ticket">НАСТУПНИЙ БЕЗКОШТОВНИЙ КВИТОК ЧЕРЕЗ</string>
     <string name="ymix_no_ticket_wait">Зачекаю</string>
     <string name="ymix_chat_empty">Повідомлень поки немає.</string>
