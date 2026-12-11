@@ -165,6 +165,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -2808,7 +2809,7 @@ private fun ChatRow(message: YmixChatMessage, clock: YmixClock, reported: Boolea
         if (canMenu) {
             Box {
                 ActionIcon(Icons.Default.MoreVert, stringResource(Res.string.ymix_chat_options), iconSize = 18.dp, hitSize = 36.dp) { menu = true }
-                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, properties = keyboardKeepingMenuProperties()) {
                     if (mine) {
                         DropdownMenuItem(
                             text = { Text(stringResource(Res.string.ymix_chat_delete)) },
@@ -2843,6 +2844,9 @@ private fun ChatRow(message: YmixChatMessage, clock: YmixClock, reported: Boolea
         }
     }
 }
+
+/** For a menu opened while typing: on Android a plain focusable one closes the keyboard. */
+internal expect fun keyboardKeepingMenuProperties(): PopupProperties
 
 /** The chat's field, a pill that grows with the message and sends it (CI-chat); Enter sends too. */
 @Composable
