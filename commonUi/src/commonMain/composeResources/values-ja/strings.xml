@@ -898,6 +898,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Playでこの購入を確認できませんでした。</string>
     <string name="ymix_store_error_other_account">この購入は別のymusicアカウントのものです。使用するには、そのアカウントでログインしてください。</string>
     <string name="ymix_store_error_billing_unavailable">現在、購入を確認できません。支払い済みの場合は、次回アプリを開いたときに追加されます。</string>
+    <string name="ymix_store_error_network">接続を確認してもう一度お試しください。</string>
     <string name="ymix_store_error_play_unavailable">このデバイスではGoogle Playでの購入を利用できません。</string>
     <string name="ymix_store_get_more">さらに入手</string>
     <string name="ymix_store_get_tickets">チケットを入手</string>
@@ -983,4 +984,10 @@
     <string name="ymix_no_ticket_support">チケットの入手はYMusicの開発を支えます。ymixで楽しんでいただくためのお礼です。</string>
     <string name="ymix_store_purchase_blocked">このアカウントでは購入が一時停止されています。</string>
     <string name="ymix_error_refund_blocked">返金された購入があるため、このアカウントでは投票が一時停止されています。</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">Support Developmentをインストール</string>
+    <string name="ymix_store_app_install_body">購入はGoogle PlayのアプリSupport Developmentを通して行います。有料アプリで、購入するとアカウントにプレミアムとymixのチケットも付きます。</string>
+    <string name="ymix_store_app_update">Support Developmentを更新</string>
+    <string name="ymix_store_app_update_body">お使いのSupport Developmentは古く、購入に対応していません。Google Playで更新してください。</string>
+    <string name="ymix_store_app_open">Google Playを開く</string>
 </resources>

@@ -918,6 +918,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play ಗೆ ಈ ಖರೀದಿಯನ್ನು ದೃಢೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
     <string name="ymix_store_error_other_account">ಈ ಖರೀದಿ ಬೇರೊಂದು ymusic ಖಾತೆಗೆ ಸೇರಿದೆ. ಅದನ್ನು ಬಳಸಲು ಆ ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.</string>
     <string name="ymix_store_error_billing_unavailable">ಈಗ ಖರೀದಿಗಳನ್ನು ದೃಢೀಕರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ನೀವು ಪಾವತಿಸಿದ್ದರೆ, ಮುಂದಿನ ಬಾರಿ ಆ್ಯಪ್ ತೆರೆದಾಗ ಅದು ಸೇರುತ್ತದೆ.</string>
+    <string name="ymix_store_error_network">ನಿಮ್ಮ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಮರುಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="ymix_store_error_play_unavailable">ಈ ಸಾಧನದಲ್ಲಿ Google Play ಖರೀದಿಗಳು ಲಭ್ಯವಿಲ್ಲ.</string>
     <string name="ymix_store_get_more">ಇನ್ನಷ್ಟು ಪಡೆಯಿರಿ</string>
     <string name="ymix_store_get_tickets">ಟಿಕೆಟ್‌ಗಳನ್ನು ಪಡೆಯಿರಿ</string>
@@ -1015,4 +1016,10 @@
     <string name="ymix_no_ticket_support">ಟಿಕೆಟ್‌ಗಳನ್ನು ಪಡೆಯುವುದು YMusic ನ ಅಭಿವೃದ್ಧಿಗೆ ಬೆಂಬಲ ನೀಡುತ್ತದೆ. ಅವು ymix ನಲ್ಲಿ ಮಜಾ ಮಾಡಲು ಧನ್ಯವಾದದ ಉಡುಗೊರೆ.</string>
     <string name="ymix_store_purchase_blocked">ಈ ಖಾತೆಗೆ ಖರೀದಿಗಳನ್ನು ತಾತ್ಕಾಲಿಕವಾಗಿ ನಿಲ್ಲಿಸಲಾಗಿದೆ.</string>
     <string name="ymix_error_refund_blocked">ಮರುಪಾವತಿಯಾದ ಖರೀದಿಯ ನಂತರ ಈ ಖಾತೆಗೆ ಮತದಾನವನ್ನು ತಾತ್ಕಾಲಿಕವಾಗಿ ನಿಲ್ಲಿಸಲಾಗಿದೆ.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">Support Development ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ</string>
+    <string name="ymix_store_app_install_body">ಖರೀದಿಗಳು Google Play ನಲ್ಲಿರುವ ನಮ್ಮ Support Development ಆ್ಯಪ್ ಮೂಲಕ ನಡೆಯುತ್ತವೆ. ಇದು ಪಾವತಿ ಆ್ಯಪ್: ಖರೀದಿಸಿದರೆ ನಿಮ್ಮ ಖಾತೆಗೆ ಪ್ರೀಮಿಯಂ ಮತ್ತು ymix ಟಿಕೆಟ್‌ಗಳೂ ಸಿಗುತ್ತವೆ.</string>
+    <string name="ymix_store_app_update">Support Development ಅಪ್‌ಡೇಟ್ ಮಾಡಿ</string>
+    <string name="ymix_store_app_update_body">ನಿಮ್ಮ Support Development ಆವೃತ್ತಿ ಖರೀದಿಗೆ ತುಂಬಾ ಹಳೆಯದು. Google Play ನಲ್ಲಿ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ.</string>
+    <string name="ymix_store_app_open">Google Play ತೆರೆಯಿರಿ</string>
 </resources>

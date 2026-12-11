@@ -153,7 +153,7 @@ class YmixPurchases(
                     mutableOutcomes.tryEmit(StoreOutcome.Pending)
                 }
             }
-            StoreUpdate.AlreadyOwned -> recheck()
+            StoreUpdate.AlreadyOwned, StoreUpdate.Unknown -> recheck()
             StoreUpdate.Canceled -> Unit
             is StoreUpdate.Failed -> {
                 log?.captureStoreFailure(update.error, "ymix: Play purchase failed")

@@ -918,6 +918,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play এই কেনাকাটা নিশ্চিত করতে পারেনি।</string>
     <string name="ymix_store_error_other_account">এই কেনাকাটাটি অন্য একটি ymusic অ্যাকাউন্টের। এটি ব্যবহার করতে সেই অ্যাকাউন্টে সাইন ইন করুন।</string>
     <string name="ymix_store_error_billing_unavailable">এখন কেনাকাটা নিশ্চিত করা যাচ্ছে না। আপনি পেমেন্ট করে থাকলে, পরের বার অ্যাপ খুললে এটি যোগ হবে।</string>
+    <string name="ymix_store_error_network">আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
     <string name="ymix_store_error_play_unavailable">এই ডিভাইসে Google Play কেনাকাটা উপলব্ধ নয়।</string>
     <string name="ymix_store_get_more">আরও নিন</string>
     <string name="ymix_store_get_tickets">টিকিট নিন</string>
@@ -1015,4 +1016,10 @@
     <string name="ymix_no_ticket_support">টিকিট নিলে YMusic-এর উন্নয়নে সহায়তা হয়। এগুলো ধন্যবাদ হিসেবে, ymix-এ মজা করার জন্য।</string>
     <string name="ymix_store_purchase_blocked">এই অ্যাকাউন্টের জন্য কেনাকাটা স্থগিত আছে।</string>
     <string name="ymix_error_refund_blocked">একটি কেনাকাটার টাকা ফেরতের পর এই অ্যাকাউন্টের জন্য ভোট দেওয়া স্থগিত আছে।</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">Support Development ইনস্টল করুন</string>
+    <string name="ymix_store_app_install_body">কেনাকাটা Google Play-তে আমাদের Support Development অ্যাপের মাধ্যমে হয়। এটি পেইড অ্যাপ: কিনলে আপনার অ্যাকাউন্ট প্রিমিয়াম ও ymix টিকিটও পাবে।</string>
+    <string name="ymix_store_app_update">Support Development আপডেট করুন</string>
+    <string name="ymix_store_app_update_body">আপনার Support Development-এর ভার্সন কেনাকাটার জন্য অনেক পুরোনো। Google Play-তে আপডেট করুন।</string>
+    <string name="ymix_store_app_open">Google Play খুলুন</string>
 </resources>

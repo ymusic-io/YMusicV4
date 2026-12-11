@@ -918,6 +918,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play kon deze aankoop niet bevestigen.</string>
     <string name="ymix_store_error_other_account">Deze aankoop hoort bij een ander ymusic-account. Log in op dat account om hem te gebruiken.</string>
     <string name="ymix_store_error_billing_unavailable">Aankopen kunnen nu niet worden bevestigd. Als je hebt betaald, wordt het toegevoegd de volgende keer dat je de app opent.</string>
+    <string name="ymix_store_error_network">Controleer je verbinding en probeer het opnieuw.</string>
     <string name="ymix_store_error_play_unavailable">Aankopen via Google Play zijn niet beschikbaar op dit apparaat.</string>
     <string name="ymix_store_get_more">Meer kopen</string>
     <string name="ymix_store_get_tickets">Tickets kopen</string>
@@ -1015,4 +1016,10 @@
     <string name="ymix_no_ticket_support">Met tickets steun je de ontwikkeling van YMusic. Ze zijn een bedankje om plezier mee te hebben in ymix.</string>
     <string name="ymix_store_purchase_blocked">Aankopen zijn gepauzeerd voor dit account.</string>
     <string name="ymix_error_refund_blocked">Stemmen is gepauzeerd voor dit account na een terugbetaalde aankoop.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">Installeer Support Development</string>
+    <string name="ymix_store_app_install_body">Aankopen gaan via onze app Support Development op Google Play. Dat is een betaalde app: als je hem koopt, krijgt je account ook Premium en ymix-tickets.</string>
+    <string name="ymix_store_app_update">Werk Support Development bij</string>
+    <string name="ymix_store_app_update_body">Je versie van Support Development is te oud voor aankopen. Werk hem bij op Google Play.</string>
+    <string name="ymix_store_app_open">Google Play openen</string>
 </resources>

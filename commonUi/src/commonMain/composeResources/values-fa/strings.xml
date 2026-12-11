@@ -918,6 +918,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play نتوانست این خرید را تأیید کند.</string>
     <string name="ymix_store_error_other_account">این خرید متعلق به حساب ymusic دیگری است. برای استفاده از آن، با همان حساب وارد شوید.</string>
     <string name="ymix_store_error_billing_unavailable">اکنون امکان تأیید خریدها نیست. اگر پرداخت کرده‌اید، دفعه بعد که برنامه را باز کنید اضافه می‌شود.</string>
+    <string name="ymix_store_error_network">اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.</string>
     <string name="ymix_store_error_play_unavailable">خرید از Google Play در این دستگاه در دسترس نیست.</string>
     <string name="ymix_store_get_more">دریافت بیشتر</string>
     <string name="ymix_store_get_tickets">دریافت بلیت</string>
@@ -1015,4 +1016,10 @@
     <string name="ymix_no_ticket_support">گرفتن بلیت از توسعه‌ی YMusic حمایت می‌کند. بلیت‌ها هدیه‌ای برای تشکر هستند تا در ymix خوش بگذرانید.</string>
     <string name="ymix_store_purchase_blocked">خرید برای این حساب موقتاً متوقف شده است.</string>
     <string name="ymix_error_refund_blocked">رأی دادن برای این حساب پس از بازپرداخت یک خرید موقتاً متوقف شده است.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">نصب Support Development</string>
+    <string name="ymix_store_app_install_body">خریدها از طریق برنامه ما، Support Development، در Google Play انجام می‌شود. این برنامه پولی است و با خرید آن حساب شما پریمیوم و بلیت‌های ymix هم می‌گیرد.</string>
+    <string name="ymix_store_app_update">به‌روزرسانی Support Development</string>
+    <string name="ymix_store_app_update_body">نسخه Support Development شما برای خرید قدیمی است. آن را در Google Play به‌روز کنید.</string>
+    <string name="ymix_store_app_open">باز کردن Google Play</string>
 </resources>

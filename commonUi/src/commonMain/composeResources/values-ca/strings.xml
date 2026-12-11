@@ -938,6 +938,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play no ha pogut confirmar aquesta compra.</string>
     <string name="ymix_store_error_other_account">Aquesta compra pertany a un altre compte de ymusic. Inicia la sessió en aquell compte per fer-la servir.</string>
     <string name="ymix_store_error_billing_unavailable">Ara no es poden confirmar les compres. Si has pagat, s'afegirà la pròxima vegada que obris l'app.</string>
+    <string name="ymix_store_error_network">Comprova la connexió i torna-ho a provar.</string>
     <string name="ymix_store_error_play_unavailable">Les compres de Google Play no estan disponibles en aquest dispositiu.</string>
     <string name="ymix_store_get_more">Aconsegueix-ne més</string>
     <string name="ymix_store_get_tickets">Aconsegueix bitllets</string>
@@ -1047,4 +1048,10 @@
     <string name="ymix_no_ticket_support">Aconseguir entrades dona suport al desenvolupament de YMusic. Són un agraïment per divertir-te a ymix.</string>
     <string name="ymix_store_purchase_blocked">Les compres estan en pausa per a aquest compte.</string>
     <string name="ymix_error_refund_blocked">Les votacions estan en pausa per a aquest compte després d'una compra reemborsada.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">Instal·la Support Development</string>
+    <string name="ymix_store_app_install_body">Les compres es fan amb la nostra app Support Development a Google Play. És de pagament: en comprar-la, el teu compte també rep Premium i entrades d'ymix.</string>
+    <string name="ymix_store_app_update">Actualitza Support Development</string>
+    <string name="ymix_store_app_update_body">La teva versió de Support Development és massa antiga per comprar. Actualitza-la a Google Play.</string>
+    <string name="ymix_store_app_open">Obre Google Play</string>
 </resources>

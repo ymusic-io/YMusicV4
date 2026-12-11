@@ -918,6 +918,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play ei saanud seda ostu kinnitada.</string>
     <string name="ymix_store_error_other_account">See ost kuulub teisele ymusicu kontole. Selle kasutamiseks logi sellele kontole sisse.</string>
     <string name="ymix_store_error_billing_unavailable">Oste ei saa praegu kinnitada. Kui maksid, lisatakse ost järgmisel korral, kui rakenduse avad.</string>
+    <string name="ymix_store_error_network">Kontrolli ühendust ja proovi uuesti.</string>
     <string name="ymix_store_error_play_unavailable">Google Play oste pole selles seadmes saadaval.</string>
     <string name="ymix_store_get_more">Hangi veel</string>
     <string name="ymix_store_get_tickets">Hangi pileteid</string>
@@ -1015,4 +1016,10 @@
     <string name="ymix_no_ticket_support">Piletite hankimine toetab YMusicu arendust. Need on tänutäheks, et saaksid ymixis lõbutseda.</string>
     <string name="ymix_store_purchase_blocked">Ostud on selle konto jaoks peatatud.</string>
     <string name="ymix_error_refund_blocked">Hääletamine on selle konto jaoks pärast tagasimakstud ostu peatatud.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">Installi Support Development</string>
+    <string name="ymix_store_app_install_body">Ostud käivad meie rakenduse Support Development kaudu Google Plays. See on tasuline: ostes saab sinu konto ka Premiumi ja ymixi piletid.</string>
+    <string name="ymix_store_app_update">Uuenda Support Development</string>
+    <string name="ymix_store_app_update_body">Sinu Support Developmenti versioon on ostmiseks liiga vana. Uuenda seda Google Plays.</string>
+    <string name="ymix_store_app_open">Ava Google Play</string>
 </resources>

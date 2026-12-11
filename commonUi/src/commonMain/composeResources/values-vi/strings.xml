@@ -1019,6 +1019,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play không xác nhận được giao dịch này.</string>
     <string name="ymix_store_error_other_account">Giao dịch này thuộc về một tài khoản ymusic khác. Hãy đăng nhập tài khoản đó để sử dụng.</string>
     <string name="ymix_store_error_billing_unavailable">Hiện chưa xác nhận được giao dịch. Nếu bạn đã thanh toán, giao dịch sẽ được cộng vào lần tới bạn mở ứng dụng.</string>
+    <string name="ymix_store_error_network">Hãy kiểm tra mạng và thử lại.</string>
     <string name="ymix_store_error_play_unavailable">Thiết bị này không hỗ trợ mua hàng qua Google Play.</string>
     <string name="ymix_store_get_more">Mua thêm</string>
     <string name="ymix_store_get_tickets">Mua vé</string>
@@ -1104,4 +1105,10 @@
     <string name="ymix_no_ticket_support">Mua vé là ủng hộ việc phát triển YMusic. Vé là lời cảm ơn để bạn vui chơi trong ymix.</string>
     <string name="ymix_store_purchase_blocked">Tài khoản này đang tạm dừng mua hàng.</string>
     <string name="ymix_error_refund_blocked">Tài khoản này đang tạm dừng bầu chọn sau một giao dịch mua được hoàn tiền.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">Cài Support Development</string>
+    <string name="ymix_store_app_install_body">Việc mua được thực hiện qua ứng dụng Support Development của chúng tôi trên Google Play. Đây là ứng dụng trả phí: khi mua, tài khoản của bạn cũng được Premium và vé ymix.</string>
+    <string name="ymix_store_app_update">Cập nhật Support Development</string>
+    <string name="ymix_store_app_update_body">Phiên bản Support Development của bạn quá cũ để mua hàng. Hãy cập nhật trên Google Play.</string>
+    <string name="ymix_store_app_open">Mở Google Play</string>
 </resources>

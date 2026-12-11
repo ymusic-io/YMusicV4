@@ -238,6 +238,14 @@ class MainActivity : FragmentActivity() {
             }
         }
 
+    private val purchaseLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            (application as YMusicApplication).supportStore?.onPurchaseResult(result.resultCode, result.data)
+        }
+
+    /** The Support Development app's purchase activity; its answer goes to [SupportStore.onPurchaseResult]. */
+    fun startPurchase(intent: Intent) = purchaseLauncher.launch(intent)
+
     /** A picker result that reached a fresh process: the pick that launched it died with the old one. */
     private fun adoptOrphanPick(treeUri: android.net.Uri) {
         val writable = folderPicks.orphanWritable

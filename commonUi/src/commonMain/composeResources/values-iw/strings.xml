@@ -938,6 +938,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play לא הצליח לאשר את הרכישה הזו.</string>
     <string name="ymix_store_error_other_account">הרכישה הזו שייכת לחשבון ymusic אחר. התחבר לחשבון הזה כדי להשתמש בה.</string>
     <string name="ymix_store_error_billing_unavailable">לא ניתן לאשר רכישות כרגע. אם שילמת, הרכישה תתווסף בפעם הבאה שתפתח את האפליקציה.</string>
+    <string name="ymix_store_error_network">בדוק את החיבור ונסה שוב.</string>
     <string name="ymix_store_error_play_unavailable">רכישות ב-Google Play אינן זמינות במכשיר הזה.</string>
     <string name="ymix_store_get_more">קבל עוד</string>
     <string name="ymix_store_get_tickets">קבל כרטיסים</string>
@@ -1047,4 +1048,10 @@
     <string name="ymix_no_ticket_support">קבלת כרטיסים תומכת בפיתוח של YMusic. הם תודה, בשביל הכיף ב-ymix.</string>
     <string name="ymix_store_purchase_blocked">הרכישות מושהות בחשבון הזה.</string>
     <string name="ymix_error_refund_blocked">ההצבעה מושהית בחשבון הזה לאחר החזר כספי על רכישה.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">התקנת Support Development</string>
+    <string name="ymix_store_app_install_body">הרכישות נעשות דרך האפליקציה שלנו Support Development ב-Google Play. זו אפליקציה בתשלום: קנייה שלה נותנת לחשבון גם פרימיום וכרטיסי ymix.</string>
+    <string name="ymix_store_app_update">עדכון Support Development</string>
+    <string name="ymix_store_app_update_body">גרסת Support Development שלכם ישנה מדי לרכישות. עדכנו אותה ב-Google Play.</string>
+    <string name="ymix_store_app_open">פתיחת Google Play</string>
 </resources>

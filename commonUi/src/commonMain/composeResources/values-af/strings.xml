@@ -918,6 +918,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play kon nie hierdie aankoop bevestig nie.</string>
     <string name="ymix_store_error_other_account">Hierdie aankoop behoort aan 'n ander ymusic-rekening. Meld by daardie rekening aan om dit te gebruik.</string>
     <string name="ymix_store_error_billing_unavailable">Aankope kan nie nou bevestig word nie. As jy betaal het, word dit bygevoeg die volgende keer dat jy die app oopmaak.</string>
+    <string name="ymix_store_error_network">Gaan jou verbinding na en probeer weer.</string>
     <string name="ymix_store_error_play_unavailable">Google Play-aankope is nie op hierdie toestel beskikbaar nie.</string>
     <string name="ymix_store_get_more">Kry meer</string>
     <string name="ymix_store_get_tickets">Kry kaartjies</string>
@@ -1015,4 +1016,10 @@
     <string name="ymix_no_ticket_support">Kaartjies kry ondersteun YMusic se ontwikkeling. Hulle is 'n dankie om mee pret te hê in ymix.</string>
     <string name="ymix_store_purchase_blocked">Aankope is vir hierdie rekening onderbreek.</string>
     <string name="ymix_error_refund_blocked">Stem is vir hierdie rekening onderbreek ná 'n terugbetaalde aankoop.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">Installeer Support Development</string>
+    <string name="ymix_store_app_install_body">Aankope word deur ons Support Development-app op Google Play gemaak. Dit is 'n betaalde app: as jy dit koop, kry jou rekening ook Premium en ymix-kaartjies.</string>
+    <string name="ymix_store_app_update">Dateer Support Development op</string>
+    <string name="ymix_store_app_update_body">Jou weergawe van Support Development is te oud vir aankope. Dateer dit op Google Play op.</string>
+    <string name="ymix_store_app_open">Maak Google Play oop</string>
 </resources>

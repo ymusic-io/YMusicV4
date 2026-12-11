@@ -938,6 +938,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play није могао да потврди ову куповину.</string>
     <string name="ymix_store_error_other_account">Ова куповина припада другом ymusic налогу. Пријавите се на тај налог да бисте је користили.</string>
     <string name="ymix_store_error_billing_unavailable">Куповине тренутно не могу да се потврде. Ако сте платили, биће додато следећи пут када отворите апликацију.</string>
+    <string name="ymix_store_error_network">Проверите везу и покушајте поново.</string>
     <string name="ymix_store_error_play_unavailable">Google Play куповине нису доступне на овом уређају.</string>
     <string name="ymix_store_get_more">Набави још</string>
     <string name="ymix_store_get_tickets">Набави улазнице</string>
@@ -1047,4 +1048,10 @@
     <string name="ymix_no_ticket_support">Куповина карата подржава развој YMusic-а. Оне су захвалница за забаву у ymix-у.</string>
     <string name="ymix_store_purchase_blocked">Куповине су паузиране за овај налог.</string>
     <string name="ymix_error_refund_blocked">Гласање је паузирано за овај налог након рефундиране куповине.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">Инсталирајте Support Development</string>
+    <string name="ymix_store_app_install_body">Куповине иду преко наше апликације Support Development на Google Play-у. Она се плаћа: њеном куповином ваш налог добија и Премијум и карте за ymix.</string>
+    <string name="ymix_store_app_update">Ажурирајте Support Development</string>
+    <string name="ymix_store_app_update_body">Ваша верзија апликације Support Development је престара за куповину. Ажурирајте је на Google Play-у.</string>
+    <string name="ymix_store_app_open">Отвори Google Play</string>
 </resources>

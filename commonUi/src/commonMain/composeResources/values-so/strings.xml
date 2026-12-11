@@ -918,6 +918,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play ma xaqiijin karin iibsashadan.</string>
     <string name="ymix_store_error_other_account">Iibsashadani waxay leedahay akoon kale oo ymusic ah. Gal akoonkaas si aad u isticmaasho.</string>
     <string name="ymix_store_error_billing_unavailable">Iibsashooyinka hadda lama xaqiijin karo. Haddii aad lacag bixisay, waa lagu darayaa marka xigta ee aad furto barnaamijka.</string>
+    <string name="ymix_store_error_network">Hubi khadkaaga oo markale isku day.</string>
     <string name="ymix_store_error_play_unavailable">Iibsashada Google Play lagama heli karo qalabkan.</string>
     <string name="ymix_store_get_more">Hel wax dheeraad ah</string>
     <string name="ymix_store_get_tickets">Hel tigidh</string>
@@ -1015,4 +1016,10 @@
     <string name="ymix_no_ticket_support">Helitaanka tigidhada waxay taageertaa horumarinta YMusic. Waa mahadcelin aad ugu raaxaysato ymix.</string>
     <string name="ymix_store_purchase_blocked">Iibsashada waa laga hakiyay akoonkan.</string>
     <string name="ymix_error_refund_blocked">Codeynta waa laga hakiyay akoonkan ka dib iibsasho lacagteeda la celiyay.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">Ku rakib Support Development</string>
+    <string name="ymix_store_app_install_body">Iibsashadu waxay ku dhacdaa barnaamijkayaga Support Development ee Google Play. Waa barnaamij lacag ah: markaad iibsato, akoonkaagu wuxuu sidoo kale helayaa Premium iyo tigidhada ymix.</string>
+    <string name="ymix_store_app_update">Cusbooneysii Support Development</string>
+    <string name="ymix_store_app_update_body">Nuqulkaaga Support Development aad buu ugu duqoobay iibsashada. Ka cusbooneysii Google Play.</string>
+    <string name="ymix_store_app_open">Fur Google Play</string>
 </resources>

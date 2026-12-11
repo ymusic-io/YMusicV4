@@ -1130,6 +1130,7 @@
     <string name="ymix_store_error_invalid_purchase">تعذّر على Google Play تأكيد عملية الشراء هذه.</string>
     <string name="ymix_store_error_other_account">عملية الشراء هذه تخص حساب ymusic آخر. سجّل الدخول إلى ذلك الحساب لاستخدامها.</string>
     <string name="ymix_store_error_billing_unavailable">يتعذّر تأكيد عمليات الشراء الآن. إذا كنت قد دفعت، فستُضاف في المرة القادمة التي تفتح فيها التطبيق.</string>
+    <string name="ymix_store_error_network">تحقق من اتصالك وحاول مرة أخرى.</string>
     <string name="ymix_store_error_play_unavailable">عمليات الشراء عبر Google Play غير متاحة على هذا الجهاز.</string>
     <string name="ymix_store_get_more">احصل على المزيد</string>
     <string name="ymix_store_get_tickets">احصل على تذاكر</string>
@@ -1275,4 +1276,10 @@
     <string name="ymix_no_ticket_support">الحصول على التذاكر يدعم تطوير YMusic. إنها هدية شكر لتستمتع بها في ymix.</string>
     <string name="ymix_store_purchase_blocked">عمليات الشراء متوقفة مؤقتًا لهذا الحساب.</string>
     <string name="ymix_error_refund_blocked">التصويت متوقف مؤقتًا لهذا الحساب بعد استرداد مبلغ عملية شراء.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">تثبيت Support Development</string>
+    <string name="ymix_store_app_install_body">تتم عمليات الشراء عبر تطبيقنا Support Development على Google Play. إنه تطبيق مدفوع، وشراؤه يمنح حسابك أيضًا بريميوم وتذاكر ymix.</string>
+    <string name="ymix_store_app_update">تحديث Support Development</string>
+    <string name="ymix_store_app_update_body">إصدار Support Development لديك قديم ولا يدعم الشراء. حدّثه من Google Play.</string>
+    <string name="ymix_store_app_open">فتح Google Play</string>
 </resources>

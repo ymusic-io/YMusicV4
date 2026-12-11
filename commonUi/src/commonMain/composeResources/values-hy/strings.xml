@@ -918,6 +918,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play-ը չկարողացավ հաստատել այս գնումը։</string>
     <string name="ymix_store_error_other_account">Այս գնումը պատկանում է մեկ այլ ymusic հաշվի։ Այն օգտագործելու համար մուտք գործեք այդ հաշիվ։</string>
     <string name="ymix_store_error_billing_unavailable">Գնումներն այս պահին հնարավոր չէ հաստատել։ Եթե վճարել եք, գնումը կավելացվի հավելվածը հաջորդ անգամ բացելիս։</string>
+    <string name="ymix_store_error_network">Ստուգեք ձեր կապը և կրկին փորձեք։</string>
     <string name="ymix_store_error_play_unavailable">Google Play-ի գնումները հասանելի չեն այս սարքում։</string>
     <string name="ymix_store_get_more">Ստանալ ավելին</string>
     <string name="ymix_store_get_tickets">Ստանալ տոմսեր</string>
@@ -1015,4 +1016,10 @@
     <string name="ymix_no_ticket_support">Տոմսեր ստանալով՝ աջակցում եք YMusic-ի զարգացմանը։ Դրանք շնորհակալություն են՝ ymix-ում զվարճանալու համար։</string>
     <string name="ymix_store_purchase_blocked">Այս հաշվի համար գնումները կասեցված են։</string>
     <string name="ymix_error_refund_blocked">Այս հաշվի համար քվեարկությունը կասեցված է գնման գումարի վերադարձից հետո։</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">Տեղադրել Support Development-ը</string>
+    <string name="ymix_store_app_install_body">Գնումները կատարվում են Google Play-ի մեր Support Development հավելվածով։ Այն վճարովի է․ գնելով այն՝ ձեր հաշիվը ստանում է նաև Պրեմիում և ymix-ի տոմսեր։</string>
+    <string name="ymix_store_app_update">Թարմացնել Support Development-ը</string>
+    <string name="ymix_store_app_update_body">Support Development-ի ձեր տարբերակը շատ հին է գնումների համար։ Թարմացրեք այն Google Play-ում։</string>
+    <string name="ymix_store_app_open">Բացել Google Play-ը</string>
 </resources>

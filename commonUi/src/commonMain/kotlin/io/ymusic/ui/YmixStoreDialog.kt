@@ -70,6 +70,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.cd_back
 import io.ymusic.ui.resources.cd_close
+import io.ymusic.ui.resources.dialog_cancel
 import io.ymusic.ui.resources.retry
 import io.ymusic.ui.resources.ymix_buy_on_android
 import io.ymusic.ui.resources.ymix_shop_admit
@@ -78,11 +79,17 @@ import io.ymusic.ui.resources.ymix_shop_intro
 import io.ymusic.ui.resources.ymix_shop_small_print
 import io.ymusic.ui.resources.ymix_shop_support_title
 import io.ymusic.ui.resources.ymix_shop_you_have
+import io.ymusic.ui.resources.ymix_store_app_install
+import io.ymusic.ui.resources.ymix_store_app_install_body
+import io.ymusic.ui.resources.ymix_store_app_open
+import io.ymusic.ui.resources.ymix_store_app_update
+import io.ymusic.ui.resources.ymix_store_app_update_body
 import io.ymusic.ui.resources.ymix_store_confirming
 import io.ymusic.ui.resources.ymix_store_email_nudge
 import io.ymusic.ui.resources.ymix_store_empty
 import io.ymusic.ui.resources.ymix_store_error_billing_unavailable
 import io.ymusic.ui.resources.ymix_store_error_invalid_purchase
+import io.ymusic.ui.resources.ymix_store_error_network
 import io.ymusic.ui.resources.ymix_store_error_other_account
 import io.ymusic.ui.resources.ymix_store_error_play_unavailable
 import io.ymusic.ui.resources.ymix_store_pending
@@ -105,6 +112,7 @@ import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import projectcommon.error.NETWORK_CODE
 import projectcommon.error.errorCode
 
 /** Sizes of the ticket shop (SH-shop). */
@@ -137,16 +145,24 @@ internal sealed interface StoreLoad {
     class Failed(val text: UiText) : StoreLoad
 }
 
-/** The service's catalog with Play's prices, loaded while in composition; with billing, only what Play can sell. */
+/**
+ * The service's catalog with Play's prices, loaded while in composition; with billing, only what Play can sell. Until the
+ * Support Development app is there to ask Play, the catalog's own prices.
+ */
 @Composable
 internal fun rememberStoreLoad(store: YmixStore, billing: StoreBilling?, log: Logger?): Pair<StoreLoad, () -> Unit> {
     var attempt by remember { mutableIntStateOf(0) }
     var load by remember { mutableStateOf<StoreLoad>(StoreLoad.Loading) }
-    LaunchedEffect(attempt) {
+    val app = billing?.app?.collectAsStateWithLifecycle()?.value
+    LaunchedEffect(attempt, app) {
         load = StoreLoad.Loading
         load = try {
             val products = store.products()
-            val prices = billing?.prices(products).orEmpty()
+            val prices = when (app) {
+                null -> emptyMap()
+                StoreApp.READY -> billing?.prices(products).orEmpty()
+                StoreApp.OUTDATED, StoreApp.MISSING -> products.associate { it.id to StorePrice(it.valueCents) }
+            }
             StoreLoad.Ready(products.filter { billing == null || it.id in prices }, prices)
         } catch (e: CancellationException) {
             throw e
@@ -160,13 +176,27 @@ internal fun rememberStoreLoad(store: YmixStore, billing: StoreBilling?, log: Lo
 
 /** One store page's purchases: opening Play's sheet for a product, and how the last purchase ended. */
 @Stable
-internal class StoreSession(private val purchases: YmixPurchases?, private val log: Logger?, private val scope: CoroutineScope) {
+internal class StoreSession(
+    private val billing: StoreBilling?,
+    private val purchases: YmixPurchases?,
+    private val log: Logger?,
+    private val scope: CoroutineScope,
+) {
     var launching by mutableStateOf(false)
         private set
     var outcome by mutableStateOf<StoreOutcome?>(null)
 
+    /** A purchase needs the Support Development app first ([StoreAppDialog]). */
+    var appNeeded by mutableStateOf(false)
+
+    val canSell: Boolean get() = billing?.app?.value == StoreApp.READY
+
     fun buy(product: YmixProduct) {
         val purchases = purchases ?: return
+        if (!canSell) {
+            appNeeded = true
+            return
+        }
         scope.launch {
             launching = true
             outcome = null
@@ -187,7 +217,7 @@ internal class StoreSession(private val purchases: YmixPurchases?, private val l
 @Composable
 internal fun rememberStoreSession(graph: AppGraph, log: Logger?): StoreSession {
     val scope = rememberCoroutineScope()
-    val session = remember(graph, log, scope) { StoreSession(graph.ymixPurchases, log, scope) }
+    val session = remember(graph, log, scope) { StoreSession(graph.storeBilling, graph.ymixPurchases, log, scope) }
     LaunchedEffect(session) { graph.ymixPurchases?.outcomes?.collect { session.outcome = it } }
     return session
 }
@@ -234,6 +264,7 @@ internal fun YmixStoreDialog(graph: AppGraph, me: YmixMe?, serverNow: Long, onAd
         }
         return
     }
+    StoreAppDialog(session, billing)
     AccountSheet(onDismiss) {
         YmixPage(stringResource(Res.string.ymix_shop_support_title), onBack = onDismiss) {
             Column(
@@ -265,6 +296,35 @@ internal fun YmixStoreDialog(graph: AppGraph, me: YmixMe?, serverNow: Long, onAd
                 )
             }
         }
+    }
+}
+
+/** What buying needs first: the Support Development app from Google Play, or its update. Closes once it can sell. */
+@Composable
+internal fun StoreAppDialog(session: StoreSession, billing: StoreBilling) {
+    if (!session.appNeeded) return
+    val app by billing.app.collectAsStateWithLifecycle()
+    if (app == StoreApp.READY) {
+        LaunchedEffect(session) { session.appNeeded = false }
+        return
+    }
+    val outdated = app == StoreApp.OUTDATED
+    ElevatedBarDialog(
+        title = stringResource(if (outdated) Res.string.ymix_store_app_update else Res.string.ymix_store_app_install),
+        onDismiss = { session.appNeeded = false },
+        canScrollBackward = false,
+        canScrollForward = false,
+        maxWidth = 420.dp,
+        buttons = {
+            DialogSecondaryButton(stringResource(Res.string.dialog_cancel)) { session.appNeeded = false }
+            TextButton(onClick = billing::openAppPage) { Text(stringResource(Res.string.ymix_store_app_open), color = YmixAccent) }
+        },
+    ) {
+        Text(
+            stringResource(if (outdated) Res.string.ymix_store_app_update_body else Res.string.ymix_store_app_install_body),
+            style = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, color = DesignColors.Ink),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = DesignSpacing.DialogRowHorizontal, vertical = DesignSpacing.Space16),
+        )
     }
 }
 
@@ -513,6 +573,7 @@ internal fun storeErrorText(error: Throwable): UiText {
         "${YmixRefusal.REFUSAL_PREFIX}purchase_other_account" -> Res.string.ymix_store_error_other_account
         "${YmixRefusal.REFUSAL_PREFIX}billing_unavailable" -> Res.string.ymix_store_error_billing_unavailable
         StoreBillingException.PLAY_UNAVAILABLE -> Res.string.ymix_store_error_play_unavailable
+        NETWORK_CODE -> Res.string.ymix_store_error_network
         else -> null
     }
     return when {

@@ -186,7 +186,6 @@ dependencies {
     implementation(Libs.AndroidX.cameraLifecycle)
     implementation(Libs.AndroidX.cameraView)
     implementation(Libs.Zxing.core)
-    implementation(Libs.Google.playBilling) // the ymix store
 }
 
 // The engine bundle ships as an ASSET, not a compiled-in constant (its version is the

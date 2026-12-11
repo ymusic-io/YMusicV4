@@ -918,6 +918,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play haikuweza kuthibitisha ununuzi huu.</string>
     <string name="ymix_store_error_other_account">Ununuzi huu ni wa akaunti nyingine ya ymusic. Ingia kwenye akaunti hiyo ili kuutumia.</string>
     <string name="ymix_store_error_billing_unavailable">Ununuzi hauwezi kuthibitishwa kwa sasa. Ikiwa ulilipa, utaongezwa utakapofungua programu tena.</string>
+    <string name="ymix_store_error_network">Angalia muunganisho wako na ujaribu tena.</string>
     <string name="ymix_store_error_play_unavailable">Ununuzi wa Google Play haupatikani kwenye kifaa hiki.</string>
     <string name="ymix_store_get_more">Pata zaidi</string>
     <string name="ymix_store_get_tickets">Pata tiketi</string>
@@ -1015,4 +1016,10 @@
     <string name="ymix_no_ticket_support">Kupata tiketi kunasaidia maendeleo ya YMusic. Ni shukrani ili ufurahie nazo kwenye ymix.</string>
     <string name="ymix_store_purchase_blocked">Ununuzi umesitishwa kwa akaunti hii.</string>
     <string name="ymix_error_refund_blocked">Upigaji kura umesitishwa kwa akaunti hii baada ya ununuzi kurejeshewa pesa.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">Sakinisha Support Development</string>
+    <string name="ymix_store_app_install_body">Ununuzi unafanyika kupitia programu yetu ya Support Development kwenye Google Play. Ni programu ya kulipia: ukiinunua, akaunti yako pia inapata Premium na tiketi za ymix.</string>
+    <string name="ymix_store_app_update">Sasisha Support Development</string>
+    <string name="ymix_store_app_update_body">Toleo lako la Support Development ni la zamani mno kwa ununuzi. Lisasishe kwenye Google Play.</string>
+    <string name="ymix_store_app_open">Fungua Google Play</string>
 </resources>

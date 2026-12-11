@@ -918,6 +918,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play bu alışı təsdiqləyə bilmədi.</string>
     <string name="ymix_store_error_other_account">Bu alış başqa ymusic hesabına aiddir. Onu istifadə etmək üçün həmin hesaba daxil ol.</string>
     <string name="ymix_store_error_billing_unavailable">Alışları indi təsdiqləmək mümkün deyil. Ödəmisənsə, tətbiqi növbəti dəfə açanda əlavə olunacaq.</string>
+    <string name="ymix_store_error_network">İnternet bağlantınızı yoxlayıb yenidən cəhd edin.</string>
     <string name="ymix_store_error_play_unavailable">Bu cihazda Google Play alışları əlçatan deyil.</string>
     <string name="ymix_store_get_more">Daha çox al</string>
     <string name="ymix_store_get_tickets">Bilet al</string>
@@ -1015,4 +1016,10 @@
     <string name="ymix_no_ticket_support">Bilet almaq YMusic-in inkişafını dəstəkləyir. Biletlər ymix-də əylənmək üçün təşəkkür hədiyyəsidir.</string>
     <string name="ymix_store_purchase_blocked">Bu hesab üçün alışlar dayandırılıb.</string>
     <string name="ymix_error_refund_blocked">Geri qaytarılmış alışdan sonra bu hesab üçün səsvermə dayandırılıb.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">Support Development quraşdır</string>
+    <string name="ymix_store_app_install_body">Alışlar Google Play-dəki Support Development tətbiqimiz vasitəsilə edilir. Bu, ödənişli tətbiqdir: onu almaq hesabına həm də Premium və ymix biletləri verir.</string>
+    <string name="ymix_store_app_update">Support Development yenilə</string>
+    <string name="ymix_store_app_update_body">Support Development versiyan alışlar üçün çox köhnədir. Onu Google Play-də yenilə.</string>
+    <string name="ymix_store_app_open">Google Play-i aç</string>
 </resources>

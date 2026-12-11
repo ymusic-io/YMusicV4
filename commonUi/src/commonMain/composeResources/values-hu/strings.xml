@@ -918,6 +918,7 @@
     <string name="ymix_store_error_invalid_purchase">A Google Play nem tudta megerősíteni ezt a vásárlást.</string>
     <string name="ymix_store_error_other_account">Ez a vásárlás egy másik ymusic-fiókhoz tartozik. A használatához jelentkezz be abba a fiókba.</string>
     <string name="ymix_store_error_billing_unavailable">A vásárlások most nem erősíthetők meg. Ha fizettél, az alkalmazás következő megnyitásakor jóváírjuk.</string>
+    <string name="ymix_store_error_network">Ellenőrizd a kapcsolatot, és próbáld újra.</string>
     <string name="ymix_store_error_play_unavailable">A Google Play-vásárlások nem érhetők el ezen az eszközön.</string>
     <string name="ymix_store_get_more">Továbbiak vásárlása</string>
     <string name="ymix_store_get_tickets">Jegyek vásárlása</string>
@@ -1015,4 +1016,10 @@
     <string name="ymix_no_ticket_support">A jegyvásárlás a YMusic fejlesztését támogatja. A jegyek köszönetként járnak, hogy jól szórakozz velük a ymixben.</string>
     <string name="ymix_store_purchase_blocked">Ennél a fióknál a vásárlások szünetelnek.</string>
     <string name="ymix_error_refund_blocked">Ennél a fióknál a szavazás szünetel egy visszatérített vásárlás után.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">Telepítsd a Support Development appot</string>
+    <string name="ymix_store_app_install_body">A vásárlás a Support Development alkalmazásunkon keresztül megy a Google Playen. Ez fizetős: ha megveszed, a fiókod Premiumot és ymix-jegyeket is kap.</string>
+    <string name="ymix_store_app_update">Frissítsd a Support Development appot</string>
+    <string name="ymix_store_app_update_body">A Support Development verziód túl régi a vásárláshoz. Frissítsd a Google Playen.</string>
+    <string name="ymix_store_app_open">Google Play megnyitása</string>
 </resources>

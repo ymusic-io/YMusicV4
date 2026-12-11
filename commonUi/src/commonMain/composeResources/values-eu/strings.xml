@@ -918,6 +918,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play-k ezin izan du erosketa hau berretsi.</string>
     <string name="ymix_store_error_other_account">Erosketa hau beste ymusic kontu batena da. Hasi saioa kontu horretan erabiltzeko.</string>
     <string name="ymix_store_error_billing_unavailable">Ezin dira erosketak berretsi orain. Ordaindu baduzu, aplikazioa hurrengoan irekitzean gehituko da.</string>
+    <string name="ymix_store_error_network">Egiaztatu konexioa eta saiatu berriro.</string>
     <string name="ymix_store_error_play_unavailable">Google Play-ko erosketak ez daude erabilgarri gailu honetan.</string>
     <string name="ymix_store_get_more">Lortu gehiago</string>
     <string name="ymix_store_get_tickets">Lortu txartelak</string>
@@ -1015,4 +1016,10 @@
     <string name="ymix_no_ticket_support">Txartelak lortzeak YMusicen garapena laguntzen du. Esker gisa dira, ymixen ondo pasatzeko.</string>
     <string name="ymix_store_purchase_blocked">Kontu honen erosketak etenda daude.</string>
     <string name="ymix_error_refund_blocked">Kontu honetan bozkatzea etenda dago itzulitako erosketa baten ondoren.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">Instalatu Support Development</string>
+    <string name="ymix_store_app_install_body">Erosketak Google Play-ko gure Support Development aplikazioaren bidez egiten dira. Ordainpekoa da: erosiz gero, zure kontuak Premium eta ymix txartelak ere jasoko ditu.</string>
+    <string name="ymix_store_app_update">Eguneratu Support Development</string>
+    <string name="ymix_store_app_update_body">Zure Support Development bertsioa zaharregia da erosketak egiteko. Eguneratu Google Play-n.</string>
+    <string name="ymix_store_app_open">Ireki Google Play</string>
 </resources>

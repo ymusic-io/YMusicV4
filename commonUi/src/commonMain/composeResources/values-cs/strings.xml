@@ -958,6 +958,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play tento nákup nedokázal potvrdit.</string>
     <string name="ymix_store_error_other_account">Tento nákup patří jinému účtu ymusic. Chcete-li ho použít, přihlaste se k tomuto účtu.</string>
     <string name="ymix_store_error_billing_unavailable">Nákupy teď nelze potvrdit. Pokud jste zaplatili, nákup se přidá při příštím otevření aplikace.</string>
+    <string name="ymix_store_error_network">Zkontrolujte připojení a zkuste to znovu.</string>
     <string name="ymix_store_error_play_unavailable">Nákupy přes Google Play nejsou na tomto zařízení k dispozici.</string>
     <string name="ymix_store_get_more">Získat další</string>
     <string name="ymix_store_get_tickets">Získat tikety</string>
@@ -1079,4 +1080,10 @@
     <string name="ymix_no_ticket_support">Získáním lístků podpoříte vývoj YMusicu. Jsou poděkováním, abyste si užili ymix.</string>
     <string name="ymix_store_purchase_blocked">Nákupy jsou pro tento účet pozastaveny.</string>
     <string name="ymix_error_refund_blocked">Hlasování je pro tento účet pozastaveno po vrácení peněz za nákup.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">Nainstalujte Support Development</string>
+    <string name="ymix_store_app_install_body">Nákupy probíhají přes naši aplikaci Support Development na Google Play. Je placená: její koupí váš účet získá i Premium a lístky do ymixu.</string>
+    <string name="ymix_store_app_update">Aktualizujte Support Development</string>
+    <string name="ymix_store_app_update_body">Vaše verze Support Development je na nákupy příliš stará. Aktualizujte ji na Google Play.</string>
+    <string name="ymix_store_app_open">Otevřít Google Play</string>
 </resources>

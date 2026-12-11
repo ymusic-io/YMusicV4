@@ -898,6 +898,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play 无法确认此次购买。</string>
     <string name="ymix_store_error_other_account">此购买属于另一个 ymusic 账号。请登录该账号后使用。</string>
     <string name="ymix_store_error_billing_unavailable">目前无法确认购买。如果你已付款，下次打开应用时会自动到账。</string>
+    <string name="ymix_store_error_network">请检查网络连接后重试。</string>
     <string name="ymix_store_error_play_unavailable">此设备不支持 Google Play 购买。</string>
     <string name="ymix_store_get_more">获取更多</string>
     <string name="ymix_store_get_tickets">获取票</string>
@@ -983,4 +984,10 @@
     <string name="ymix_no_ticket_support">获取票可以支持 YMusic 的开发。票是一份谢意，拿去 ymix 里玩吧。</string>
     <string name="ymix_store_purchase_blocked">此账号的购买已暂停。</string>
     <string name="ymix_error_refund_blocked">由于一笔购买已退款，此账号的投票已暂停。</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">安装 Support Development</string>
+    <string name="ymix_store_app_install_body">购买通过我们在 Google Play 上的 Support Development 应用进行。这是付费应用：购买后，您的账号还会获得高级会员和 ymix 票。</string>
+    <string name="ymix_store_app_update">更新 Support Development</string>
+    <string name="ymix_store_app_update_body">您的 Support Development 版本太旧，无法购买。请在 Google Play 更新。</string>
+    <string name="ymix_store_app_open">打开 Google Play</string>
 </resources>

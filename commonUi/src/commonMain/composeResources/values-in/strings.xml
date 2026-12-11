@@ -898,6 +898,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play tidak dapat mengonfirmasi pembelian ini.</string>
     <string name="ymix_store_error_other_account">Pembelian ini milik akun ymusic lain. Masuk ke akun tersebut untuk menggunakannya.</string>
     <string name="ymix_store_error_billing_unavailable">Pembelian tidak dapat dikonfirmasi saat ini. Jika Anda sudah membayar, pembelian akan ditambahkan saat Anda membuka aplikasi lagi.</string>
+    <string name="ymix_store_error_network">Periksa koneksi Anda dan coba lagi.</string>
     <string name="ymix_store_error_play_unavailable">Pembelian Google Play tidak tersedia di perangkat ini.</string>
     <string name="ymix_store_get_more">Dapatkan lagi</string>
     <string name="ymix_store_get_tickets">Dapatkan tiket</string>
@@ -983,4 +984,10 @@
     <string name="ymix_no_ticket_support">Mendapatkan tiket mendukung pengembangan YMusic. Tiket adalah ucapan terima kasih untuk bersenang-senang di ymix.</string>
     <string name="ymix_store_purchase_blocked">Pembelian dijeda untuk akun ini.</string>
     <string name="ymix_error_refund_blocked">Vote dijeda untuk akun ini setelah pembelian yang di-refund.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">Instal Support Development</string>
+    <string name="ymix_store_app_install_body">Pembelian dilakukan lewat aplikasi kami, Support Development, di Google Play. Aplikasinya berbayar: dengan membelinya, akunmu juga mendapat Premium dan tiket ymix.</string>
+    <string name="ymix_store_app_update">Perbarui Support Development</string>
+    <string name="ymix_store_app_update_body">Versi Support Development kamu terlalu lama untuk pembelian. Perbarui di Google Play.</string>
+    <string name="ymix_store_app_open">Buka Google Play</string>
 </resources>

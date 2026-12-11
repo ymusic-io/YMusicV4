@@ -10,21 +10,26 @@ Module detail for the one-line summary in the root [`AGENTS.md`](../AGENTS.md) �
   update manifest, `x-app-ver`, `versions.app` for the engine bundles, Sentry's dist, Settings › Versions.
   `checkVersionCodeReads` (before every build) fails on any `BuildConfig.VERSION_CODE` in the app's sources.
 
-- **Billing (ymix store)** — `PlayStoreBilling` is commonUi's `StoreBilling` over the Google Play Billing Library
-  (`Libs.Google.playBilling`), handed to `AppGraph.storeBilling` when the build has a ymix service (`ymix.url`). It only talks to Play: prices for the service's product
-  ids (`queryProductDetailsAsync`, the plain base plan for each subscription: the monthly coffees), `launchBillingFlow` over the resumed
-  activity with `setObfuscatedAccountId` (sha256 hex of the ymusic account id, `YmixStore.obfuscatedAccountId`),
-  `PurchasesUpdatedListener` → `StoreUpdate`s, and `queryPurchasesAsync` (INAPP + SUBS) for what Play still holds. It
-  never consumes or acknowledges: commonUi's `YmixPurchases` hands every paid purchase to `POST /v1/billing/google`
-  and the server consumes / acknowledges it. `YmixPurchases.recheck()` runs on sign-in and in
-  `AppGraph.onReturnedToForeground` (MainActivity.onStart), re-posting unconsumed packs and unacknowledged
-  subscriptions (Play refunds them after 3 days); a PENDING purchase waits for Play's next update. An acknowledged
-  subscription carrying another account's hash, or a 409 `purchase_other_account`, offers "Move it to this account"
-  on the Buy me a coffee page (re-post with `reattach`). The drawer's Buy me a coffee is commonUi's in-app page
-  (`CoffeeScreen`); the Support Development app ([`SupportApp`]) only unlocks YMusic's legacy premium. The client connects to Play on first use, so a user who never
-  opens the store or signs in never binds the billing service. Play errors: billing unavailable / feature not
-  supported → `store:play_unavailable`, network-ish → `network`, anything else E94010; a product Play has no
-  details for → E94011. Testing a real purchase needs a Play listing and a license tester.
+- **Billing (ymix store)** — YMusic isn't on Google Play, so it sells through the **Support Development app**
+  ([`SupportApp`], `com.kdev.ymusic.support`, a paid Play app). `SupportStore` is commonUi's `StoreBilling` over its bridge,
+  handed to `AppGraph.storeBilling` when the build has a ymix service (`ymix.url`):
+  - the provider `com.kdev.ymusic.support.bridge`, `call()` through an unstable client: `license` (Play's signed word that
+    the Google account owns the app, for Claim Premium), `prices` (by product id) and `purchases` (what Play still holds);
+  - `com.kdev.ymusic.support.bridge.PurchaseActivity`, started for a result from the resumed MainActivity
+    (`startPurchase`): Play's sheet over YMusic, the purchase tagged with the ymusic account's hash
+    (`YmixStore.obfuscatedAccountId`). A cancelled result says nothing, so `YmixPurchases` rechecks.
+
+  Both answer only `io.ymusic.android` signed with YMusic's release key; a debug YMusic needs a debug build of that app.
+  `StoreBilling.app` is READY when the provider is there, OUTDATED when the app is installed without it, MISSING
+  otherwise, looked up again on every resume. Nothing is ever consumed or acknowledged here: commonUi's `YmixPurchases`
+  hands every paid purchase to `POST /v1/billing/google` and the server consumes / acknowledges it.
+  `YmixPurchases.recheck()` runs on sign-in and in `AppGraph.onReturnedToForeground` (MainActivity.onStart), re-posting
+  unconsumed packs and unacknowledged subscriptions (Play refunds them after 3 days); a PENDING purchase is picked up by a
+  later recheck. An acknowledged subscription carrying another account's hash, or a 409 `purchase_other_account`, offers
+  "Move it to this account" on the Buy me a coffee page (re-post with `reattach`). The installed app also unlocks YMusic's
+  legacy premium. Errors: billing unavailable / not supported / Play not there → `store:play_unavailable`, network-ish → `network`,
+  no such product → E94011, any other Play answer → E94010, the bridge gone or refusing → E94013, no license answer →
+  E94014. Testing a real purchase needs the products in that app's Play listing and a license tester.
 
 - **Home-screen widgets** — `PlayerWidgets` (Small / Compact / Large / Square, plain `RemoteViews`): live from `player.status × queue` once the graph is up; with an empty queue they show the newest "Play again" session and Play resumes it (`PlaybackService.playOrResume`); the play button sends the explicit Play/Pause its icon shows, never a toggle. Blur, palette and rounded crops are baked into bitmaps (RemoteViews can't), and the last track + its art are snapshotted to `filesDir/widget` so a refresh in a dead process still renders. Buttons are foreground-service starts of `PlaybackService` (a tap may revive the process).
 

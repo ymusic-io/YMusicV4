@@ -193,8 +193,14 @@ class YMusicApplication : Application() {
     /** The Support Development app is installed ([SupportApp]); re-checked on every resume. */
     val premium: StateFlow<Boolean> = _premium
 
+    /** Play's billing through that app; null when this build has no ymix service. */
+    internal val supportStore: SupportStore? by lazy {
+        BuildConfig.YMIX_URL.takeIf { it.isNotBlank() }?.let { SupportStore(this, { resumedActivity?.get() as? MainActivity }, rootLogger) }
+    }
+
     fun refreshPremium() {
         _premium.value = SupportApp.installed(this)
+        supportStore?.refresh()
     }
 
     /** The resumed MainActivity, for launches that must stay in YMusic's task (Play's purchase sheet, share). */
@@ -745,9 +751,7 @@ class YMusicApplication : Application() {
             ymixApi = BuildConfig.YMIX_URL.takeIf { it.isNotBlank() }?.let { baseUrl ->
                 HttpYmixApi(shared.http.engine, baseUrl, "android")
             },
-            storeBilling = BuildConfig.YMIX_URL.takeIf { it.isNotBlank() }?.let {
-                PlayStoreBilling(this, { resumedActivity?.get() }, rootLogger)
-            },
+            storeBilling = supportStore,
             remoteConfig = shared.remoteConfig.config,
             // -PuseLocalServerIp: the dev ymix server is its own only leaf, never the config's production ones.
             ymixLeaves = BuildConfig.LOCAL_IP.takeIf { it.isNotEmpty() }?.let { MutableStateFlow(listOf(BuildConfig.YMIX_URL)) },

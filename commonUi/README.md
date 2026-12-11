@@ -105,7 +105,7 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   reset), then the private `@username` and the donor badge (`BadgeChip`, its full name); an account that bought nothing
   sees what makes it Premium (`PremiumLine`) instead. No Premium tag there: Premium shows only in the drawer.
   Sign-up asks for the nickname first, then the private username. **Buy me a coffee** (`YmixCoffee.kt`, Android's drawer
-  `AppSection.Coffee`, key `donate`, listed by `coffeeListed`: a ymix service and Play billing) is the coffee page: One-time / Monthly, the service's `coffee` products (consumables `coffee_N`,
+  `AppSection.Coffee`, key `donate`, listed by `coffeeListed`: a ymix service and `AppGraph.storeBilling`) is the coffee page: One-time / Monthly, the service's `coffee` products (consumables `coffee_N`,
   subscriptions `coffee_monthly_N`, N = coffees, read from the id) with Play's prices and their tickets, bought
   through `YmixPurchases`; a credited coffee turns it into the thank-you (`PurchaseThanksBody`, PB-thanks-*: thanks by
   nickname, the tickets, "You're Premium now" when it made the account Premium, the donor badge when it awarded one). Desktop and iOS don't list it. Its own app bar
@@ -121,6 +121,8 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   outcomes (pending / a worded refusal), and a credited purchase turns it into the same thank-you, with the "add an
   email" nudge on an account without a verified email; without (desktop, iOS) it lists them unpriced and says to buy in
   the Android app signed in as the same account. Purchases finishing while the store is closed are said in the snackbar.
+  Purchases go through the Support Development app: until it is installed (or while it is too old) the shop and the
+  coffee page show the catalog's own dollar prices and a buy opens `StoreAppDialog`, which leads to its Play page.
 
 - **Play again** (legacy "Rewind playlist") — every queue a `Player.setQueue` makes is a session keyed by
   `QueueState.queueId`. `PlayAgainRecorder` (one per `AppGraph`, started when `playHistory` is set)

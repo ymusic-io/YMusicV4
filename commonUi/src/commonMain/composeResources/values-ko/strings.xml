@@ -898,6 +898,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play에서 이 구매를 확인하지 못했어요.</string>
     <string name="ymix_store_error_other_account">이 구매는 다른 ymusic 계정의 것이에요. 사용하려면 해당 계정으로 로그인하세요.</string>
     <string name="ymix_store_error_billing_unavailable">지금은 구매를 확인할 수 없어요. 결제하셨다면 다음에 앱을 열 때 추가돼요.</string>
+    <string name="ymix_store_error_network">네트워크 연결을 확인하고 다시 시도하세요.</string>
     <string name="ymix_store_error_play_unavailable">이 기기에서는 Google Play 구매를 사용할 수 없어요.</string>
     <string name="ymix_store_get_more">더 받기</string>
     <string name="ymix_store_get_tickets">티켓 받기</string>
@@ -983,4 +984,10 @@
     <string name="ymix_no_ticket_support">티켓을 받으면 YMusic 개발을 지원하게 돼요. 티켓은 ymix에서 즐겁게 쓰시라는 감사의 선물이에요.</string>
     <string name="ymix_store_purchase_blocked">이 계정은 구매가 일시 중지되었어요.</string>
     <string name="ymix_error_refund_blocked">환불된 구매가 있어 이 계정은 투표가 일시 중지되었어요.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">Support Development 설치</string>
+    <string name="ymix_store_app_install_body">구매는 Google Play의 Support Development 앱을 통해 이루어져요. 유료 앱이며, 구매하면 계정에 프리미엄과 ymix 티켓도 드려요.</string>
+    <string name="ymix_store_app_update">Support Development 업데이트</string>
+    <string name="ymix_store_app_update_body">사용 중인 Support Development 버전이 너무 오래되어 구매할 수 없어요. Google Play에서 업데이트해 주세요.</string>
+    <string name="ymix_store_app_open">Google Play 열기</string>
 </resources>

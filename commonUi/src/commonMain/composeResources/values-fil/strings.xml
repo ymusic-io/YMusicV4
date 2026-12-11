@@ -918,6 +918,7 @@
     <string name="ymix_store_error_invalid_purchase">Hindi makumpirma ng Google Play ang pagbiling ito.</string>
     <string name="ymix_store_error_other_account">Pag-aari ng ibang ymusic account ang pagbiling ito. Mag-sign in sa account na iyon para magamit ito.</string>
     <string name="ymix_store_error_billing_unavailable">Hindi makumpirma ang mga pagbili ngayon. Kung nakapagbayad ka na, idaragdag ito sa susunod na pagbukas mo ng app.</string>
+    <string name="ymix_store_error_network">Tingnan ang iyong koneksyon at subukang muli.</string>
     <string name="ymix_store_error_play_unavailable">Hindi available ang mga pagbili sa Google Play sa device na ito.</string>
     <string name="ymix_store_get_more">Kumuha pa</string>
     <string name="ymix_store_get_tickets">Kumuha ng ticket</string>
@@ -1015,4 +1016,10 @@
     <string name="ymix_no_ticket_support">Sinusuportahan ng pagkuha ng ticket ang pag-develop ng YMusic. Pasasalamat ang mga ito para mag-enjoy ka sa ymix.</string>
     <string name="ymix_store_purchase_blocked">Naka-pause ang mga pagbili para sa account na ito.</string>
     <string name="ymix_error_refund_blocked">Naka-pause ang pagboto para sa account na ito dahil sa isang na-refund na pagbili.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">I-install ang Support Development</string>
+    <string name="ymix_store_app_install_body">Ginagawa ang mga pagbili sa Support Development app namin sa Google Play. May bayad ang app: kapag binili mo ito, makakakuha rin ang account mo ng Premium at mga ymix ticket.</string>
+    <string name="ymix_store_app_update">I-update ang Support Development</string>
+    <string name="ymix_store_app_update_body">Masyadong luma ang bersyon mo ng Support Development para sa mga pagbili. I-update ito sa Google Play.</string>
+    <string name="ymix_store_app_open">Buksan ang Google Play</string>
 </resources>

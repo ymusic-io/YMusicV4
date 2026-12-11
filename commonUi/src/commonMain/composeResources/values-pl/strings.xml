@@ -958,6 +958,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play nie mógł potwierdzić tego zakupu.</string>
     <string name="ymix_store_error_other_account">Ten zakup należy do innego konta ymusic. Zaloguj się na to konto, aby z niego skorzystać.</string>
     <string name="ymix_store_error_billing_unavailable">Nie można teraz potwierdzić zakupów. Jeśli płatność została wykonana, zakup zostanie dodany przy następnym otwarciu aplikacji.</string>
+    <string name="ymix_store_error_network">Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="ymix_store_error_play_unavailable">Zakupy w Google Play są niedostępne na tym urządzeniu.</string>
     <string name="ymix_store_get_more">Kup więcej</string>
     <string name="ymix_store_get_tickets">Kup bilety</string>
@@ -1079,4 +1080,10 @@
     <string name="ymix_no_ticket_support">Kupując bilety, wspierasz rozwój YMusic. To podziękowanie do zabawy w ymix.</string>
     <string name="ymix_store_purchase_blocked">Zakupy na tym koncie są wstrzymane.</string>
     <string name="ymix_error_refund_blocked">Głosowanie na tym koncie jest wstrzymane po zwrocie środków za zakup.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">Zainstaluj Support Development</string>
+    <string name="ymix_store_app_install_body">Zakupy odbywają się przez naszą aplikację Support Development w Google Play. Jest płatna: kupując ją, Twoje konto dostaje też Premium i bilety do ymix.</string>
+    <string name="ymix_store_app_update">Zaktualizuj Support Development</string>
+    <string name="ymix_store_app_update_body">Twoja wersja Support Development jest za stara na zakupy. Zaktualizuj ją w Google Play.</string>
+    <string name="ymix_store_app_open">Otwórz Google Play</string>
 </resources>

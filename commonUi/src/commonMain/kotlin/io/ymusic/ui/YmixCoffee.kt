@@ -126,7 +126,7 @@ private object CoffeeMetrics {
     val CardGap = 10.dp
 }
 
-/** Where Buy me a coffee is listed: wherever ymix has a service and Play sells (Android only). */
+/** Where Buy me a coffee is listed: wherever ymix has a service and Play can sell (Android only). */
 internal fun coffeeListed(graph: AppGraph): Boolean = graph.offersYmixShop && graph.ymixStore != null && graph.storeBilling != null
 
 /**
@@ -233,7 +233,7 @@ internal fun CoffeeScreen(graph: AppGraph) {
                                 enabled = !session.launching && !confirming,
                                 modifier = Modifier.height(CoffeeMetrics.BuyHeight),
                             ) {
-                                if (account == null) {
+                                if (account == null && session.canSell) {
                                     showAccount = true
                                 } else {
                                     session.buy(pick)
@@ -267,6 +267,7 @@ internal fun CoffeeScreen(graph: AppGraph) {
             }
         }
     }
+    StoreAppDialog(session, billing)
     if (showAccount && accounts != null) {
         YmusicAccountDialog(accounts, graph.logger, closeOnSignIn = true, startOnEmail = accountOnEmail) {
             showAccount = false

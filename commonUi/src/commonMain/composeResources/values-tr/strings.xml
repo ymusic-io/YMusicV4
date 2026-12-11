@@ -918,6 +918,7 @@
     <string name="ymix_store_error_invalid_purchase">Google Play bu satın alma işlemini onaylayamadı.</string>
     <string name="ymix_store_error_other_account">Bu satın alma başka bir ymusic hesabına ait. Kullanmak için o hesaba giriş yapın.</string>
     <string name="ymix_store_error_billing_unavailable">Satın almalar şu anda onaylanamıyor. Ödeme yaptıysanız, uygulamayı bir sonraki açışınızda eklenir.</string>
+    <string name="ymix_store_error_network">Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="ymix_store_error_play_unavailable">Bu cihazda Google Play satın alımları kullanılamıyor.</string>
     <string name="ymix_store_get_more">Daha fazla al</string>
     <string name="ymix_store_get_tickets">Bilet al</string>
@@ -1015,4 +1016,10 @@
     <string name="ymix_no_ticket_support">Bilet almak YMusic'in geliştirilmesini destekler. Biletler, ymix'te eğlenmeniz için bir teşekkürdür.</string>
     <string name="ymix_store_purchase_blocked">Bu hesap için satın almalar duraklatıldı.</string>
     <string name="ymix_error_refund_blocked">İade edilen bir satın alma nedeniyle bu hesap için oy verme duraklatıldı.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_install">Support Development'ı yükle</string>
+    <string name="ymix_store_app_install_body">Satın alımlar Google Play'deki Support Development uygulamamız üzerinden yapılır. Ücretli bir uygulamadır: satın alırsan hesabın Premium ve ymix biletleri de kazanır.</string>
+    <string name="ymix_store_app_update">Support Development'ı güncelle</string>
+    <string name="ymix_store_app_update_body">Support Development sürümün satın alma için çok eski. Google Play'de güncelle.</string>
+    <string name="ymix_store_app_open">Google Play'i aç</string>
 </resources>
