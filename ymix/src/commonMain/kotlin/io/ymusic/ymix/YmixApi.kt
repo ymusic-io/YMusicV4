@@ -44,6 +44,8 @@ class YmixRefusal(
             "invalid_purchase",
             "purchase_other_account",
             "billing_unavailable",
+            "already_claimed",
+            "not_licensed",
             "meta_required",
         )
     }
@@ -101,6 +103,12 @@ interface YmixApi {
      * another account bought to this one.
      */
     suspend fun verifyGooglePurchase(token: String, purchaseToken: String, productId: String, reattach: Boolean): YmixPurchaseResult
+
+    /** Whether an account has claimed Premium as the Support Development buyer of this Google Play license. */
+    suspend fun supporterClaimed(signedData: String, signature: String): Boolean
+
+    /** Claims Premium, once per Support Development buyer, with the app's Google Play license. */
+    suspend fun claimSupporter(token: String, signedData: String, signature: String): YmixPurchaseResult
 
     /**
      * The live channel: a web socket to the leaf [origin]'s `/v1/ymix/live` opened on

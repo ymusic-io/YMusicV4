@@ -28,16 +28,16 @@ class YmixStore(
         }
     }
 
-    suspend fun verifyGooglePurchase(purchaseToken: String, productId: String, reattach: Boolean = false): YmixPurchaseResult {
-        val token = accounts?.sessionToken() ?: throw YmixRefusal("unauthorized", 401)
-        val result = try {
-            api.verifyGooglePurchase(token, purchaseToken, productId, reattach)
-        } catch (refusal: YmixRefusal) {
-            if (refusal.reason == "unauthorized") accounts.sessionEnded(token)
-            throw refusal
-        }
-        if (accounts.sessionToken() == token) room.applyAccount(result.me)
-        return result
+    suspend fun verifyGooglePurchase(purchaseToken: String, productId: String, reattach: Boolean = false): YmixPurchaseResult =
+        credited { api.verifyGooglePurchase(it, purchaseToken, productId, reattach) }
+
+    suspend fun supporterClaimed(signedData: String, signature: String): Boolean = api.supporterClaimed(signedData, signature)
+
+    suspend fun claimSupporter(signedData: String, signature: String): YmixPurchaseResult =
+        credited { api.claimSupporter(it, signedData, signature) }
+
+    private suspend fun credited(call: suspend (token: String) -> YmixPurchaseResult): YmixPurchaseResult = authed { token ->
+        call(token).also { if (accounts?.sessionToken() == token) room.applyAccount(it.me) }
     }
 
     companion object {

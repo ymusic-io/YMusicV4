@@ -179,14 +179,32 @@ class HttpYmixApi(
             name("productId").value(productId)
             if (reattach) name("reattach").value(true)
         }
-        return parse(answer, BILLING_SHAPE_CODE) { body ->
-            YmixPurchaseResult(
-                me = body.objectOrNull("me")?.me() ?: error("no me"),
-                granted = body.intOrNull("granted") ?: 0,
-                premiumAwarded = body.boolOrNull("premiumAwarded") ?: false,
-                badgeAwarded = YmixBadge.of(body.stringOrNull("badgeAwarded")),
-            )
+        return purchaseResult(answer)
+    }
+
+    override suspend fun supporterClaimed(signedData: String, signature: String): Boolean {
+        val answer = call("POST", "legacy/check") {
+            name("signedData").value(signedData)
+            name("signature").value(signature)
         }
+        return parse(answer, BILLING_SHAPE_CODE) { it.boolOrNull("claimed") ?: error("no claimed") }
+    }
+
+    override suspend fun claimSupporter(token: String, signedData: String, signature: String): YmixPurchaseResult {
+        val answer = call("POST", "legacy/claim", token = token) {
+            name("signedData").value(signedData)
+            name("signature").value(signature)
+        }
+        return purchaseResult(answer)
+    }
+
+    private fun purchaseResult(answer: JsonObject?): YmixPurchaseResult = parse(answer, BILLING_SHAPE_CODE) { body ->
+        YmixPurchaseResult(
+            me = body.objectOrNull("me")?.me() ?: error("no me"),
+            granted = body.intOrNull("granted") ?: 0,
+            premiumAwarded = body.boolOrNull("premiumAwarded") ?: false,
+            badgeAwarded = YmixBadge.of(body.stringOrNull("badgeAwarded")),
+        )
     }
 
     // The transport upgrades an http(s) url as ws(s).
