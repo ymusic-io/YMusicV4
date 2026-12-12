@@ -508,7 +508,7 @@ pub struct Playback {
     pub effects: AudioEffects,
     /// Speed and pitch 1 for both engines, `effects` untouched (the JVM `Player.rateLocked`).
     pub rate_locked: bool,
-    /// Nothing is queued but by the queue's owner (the JVM `Player.queueLocked`).
+    /// Only the queue's owner changes the queue (the JVM `Player.queueLocked`).
     pub queue_locked: bool,
     pub nav: QueueNav,
     /// The loaded video's channel, once the player reports it.
@@ -1022,9 +1022,10 @@ impl Playback {
         self.maybe_preload_next(cx);
     }
 
-    /// Moves the item at `from` to `to`; the playing item keeps playing wherever it lands.
+    /// Moves the item at `from` to `to`; the playing item keeps playing wherever it lands. Dropped while
+    /// `queue_locked`.
     pub fn move_item(&mut self, from: usize, to: usize, cx: &mut Context<Self>) {
-        if from >= self.queue.len() || to >= self.queue.len() || from == to {
+        if from >= self.queue.len() || to >= self.queue.len() || from == to || self.queue_locked {
             return;
         }
         let item = self.queue.remove(from);
@@ -1092,9 +1093,10 @@ impl Playback {
         cx.notify();
     }
 
-    /// Takes the item at `index` out of the queue; removing the playing one moves on.
+    /// Takes the item at `index` out of the queue; removing the playing one moves on. Dropped while
+    /// `queue_locked`.
     pub fn remove_at(&mut self, index: usize, cx: &mut Context<Self>) {
-        if index >= self.queue.len() {
+        if index >= self.queue.len() || self.queue_locked {
             return;
         }
         self.queue.remove(index);
@@ -1492,8 +1494,9 @@ impl Playback {
         cx.notify();
     }
 
-    /// While `locked`, the queue is its owner's (a followed room): `queue_last` but the owner's, `queue_next`
-    /// and `move_next` are dropped; a new queue still replaces it (the JVM `Player.setQueueLocked`).
+    /// While `locked`, the queue is its owner's (a followed room): `queue_last` but the owner's, `queue_next`,
+    /// `move_next`, `move_item` and `remove_at` are dropped; a new queue still replaces it (the JVM
+    /// `Player.setQueueLocked`).
     pub fn set_queue_locked(&mut self, locked: bool) {
         self.queue_locked = locked;
     }

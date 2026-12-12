@@ -207,19 +207,19 @@ internal class PlayerImpl(
     }
 
     override fun move(from: Int, to: Int) {
-        if (released) return
+        if (released || _queueLocked.value) return
         controller.move(from, to)
         publishQueue()
     }
 
     override fun move(fromIndex: Int, toIndex: Int, newIndex: Int) {
-        if (released) return
+        if (released || _queueLocked.value) return
         controller.moveRange(fromIndex, toIndex, newIndex)
         publishQueue()
     }
 
     override fun removeAt(index: Int) {
-        if (released) return
+        if (released || _queueLocked.value) return
         val removedCurrent = controller.removeAt(index)
         if (removedCurrent) {
             lastChange = QueueChange.User
@@ -234,7 +234,7 @@ internal class PlayerImpl(
     }
 
     override fun remove(fromIndex: Int, toIndex: Int) {
-        if (released) return
+        if (released || _queueLocked.value) return
         val removedCurrent = controller.removeRange(fromIndex, toIndex)
         if (removedCurrent) {
             lastChange = QueueChange.User

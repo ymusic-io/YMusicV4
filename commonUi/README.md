@@ -134,8 +134,8 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   media sessions, the Android widget and headset clicks, and the desktop shortcuts; it also sets the player's
   `rateLocked` (speed 1), `orderLocked` (no repeat or shuffle, the saved modes kept; the Android session stops
   offering them) and `queueLocked` (only the room queues: Queue next / last show disabled in every item menu, the
-  selection bar's and the share chooser's, the player drops any other add, and the Android session stops offering
-  queue edits)), and every seek bar
+  selection bar's and the share chooser's, the player drops any other add, move or remove, and the Android session
+  stops offering queue edits; Now Playing lists the room's ranking in place of the queue)), and every seek bar
   (Now Playing, the video overlay, the desktop bar, the mini player's line) shows the track in ymix green with no
   thumb and `YmixLiveTag` (the dot and the mark) in the duration's place; the mini player's artist line starts with it. The drawer and rail draw the section's label as
   the mark (`YmixMark`), as the screen's app bar does.

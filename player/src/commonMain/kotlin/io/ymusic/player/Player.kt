@@ -62,7 +62,7 @@ interface Player {
      *  [QueueState.shuffle] hold. */
     val orderLocked: StateFlow<Boolean>
 
-    /** [setQueueLocked]: nothing is queued but by the queue's owner. */
+    /** [setQueueLocked]: only the queue's owner changes the queue. */
     val queueLocked: StateFlow<Boolean>
 
     /** Replace the queue and load [playIndex]. An empty [items] clears and stops. [queueId] becomes
@@ -96,16 +96,19 @@ interface Player {
      *  [queueLocked]. */
     fun moveToPlayNext(index: Int)
 
+    /** Dropped while [queueLocked]. */
     fun move(from: Int, to: Int)
 
     /** Move the `[fromIndex, toIndex)` block so it starts at [newIndex] (post-removal indexing —
      *  media3's moveMediaItems contract). STRICT: an invalid range throws — a boundary relaying
-     *  cross-process edits against a possibly-stale queue snapshot clamps before calling. */
+     *  cross-process edits against a possibly-stale queue snapshot clamps before calling. Dropped while
+     *  [queueLocked]. */
     fun move(fromIndex: Int, toIndex: Int, newIndex: Int)
 
+    /** Dropped while [queueLocked]. */
     fun removeAt(index: Int)
 
-    /** Remove the `[fromIndex, toIndex)` range. Same strict contract as range [move]. */
+    /** Remove the `[fromIndex, toIndex)` range. Same strict contract as range [move]. Dropped while [queueLocked]. */
     fun remove(fromIndex: Int, toIndex: Int)
 
     fun clearQueue()
@@ -150,8 +153,8 @@ interface Player {
      *  [QueueState.loopMode] and [QueueState.shuffle] apply again once unlocked. */
     fun setOrderLocked(locked: Boolean)
 
-    /** While [locked], the queue is its owner's (a followed room): [add] but the owner's, [addToPlayNext] and
-     *  [moveToPlayNext] are dropped. [setQueue] still replaces it. */
+    /** While [locked], the queue is its owner's (a followed room): [add] but the owner's, [addToPlayNext],
+     *  [moveToPlayNext], [move], [removeAt] and [remove] are dropped. [setQueue] still replaces it. */
     fun setQueueLocked(locked: Boolean)
 
     /** Last applied volume. Write pushes [PlaybackConfig]; not a flow. */
