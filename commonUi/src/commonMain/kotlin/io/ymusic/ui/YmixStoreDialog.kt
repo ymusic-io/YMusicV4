@@ -226,7 +226,7 @@ internal fun rememberStoreSession(graph: AppGraph, log: Logger?): StoreSession {
  * The ticket shop (SH-shop), Get more's page: buying supports YMusic, and the service's ticket bundles come as the
  * thank-you, drawn as ticket stubs with Play's prices; an account with [YmixMe.purchaseBlocked] sees a notice instead.
  * Where the shell has no [StoreBilling] (desktop) it is only a dialog saying to buy in the Android app
- * (DK-desktop). A credited purchase turns the dialog into its thank-you ([PurchaseThanksBody]), with the nudge to add an
+ * (DK-desktop); until the Support Development app can sell, only [SupportAppDialog], and the shop once it can. A credited purchase turns the dialog into its thank-you ([PurchaseThanksBody]), with the nudge to add an
  * email ([onAddEmail]) on an account without a verified one.
  */
 @Composable
@@ -235,6 +235,11 @@ internal fun YmixStoreDialog(graph: AppGraph, me: YmixMe?, serverNow: Long, onAd
     val billing = graph.storeBilling
     if (billing == null) {
         BuyOnAndroidDialog(stringResource(Res.string.ymix_shop_support_title), onDismiss)
+        return
+    }
+    val app by billing.app.collectAsStateWithLifecycle()
+    if (app != StoreApp.READY) {
+        SupportAppDialog(billing, onDismiss)
         return
     }
     val log = remember(graph) { graph.logger?.fork("ymix-store") }
@@ -264,7 +269,6 @@ internal fun YmixStoreDialog(graph: AppGraph, me: YmixMe?, serverNow: Long, onAd
         }
         return
     }
-    StoreAppDialog(session, billing)
     AccountSheet(onDismiss) {
         YmixPage(stringResource(Res.string.ymix_shop_support_title), onBack = onDismiss) {
             Column(
@@ -299,7 +303,7 @@ internal fun YmixStoreDialog(graph: AppGraph, me: YmixMe?, serverNow: Long, onAd
     }
 }
 
-/** What buying needs first: the Support Development app from Google Play, or its update. Closes once it can sell. */
+/** [SupportAppDialog] for a buy tapped before the app can sell. Closes once it can. */
 @Composable
 internal fun StoreAppDialog(session: StoreSession, billing: StoreBilling) {
     if (!session.appNeeded) return
@@ -308,14 +312,20 @@ internal fun StoreAppDialog(session: StoreSession, billing: StoreBilling) {
         LaunchedEffect(session) { session.appNeeded = false }
         return
     }
+    SupportAppDialog(billing) { session.appNeeded = false }
+}
+
+/** What buying needs first: the Support Development app from Google Play, or its update. */
+@Composable
+internal fun SupportAppDialog(billing: StoreBilling, onDismiss: () -> Unit) {
     ElevatedBarDialog(
         title = stringResource(Res.string.ymix_store_app_title),
-        onDismiss = { session.appNeeded = false },
+        onDismiss = onDismiss,
         canScrollBackward = false,
         canScrollForward = false,
         maxWidth = 420.dp,
         buttons = {
-            DialogSecondaryButton(stringResource(Res.string.dialog_cancel)) { session.appNeeded = false }
+            DialogSecondaryButton(stringResource(Res.string.dialog_cancel), onClick = onDismiss)
             TextButton(onClick = billing::openAppPage) { Text(stringResource(Res.string.ymix_store_app_open), color = YmixAccent) }
         },
     ) {
