@@ -1,40 +1,62 @@
 package projectcommon.text
 
+import projectcommon.text.GraphemeCategory.CR
+import projectcommon.text.GraphemeCategory.Control
+import projectcommon.text.GraphemeCategory.Extend
+import projectcommon.text.GraphemeCategory.ExtendedPictographic
+import projectcommon.text.GraphemeCategory.IncbConsonant
+import projectcommon.text.GraphemeCategory.L
+import projectcommon.text.GraphemeCategory.LF
+import projectcommon.text.GraphemeCategory.LV
+import projectcommon.text.GraphemeCategory.LVT
+import projectcommon.text.GraphemeCategory.Prepend
+import projectcommon.text.GraphemeCategory.RegionalIndicator
+import projectcommon.text.GraphemeCategory.SpacingMark
+import projectcommon.text.GraphemeCategory.T
+import projectcommon.text.GraphemeCategory.V
+import projectcommon.text.GraphemeCategory.ZWJ
+
 /**
- * Text as a reader counts it: extended grapheme clusters (UAX #29), so an emoji sequence, a flag or a letter with its
- * marks is one. Pure Kotlin, so every platform counts alike. Close enough for counting and initials, not for editing:
- * combining marks outside the BMP and prepended characters are not joined.
+ * Text as a reader counts it: extended grapheme clusters (UAX #29), so an emoji sequence, a flag, a Hangul syllable
+ * or a letter with its marks is one. Pure Kotlin, so every platform counts alike, and as the Rust app's
+ * unicode-segmentation does.
  */
 object Graphemes {
     fun split(text: String): List<String> {
         val clusters = ArrayList<String>()
         var start = 0
-        var index = 0
-        var afterJoiner = false
-        var regionalRun = 0
-        while (index < text.length) {
-            val codePoint = codePointAt(text, index)
-            val regional = codePoint in REGIONAL_INDICATORS
-            val joined = isExtend(codePoint) || (afterJoiner && isPictographic(codePoint)) || (regional && regionalRun % 2 == 1)
-            if (index > start && !joined) {
-                clusters += text.substring(start, index)
-                start = index
-                regionalRun = 0
-            }
-            afterJoiner = codePoint == ZERO_WIDTH_JOINER
-            regionalRun = if (regional) regionalRun + 1 else 0
-            index += if (codePoint >= 0x10000) 2 else 1
+        while (start < text.length) {
+            val end = clusterEnd(text, start)
+            clusters += text.substring(start, end)
+            start = end
         }
-        if (start < text.length) clusters += text.substring(start)
         return clusters
     }
 
-    fun count(text: String): Int = split(text).size
+    fun count(text: String): Int {
+        var count = 0
+        var start = 0
+        while (start < text.length) {
+            start = clusterEnd(text, start)
+            count++
+        }
+        return count
+    }
 
-    fun first(text: String): String? = split(text).firstOrNull()
+    fun first(text: String): String? = if (text.isEmpty()) null else text.substring(0, clusterEnd(text, 0))
 
-    private const val ZERO_WIDTH_JOINER = 0x200D
-    private val REGIONAL_INDICATORS = 0x1F1E6..0x1F1FF
+    private fun clusterEnd(text: String, start: Int): Int {
+        val cluster = ClusterScan()
+        var index = start
+        while (index < text.length) {
+            val codePoint = codePointAt(text, index)
+            val category = GraphemeTable.categoryOf(codePoint)
+            if (index > start && cluster.breaksBefore(category)) return index
+            cluster.append(codePoint, category)
+            index += if (codePoint >= 0x10000) 2 else 1
+        }
+        return index
+    }
 
     private fun codePointAt(text: String, index: Int): Int {
         val high = text[index]
@@ -44,21 +66,46 @@ object Graphemes {
         return high.code
     }
 
-    private fun isExtend(codePoint: Int): Boolean = when (codePoint) {
-        0x200C, ZERO_WIDTH_JOINER -> true
-        in 0xFE00..0xFE0F, in 0xE0100..0xE01EF -> true
-        in 0x1F3FB..0x1F3FF -> true
-        in 0xE0020..0xE007F -> true
-        in 0x1160..0x11FF, in 0xD7B0..0xD7FF -> true
-        else -> codePoint < 0x10000 && codePoint.toChar().category in MARKS
-    }
+    private class ClusterScan {
+        private var previous = GraphemeCategory.Other
+        private var regionalIndicators = 0
+        private var pictographicRun = false
+        private var joinerAfterPictographic = false
+        private var conjunctConsonant = false
+        private var conjunctLinked = false
 
-    private val MARKS = setOf(CharCategory.NON_SPACING_MARK, CharCategory.ENCLOSING_MARK, CharCategory.COMBINING_SPACING_MARK)
+        fun breaksBefore(next: GraphemeCategory): Boolean = when {
+            previous == CR && next == LF -> false // GB3
+            previous == CR || previous == LF || previous == Control -> true // GB4
+            next == CR || next == LF || next == Control -> true // GB5
+            previous == L && (next == L || next == V || next == LV || next == LVT) -> false // GB6
+            (previous == LV || previous == V) && (next == V || next == T) -> false // GB7
+            (previous == LVT || previous == T) && next == T -> false // GB8
+            next == Extend || next == ZWJ || next == SpacingMark -> false // GB9, GB9a
+            previous == Prepend -> false // GB9b
+            next == IncbConsonant -> !conjunctLinked // GB9c
+            previous == ZWJ && next == ExtendedPictographic -> !joinerAfterPictographic // GB11
+            previous == RegionalIndicator && next == RegionalIndicator -> regionalIndicators % 2 == 0 // GB12, GB13
+            else -> true // GB999
+        }
 
-    private fun isPictographic(codePoint: Int): Boolean = when (codePoint) {
-        0x00A9, 0x00AE, 0x203C, 0x2049, 0x2122, 0x2139, 0x3030, 0x303D, 0x3297, 0x3299 -> true
-        in 0x2194..0x21AA, in 0x2300..0x23FF, in 0x25AA..0x27BF, in 0x2934..0x2935, in 0x2B05..0x2B55 -> true
-        in 0x1F000..0x1FAFF -> true
-        else -> false
+        fun append(codePoint: Int, category: GraphemeCategory) {
+            regionalIndicators = if (category == RegionalIndicator) regionalIndicators + 1 else 0
+            joinerAfterPictographic = category == ZWJ && pictographicRun
+            pictographicRun = category == ExtendedPictographic || (category == Extend && pictographicRun)
+            when {
+                category == IncbConsonant -> {
+                    conjunctConsonant = true
+                    conjunctLinked = false
+                }
+                GraphemeTable.isIncbLinker(codePoint) -> conjunctLinked = conjunctConsonant
+                GraphemeTable.isIncbExtend(codePoint, category) -> Unit
+                else -> {
+                    conjunctConsonant = false
+                    conjunctLinked = false
+                }
+            }
+            previous = category
+        }
     }
 }
