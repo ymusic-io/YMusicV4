@@ -1052,6 +1052,7 @@
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
     <string name="ymix_claim_title">Resgatar Premium</string>
     <string name="ymix_claim_body">Obrigado por comprar o Support Development! Sua conta recebe Premium e ingressos do ymix. O resgate vale uma vez, para uma conta.</string>
+    <string name="ymix_claim_update_body">Obrigado por comprar o Support Development! Atualize-o no Google Play para resgatar Premium e ingressos do ymix na sua conta.</string>
     <string name="ymix_claim_later">Agora não</string>
     <!-- The claim was refused: the Premium is on another account. -->
     <string name="ymix_claim_taken">O Premium já foi resgatado com esta conta do Google.</string>

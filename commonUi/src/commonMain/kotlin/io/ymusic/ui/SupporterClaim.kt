@@ -30,6 +30,8 @@ import io.ymusic.ui.resources.cd_close
 import io.ymusic.ui.resources.ymix_claim_body
 import io.ymusic.ui.resources.ymix_claim_later
 import io.ymusic.ui.resources.ymix_claim_title
+import io.ymusic.ui.resources.ymix_claim_update_body
+import io.ymusic.ui.resources.ymix_store_app_open
 import io.ymusic.ui.resources.ymusic_account_row_signed_in
 import io.ymusic.ymix.YmixPurchaseResult
 import io.ymusic.ymix.YmixRefusal
@@ -61,20 +63,29 @@ class SupporterClaim(
     private val log = logger?.fork("supporter-claim")
     private val answer = settings.flow(AppSettings.ymixSupporterClaim)
     private val mutablePrompting = MutableStateFlow(false)
+    private val mutableUpdating = MutableStateFlow(false)
 
     /** The prompt is up. */
     val prompting: StateFlow<Boolean> = mutablePrompting.asStateFlow()
 
+    /** The prompt to update the app first is up: it can't answer for its license yet ([StoreApp.OUTDATED]). */
+    val updating: StateFlow<Boolean> = mutableUpdating.asStateFlow()
+
     /** Put off, for the account page to offer it again. */
-    val putOff: StateFlow<Boolean> = combine(billing.app, answer) { app, said -> app == StoreApp.READY && said == LATER }
-        .stateIn(scope, SharingStarted.Eagerly, billing.app.value == StoreApp.READY && answer.value == LATER)
+    val putOff: StateFlow<Boolean> = combine(billing.app, answer) { app, said -> app != StoreApp.MISSING && said == LATER }
+        .stateIn(scope, SharingStarted.Eagerly, billing.app.value != StoreApp.MISSING && answer.value == LATER)
 
     private var unclaimed = false
 
-    /** Prompts once [signedIn], Google and the service say the license is there and unclaimed; asks them until they have answered. */
+    /**
+     * Once [signedIn] and until they have answered: asks to update an [StoreApp.OUTDATED] app; with a [StoreApp.READY]
+     * one (or one just updated from that prompt), prompts once Google and the service say the license is there and unclaimed.
+     */
     suspend fun check(app: StoreApp, signedIn: Boolean) {
         if (app == StoreApp.MISSING) return forget()
-        if (!signedIn || app != StoreApp.READY || answer.value.isNotEmpty() || unclaimed) return
+        val updated = app == StoreApp.READY && mutableUpdating.value
+        mutableUpdating.value = signedIn && app == StoreApp.OUTDATED && (answer.value.isEmpty() || mutableUpdating.value)
+        if (!signedIn || app != StoreApp.READY || (answer.value.isNotEmpty() && !updated) || unclaimed) return
         try {
             val license = billing.license() ?: return
             if (store.supporterClaimed(license.signedData, license.signature)) {
@@ -94,15 +105,17 @@ class SupporterClaim(
     private suspend fun forget() {
         unclaimed = false
         mutablePrompting.value = false
+        mutableUpdating.value = false
         if (answer.value.isNotEmpty()) settings.put(AppSettings.ymixSupporterClaim, "")
     }
 
     fun prompt() {
-        mutablePrompting.value = true
+        if (billing.app.value == StoreApp.READY) mutablePrompting.value = true else mutableUpdating.value = true
     }
 
     suspend fun dismiss() {
         mutablePrompting.value = false
+        mutableUpdating.value = false
         if (answer.value != CLAIMED) settings.put(AppSettings.ymixSupporterClaim, LATER)
     }
 
@@ -137,6 +150,7 @@ internal fun SupporterClaimDialog(graph: AppGraph, onOpenYmix: () -> Unit) {
     val billing = graph.storeBilling ?: return
     val app by billing.app.collectAsStateWithLifecycle()
     val prompting by claim.prompting.collectAsStateWithLifecycle()
+    val updating by claim.updating.collectAsStateWithLifecycle()
     val account = (accounts.state.collectAsStateWithLifecycle().value as? YmusicAccountState.SignedIn)?.account
     val log = remember(graph) { graph.logger?.fork("supporter-claim") }
     val scope = rememberCoroutineScope()
@@ -187,6 +201,24 @@ internal fun SupporterClaimDialog(graph: AppGraph, onOpenYmix: () -> Unit) {
                     onDone = { thanks = null },
                 )
             }
+        }
+        updating && account != null -> ElevatedBarDialog(
+            title = stringResource(Res.string.ymix_claim_title),
+            onDismiss = dismiss,
+            dismissOnClickOutside = false,
+            canScrollBackward = false,
+            canScrollForward = false,
+            maxWidth = 420.dp,
+            buttons = {
+                DialogSecondaryButton(stringResource(Res.string.ymix_claim_later), onClick = dismiss)
+                TextButton(onClick = billing::openAppPage) { Text(stringResource(Res.string.ymix_store_app_open), color = YmixAccent) }
+            },
+        ) {
+            Text(
+                stringResource(Res.string.ymix_claim_update_body),
+                style = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, color = DesignColors.Ink),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = DesignSpacing.DialogRowHorizontal, vertical = DesignSpacing.Space16),
+            )
         }
         prompting && account != null -> ElevatedBarDialog(
             title = stringResource(Res.string.ymix_claim_title),

@@ -1020,6 +1020,7 @@
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
     <string name="ymix_claim_title">Eskuratu Premium</string>
     <string name="ymix_claim_body">Eskerrik asko Support Development erosteagatik! Zure kontuak Premium eta ymix txartelak jasoko ditu. Behin bakarrik eskura daiteke, kontu baterako.</string>
+    <string name="ymix_claim_update_body">Eskerrik asko Support Development erosteagatik! Eguneratu Google Play-n zure konturako Premium eta ymix txartelak eskuratzeko.</string>
     <string name="ymix_claim_later">Orain ez</string>
     <!-- The claim was refused: the Premium is on another account. -->
     <string name="ymix_claim_taken">Premium eskuratu da jada Google kontu honekin.</string>

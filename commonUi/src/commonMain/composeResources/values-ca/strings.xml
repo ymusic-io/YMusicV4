@@ -1052,6 +1052,7 @@
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
     <string name="ymix_claim_title">Reclama Premium</string>
     <string name="ymix_claim_body">Gràcies per comprar Support Development! El teu compte rep Premium i entrades d'ymix. Ho pots reclamar un sol cop, per a un sol compte.</string>
+    <string name="ymix_claim_update_body">Gràcies per comprar Support Development! Actualitza-la a Google Play per reclamar Premium i entrades d'ymix per al teu compte.</string>
     <string name="ymix_claim_later">Ara no</string>
     <!-- The claim was refused: the Premium is on another account. -->
     <string name="ymix_claim_taken">Premium ja s'ha reclamat amb aquest compte de Google.</string>

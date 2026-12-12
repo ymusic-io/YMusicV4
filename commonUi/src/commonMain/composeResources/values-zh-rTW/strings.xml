@@ -988,6 +988,7 @@
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
     <string name="ymix_claim_title">領取高級會員</string>
     <string name="ymix_claim_body">感謝購買 Support Development！你的帳號會獲得高級會員和 ymix 票券。只能領取一次，用於一個帳號。</string>
+    <string name="ymix_claim_update_body">感謝購買 Support Development！請在 Google Play 更新它，為你的帳號領取高級會員和 ymix 票券。</string>
     <string name="ymix_claim_later">以後再說</string>
     <!-- The claim was refused: the Premium is on another account. -->
     <string name="ymix_claim_taken">這個 Google 帳號已領取過高級會員。</string>

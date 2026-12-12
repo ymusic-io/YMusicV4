@@ -131,8 +131,10 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   page; the shop or the coffee page appears once the app answers.
   **Claim Premium** (`SupporterClaim.kt`, hosted by `App`): with that app installed, its Play license unclaimed at the
   service (`POST /v1/legacy/check`), a prompt offers to claim Premium for the ymusic account, once one is signed in
-  (`/v1/legacy/claim`, then the same thank-you). "Not now" moves the offer to the account page; the answer is kept in
-  `AppSettings.ymixSupporterClaim` until the app is uninstalled.
+  (`/v1/legacy/claim`, then the same thank-you). With the app installed but too old to answer for its license, the
+  prompt asks to update it on Google Play first, and the claim prompt follows once the updated app answers. "Not now"
+  moves the offer to the account page; the answer is kept in `AppSettings.ymixSupporterClaim` until the app is
+  uninstalled.
 
 - **Play again** (legacy "Rewind playlist") — every queue a `Player.setQueue` makes is a session keyed by
   `QueueState.queueId`. `PlayAgainRecorder` (one per `AppGraph`, started when `playHistory` is set)

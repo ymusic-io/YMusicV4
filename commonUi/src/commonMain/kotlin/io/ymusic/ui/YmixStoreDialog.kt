@@ -161,7 +161,7 @@ internal fun rememberStoreLoad(store: YmixStore, billing: StoreBilling?, log: Lo
             val prices = when (app) {
                 null -> emptyMap()
                 StoreApp.READY -> billing?.prices(products).orEmpty()
-                StoreApp.MISSING -> products.associate { it.id to StorePrice(it.valueCents) }
+                StoreApp.OUTDATED, StoreApp.MISSING -> products.associate { it.id to StorePrice(it.valueCents) }
             }
             StoreLoad.Ready(products.filter { billing == null || it.id in prices }, prices)
         } catch (e: CancellationException) {

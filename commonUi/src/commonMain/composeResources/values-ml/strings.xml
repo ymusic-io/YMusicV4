@@ -1020,6 +1020,7 @@
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
     <string name="ymix_claim_title">പ്രീമിയം നേടുക</string>
     <string name="ymix_claim_body">Support Development വാങ്ങിയതിന് നന്ദി! നിങ്ങളുടെ അക്കൗണ്ടിന് പ്രീമിയവും ymix ടിക്കറ്റുകളും ലഭിക്കും. ഇത് ഒരിക്കൽ, ഒരു അക്കൗണ്ടിന് മാത്രം നേടാം.</string>
+    <string name="ymix_claim_update_body">Support Development വാങ്ങിയതിന് നന്ദി! നിങ്ങളുടെ അക്കൗണ്ടിന് പ്രീമിയവും ymix ടിക്കറ്റുകളും നേടാൻ Google Play-യിൽ ഇത് അപ്ഡേറ്റ് ചെയ്യുക.</string>
     <string name="ymix_claim_later">ഇപ്പോൾ വേണ്ട</string>
     <!-- The claim was refused: the Premium is on another account. -->
     <string name="ymix_claim_taken">ഈ Google അക്കൗണ്ട് ഉപയോഗിച്ച് പ്രീമിയം ഇതിനകം നേടിയിട്ടുണ്ട്.</string>

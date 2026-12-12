@@ -1020,6 +1020,7 @@
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
     <string name="ymix_claim_title">Dai Premium</string>
     <string name="ymix_claim_body">Asante kwa kununua Support Development! Akaunti yako inapata Premium na tiketi za ymix. Unaweza kudai mara moja, kwa akaunti moja.</string>
+    <string name="ymix_claim_update_body">Asante kwa kununua Support Development! Isasishe kwenye Google Play ili kudai Premium na tiketi za ymix kwa akaunti yako.</string>
     <string name="ymix_claim_later">Si sasa</string>
     <!-- The claim was refused: the Premium is on another account. -->
     <string name="ymix_claim_taken">Premium tayari imedaiwa kwa akaunti hii ya Google.</string>

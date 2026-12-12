@@ -51,8 +51,11 @@ internal class SupportStore(
         mutableApp.value = look()
     }
 
-    private fun look(): StoreApp =
-        if (context.packageManager.resolveContentProvider(AUTHORITY, 0)?.packageName == SupportApp.PACKAGE) StoreApp.READY else StoreApp.MISSING
+    private fun look(): StoreApp = when {
+        context.packageManager.resolveContentProvider(AUTHORITY, 0)?.packageName == SupportApp.PACKAGE -> StoreApp.READY
+        SupportApp.installed(context) -> StoreApp.OUTDATED
+        else -> StoreApp.MISSING
+    }
 
     override fun openAppPage() {
         val pages = listOf("market://details?id=${SupportApp.PACKAGE}", "https://play.google.com/store/apps/details?id=${SupportApp.PACKAGE}")

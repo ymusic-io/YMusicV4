@@ -1109,6 +1109,7 @@
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
     <string name="ymix_claim_title">Nhận Premium</string>
     <string name="ymix_claim_body">Cảm ơn bạn đã mua Support Development! Tài khoản của bạn được Premium và vé ymix. Chỉ nhận được một lần, cho một tài khoản.</string>
+    <string name="ymix_claim_update_body">Cảm ơn bạn đã mua Support Development! Hãy cập nhật trên Google Play để nhận Premium và vé ymix cho tài khoản của bạn.</string>
     <string name="ymix_claim_later">Để sau</string>
     <!-- The claim was refused: the Premium is on another account. -->
     <string name="ymix_claim_taken">Tài khoản Google này đã nhận Premium rồi.</string>

@@ -1020,6 +1020,7 @@
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
     <string name="ymix_claim_title">Premium igénylése</string>
     <string name="ymix_claim_body">Köszönjük, hogy megvetted a Support Development alkalmazást! A fiókod Premiumot és ymix-jegyeket kap. Egyszer, egyetlen fiókhoz igényelheted.</string>
+    <string name="ymix_claim_update_body">Köszönjük, hogy megvetted a Support Development alkalmazást! Frissítsd a Google Playen, hogy igényelhesd a Premiumot és az ymix-jegyeket a fiókodhoz.</string>
     <string name="ymix_claim_later">Most nem</string>
     <!-- The claim was refused: the Premium is on another account. -->
     <string name="ymix_claim_taken">A Premiumot ezzel a Google-fiókkal már igényelték.</string>

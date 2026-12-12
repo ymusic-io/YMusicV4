@@ -9,7 +9,8 @@ import projectcommon.error.CodedError
 enum class StoreApp {
     READY,
 
-    /** Not installed, or too old (or turned off) to answer: Google Play installs or updates it. */
+    /** Installed, but too old (or turned off) to answer. The store treats it as [MISSING]; the claim asks to update it. */
+    OUTDATED,
     MISSING,
 }
 

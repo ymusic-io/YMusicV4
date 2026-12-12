@@ -988,6 +988,7 @@
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
     <string name="ymix_claim_title">รับพรีเมียม</string>
     <string name="ymix_claim_body">ขอบคุณที่ซื้อ Support Development! บัญชีของคุณจะได้รับพรีเมียมและตั๋ว ymix รับได้ครั้งเดียว สำหรับบัญชีเดียว</string>
+    <string name="ymix_claim_update_body">ขอบคุณที่ซื้อ Support Development! โปรดอัปเดตใน Google Play เพื่อรับพรีเมียมและตั๋ว ymix สำหรับบัญชีของคุณ</string>
     <string name="ymix_claim_later">ไว้ทีหลัง</string>
     <!-- The claim was refused: the Premium is on another account. -->
     <string name="ymix_claim_taken">บัญชี Google นี้รับพรีเมียมไปแล้ว</string>

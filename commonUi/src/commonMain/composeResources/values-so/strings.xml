@@ -1020,6 +1020,7 @@
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
     <string name="ymix_claim_title">Hel Premium</string>
     <string name="ymix_claim_body">Waad ku mahadsan tahay iibsashada Support Development! Akoonkaagu wuxuu helayaa Premium iyo tigidhada ymix. Hal mar ayaa la heli karaa, hal akoon.</string>
+    <string name="ymix_claim_update_body">Waad ku mahadsan tahay iibsashada Support Development! Ka cusbooneysii Google Play si aad akoonkaaga ugu hesho Premium iyo tigidhada ymix.</string>
     <string name="ymix_claim_later">Hadda maya</string>
     <!-- The claim was refused: the Premium is on another account. -->
     <string name="ymix_claim_taken">Premium hore ayaa loogu helay akoonkan Google.</string>
