@@ -949,6 +949,13 @@
     <string name="ymix_buy_on_android">Tafadhali nunua kwenye programu ya YMusic ya Android</string>
     <string name="ymix_store_move_coffee_body">Google Play kwenye simu hii ina kahawa ya kila mwezi inayomilikiwa na akaunti nyingine ya ymusic.</string>
     <string name="ymix_store_move_coffee">Ihamishie kwenye akaunti hii</string>
+    <string name="ymix_coffee_manage">Dhibiti kwenye Google Play</string>
+    <string name="ymix_coffee_your_plan">Mpango wako</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">Ubadilishe kuwa kahawa %1$d kwa mwezi?</item>
+        <item quantity="other">Ubadilishe kuwa kahawa %1$d kwa mwezi?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">Utatozwa %1$s leo. Mpango wako wa sasa hautajirudia tena na utaisha pamoja na mwezi ambao umeshaulipia.</string>
     <string name="ymix_vote_more">Piga kura kwa tiketi zaidi</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d kati yake ni zako</item>
@@ -1008,7 +1015,6 @@
     <string name="ymix_shop_intro">Kila ununuzi unasaidia maendeleo ya YMusic. Furahia tiketi zako kwenye ymix.</string>
     <string name="ymix_shop_small_print">Imenunuliwa kupitia Google Play. Ununuzi unasaidia maendeleo ya YMusic, na tiketi haziisha muda.</string>
     <string name="ymix_coffee_support_body">Kahawa moja inasaidia maendeleo ya YMusic. Pia unapata tiketi za ymix ili ufurahie.</string>
-    <string name="ymix_coffee_monthly_note">Kahawa za kila mwezi hujirudia kila mwezi na kutoa tiketi zake kila mara. Ghairi wakati wowote kwenye Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Kahawa yako %1$d inasaidia maendeleo ya YMusic. Furahia tiketi zako kwenye ymix.</item>
         <item quantity="other">Kahawa zako %1$d zinasaidia maendeleo ya YMusic. Furahia tiketi zako kwenye ymix.</item>

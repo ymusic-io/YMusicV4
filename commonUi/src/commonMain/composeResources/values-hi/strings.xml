@@ -949,6 +949,13 @@
     <string name="ymix_buy_on_android">कृपया इसे YMusic Android ऐप में खरीदें</string>
     <string name="ymix_store_move_coffee_body">इस फ़ोन के Google Play में एक मासिक कॉफ़ी है जो किसी दूसरे ymusic खाते की है।</string>
     <string name="ymix_store_move_coffee">इसे इस खाते में ले जाएं</string>
+    <string name="ymix_coffee_manage">Google Play में मैनेज करें</string>
+    <string name="ymix_coffee_your_plan">आपका प्लान</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">हर महीने %1$d कॉफ़ी पर बदलें?</item>
+        <item quantity="other">हर महीने %1$d कॉफ़ी पर बदलें?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">आज आपसे %1$s लिया जाएगा। आपका मौजूदा प्लान रिन्यू होना बंद हो जाएगा और जिस महीने का भुगतान आप कर चुके हैं, उसके साथ खत्म हो जाएगा।</string>
     <string name="ymix_vote_more">ज़्यादा टिकट से वोट करें</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d आपके</item>
@@ -1008,7 +1015,6 @@
     <string name="ymix_shop_intro">हर खरीदारी YMusic के डेवलपमेंट में मदद करती है। ymix में अपने टिकटों का मज़ा लें।</string>
     <string name="ymix_shop_small_print">Google Play से खरीदे जाते हैं। खरीदारी YMusic के डेवलपमेंट में मदद करती है, और टिकट कभी खत्म नहीं होते।</string>
     <string name="ymix_coffee_support_body">एक कॉफ़ी YMusic के डेवलपमेंट में मदद करती है। साथ ही मज़े के लिए ymix टिकट भी मिलते हैं।</string>
-    <string name="ymix_coffee_monthly_note">मासिक कॉफ़ी हर महीने रिन्यू होती है और हर बार अपने टिकट देती है। Google Play में कभी भी रद्द करें।</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">आपकी %1$d कॉफ़ी YMusic के डेवलपमेंट में मदद करती है। ymix में अपने टिकटों का मज़ा लें।</item>
         <item quantity="other">आपकी %1$d कॉफ़ी YMusic के डेवलपमेंट में मदद करती हैं। ymix में अपने टिकटों का मज़ा लें।</item>

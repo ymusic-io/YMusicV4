@@ -971,6 +971,14 @@
     <string name="ymix_buy_on_android">Cumpără din aplicația YMusic pentru Android</string>
     <string name="ymix_store_move_coffee_body">Google Play de pe acest telefon are o cafea lunară care aparține altui cont ymusic.</string>
     <string name="ymix_store_move_coffee">Mut-o în acest cont</string>
+    <string name="ymix_coffee_manage">Gestionează în Google Play</string>
+    <string name="ymix_coffee_your_plan">Planul tău</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">Treci la %1$d cafea pe lună?</item>
+        <item quantity="few">Treci la %1$d cafele pe lună?</item>
+        <item quantity="other">Treci la %1$d de cafele pe lună?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">Astăzi plătești %1$s. Planul tău actual nu se mai reînnoiește și se încheie odată cu luna pe care ai plătit-o deja.</string>
     <string name="ymix_vote_more">Votează cu mai multe bilete</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d de la tine</item>
@@ -1039,7 +1047,6 @@
     <string name="ymix_shop_intro">Fiecare achiziție susține dezvoltarea YMusic. Distrează-te cu biletele tale în ymix.</string>
     <string name="ymix_shop_small_print">Cumpărate prin Google Play. Achizițiile susțin dezvoltarea YMusic, iar biletele nu expiră niciodată.</string>
     <string name="ymix_coffee_support_body">O cafea susține dezvoltarea YMusic. Primești și bilete ymix, ca să te distrezi.</string>
-    <string name="ymix_coffee_monthly_note">Cafelele lunare se reînnoiesc în fiecare lună și dau biletele de fiecare dată. Poți anula oricând în Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Ai oferit %1$d cafea și susții dezvoltarea YMusic. Distrează-te cu biletele tale în ymix.</item>
         <item quantity="few">Ai oferit %1$d cafele și susții dezvoltarea YMusic. Distrează-te cu biletele tale în ymix.</item>

@@ -949,6 +949,13 @@
     <string name="ymix_buy_on_android">कृपया हे YMusic Android ॲपमध्ये खरेदी करा</string>
     <string name="ymix_store_move_coffee_body">या फोनवरील Google Play मध्ये दुसऱ्या ymusic खात्याची मासिक कॉफी आहे.</string>
     <string name="ymix_store_move_coffee">हे या खात्यात हलवा</string>
+    <string name="ymix_coffee_manage">Google Play मध्ये व्यवस्थापित करा</string>
+    <string name="ymix_coffee_your_plan">तुमचा प्लॅन</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">दरमहा %1$d कॉफीवर बदलायचे?</item>
+        <item quantity="other">दरमहा %1$d कॉफीवर बदलायचे?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">आज तुमच्याकडून %1$s आकारले जातील. तुमचा सध्याचा प्लॅन नूतनीकरण होणे थांबेल आणि तुम्ही पैसे भरलेल्या महिन्यासोबत संपेल.</string>
     <string name="ymix_vote_more">जास्त तिकिटांनी मत द्या</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">त्यापैकी %1$d तुमचे</item>
@@ -1008,7 +1015,6 @@
     <string name="ymix_shop_intro">प्रत्येक खरेदी YMusic च्या विकासाला पाठिंबा देते. ymix मध्ये तुमच्या तिकिटांचा आनंद घ्या.</string>
     <string name="ymix_shop_small_print">Google Play द्वारे खरेदी. खरेदी YMusic च्या विकासाला पाठिंबा देतात, आणि तिकिटांची मुदत कधीही संपत नाही.</string>
     <string name="ymix_coffee_support_body">एक कॉफी YMusic च्या विकासाला पाठिंबा देते. शिवाय मजेसाठी ymix तिकिटेही मिळतात.</string>
-    <string name="ymix_coffee_monthly_note">मासिक कॉफी दर महिन्याला नूतनीकरण होते आणि प्रत्येक वेळी तिकिटे देते. Google Play मध्ये कधीही रद्द करा.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">तुमची %1$d कॉफी YMusic च्या विकासाला पाठिंबा देते. ymix मध्ये तुमच्या तिकिटांचा आनंद घ्या.</item>
         <item quantity="other">तुमच्या %1$d कॉफी YMusic च्या विकासाला पाठिंबा देतात. ymix मध्ये तुमच्या तिकिटांचा आनंद घ्या.</item>

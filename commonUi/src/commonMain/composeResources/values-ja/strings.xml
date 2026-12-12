@@ -927,6 +927,12 @@
     <string name="ymix_buy_on_android">YMusicのAndroidアプリで購入してください</string>
     <string name="ymix_store_move_coffee_body">このスマートフォンのGoogle Playに、別のymusicアカウントの月額コーヒーがあります。</string>
     <string name="ymix_store_move_coffee">このアカウントに移す</string>
+    <string name="ymix_coffee_manage">Google Play で管理</string>
+    <string name="ymix_coffee_your_plan">現在のプラン</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="other">毎月コーヒー%1$d杯に変更しますか？</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">本日 %1$s が請求されます。現在のプランは更新されなくなり、お支払い済みの月の終わりに終了します。</string>
     <string name="ymix_vote_more">チケットを増やして投票</string>
     <plurals name="ymix_vote_yours">
         <item quantity="other">うち %1$d 票はあなた</item>
@@ -977,7 +983,6 @@
     <string name="ymix_shop_intro">ご購入はすべてYMusicの開発を支えます。チケットはymixで楽しんでください。</string>
     <string name="ymix_shop_small_print">Google Playでの購入です。購入はYMusicの開発を支え、チケットに有効期限はありません。</string>
     <string name="ymix_coffee_support_body">コーヒー1杯がYMusicの開発を支えます。さらに、楽しめるymixチケットも付いてきます。</string>
-    <string name="ymix_coffee_monthly_note">毎月のコーヒーは毎月更新され、そのたびにチケットが付与されます。Google Playでいつでも解約できます。</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="other">%1$d杯のコーヒーがYMusicの開発を支えます。チケットはymixで楽しんでください。</item>
     </plurals>

@@ -949,6 +949,13 @@
     <string name="ymix_buy_on_android">ദയവായി YMusic Android ആപ്പിൽ വാങ്ങുക</string>
     <string name="ymix_store_move_coffee_body">ഈ ഫോണിലെ Google Play-ൽ മറ്റൊരു ymusic അക്കൗണ്ടിന്റേതായ ഒരു പ്രതിമാസ കാപ്പി ഉണ്ട്.</string>
     <string name="ymix_store_move_coffee">ഇത് ഈ അക്കൗണ്ടിലേക്ക് മാറ്റുക</string>
+    <string name="ymix_coffee_manage">Google Play-യിൽ മാനേജ് ചെയ്യുക</string>
+    <string name="ymix_coffee_your_plan">നിങ്ങളുടെ പ്ലാൻ</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">മാസം %1$d കാപ്പിയിലേക്ക് മാറ്റണോ?</item>
+        <item quantity="other">മാസം %1$d കാപ്പികളിലേക്ക് മാറ്റണോ?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">ഇന്ന് നിങ്ങളിൽ നിന്ന് %1$s ഈടാക്കും. നിങ്ങളുടെ നിലവിലെ പ്ലാൻ ഇനി പുതുക്കില്ല, നിങ്ങൾ പണമടച്ച മാസത്തോടെ അവസാനിക്കും.</string>
     <string name="ymix_vote_more">കൂടുതൽ ടിക്കറ്റുകൾ കൊണ്ട് വോട്ട് ചെയ്യുക</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">അതിൽ %1$d നിങ്ങളുടേത്</item>
@@ -1008,7 +1015,6 @@
     <string name="ymix_shop_intro">ഓരോ വാങ്ങലും YMusic-ന്റെ വികസനത്തെ പിന്തുണയ്ക്കുന്നു. ymix-ൽ നിങ്ങളുടെ ടിക്കറ്റുകൾ ഉപയോഗിച്ച് ആസ്വദിക്കൂ.</string>
     <string name="ymix_shop_small_print">Google Play വഴിയാണ് വാങ്ങൽ. വാങ്ങലുകൾ YMusic-ന്റെ വികസനത്തെ പിന്തുണയ്ക്കുന്നു, ടിക്കറ്റുകൾ ഒരിക്കലും കാലഹരണപ്പെടില്ല.</string>
     <string name="ymix_coffee_support_body">ഒരു കാപ്പി YMusic-ന്റെ വികസനത്തെ പിന്തുണയ്ക്കുന്നു. ആസ്വദിക്കാൻ ymix ടിക്കറ്റുകളും ലഭിക്കും.</string>
-    <string name="ymix_coffee_monthly_note">പ്രതിമാസ കാപ്പികൾ എല്ലാ മാസവും പുതുക്കുകയും ഓരോ തവണയും ടിക്കറ്റുകൾ നൽകുകയും ചെയ്യും. Google Play-യിൽ എപ്പോൾ വേണമെങ്കിലും റദ്ദാക്കാം.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">നിങ്ങളുടെ %1$d കാപ്പി YMusic-ന്റെ വികസനത്തെ പിന്തുണയ്ക്കുന്നു. ymix-ൽ നിങ്ങളുടെ ടിക്കറ്റുകൾ ഉപയോഗിച്ച് ആസ്വദിക്കൂ.</item>
         <item quantity="other">നിങ്ങളുടെ %1$d കാപ്പികൾ YMusic-ന്റെ വികസനത്തെ പിന്തുണയ്ക്കുന്നു. ymix-ൽ നിങ്ങളുടെ ടിക്കറ്റുകൾ ഉപയോഗിച്ച് ആസ്വദിക്കൂ.</item>

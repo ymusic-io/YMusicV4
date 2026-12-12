@@ -949,6 +949,13 @@
     <string name="ymix_buy_on_android">لطفاً آن را در برنامه اندروید YMusic بخرید</string>
     <string name="ymix_store_move_coffee_body">Google Play در این گوشی یک قهوه ماهانه دارد که متعلق به حساب ymusic دیگری است.</string>
     <string name="ymix_store_move_coffee">انتقال به این حساب</string>
+    <string name="ymix_coffee_manage">مدیریت در Google Play</string>
+    <string name="ymix_coffee_your_plan">طرح شما</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">به %1$d قهوه در ماه تغییر می‌دهید؟</item>
+        <item quantity="other">به %1$d قهوه در ماه تغییر می‌دهید؟</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">امروز %1$s از شما دریافت می‌شود. طرح فعلی شما دیگر تمدید نمی‌شود و با پایان ماهی که هزینه‌اش را پرداخته‌اید تمام می‌شود.</string>
     <string name="ymix_vote_more">رأی با بلیت‌های بیشتر</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d تای آن‌ها از شماست</item>
@@ -1008,7 +1015,6 @@
     <string name="ymix_shop_intro">هر خرید از توسعه‌ی YMusic حمایت می‌کند. در ymix با بلیت‌هایتان خوش بگذرانید.</string>
     <string name="ymix_shop_small_print">از طریق Google Play انجام می‌شود. خریدها از توسعه‌ی YMusic حمایت می‌کنند و بلیت‌ها هرگز منقضی نمی‌شوند.</string>
     <string name="ymix_coffee_support_body">یک قهوه از توسعه‌ی YMusic حمایت می‌کند. بلیت‌های ymix هم می‌گیرید تا با آن‌ها خوش بگذرانید.</string>
-    <string name="ymix_coffee_monthly_note">قهوه‌های ماهانه هر ماه تمدید می‌شوند و هر بار بلیت‌هایشان را می‌دهند. هر زمان از Google Play لغو کنید.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">%1$d قهوه‌ی شما از توسعه‌ی YMusic حمایت می‌کند. در ymix با بلیت‌هایتان خوش بگذرانید.</item>
         <item quantity="other">%1$d قهوه‌ی شما از توسعه‌ی YMusic حمایت می‌کند. در ymix با بلیت‌هایتان خوش بگذرانید.</item>

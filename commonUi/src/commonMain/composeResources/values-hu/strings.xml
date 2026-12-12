@@ -949,6 +949,13 @@
     <string name="ymix_buy_on_android">Kérjük, vásárold meg a YMusic Android-alkalmazásban</string>
     <string name="ymix_store_move_coffee_body">A telefonon lévő Google Playen van egy havi kávé, amely egy másik ymusic-fiókhoz tartozik.</string>
     <string name="ymix_store_move_coffee">Áthelyezés erre a fiókra</string>
+    <string name="ymix_coffee_manage">Kezelés a Google Playen</string>
+    <string name="ymix_coffee_your_plan">A csomagod</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">Váltasz havi %1$d kávéra?</item>
+        <item quantity="other">Váltasz havi %1$d kávéra?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">Ma %1$s összeget terhelünk. A jelenlegi csomagod nem újul meg, és a már kifizetett hónappal véget ér.</string>
     <string name="ymix_vote_more">Szavazás több jeggyel</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d a tiéd</item>
@@ -1008,7 +1015,6 @@
     <string name="ymix_shop_intro">Minden vásárlás a YMusic fejlesztését támogatja. Érezd jól magad a jegyeiddel a ymixben.</string>
     <string name="ymix_shop_small_print">Vásárlás a Google Playen keresztül. A vásárlások a YMusic fejlesztését támogatják, és a jegyek soha nem járnak le.</string>
     <string name="ymix_coffee_support_body">Egy kávé a YMusic fejlesztését támogatja. Emellett ymix jegyeket is kapsz, szórakozásra.</string>
-    <string name="ymix_coffee_monthly_note">A havi kávék minden hónapban megújulnak, és minden alkalommal megadják a jegyeiket. Bármikor lemondhatod a Google Playben.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">A(z) %1$d kávéd a YMusic fejlesztését támogatja. Érezd jól magad a jegyeiddel a ymixben.</item>
         <item quantity="other">A(z) %1$d kávéd a YMusic fejlesztését támogatja. Érezd jól magad a jegyeiddel a ymixben.</item>

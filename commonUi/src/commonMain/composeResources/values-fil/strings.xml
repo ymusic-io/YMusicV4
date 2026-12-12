@@ -949,6 +949,13 @@
     <string name="ymix_buy_on_android">Pakibili ito sa YMusic Android app</string>
     <string name="ymix_store_move_coffee_body">May buwanang kape ang Google Play sa phone na ito na pag-aari ng ibang ymusic account.</string>
     <string name="ymix_store_move_coffee">Ilipat ito sa account na ito</string>
+    <string name="ymix_coffee_manage">Pamahalaan sa Google Play</string>
+    <string name="ymix_coffee_your_plan">Ang plan mo</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">Palitan sa %1$d kape kada buwan?</item>
+        <item quantity="other">Palitan sa %1$d kape kada buwan?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">Sisingilin ka ng %1$s ngayon. Hindi na magre-renew ang kasalukuyan mong plan at matatapos ito kasabay ng buwang nabayaran mo na.</string>
     <string name="ymix_vote_more">Bumoto gamit ang mas maraming ticket</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d sa mga iyon ay iyo</item>
@@ -1008,7 +1015,6 @@
     <string name="ymix_shop_intro">Sinusuportahan ng bawat pagbili ang pag-develop ng YMusic. Mag-enjoy sa mga ticket mo sa ymix.</string>
     <string name="ymix_shop_small_print">Ginagawa sa Google Play. Sinusuportahan ng mga pagbili ang pag-develop ng YMusic, at hindi nag-e-expire ang mga ticket.</string>
     <string name="ymix_coffee_support_body">Sinusuportahan ng isang kape ang pag-develop ng YMusic. Makakakuha ka rin ng mga ymix ticket para mag-enjoy.</string>
-    <string name="ymix_coffee_monthly_note">Nagre-renew ang buwanang kape bawat buwan at nagbibigay ng mga ticket nito sa bawat pagkakataon. Mag-cancel anumang oras sa Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Sinusuportahan ng %1$d kape mo ang pag-develop ng YMusic. Mag-enjoy sa mga ticket mo sa ymix.</item>
         <item quantity="other">Sinusuportahan ng %1$d kape mo ang pag-develop ng YMusic. Mag-enjoy sa mga ticket mo sa ymix.</item>

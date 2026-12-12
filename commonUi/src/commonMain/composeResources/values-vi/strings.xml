@@ -1048,6 +1048,12 @@
     <string name="ymix_buy_on_android">Vui lòng mua trong ứng dụng YMusic trên Android</string>
     <string name="ymix_store_move_coffee_body">Google Play trên điện thoại này có gói cà phê hằng tháng thuộc về một tài khoản ymusic khác.</string>
     <string name="ymix_store_move_coffee">Chuyển sang tài khoản này</string>
+    <string name="ymix_coffee_manage">Quản lý trong Google Play</string>
+    <string name="ymix_coffee_your_plan">Gói của bạn</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="other">Đổi sang %1$d ly cà phê mỗi tháng?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">Hôm nay bạn sẽ bị tính phí %1$s. Gói hiện tại sẽ ngừng gia hạn và kết thúc khi hết tháng bạn đã thanh toán.</string>
     <string name="ymix_vote_more">Bầu chọn bằng nhiều vé hơn</string>
     <plurals name="ymix_vote_yours">
         <item quantity="other">%1$d phiếu là của bạn</item>
@@ -1098,7 +1104,6 @@
     <string name="ymix_shop_intro">Mỗi lần mua đều ủng hộ việc phát triển YMusic. Hãy vui cùng vé của bạn trong ymix.</string>
     <string name="ymix_shop_small_print">Thanh toán qua Google Play. Các giao dịch mua ủng hộ việc phát triển YMusic, và vé không bao giờ hết hạn.</string>
     <string name="ymix_coffee_support_body">Một ly cà phê ủng hộ việc phát triển YMusic. Bạn còn nhận thêm vé ymix để vui chơi.</string>
-    <string name="ymix_coffee_monthly_note">Cà phê hằng tháng gia hạn mỗi tháng và tặng vé mỗi lần. Hủy bất cứ lúc nào trong Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="other">%1$d ly cà phê của bạn ủng hộ việc phát triển YMusic. Hãy vui cùng vé của bạn trong ymix.</item>
     </plurals>

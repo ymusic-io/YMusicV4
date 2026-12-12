@@ -927,6 +927,12 @@
     <string name="ymix_buy_on_android">โปรดซื้อในแอป YMusic บน Android</string>
     <string name="ymix_store_move_coffee_body">Google Play ในโทรศัพท์เครื่องนี้มีกาแฟรายเดือนที่เป็นของบัญชี ymusic อื่น</string>
     <string name="ymix_store_move_coffee">ย้ายมาที่บัญชีนี้</string>
+    <string name="ymix_coffee_manage">จัดการใน Google Play</string>
+    <string name="ymix_coffee_your_plan">แพ็กเกจของคุณ</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="other">เปลี่ยนเป็นกาแฟ %1$d แก้วต่อเดือนไหม</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">ระบบจะเรียกเก็บเงิน %1$s ในวันนี้ แพ็กเกจปัจจุบันของคุณจะหยุดต่ออายุและสิ้นสุดพร้อมกับเดือนที่คุณชำระไว้แล้ว</string>
     <string name="ymix_vote_more">โหวตด้วยตั๋วหลายใบ</string>
     <plurals name="ymix_vote_yours">
         <item quantity="other">เป็นของคุณ %1$d</item>
@@ -977,7 +983,6 @@
     <string name="ymix_shop_intro">ทุกการซื้อช่วยสนับสนุนการพัฒนา YMusic สนุกกับตั๋วของคุณใน ymix ได้เลย</string>
     <string name="ymix_shop_small_print">ซื้อผ่าน Google Play การซื้อช่วยสนับสนุนการพัฒนา YMusic และตั๋วไม่มีวันหมดอายุ</string>
     <string name="ymix_coffee_support_body">กาแฟหนึ่งแก้วช่วยสนับสนุนการพัฒนา YMusic และคุณยังได้ตั๋ว ymix ไว้สนุกกันด้วย</string>
-    <string name="ymix_coffee_monthly_note">กาแฟรายเดือนจะต่ออายุทุกเดือนและให้ตั๋วทุกครั้ง ยกเลิกได้ทุกเมื่อใน Google Play</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="other">กาแฟ %1$d แก้วของคุณช่วยสนับสนุนการพัฒนา YMusic สนุกกับตั๋วของคุณใน ymix ได้เลย</item>
     </plurals>

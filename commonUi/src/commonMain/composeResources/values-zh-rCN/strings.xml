@@ -927,6 +927,12 @@
     <string name="ymix_buy_on_android">请在 YMusic Android 应用中购买</string>
     <string name="ymix_store_move_coffee_body">此手机上的 Google Play 有一份属于其他 ymusic 账号的每月咖啡订阅。</string>
     <string name="ymix_store_move_coffee">转移到此账号</string>
+    <string name="ymix_coffee_manage">在 Google Play 中管理</string>
+    <string name="ymix_coffee_your_plan">你的方案</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="other">要改为每月 %1$d 杯咖啡吗？</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">今天将向你收取 %1$s。你当前的方案将不再续订，并在已付费的月份结束时终止。</string>
     <string name="ymix_vote_more">用更多票投票</string>
     <plurals name="ymix_vote_yours">
         <item quantity="other">其中 %1$d 票是你的</item>
@@ -977,7 +983,6 @@
     <string name="ymix_shop_intro">每一笔购买都在支持 YMusic 的开发。拿着你的票去 ymix 里玩吧。</string>
     <string name="ymix_shop_small_print">通过 Google Play 购买。购买将支持 YMusic 的开发，票永不过期。</string>
     <string name="ymix_coffee_support_body">一杯咖啡支持 YMusic 的开发。你还会获得 ymix 票，尽情玩吧。</string>
-    <string name="ymix_coffee_monthly_note">每月咖啡按月续订，每次都会赠送相应的票。可随时在 Google Play 中取消。</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="other">你的 %1$d 杯咖啡支持了 YMusic 的开发。拿着你的票去 ymix 里玩吧。</item>
     </plurals>

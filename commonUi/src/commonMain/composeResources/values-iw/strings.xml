@@ -971,6 +971,14 @@
     <string name="ymix_buy_on_android">אפשר לקנות באפליקציית YMusic ל-Android</string>
     <string name="ymix_store_move_coffee_body">ב-Google Play בטלפון הזה יש קפה חודשי ששייך לחשבון ymusic אחר.</string>
     <string name="ymix_store_move_coffee">העבר לחשבון הזה</string>
+    <string name="ymix_coffee_manage">ניהול ב-Google Play</string>
+    <string name="ymix_coffee_your_plan">התוכנית שלך</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">לעבור לקפה אחד בחודש?</item>
+        <item quantity="two">לעבור ל-%1$d קפה בחודש?</item>
+        <item quantity="other">לעבור ל-%1$d קפה בחודש?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">היום יחויב סכום של %1$s. התוכנית הנוכחית לא תתחדש ותסתיים בסוף החודש ששולם עליו.</string>
     <string name="ymix_vote_more">הצבעה עם עוד כרטיסים</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d מהם שלך</item>
@@ -1039,7 +1047,6 @@
     <string name="ymix_shop_intro">כל רכישה תומכת בפיתוח של YMusic. שיהיה לך כיף עם הכרטיסים שלך ב-ymix.</string>
     <string name="ymix_shop_small_print">הרכישה מתבצעת דרך Google Play. הרכישות תומכות בפיתוח של YMusic, והכרטיסים לא פגים לעולם.</string>
     <string name="ymix_coffee_support_body">קפה תומך בפיתוח של YMusic. מקבלים גם כרטיסי ymix, בשביל הכיף.</string>
-    <string name="ymix_coffee_monthly_note">קפה חודשי מתחדש מדי חודש ונותן את הכרטיסים שלו בכל פעם. אפשר לבטל בכל עת ב-Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">כוס הקפה שלך (%1$d) תומכת בפיתוח של YMusic. שיהיה לך כיף עם הכרטיסים שלך ב-ymix.</item>
         <item quantity="two">%1$d כוסות הקפה שלך תומכות בפיתוח של YMusic. שיהיה לך כיף עם הכרטיסים שלך ב-ymix.</item>

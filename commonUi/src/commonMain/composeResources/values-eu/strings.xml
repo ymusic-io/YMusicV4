@@ -949,6 +949,13 @@
     <string name="ymix_buy_on_android">Erosi ezazu YMusic Android aplikazioan</string>
     <string name="ymix_store_move_coffee_body">Telefono honetako Google Play-k beste ymusic kontu batena den hileroko kafe bat du.</string>
     <string name="ymix_store_move_coffee">Eraman kontu honetara</string>
+    <string name="ymix_coffee_manage">Kudeatu Google Play-n</string>
+    <string name="ymix_coffee_your_plan">Zure plana</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">Hilean %1$d kafeko planera aldatu nahi duzu?</item>
+        <item quantity="other">Hilean %1$d kafeko planera aldatu nahi duzu?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">Gaur %1$s kobratuko zaizkizu. Zure uneko plana ez da gehiago berrituko, eta ordaindutako hilabetearekin amaituko da.</string>
     <string name="ymix_vote_more">Bozkatu txartel gehiagorekin</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d zureak dira</item>
@@ -1008,7 +1015,6 @@
     <string name="ymix_shop_intro">Erosketa bakoitzak YMusicen garapena laguntzen du. Ondo pasa zure txartelekin ymixen.</string>
     <string name="ymix_shop_small_print">Google Play bidez egiten da. Erosketek YMusicen garapena laguntzen dute, eta txartelek ez dute inoiz iraungitzen.</string>
     <string name="ymix_coffee_support_body">Kafe batek YMusicen garapena laguntzen du. Gainera, ymix txartelak jasotzen dituzu, ondo pasatzeko.</string>
-    <string name="ymix_coffee_monthly_note">Hileko kafeak hilero berritzen dira eta aldi bakoitzean beren txartelak ematen dituzte. Ezeztatu noiznahi Google Playn.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Zure kafe %1$dk YMusicen garapena laguntzen du. Ondo pasa zure txartelekin ymixen.</item>
         <item quantity="other">Zure %1$d kafek YMusicen garapena laguntzen dute. Ondo pasa zure txartelekin ymixen.</item>

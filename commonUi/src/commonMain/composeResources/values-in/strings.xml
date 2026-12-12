@@ -927,6 +927,12 @@
     <string name="ymix_buy_on_android">Silakan beli di aplikasi YMusic Android</string>
     <string name="ymix_store_move_coffee_body">Google Play di ponsel ini memiliki kopi bulanan milik akun ymusic lain.</string>
     <string name="ymix_store_move_coffee">Pindahkan ke akun ini</string>
+    <string name="ymix_coffee_manage">Kelola di Google Play</string>
+    <string name="ymix_coffee_your_plan">Paket Anda</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="other">Ganti ke %1$d kopi per bulan?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">Anda dikenai biaya %1$s hari ini. Paket Anda saat ini berhenti diperpanjang dan berakhir bersama bulan yang sudah Anda bayar.</string>
     <string name="ymix_vote_more">Pilih dengan lebih banyak tiket</string>
     <plurals name="ymix_vote_yours">
         <item quantity="other">%1$d dari Anda</item>
@@ -977,7 +983,6 @@
     <string name="ymix_shop_intro">Setiap pembelian mendukung pengembangan YMusic. Bersenang-senanglah dengan tiket Anda di ymix.</string>
     <string name="ymix_shop_small_print">Dibeli melalui Google Play. Pembelian mendukung pengembangan YMusic, dan tiket tidak pernah kedaluwarsa.</string>
     <string name="ymix_coffee_support_body">Secangkir kopi mendukung pengembangan YMusic. Anda juga mendapat tiket ymix untuk bersenang-senang.</string>
-    <string name="ymix_coffee_monthly_note">Kopi bulanan diperpanjang setiap bulan dan memberi tiketnya setiap kali. Batalkan kapan saja di Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="other">%1$d kopi Anda mendukung pengembangan YMusic. Bersenang-senanglah dengan tiket Anda di ymix.</item>
     </plurals>

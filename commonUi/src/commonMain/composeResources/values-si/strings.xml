@@ -949,6 +949,13 @@
     <string name="ymix_buy_on_android">YMusic Android යෙදුමෙන් මිලදී ගන්න</string>
     <string name="ymix_store_move_coffee_body">මෙම දුරකථනයේ Google Play හි වෙනත් ymusic ගිණුමකට අයත් මාසික කෝපි එකක් ඇත.</string>
     <string name="ymix_store_move_coffee">එය මෙම ගිණුමට ගෙන යන්න</string>
+    <string name="ymix_coffee_manage">Google Play හි කළමනාකරණය කරන්න</string>
+    <string name="ymix_coffee_your_plan">ඔබගේ සැලැස්ම</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">මසකට කෝපි %1$d කට මාරු කරන්නද?</item>
+        <item quantity="other">මසකට කෝපි %1$d කට මාරු කරන්නද?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">අද ඔබෙන් %1$s අය කෙරේ. ඔබගේ වත්මන් සැලැස්ම තවදුරටත් අලුත් නොවන අතර, ඔබ ගෙවූ මාසයත් සමඟ අවසන් වේ.</string>
     <string name="ymix_vote_more">වැඩි ටිකට් ගණනකින් ඡන්දය දෙන්න</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">ඉන් %1$d ක් ඔබගේ</item>
@@ -1008,7 +1015,6 @@
     <string name="ymix_shop_intro">සෑම මිලදී ගැනීමක්ම YMusic හි සංවර්ධනයට සහාය වේ. ymix හි ඔබේ ටිකට්පත් සමඟ විනෝද වන්න.</string>
     <string name="ymix_shop_small_print">Google Play හරහා මිලදී ගැනේ. මිලදී ගැනීම් YMusic හි සංවර්ධනයට සහාය වන අතර, ටිකට්පත් කිසිදා කල් ඉකුත් නොවේ.</string>
     <string name="ymix_coffee_support_body">කෝපි එකක් YMusic හි සංවර්ධනයට සහාය වේ. විනෝද වීමට ymix ටිකට්පත් ද ඔබට ලැබේ.</string>
-    <string name="ymix_coffee_monthly_note">මාසික කෝපි සෑම මසකම අලුත් වී සෑම වාරයකම ටිකට්පත් ලබා දේ. Google Play හිදී ඕනෑම වේලාවක අවලංගු කරන්න.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">ඔබේ කෝපි %1$d ක් YMusic හි සංවර්ධනයට සහාය වේ. ymix හි ඔබේ ටිකට්පත් සමඟ විනෝද වන්න.</item>
         <item quantity="other">ඔබේ කෝපි %1$d ක් YMusic හි සංවර්ධනයට සහාය වේ. ymix හි ඔබේ ටිකට්පත් සමඟ විනෝද වන්න.</item>

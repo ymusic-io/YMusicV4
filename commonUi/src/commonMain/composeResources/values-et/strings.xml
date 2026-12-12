@@ -949,6 +949,13 @@
     <string name="ymix_buy_on_android">Palun osta see YMusicu Androidi rakenduses</string>
     <string name="ymix_store_move_coffee_body">Selle telefoni Google Plays on igakuine kohv, mis kuulub teisele ymusicu kontole.</string>
     <string name="ymix_store_move_coffee">Vii see sellele kontole</string>
+    <string name="ymix_coffee_manage">Halda Google Plays</string>
+    <string name="ymix_coffee_your_plan">Sinu pakett</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">Kas minna üle %1$d kohvile kuus?</item>
+        <item quantity="other">Kas minna üle %1$d kohvile kuus?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">Täna võetakse sinult %1$s. Sinu praegune pakett enam ei uuene ja lõpeb koos juba makstud kuuga.</string>
     <string name="ymix_vote_more">Hääleta rohkemate piletitega</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d neist sinu omad</item>
@@ -1008,7 +1015,6 @@
     <string name="ymix_shop_intro">Iga ost toetab YMusicu arendust. Lõbutse oma piletitega ymixis.</string>
     <string name="ymix_shop_small_print">Toimub Google Play kaudu. Ostud toetavad YMusicu arendust ja piletid ei aegu kunagi.</string>
     <string name="ymix_coffee_support_body">Kohv toetab YMusicu arendust. Lisaks saad ymixi pileteid, millega lõbutseda.</string>
-    <string name="ymix_coffee_monthly_note">Igakuised kohvid uuenevad iga kuu ja annavad iga kord oma piletid. Tühista igal ajal Google Plays.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Sinu %1$d kohv toetab YMusicu arendust. Lõbutse oma piletitega ymixis.</item>
         <item quantity="other">Sinu %1$d kohvi toetavad YMusicu arendust. Lõbutse oma piletitega ymixis.</item>

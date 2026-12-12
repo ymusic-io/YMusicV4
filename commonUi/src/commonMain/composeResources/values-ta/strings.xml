@@ -949,6 +949,13 @@
     <string name="ymix_buy_on_android">YMusic Android பயன்பாட்டில் வாங்குங்கள்</string>
     <string name="ymix_store_move_coffee_body">இந்த ஃபோனில் உள்ள Google Play-இல் வேறொரு ymusic கணக்கிற்குச் சொந்தமான மாதாந்திர காபி உள்ளது.</string>
     <string name="ymix_store_move_coffee">இந்தக் கணக்கிற்கு மாற்று</string>
+    <string name="ymix_coffee_manage">Google Play-இல் நிர்வகி</string>
+    <string name="ymix_coffee_your_plan">உங்கள் திட்டம்</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">மாதம் %1$d காபிக்கு மாற்றவா?</item>
+        <item quantity="other">மாதம் %1$d காபிகளுக்கு மாற்றவா?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">இன்று உங்களிடம் %1$s வசூலிக்கப்படும். உங்கள் தற்போதைய திட்டம் இனி புதுப்பிக்கப்படாது, நீங்கள் ஏற்கெனவே பணம் செலுத்திய மாதத்துடன் முடிவடையும்.</string>
     <string name="ymix_vote_more">அதிக டிக்கெட்டுகளால் வாக்களி</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">அவற்றில் %1$d உங்களுடையவை</item>
@@ -1008,7 +1015,6 @@
     <string name="ymix_shop_intro">ஒவ்வொரு வாங்குதலும் YMusic-இன் மேம்பாட்டை ஆதரிக்கிறது. ymix-இல் உங்கள் டிக்கெட்டுகளுடன் மகிழுங்கள்.</string>
     <string name="ymix_shop_small_print">Google Play மூலம் வாங்கப்படுகிறது. வாங்குதல்கள் YMusic-இன் மேம்பாட்டை ஆதரிக்கின்றன, டிக்கெட்டுகள் காலாவதியாகாது.</string>
     <string name="ymix_coffee_support_body">ஒரு காபி YMusic-இன் மேம்பாட்டை ஆதரிக்கிறது. மகிழ்வதற்கு ymix டிக்கெட்டுகளும் கிடைக்கும்.</string>
-    <string name="ymix_coffee_monthly_note">மாதாந்திர காபிகள் ஒவ்வொரு மாதமும் புதுப்பிக்கப்பட்டு ஒவ்வொரு முறையும் டிக்கெட்டுகளை வழங்கும். Google Play-இல் எப்போது வேண்டுமானாலும் ரத்து செய்யலாம்.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">உங்கள் %1$d காபி YMusic-இன் மேம்பாட்டை ஆதரிக்கிறது. ymix-இல் உங்கள் டிக்கெட்டுகளுடன் மகிழுங்கள்.</item>
         <item quantity="other">உங்கள் %1$d காபிகள் YMusic-இன் மேம்பாட்டை ஆதரிக்கின்றன. ymix-இல் உங்கள் டிக்கெட்டுகளுடன் மகிழுங்கள்.</item>

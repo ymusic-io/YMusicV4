@@ -971,6 +971,14 @@
     <string name="ymix_buy_on_android">Compra-ho a l'app YMusic per a Android</string>
     <string name="ymix_store_move_coffee_body">Google Play d'aquest telèfon té un cafè mensual que pertany a un altre compte de ymusic.</string>
     <string name="ymix_store_move_coffee">Mou-lo a aquest compte</string>
+    <string name="ymix_coffee_manage">Gestiona-ho a Google Play</string>
+    <string name="ymix_coffee_your_plan">El teu pla</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">Vols canviar a %1$d cafè al mes?</item>
+        <item quantity="many">Vols canviar a %1$d cafès al mes?</item>
+        <item quantity="other">Vols canviar a %1$d cafès al mes?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">Avui se't cobraran %1$s. El teu pla actual deixa de renovar-se i acaba amb el mes que ja has pagat.</string>
     <string name="ymix_vote_more">Vota amb més bitllets</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d d'ells teu</item>
@@ -1039,7 +1047,6 @@
     <string name="ymix_shop_intro">Cada compra dona suport al desenvolupament de YMusic. Diverteix-te amb les teves entrades a ymix.</string>
     <string name="ymix_shop_small_print">Es fa a través de Google Play. Les compres donen suport al desenvolupament de YMusic, i les entrades no caduquen mai.</string>
     <string name="ymix_coffee_support_body">Un cafè dona suport al desenvolupament de YMusic. A més, reps entrades de ymix per divertir-t'hi.</string>
-    <string name="ymix_coffee_monthly_note">Els cafès mensuals es renoven cada mes i donen les seves entrades cada vegada. Cancel·la'ls quan vulguis a Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">El teu %1$d cafè dona suport al desenvolupament de YMusic. Diverteix-te amb les teves entrades a ymix.</item>
         <item quantity="many">Els teus %1$d cafès donen suport al desenvolupament de YMusic. Diverteix-te amb les teves entrades a ymix.</item>

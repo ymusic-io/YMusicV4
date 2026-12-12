@@ -1121,6 +1121,17 @@
     <string name="ymix_buy_on_android">Please buy it on the YMusic Android app</string>
     <string name="ymix_store_move_coffee_body">Google Play on this phone has a monthly coffee that belongs to another ymusic account.</string>
     <string name="ymix_store_move_coffee">Move it to this account</string>
+    <!-- Button on the coffee page, the account page and a monthly coffee's purchase row: opens the monthly coffee's subscription page in Google Play (cancel, resume, payment method). -->
+    <string name="ymix_coffee_manage">Manage in Google Play</string>
+    <!-- Buy me a coffee's Monthly tab: a small tag on the card of the monthly coffee this phone's Google account has. -->
+    <string name="ymix_coffee_your_plan">Your plan</string>
+    <!-- Title of the confirmation before buying another monthly coffee while one is active: %1$d = the new plan's coffees a month. -->
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">Change to %1$d coffee a month?</item>
+        <item quantity="other">Change to %1$d coffees a month?</item>
+    </plurals>
+    <!-- Body of that confirmation: %1$s = the new plan's monthly price from Google Play, charged at once; the current plan is cancelled and runs out the month already paid. -->
+    <string name="ymix_coffee_change_body">You're charged %1$s today. Your current plan stops renewing and ends with the month you've paid for.</string>
     <!-- ymix: the action that opens a sheet to put several tickets on one song (a long press or right click on a vote box); also that sheet's title on desktop. -->
     <string name="ymix_vote_more">Vote with more tickets</string>
     <!-- After a song's vote count ("46 votes · 3 of them yours"): how many of those votes are the user's tickets. -->
@@ -1207,8 +1218,6 @@
     <string name="ymix_shop_small_print">Made through Google Play. Purchases support YMusic's development, and tickets never expire.</string>
     <!-- Under the title of Buy me a coffee (the donation page). -->
     <string name="ymix_coffee_support_body">A coffee supports YMusic's development. You also get ymix tickets to have fun with.</string>
-    <!-- On Buy me a coffee's Monthly tab, above the small print. -->
-    <string name="ymix_coffee_monthly_note">Monthly coffees renew each month and give their tickets each time. Cancel any time in Google Play.</string>
     <!-- The thank-you after buying coffees; %1$d = how many coffees. -->
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Your %1$d coffee supports YMusic's development. Have fun with your tickets in ymix.</item>

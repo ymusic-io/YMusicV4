@@ -121,7 +121,11 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   accent (CF2): the cup's plate is `primaryContainer`, a picked card `YmixAccentSoft`, the Buy button the accent, and
   lines and text the accent moved toward black (light) or white (dark) only as far as 3:1 / 4.5:1 needs on those grounds
   (`readableOn`, `Theme.kt`); a credited coffee turns it into the thank-you (`PurchaseThanksBody`, PB-thanks-*: thanks by
-  nickname, the tickets, "You're Premium now" when it made the account Premium, the donor badge when it awarded one). Desktop and iOS don't list it. Its own app bar
+  nickname, the tickets, "You're Premium now" when it made the account Premium, the donor badge when it awarded one). Desktop and iOS don't list it.
+  The Monthly tab shows the phone's monthly coffee (`YmixPurchases.monthly`, from Play's owned purchases) with "Manage in
+  Google Play" (`StoreBilling.subscriptionPage`), tags its card "Your plan" and opens on it with Buy disabled; buying
+  another plan confirms first and posts `replaces` (the old token, kept in `AppSettings.ymixCoffeeChanges` until the post
+  lands, then in `ymixReplacedCoffees` while Play still lists it). Its own app bar
   rides `ReplaceAppBar`. Brand ink is a darker accessible green (#13803B light, #4ADE80 dark) with #1DB954 only for
   the progress fill. `YmixLive` is the player's live mode: the queue `ymix:<room>` at the live position, drift
   correction every 2 s while following, pause = "Back to live", any other queue leaves; `LocalLiveLocked` disables seek and skip (`YmixLive.following` also locks them in the

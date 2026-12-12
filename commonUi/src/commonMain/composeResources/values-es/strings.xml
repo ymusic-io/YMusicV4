@@ -971,6 +971,14 @@
     <string name="ymix_buy_on_android">Cómpralo en la app YMusic para Android</string>
     <string name="ymix_store_move_coffee_body">Google Play en este teléfono tiene un café mensual que pertenece a otra cuenta de ymusic.</string>
     <string name="ymix_store_move_coffee">Moverlo a esta cuenta</string>
+    <string name="ymix_coffee_manage">Gestionar en Google Play</string>
+    <string name="ymix_coffee_your_plan">Tu plan</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">¿Cambiar a %1$d café al mes?</item>
+        <item quantity="many">¿Cambiar a %1$d cafés al mes?</item>
+        <item quantity="other">¿Cambiar a %1$d cafés al mes?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">Hoy se te cobrará %1$s. Tu plan actual deja de renovarse y termina con el mes que ya pagaste.</string>
     <string name="ymix_vote_more">Votar con más boletos</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d de ellos tuyo</item>
@@ -1039,7 +1047,6 @@
     <string name="ymix_shop_intro">Cada compra apoya el desarrollo de YMusic. Diviértete con tus tickets en ymix.</string>
     <string name="ymix_shop_small_print">Se realiza a través de Google Play. Las compras apoyan el desarrollo de YMusic, y los tickets nunca caducan.</string>
     <string name="ymix_coffee_support_body">Un café apoya el desarrollo de YMusic. Además, recibes tickets de ymix para que te diviertas.</string>
-    <string name="ymix_coffee_monthly_note">Los cafés mensuales se renuevan cada mes y dan sus tickets cada vez. Cancela cuando quieras en Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Tu %1$d café apoya el desarrollo de YMusic. Diviértete con tus tickets en ymix.</item>
         <item quantity="many">Tus %1$d cafés apoyan el desarrollo de YMusic. Diviértete con tus tickets en ymix.</item>

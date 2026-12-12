@@ -1149,6 +1149,15 @@
     <string name="ymix_buy_on_android">Придбайте в застосунку YMusic для Android</string>
     <string name="ymix_store_move_coffee_body">У Google Play на цьому телефоні є щомісячна кава, що належить іншому обліковому запису ymusic.</string>
     <string name="ymix_store_move_coffee">Перенести на цей обліковий запис</string>
+    <string name="ymix_coffee_manage">Керувати в Google Play</string>
+    <string name="ymix_coffee_your_plan">Ваш план</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">Перейти на %1$d каву на місяць?</item>
+        <item quantity="few">Перейти на %1$d кави на місяць?</item>
+        <item quantity="many">Перейти на %1$d кав на місяць?</item>
+        <item quantity="other">Перейти на %1$d кави на місяць?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">Сьогодні з вас буде списано %1$s. Поточний план більше не поновлюватиметься й завершиться разом з уже оплаченим місяцем.</string>
     <string name="ymix_vote_more">Проголосувати кількома квитками</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">з них ваших: %1$d</item>
@@ -1226,7 +1235,6 @@
     <string name="ymix_shop_intro">Кожна покупка підтримує розвиток YMusic. Розважайтеся з квитками в ymix.</string>
     <string name="ymix_shop_small_print">Оплата через Google Play. Покупки підтримують розвиток YMusic, а квитки не втрачають чинності.</string>
     <string name="ymix_coffee_support_body">Кава підтримує розвиток YMusic. А ще ви отримуєте квитки ymix, щоб розважитися.</string>
-    <string name="ymix_coffee_monthly_note">Щомісячні кави поновлюються щомісяця й щоразу дають квитки. Скасувати можна будь-коли в Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Ваша %1$d кава підтримує розвиток YMusic. Розважайтеся з квитками в ymix.</item>
         <item quantity="few">Ваші %1$d кави підтримують розвиток YMusic. Розважайтеся з квитками в ymix.</item>

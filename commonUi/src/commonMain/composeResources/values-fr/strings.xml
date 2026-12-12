@@ -971,6 +971,14 @@
     <string name="ymix_buy_on_android">Achetez-le dans l'application YMusic pour Android</string>
     <string name="ymix_store_move_coffee_body">Google Play sur ce téléphone a un café mensuel qui appartient à un autre compte ymusic.</string>
     <string name="ymix_store_move_coffee">Le transférer vers ce compte</string>
+    <string name="ymix_coffee_manage">Gérer dans Google Play</string>
+    <string name="ymix_coffee_your_plan">Votre formule</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">Passer à %1$d café par mois ?</item>
+        <item quantity="many">Passer à %1$d cafés par mois ?</item>
+        <item quantity="other">Passer à %1$d cafés par mois ?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">%1$s vous est facturé aujourd’hui. Votre formule actuelle ne se renouvelle plus et prend fin avec le mois déjà payé.</string>
     <string name="ymix_vote_more">Voter avec plus de tickets</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d est à vous</item>
@@ -1039,7 +1047,6 @@
     <string name="ymix_shop_intro">Chaque achat soutient le développement de YMusic. Amusez-vous bien avec vos tickets dans ymix.</string>
     <string name="ymix_shop_small_print">Effectué via Google Play. Les achats soutiennent le développement de YMusic, et les tickets n'expirent jamais.</string>
     <string name="ymix_coffee_support_body">Un café soutient le développement de YMusic. Vous recevez aussi des tickets ymix pour vous amuser.</string>
-    <string name="ymix_coffee_monthly_note">Les cafés mensuels se renouvellent chaque mois et donnent leurs tickets à chaque fois. Résiliez à tout moment dans Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Votre %1$d café soutient le développement de YMusic. Amusez-vous bien avec vos tickets dans ymix.</item>
         <item quantity="many">Vos %1$d cafés soutiennent le développement de YMusic. Amusez-vous bien avec vos tickets dans ymix.</item>

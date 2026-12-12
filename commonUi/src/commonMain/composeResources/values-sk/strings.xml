@@ -993,6 +993,15 @@
     <string name="ymix_buy_on_android">Kúpte si to v aplikácii YMusic pre Android</string>
     <string name="ymix_store_move_coffee_body">Google Play v tomto telefóne má mesačnú kávu, ktorá patrí inému účtu ymusic.</string>
     <string name="ymix_store_move_coffee">Presunúť na tento účet</string>
+    <string name="ymix_coffee_manage">Spravovať v Google Play</string>
+    <string name="ymix_coffee_your_plan">Váš plán</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">Zmeniť na %1$d kávu mesačne?</item>
+        <item quantity="few">Zmeniť na %1$d kávy mesačne?</item>
+        <item quantity="many">Zmeniť na %1$d kávy mesačne?</item>
+        <item quantity="other">Zmeniť na %1$d káv mesačne?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">Dnes vám bude účtovaná suma %1$s. Váš súčasný plán sa prestane obnovovať a skončí sa mesiacom, ktorý ste už zaplatili.</string>
     <string name="ymix_vote_more">Hlasovať viacerými lístkami</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">z toho %1$d vašich</item>
@@ -1070,7 +1079,6 @@
     <string name="ymix_shop_intro">Každý nákup podporuje vývoj YMusic. Zabavte sa so svojimi lístkami v ymix.</string>
     <string name="ymix_shop_small_print">Kúpené cez Google Play. Nákupy podporujú vývoj YMusic a lístky nikdy neexpirujú.</string>
     <string name="ymix_coffee_support_body">Káva podporuje vývoj YMusic. Navyše dostanete lístky ymix na zábavu.</string>
-    <string name="ymix_coffee_monthly_note">Mesačné kávy sa obnovujú každý mesiac a zakaždým dajú svoje lístky. Zrušiť môžete kedykoľvek v Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Vaša %1$d káva podporuje vývoj YMusic. Zabavte sa so svojimi lístkami v ymix.</item>
         <item quantity="few">Vaše %1$d kávy podporujú vývoj YMusic. Zabavte sa so svojimi lístkami v ymix.</item>

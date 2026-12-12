@@ -949,6 +949,13 @@
     <string name="ymix_buy_on_android">Koop dit in de YMusic-app voor Android</string>
     <string name="ymix_store_move_coffee_body">Google Play op deze telefoon heeft een maandelijkse koffie die bij een ander ymusic-account hoort.</string>
     <string name="ymix_store_move_coffee">Verplaats naar dit account</string>
+    <string name="ymix_coffee_manage">Beheren in Google Play</string>
+    <string name="ymix_coffee_your_plan">Je abonnement</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">Overstappen naar %1$d koffie per maand?</item>
+        <item quantity="other">Overstappen naar %1$d koffies per maand?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">Je betaalt vandaag %1$s. Je huidige abonnement wordt niet meer verlengd en loopt af met de maand die je al hebt betaald.</string>
     <string name="ymix_vote_more">Stem met meer tickets</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d daarvan van jou</item>
@@ -1008,7 +1015,6 @@
     <string name="ymix_shop_intro">Elke aankoop steunt de ontwikkeling van YMusic. Veel plezier met je tickets in ymix.</string>
     <string name="ymix_shop_small_print">Aankoop via Google Play. Aankopen steunen de ontwikkeling van YMusic, en tickets verlopen nooit.</string>
     <string name="ymix_coffee_support_body">Een koffie steunt de ontwikkeling van YMusic. Je krijgt er ook ymix-tickets bij om plezier mee te hebben.</string>
-    <string name="ymix_coffee_monthly_note">Maandelijkse koffies worden elke maand verlengd en geven elke keer hun tickets. Opzeggen kan altijd in Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Je %1$d koffie steunt de ontwikkeling van YMusic. Veel plezier met je tickets in ymix.</item>
         <item quantity="other">Je %1$d koffies steunen de ontwikkeling van YMusic. Veel plezier met je tickets in ymix.</item>

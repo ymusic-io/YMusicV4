@@ -949,6 +949,13 @@
     <string name="ymix_buy_on_android">অনুগ্রহ করে YMusic Android অ্যাপে কিনুন</string>
     <string name="ymix_store_move_coffee_body">এই ফোনের Google Play-তে একটি মাসিক কফি আছে যা অন্য ymusic অ্যাকাউন্টের।</string>
     <string name="ymix_store_move_coffee">এটি এই অ্যাকাউন্টে সরান</string>
+    <string name="ymix_coffee_manage">Google Play-তে পরিচালনা করুন</string>
+    <string name="ymix_coffee_your_plan">আপনার প্ল্যান</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">প্রতি মাসে %1$dটি কফিতে পরিবর্তন করবেন?</item>
+        <item quantity="other">প্রতি মাসে %1$dটি কফিতে পরিবর্তন করবেন?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">আজ আপনার কাছ থেকে %1$s নেওয়া হবে। আপনার বর্তমান প্ল্যান আর নবায়ন হবে না এবং যে মাসের মূল্য আপনি দিয়েছেন তার সাথেই শেষ হবে।</string>
     <string name="ymix_vote_more">আরও টিকিট দিয়ে ভোট দিন</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">এর মধ্যে %1$dটি আপনার</item>
@@ -1008,7 +1015,6 @@
     <string name="ymix_shop_intro">প্রতিটি কেনাকাটা YMusic-এর উন্নয়নে সহায়তা করে। ymix-এ আপনার টিকিটগুলো নিয়ে মজা করুন।</string>
     <string name="ymix_shop_small_print">Google Play-এর মাধ্যমে কেনা হয়। কেনাকাটা YMusic-এর উন্নয়নে সহায়তা করে, আর টিকিটের মেয়াদ কখনও শেষ হয় না।</string>
     <string name="ymix_coffee_support_body">একটি কফি YMusic-এর উন্নয়নে সহায়তা করে। সাথে মজা করার জন্য ymix টিকিটও পাবেন।</string>
-    <string name="ymix_coffee_monthly_note">মাসিক কফি প্রতি মাসে নবায়ন হয় এবং প্রতিবার তার টিকিট দেয়। যেকোনো সময় Google Play-তে বাতিল করুন।</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">আপনার %1$dটি কফি YMusic-এর উন্নয়নে সহায়তা করে। ymix-এ আপনার টিকিটগুলো নিয়ে মজা করুন।</item>
         <item quantity="other">আপনার %1$dটি কফি YMusic-এর উন্নয়নে সহায়তা করে। ymix-এ আপনার টিকিটগুলো নিয়ে মজা করুন।</item>

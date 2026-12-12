@@ -949,6 +949,13 @@
     <string name="ymix_buy_on_android">Lütfen YMusic Android uygulamasından satın alın</string>
     <string name="ymix_store_move_coffee_body">Bu telefondaki Google Play'de başka bir ymusic hesabına ait aylık bir kahve var.</string>
     <string name="ymix_store_move_coffee">Bu hesaba taşı</string>
+    <string name="ymix_coffee_manage">Google Play'de yönet</string>
+    <string name="ymix_coffee_your_plan">Planınız</string>
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">Ayda %1$d kahveye geçilsin mi?</item>
+        <item quantity="other">Ayda %1$d kahveye geçilsin mi?</item>
+    </plurals>
+    <string name="ymix_coffee_change_body">Bugün sizden %1$s tahsil edilir. Mevcut planınız artık yenilenmez ve ödediğiniz ayın sonunda sona erer.</string>
     <string name="ymix_vote_more">Daha fazla biletle oy ver</string>
     <plurals name="ymix_vote_yours">
         <item quantity="one">%1$d tanesi sizin</item>
@@ -1008,7 +1015,6 @@
     <string name="ymix_shop_intro">Her satın alma YMusic'in geliştirilmesini destekler. Biletlerinizle ymix'te eğlenin.</string>
     <string name="ymix_shop_small_print">Google Play üzerinden satın alınır. Satın almalar YMusic'in geliştirilmesini destekler ve biletlerin süresi dolmaz.</string>
     <string name="ymix_coffee_support_body">Bir kahve YMusic'in geliştirilmesini destekler. Ayrıca eğlenmeniz için ymix biletleri de alırsınız.</string>
-    <string name="ymix_coffee_monthly_note">Aylık kahveler her ay yenilenir ve her seferinde biletlerini verir. İstediğiniz zaman Google Play'den iptal edebilirsiniz.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">%1$d kahveniz YMusic'in geliştirilmesini destekliyor. Biletlerinizle ymix'te eğlenin.</item>
         <item quantity="other">%1$d kahveniz YMusic'in geliştirilmesini destekliyor. Biletlerinizle ymix'te eğlenin.</item>
