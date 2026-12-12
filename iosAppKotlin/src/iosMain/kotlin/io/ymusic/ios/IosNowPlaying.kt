@@ -100,7 +100,8 @@ fun connectIosMediaSession(
         var lastAtMs = 0L
         var artUrl: String? = null
         var art: MPMediaItemArtwork? = null
-        combine(player.status, player.queue, player.progress, player.config) { status, queue, progress, config ->
+        val engineSpeed = combine(player.config, player.rateLocked) { config, locked -> if (locked) 1f else config.speed }
+        combine(player.status, player.queue, player.progress, engineSpeed) { status, queue, progress, speed ->
             NowPlayingSnap(
                 title = queue.currentItem?.displayTitle,
                 artist = queue.currentItem?.displaySubtitle,
@@ -108,7 +109,7 @@ fun connectIosMediaSession(
                 playing = status.state.isPlaying(),
                 positionMs = progress.positionMs,
                 durationMs = progress.durationMs.takeIf { it > 0 },
-                speed = config.speed,
+                speed = speed,
                 hasItem = queue.currentItem != null,
             )
         }.collect { state ->
