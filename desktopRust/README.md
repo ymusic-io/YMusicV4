@@ -63,6 +63,8 @@ tools/package-windows.sh --setup            # installer
 - The AppImage needs [appimagetool](https://github.com/AppImage/appimagetool) (`APPIMAGETOOL`, or on
   `PATH`) and its type2 runtime (`APPIMAGE_RUNTIME`); CI pins both (`APPIMAGETOOL_VERSION`,
   `APPIMAGE_RUNTIME_VERSION`).
+- On a Mac, `CARGO_BUILD_TARGET=x86_64-apple-darwin` (or `aarch64-apple-darwin`) builds and bundles that
+  architecture on either host, from ffmpeg-build's `out/macos-<arch>` for it; add the target with `rustup target add`.
 - The `.deb` needs only `dpkg-deb` (no fakeroot).
 - The Windows installer needs [Inno Setup 6](https://jrsoftware.org/isinfo.php), found where it installs
   or through `ISCC`.

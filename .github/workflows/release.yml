@@ -45,7 +45,7 @@ env:
   # The ffmpeg-build commit the apps link against. Bumping it rebuilds every ffmpeg pack once (on the
   # next master run, which saves it); otherwise each pack comes from the cache keyed on this ref.
   FFMPEG_BUILD_REPO: ymusic-io/ffmpeg-build
-  FFMPEG_BUILD_REF: 4d2dc9ae0c73dc5f01733f18af070412013a6a93
+  FFMPEG_BUILD_REF: cb44062ba24d9039fc4f04089711e8bdadbcf302
   # The NDK (r28c) for the Android ffmpeg packs and the app's own native code, installed with the
   # runner's sdkmanager: the image's ANDROID_NDK_LATEST_HOME moves (r30 fails android-x86_64).
   NDK_VERSION: 28.2.13676358
@@ -153,15 +153,17 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  # Both on arm64 runners: x86_64 is cross-built (MACOS_ARCH), since the Intel runners are slow and
+  # Homebrew pours no bottles for them.
   ffmpeg-macos:
     name: ffmpeg ${{ matrix.slug }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-15
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { slug: macos-arm64, runner: macos-15 }
-          - { slug: macos-x86_64, runner: macos-15-intel }
+          - { slug: macos-arm64, arch: arm64 }
+          - { slug: macos-x86_64, arch: x86_64 }
     steps:
       - id: cache
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
@@ -178,11 +180,18 @@ jobs:
           submodules: recursive
           fetch-depth: 1
 
+      # The build ends by running the ffmpeg it made, which for x86_64 takes Rosetta.
+      - name: Install Rosetta
+        if: steps.cache.outputs.cache-hit != 'true' && matrix.arch == 'x86_64'
+        run: /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null || sudo softwareupdate --install-rosetta --agree-to-license
+
       - if: steps.cache.outputs.cache-hit != 'true'
         working-directory: ffmpeg-build
         run: |
           brew install nasm automake autoconf libtool pkg-config meson ninja
           scripts/build-desktop.sh
+        env:
+          MACOS_ARCH: ${{ matrix.arch }}
 
       - if: steps.cache.outputs.cache-hit != 'true' && env.SAVE_CACHE == 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
@@ -612,10 +621,13 @@ jobs:
   # Keychain item follow, the Developer ID from MACOS_CERT_P12, hardened runtime, notarized with
   # secrets.enc's mac.notarization.*); any of them missing fails the job. Off a tag, the same release
   # build in an ad-hoc signed DMG under the dev bundle id (--dmg), which needs no secret.
+  #
+  # Both on arm64 runners: x86_64 is cross-built (CARGO_BUILD_TARGET, which cargo and bundle-macos.sh
+  # read) and its tests run under Rosetta.
   macos:
     name: macos ${{ matrix.slug }}
     needs: [engine-js, ffmpeg-macos]
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-15
     env:
       # Whether to open secrets.enc (a tag, and the repo has its passphrase); the passphrase itself goes to
       # the Restore secrets step alone.
@@ -624,8 +636,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { slug: macos-arm64, runner: macos-15 }
-          - { slug: macos-x86_64, runner: macos-15-intel }
+          - { slug: macos-arm64 }
+          - { slug: macos-x86_64, target: x86_64-apple-darwin }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -643,8 +655,16 @@ jobs:
 
       - name: Install Rust
         run: |
-          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal ${TARGET:+--target "$TARGET"}
           rustup default "$RUST_TOOLCHAIN"
+          if [ -n "$TARGET" ]; then
+            echo "CARGO_BUILD_TARGET=$TARGET" >> "$GITHUB_ENV"
+          fi
+        env:
+          TARGET: ${{ matrix.target }}
+      - name: Install Rosetta
+        if: matrix.target == 'x86_64-apple-darwin'
+        run: /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null || sudo softwareupdate --install-rosetta --agree-to-license
       # The registry plus target/ trimmed to the registry dependencies, keyed on the toolchain and
       # Cargo.lock; a new lockfile restores the newest same-target entry. rust-cache drops every crate under
       # desktopRust/ before the save, the vendored gpui patches included, so those rebuild every run.

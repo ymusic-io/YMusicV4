@@ -19,6 +19,8 @@
 #        YMUSIC_VERSION_NAME, YMUSIC_VERSION_CODE  as for the build (crates/ymusic/build.rs)
 #        YMUSIC_MAC_APPLE_ID, YMUSIC_MAC_APPLE_PASSWORD, YMUSIC_MAC_TEAM_ID  notarization (--release)
 #        CARGO_TARGET_DIR   default <workspace>/target
+#        CARGO_BUILD_TARGET aarch64-apple-darwin or x86_64-apple-darwin builds and bundles that architecture on
+#                           either Mac (cargo reads it too); default the host's
 set -euo pipefail
 
 DEV_BUNDLE_ID=io.ymusic.desktop.rust
@@ -44,7 +46,12 @@ while [[ $# -gt 0 ]]; do
 done
 
 v4=$(cd "${YMUSIC_V4_DIR:-$root/..}" && pwd)
-arch=$(uname -m)
+case ${CARGO_BUILD_TARGET:-} in
+    "") arch=$(uname -m) ;;
+    aarch64-apple-darwin) arch=arm64 ;;
+    x86_64-apple-darwin) arch=x86_64 ;;
+    *) echo "bundle-macos: CARGO_BUILD_TARGET=$CARGO_BUILD_TARGET is not a macOS target" >&2; exit 2 ;;
+esac
 ffmpeg_build=$(cd "${FFMPEG_BUILD_DIR:-$root/../../ffmpeg-build}" && pwd)
 ffmpeg_root=$ffmpeg_build/out/macos-$arch
 target_dir=${CARGO_TARGET_DIR:-$root/target}
@@ -72,7 +79,7 @@ if [[ $build == 1 ]]; then
         CARGO_PROFILE_RELEASE_DEBUG=line-tables-only CARGO_PROFILE_RELEASE_SPLIT_DEBUGINFO=packed \
         cargo build ${cargo_profile[@]+"${cargo_profile[@]}"} -p ymusic)
 fi
-binary=$target_dir/$profile/ymusic
+binary=$target_dir/${CARGO_BUILD_TARGET:+$CARGO_BUILD_TARGET/}$profile/ymusic
 [[ -f $binary ]] || die "no $profile binary at $binary"
 rm -rf "$out/debug"
 if [[ $profile == release ]]; then
