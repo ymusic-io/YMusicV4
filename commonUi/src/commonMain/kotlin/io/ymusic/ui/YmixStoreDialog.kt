@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -570,7 +571,12 @@ internal fun StoreButton(text: String, color: Color, ink: Color, enabled: Boolea
             .padding(horizontal = DesignSpacing.Space16),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = ink), maxLines = 1)
+        Text(
+            text,
+            style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = ink),
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = 16.sp),
+        )
     }
 }
 
