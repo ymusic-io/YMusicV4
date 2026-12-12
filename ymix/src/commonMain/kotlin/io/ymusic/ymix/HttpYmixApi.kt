@@ -269,11 +269,13 @@ class HttpYmixApi(
                 throw TechnicalException("E94004", "ymix service: ${response.code} body is not JSON", cause = e)
             }
         }
+        val gateway = response.code in YmixGatewayFailure.STATUSES
         val failure = try {
             JsonReader(response.body.asyncSource().buffer()).readObject()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            if (gateway) throw YmixGatewayFailure(response.code)
             throw TechnicalException("E94001", "ymix service answered ${response.code} without a JSON reason", cause = e)
         }
         val reason = failure.stringOrNull("error")
@@ -282,6 +284,7 @@ class HttpYmixApi(
         if (reason != null) {
             throw YmixRefusal(reason, response.code, until = failure.longOrNull("until"))
         }
+        if (gateway) throw YmixGatewayFailure(response.code)
         throw TechnicalException("E94002", "ymix service answered ${response.code} without a reason")
     }
 

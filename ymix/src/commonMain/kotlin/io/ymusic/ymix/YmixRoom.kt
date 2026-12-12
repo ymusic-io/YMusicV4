@@ -365,9 +365,9 @@ class YmixRoom(
 
     /**
      * The live channel for as long as the room is watched. [connectLoop] retries only the network (an I/O failure, a
-     * gateway answering for the service, a 404 from the ticket call) and the session's own refusals; anything else ends
-     * it: reported once and shown as FAILED, with its own code or [LOOP_FAILURE_CODE], until [retryNow] starts a fresh
-     * one.
+     * 502–504 to the ticket call or the upgrade: a gateway answering for the service or a server not ready, a 404 from
+     * the ticket call) and the session's own refusals; anything else ends it: reported once and shown as FAILED, with
+     * its own code or [LOOP_FAILURE_CODE], until [retryNow] starts a fresh one.
      */
     private suspend fun connection() {
         while (true) {
@@ -415,7 +415,7 @@ class YmixRoom(
                 log?.log(Logger.Level.WARN, "ymix: live channel upgrade refused", e)
                 when {
                     // A gateway with the service away (a deploy, a restart): retried like the network.
-                    e.code in GATEWAY_CODES -> Unit
+                    e.code in YmixGatewayFailure.STATUSES -> Unit
                     e.code != 401 || token == null -> throw e
                     // An expired ticket, not an ended session: the next attempt takes a new one at once.
                     // Once only: a fresh ticket refused too means the leaf can't read tickets, and backing off applies.
@@ -425,9 +425,15 @@ class YmixRoom(
                         freshTicketRefused = true
                     }
                 }
+            } catch (e: YmixGatewayFailure) {
+                log?.log(Logger.Level.WARN, "ymix: the live ticket call failed", e)
             } catch (refusal: YmixRefusal) {
-                // The live ticket's call ended a dead session already; signing out restarts this loop anonymously.
-                if (refusal.reason != "unauthorized") throw refusal
+                when {
+                    // The service away or not ready yet (`unavailable`): retried like the network.
+                    refusal.status in YmixGatewayFailure.STATUSES -> log?.log(Logger.Level.WARN, "ymix: the live ticket call failed", refusal)
+                    // The live ticket's call ended a dead session already; signing out restarts this loop anonymously.
+                    refusal.reason != "unauthorized" -> throw refusal
+                }
             } catch (e: IOException) {
                 log?.log(Logger.Level.WARN, "ymix: live channel failed", e)
             }
@@ -1011,7 +1017,6 @@ class YmixRoom(
         const val LASTED_MS = 30_000L
         const val OFFLINE_AFTER_FAILURES = 2
         const val LOOP_FAILURE_CODE = "E94012"
-        val GATEWAY_CODES = setOf(502, 503, 504)
         const val SILENCE_MS = 45_000L
         const val WATCHDOG_TICK_MS = 5_000L
 
