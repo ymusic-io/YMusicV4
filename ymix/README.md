@@ -39,8 +39,9 @@ ymusic account (`:ymusic-account`). Listening needs nothing. Wire contract of re
   `-PuseLocalServerIp` build's own ymix server is its only leaf): the first to answer 200 takes the socket, `<origin>/v1/ymix/live`, its answer is
   a clock sample, and the rest are cancelled. None answering is a failed connect, backed off like any. Signed in, the upgrade carries
   `Authorization: Ticket <ticket>` from `POST /v1/ymix/live-ticket`, fetched again within a minute of its
-  `expiresAt`; a 401 on an upgrade with a ticket only drops the ticket (retry at once), a 401 from the ticket call
-  itself ends the session. A service without tickets (404) gets the bearer token on the upgrade.
+  `expiresAt`; a 401 on a signed-in upgrade only drops the ticket (retry at once), a 401 from the ticket call
+  itself ends the session. A 404 from the ticket call is a failed connect, backed off like any and asked again on the
+  next; the session token never goes on the socket (a leaf refuses it).
 - **Clock** — `serverNow()`: every `pong` is a sample, the keepalive's (a `ping` after 25 s without sending) and
   a batch of five `ping`s on every connect and after a clock gap (the monotonic clock more than 1 s behind the wall
   clock since the last batch: the device slept; checked on the 5 s watchdog tick, and it drops the held samples); the

@@ -67,7 +67,7 @@ interface YmixApi {
     /** The account outside any room (`GET /v1/ymix/me`, answered for Global). */
     suspend fun me(token: String): YmixMe
 
-    /** A ticket for the live channel's upgrade; null when the service has no tickets (404: the socket takes the bearer token). */
+    /** A ticket for the live channel's upgrade; null when the service answers 404. */
     suspend fun liveTicket(token: String): YmixLiveTicket?
 
     /**
@@ -115,7 +115,7 @@ interface YmixApi {
 
     /**
      * The live channel: a web socket to the leaf [origin]'s `/v1/ymix/live` opened on
-     * collect, with [authorization] (`Ticket …` or `Bearer …`, when signed in) on the upgrade.
+     * collect, with [authorization] (`Ticket …`, when signed in) on the upgrade.
      */
     fun live(origin: String, authorization: String?): Flow<WebSocketEvent>
 }

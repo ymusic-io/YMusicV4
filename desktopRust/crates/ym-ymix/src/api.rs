@@ -181,8 +181,7 @@ pub trait YmixApi: Send + Sync {
     /// The account outside any room (`GET /v1/ymix/me`, answered for Global).
     fn me(&self, token: &str) -> impl Future<Output = YmixResult<YmixMe>> + Send;
 
-    /// A ticket for the live channel's upgrade; `None` when the service has no tickets (404: the
-    /// socket takes the bearer token).
+    /// A ticket for the live channel's upgrade; `None` when the service answers 404.
     fn live_ticket(&self, token: &str) -> impl Future<Output = YmixResult<Option<YmixLiveTicket>>> + Send;
 
     /// Puts `amount` (≥ 1) tickets on `video_id`: the free ticket first when ready, then bought ones.
@@ -255,7 +254,7 @@ pub trait YmixApi: Send + Sync {
     ) -> impl Future<Output = YmixResult<YmixPage<YmixPurchaseEntry>>> + Send;
 
     /// The live channel: a web socket to the leaf `origin`'s `/v1/ymix/live`, with `authorization`
-    /// (`Ticket …` or `Bearer …`, when signed in) on the upgrade.
+    /// (`Ticket …`, when signed in) on the upgrade.
     fn live(&self, origin: &str, authorization: Option<&str>) -> impl Future<Output = YmixResult<LiveSocket>> + Send;
 }
 

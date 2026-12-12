@@ -153,9 +153,6 @@ class YmixRoom(
     /** The session token [ticket] was issued for: a ticket names its account, so a new session never reuses it. */
     private var ticketToken: String? = null
 
-    /** The service answered the ticket call 404: sockets take the bearer token. */
-    private var noTickets = false
-
     /** The room and the last event the held state covers, for a reconnect's `since`. */
     private var resume: Pair<String, Long>? = null
 
@@ -368,8 +365,9 @@ class YmixRoom(
 
     /**
      * The live channel for as long as the room is watched. [connectLoop] retries only the network (an I/O failure, a
-     * gateway answering for the service) and the session's own refusals; anything else ends it: reported once and shown
-     * as FAILED, with its own code or [LOOP_FAILURE_CODE], until [retryNow] starts a fresh one.
+     * gateway answering for the service, a 404 from the ticket call) and the session's own refusals; anything else ends
+     * it: reported once and shown as FAILED, with its own code or [LOOP_FAILURE_CODE], until [retryNow] starts a fresh
+     * one.
      */
     private suspend fun connection() {
         while (true) {
@@ -400,13 +398,16 @@ class YmixRoom(
             mutableState.update { it.copy(connection = waiting(it), retryAt = null, failure = null) }
             val outcome = Session()
             val token = accounts?.sessionToken()
-            var authorization: String? = null
             var retryNow = false
             try {
                 val leaf = raceLeaves()
-                if (leaf != null) {
-                    authorization = liveAuthorization(token)
-                    outcome.run(leaf.origin, authorization)
+                when {
+                    leaf == null -> Unit
+                    token == null -> outcome.run(leaf.origin, null)
+                    else -> when (val authorization = liveAuthorization(token)) {
+                        null -> log?.log(Logger.Level.WARN, "ymix: the live ticket call answered 404")
+                        else -> outcome.run(leaf.origin, authorization)
+                    }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -418,13 +419,11 @@ class YmixRoom(
                     e.code != 401 || token == null -> throw e
                     // An expired ticket, not an ended session: the next attempt takes a new one at once.
                     // Once only: a fresh ticket refused too means the leaf can't read tickets, and backing off applies.
-                    authorization?.startsWith(TICKET_SCHEME) == true -> {
+                    else -> {
                         ticket = null
                         retryNow = !freshTicketRefused
                         freshTicketRefused = true
                     }
-                    // A dead token: signing out restarts this loop anonymously.
-                    else -> accounts.sessionEnded(token)
                 }
             } catch (refusal: YmixRefusal) {
                 // The live ticket's call ended a dead session already; signing out restarts this loop anonymously.
@@ -479,23 +478,17 @@ class YmixRoom(
     private class LeafAnswer(val origin: String, val sentAt: Long, val serverAt: Long)
 
     /**
-     * The upgrade's `Authorization`: a live ticket (fetched again when it is within a minute of
-     * [YmixLiveTicket.expiresAt]), or the bearer token where the service has no tickets. A refused
-     * ticket call (`unauthorized`) ends the session like any other call.
+     * The upgrade's `Authorization` for [token]'s session: a live ticket (fetched again when it is within a minute of
+     * [YmixLiveTicket.expiresAt]); null when the ticket call answered 404. Leaves take no session token, so none is
+     * ever sent in its place. A refused ticket call (`unauthorized`) ends the session like any other call.
      */
-    private suspend fun liveAuthorization(token: String?): String? {
-        if (token == null) return null
-        if (noTickets) return "Bearer $token"
+    private suspend fun liveAuthorization(token: String): String? {
         val held = ticket?.takeIf { ticketToken == token && it.expiresAt - serverNow() > TICKET_MARGIN_MS }
         val fresh = held ?: authed { api.liveTicket(it) }.also {
             ticket = it
             ticketToken = token
         }
-        if (fresh == null) {
-            noTickets = true
-            return "Bearer $token"
-        }
-        return "$TICKET_SCHEME${fresh.ticket}"
+        return fresh?.let { "$TICKET_SCHEME${it.ticket}" }
     }
 
     /** One web socket: open, join, read until it closes, fails or falls silent. */

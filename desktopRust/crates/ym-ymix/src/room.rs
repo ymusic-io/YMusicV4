@@ -269,8 +269,6 @@ pub struct YmixRoom<Api = HttpYmixApi> {
     /// A live ticket and the session token it was issued for: a ticket names its account, so a new
     /// session never reuses it.
     ticket: Mutex<Option<(YmixLiveTicket, String)>>,
-    /// The service answered the ticket call 404: sockets take the bearer token.
-    no_tickets: AtomicBool,
     /// The room and the last event the held state covers, for a reconnect's `since`.
     resume: Mutex<Option<(String, i64)>>,
     /// What each viewer shows; the room sends a stream while any of them shows it.
@@ -368,7 +366,6 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
             service_enabled: watch::Sender::new(service_enabled),
             enabled: watch::Sender::new(enabled),
             ticket: Mutex::new(None),
-            no_tickets: AtomicBool::new(false),
             resume: Mutex::new(None),
             viewers: watch::Sender::new(HashMap::new()),
             next_viewer: AtomicU64::new(0),
@@ -788,9 +785,10 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
     }
 
     /// The live channel for as long as the room is watched. [`Self::connect_loop`] retries only the
-    /// network (an I/O failure, a gateway answering for the service) and the session's own refusals;
-    /// anything else, a panic included, ends it: reported once and shown as `Failed`, with its own code
-    /// or [`LOOP_FAILURE_CODE`], until [`Self::retry_now`] starts a fresh one.
+    /// network (an I/O failure, a gateway answering for the service, a 404 from the ticket call) and
+    /// the session's own refusals; anything else, a panic included, ends it: reported once and shown
+    /// as `Failed`, with its own code or [`LOOP_FAILURE_CODE`], until [`Self::retry_now`] starts a
+    /// fresh one.
     async fn connection(&self, kicks: &mut mpsc::Receiver<()>) {
         loop {
             let stopped = match AssertUnwindSafe(self.connect_loop(kicks)).catch_unwind().await {
@@ -847,18 +845,17 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
             let token = self.session_token();
             let mut session = Session::new(self.local_now());
             let mut retry_now = false;
-            let mut with_ticket = false;
-            let outcome = match self.race_leaves().await {
-                Some(leaf) => match self.live_authorization(token.as_deref()).await {
-                    Ok(authorization) => {
-                        with_ticket = authorization
-                            .as_deref()
-                            .is_some_and(|authorization| authorization.starts_with(TICKET_SCHEME));
-                        self.run_session(&mut session, &leaf.origin, authorization.as_deref()).await
+            let outcome = match (self.race_leaves().await, token.as_deref()) {
+                (None, _) => Ok(()),
+                (Some(leaf), None) => self.run_session(&mut session, &leaf.origin, None).await,
+                (Some(leaf), Some(token)) => match self.live_authorization(token).await {
+                    Ok(None) => {
+                        self.log.warn("ymix: the live ticket call answered 404", None);
+                        Ok(())
                     }
+                    Ok(Some(authorization)) => self.run_session(&mut session, &leaf.origin, Some(&authorization)).await,
                     Err(error) => Err(error),
                 },
-                None => Ok(()),
             };
             match outcome {
                 Ok(()) => {}
@@ -871,18 +868,11 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
                     if status != 401 || token.is_none() {
                         return error;
                     }
-                    if let Some(token) = &token {
-                        if with_ticket {
-                            // An expired ticket, not an ended session: the next attempt takes a new one at once.
-                            // Once only: a fresh ticket refused too means the leaf can't read tickets.
-                            *lock(&self.ticket) = None;
-                            retry_now = !fresh_ticket_refused;
-                            fresh_ticket_refused = true;
-                        } else if let Some(accounts) = &self.accounts {
-                            // A dead token: signing out restarts this loop anonymously.
-                            accounts.session_ended(token).await;
-                        }
-                    }
+                    // An expired ticket, not an ended session: the next attempt takes a new one at once.
+                    // Once only: a fresh ticket refused too means the leaf can't read tickets.
+                    *lock(&self.ticket) = None;
+                    retry_now = !fresh_ticket_refused;
+                    fresh_ticket_refused = true;
                 }
                 // The live ticket's call ended a dead session already; signing out restarts this loop anonymously.
                 Err(YmixError::Refusal(refusal)) if refusal.reason == "unauthorized" => {}
@@ -950,14 +940,11 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
         Some(winner)
     }
 
-    /// The upgrade's `Authorization`: a live ticket for this session (fetched again when it is within
-    /// a minute of its `expires_at`), or the bearer token where the service has no tickets. A refused
-    /// ticket call (`unauthorized`) ends the session like any other call.
-    async fn live_authorization(&self, token: Option<&str>) -> YmixResult<Option<String>> {
-        let Some(token) = token else { return Ok(None) };
-        if self.no_tickets.load(Ordering::Relaxed) {
-            return Ok(Some(format!("Bearer {token}")));
-        }
+    /// The upgrade's `Authorization` for `token`'s session: a live ticket (fetched again when it is
+    /// within a minute of its `expires_at`); `None` when the ticket call answered 404. Leaves take no
+    /// session token, so none is ever sent in its place. A refused ticket call (`unauthorized`) ends
+    /// the session like any other call.
+    async fn live_authorization(&self, token: &str) -> YmixResult<Option<String>> {
         let held = lock(&self.ticket).clone().filter(|(ticket, issued_for)| {
             issued_for == token && ticket.expires_at - self.server_now() > TICKET_MARGIN_MS
         });
@@ -969,13 +956,7 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
                 fetched
             }
         };
-        match fresh {
-            Some(ticket) => Ok(Some(format!("{TICKET_SCHEME}{}", ticket.ticket))),
-            None => {
-                self.no_tickets.store(true, Ordering::Relaxed);
-                Ok(Some(format!("Bearer {token}")))
-            }
-        }
+        Ok(fresh.map(|ticket| format!("{TICKET_SCHEME}{}", ticket.ticket)))
     }
 
     /// One web socket: open, join, read until it closes, fails or falls silent.
