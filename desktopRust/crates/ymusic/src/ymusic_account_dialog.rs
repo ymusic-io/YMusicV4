@@ -947,14 +947,14 @@ impl YmusicAccountPages {
             return;
         }
         self.form.error = None;
-        if !rules::password_acceptable(&password, None) {
+        let login = self.form.value(RECOVER_LOGIN, cx).trim().to_lowercase();
+        if !rules::password_acceptable(&password, rules::login_username(&login).as_deref()) {
             self.form.error = Some(t(Str::YmusicAccountErrorWeakPassword).to_owned());
             cx.notify();
             return;
         }
         self.start(cx);
         let (accounts, tokio) = (self.accounts.clone(), self.tokio.clone());
-        let login = self.form.value(RECOVER_LOGIN, cx).trim().to_lowercase();
         self.form.task = Some(cx.spawn_in(window, async move |this, cx| {
             let call = on_tokio(&tokio, async move { accounts.recover_confirm(&login, &code, &password).await });
             let Some(result) = call.await else { return };

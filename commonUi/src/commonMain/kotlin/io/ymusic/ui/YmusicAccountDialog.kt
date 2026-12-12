@@ -1226,7 +1226,7 @@ private fun RecoverPage(context: AccountContext, onBack: () -> Unit, onRecovered
     fun setPassword() {
         if (!canSet || busy) return
         error = null
-        if (!YmusicAccountRules.passwordAcceptable(password, null)) {
+        if (!YmusicAccountRules.passwordAcceptable(password, YmusicAccountRules.loginUsername(login))) {
             error = UiText.Resource(Res.string.ymusic_account_error_weak_password)
             return
         }

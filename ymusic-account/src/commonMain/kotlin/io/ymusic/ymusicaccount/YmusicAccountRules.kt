@@ -39,6 +39,9 @@ object YmusicAccountRules {
         else -> null
     }
 
+    /** The username [login] names, or null when it names an email: the service reads any login with an @ as an address. */
+    fun loginUsername(login: String): String? = login.trim().lowercase().takeIf { '@' !in it }
+
     /**
      * True for 6+ characters that are not one repeated character, a straight run up or down
      * (123456, abcdef, 987654), a top common password, or the username.

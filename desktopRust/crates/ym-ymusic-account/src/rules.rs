@@ -87,6 +87,13 @@ pub fn username_problem(username: &str) -> Option<&'static str> {
     }
 }
 
+/// The username a log-in names, or `None` when it names an email: the service reads any login with an @
+/// as an address.
+pub fn login_username(login: &str) -> Option<String> {
+    let login = login.trim().to_lowercase();
+    (!login.contains('@')).then_some(login)
+}
+
 /// True for 6+ characters that are not one repeated character, a straight run up or down
 /// (123456, abcdef, 987654), a top common password, or the username.
 pub fn password_acceptable(password: &str, username: Option<&str>) -> bool {
