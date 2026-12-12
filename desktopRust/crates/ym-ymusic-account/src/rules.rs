@@ -2,6 +2,8 @@
 //! so most mistakes are caught before a captcha is spent on them; the service stays the authority. The
 //! password's are the only ones it gets: the service sees its hash alone.
 
+use icu_normalizer::ComposingNormalizerBorrowed;
+
 pub const PASSWORD_MIN: usize = 6;
 pub const NICKNAME_MIN: usize = 2;
 pub const NICKNAME_MAX: usize = 20;
@@ -131,16 +133,33 @@ pub fn normalize_email(email: &str) -> Option<String> {
     (normalized.encode_utf16().count() <= 254 && email_shape(&normalized)).then_some(normalized)
 }
 
-/// The nickname as the service keeps it: trimmed, each run of spaces one space.
+/// General category Zs.
+fn is_space_separator(character: char) -> bool {
+    matches!(character, ' ' | '\u{A0}' | '\u{1680}' | '\u{2000}'..='\u{200A}' | '\u{202F}' | '\u{205F}' | '\u{3000}')
+}
+
+/// What JavaScript's `trim` strips.
+fn is_js_whitespace(character: char) -> bool {
+    is_space_separator(character)
+        || matches!(character, '\t' | '\n' | '\u{0B}' | '\u{0C}' | '\r' | '\u{2028}' | '\u{2029}' | '\u{FEFF}')
+}
+
+/// The nickname as the service keeps it (`accounts/nickname.ts`): NFC, ’ as ', each run of space separators one
+/// space, trimmed as JavaScript trims. The Kotlin apps' `normalizeNickname` gives the same string.
 pub fn normalize_nickname(nickname: &str) -> String {
-    let mut normalized = String::with_capacity(nickname.len());
-    for (index, part) in nickname.trim().split(' ').filter(|part| !part.is_empty()).enumerate() {
-        if index > 0 {
-            normalized.push(' ');
+    let composed = ComposingNormalizerBorrowed::new_nfc().normalize(nickname).replace('\u{2019}', "'");
+    let mut collapsed = String::with_capacity(composed.len());
+    let mut in_spaces = false;
+    for character in composed.chars() {
+        let space = is_space_separator(character);
+        if !space {
+            collapsed.push(character);
+        } else if !in_spaces {
+            collapsed.push(' ');
         }
-        normalized.push_str(part);
+        in_spaces = space;
     }
-    normalized
+    collapsed.trim_matches(is_js_whitespace).to_owned()
 }
 
 /// In Unicode code points. The only nickname rule checked here; the service judges the rest.

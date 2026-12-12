@@ -28,7 +28,8 @@ object YmusicAccountRules {
         "senha123", "contraseña",
     )
 
-    private val SPACES = Regex(" {2,}")
+    /** JavaScript's `trim` strips these and every space separator. */
+    private const val JS_OTHER_WHITESPACE = "\t\n\u000B\u000C\r\u2028\u2029\uFEFF"
 
     private val EMAIL = Regex("^[^\\s@]{1,64}@[^\\s@.]+(\\.[^\\s@.]+)+$")
 
@@ -55,8 +56,24 @@ object YmusicAccountRules {
         return !straight && lower !in COMMON_PASSWORDS && lower != username
     }
 
-    /** The nickname as the service keeps it: trimmed, each run of spaces one space. */
-    fun normalizeNickname(nickname: String): String = nickname.trim().replace(SPACES, " ")
+    /**
+     * The nickname as the service keeps it (`accounts/nickname.ts`): NFC, ’ as ', each run of space separators one
+     * space, trimmed as JavaScript trims. The Rust app's `normalize_nickname` gives the same string.
+     */
+    fun normalizeNickname(nickname: String): String {
+        val composed = nickname.nfc().replace('\u2019', '\'')
+        val collapsed = StringBuilder(composed.length)
+        var inSpaces = false
+        for (character in composed) {
+            val space = character.isSpaceSeparator()
+            when {
+                !space -> collapsed.append(character)
+                !inSpaces -> collapsed.append(' ')
+            }
+            inSpaces = space
+        }
+        return collapsed.trim { it.isSpaceSeparator() || it in JS_OTHER_WHITESPACE }.toString()
+    }
 
     /** In Unicode code points. The only nickname rule checked here; the service judges the rest. */
     fun nicknameLength(nickname: String): Int = normalizeNickname(nickname).codePointCount()
@@ -65,6 +82,9 @@ object YmusicAccountRules {
 
     /** The trimmed, lowercased address, or null when it is not one. */
     fun normalizeEmail(email: String): String? = email.trim().lowercase().takeIf { it.length <= 254 && EMAIL.matches(it) }
+
+    /** General category Zs, all of which is in the BMP. */
+    private fun Char.isSpaceSeparator(): Boolean = category == CharCategory.SPACE_SEPARATOR
 
     private fun String.toCodePoints(): List<Int> {
         val points = ArrayList<Int>(length)
@@ -82,3 +102,5 @@ object YmusicAccountRules {
         return points
     }
 }
+
+internal expect fun String.nfc(): String
