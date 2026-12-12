@@ -13,7 +13,8 @@ ymusic account (`:ymusic-account`). Listening needs nothing. Wire contract of re
   channel on a leaf as a `kmpHttp` web socket flow (`webSocketEvents`). Failure is thrown like `HttpYmusicAccountApi`:
   `CaptchaRequired(ticket)` for a 428, `YmixRefusal(reason)` for a refusal (code
   `ymix:<reason>` for the protocol's reasons, E94003 otherwise; a cooldown's `until` rides along), a
-  kmpHttp transport failure, and E94001/2/4/5 for answers off the contract.
+  kmpHttp transport failure, `YmixGatewayFailure(status)` for a 502–504 without a JSON reason (a gateway answering
+  while the service is away: the `network` category, so no crash record), and E94001/2/4/5 for answers off the contract.
 - **`YmixRoom`** — one per ymix service (commonUi's `YmixServices.room`): `join(roomId)` / `leave()`, and `state`
   (`YmixRoomState`: connection, now / next plays, the chart, watched songs, chat, listeners, `me`, `myVotes`, the room's rules). One socket for the
   process; switching rooms is another `join` on it. It reconnects when the socket fails or closes, after a
@@ -40,8 +41,9 @@ ymusic account (`:ymusic-account`). Listening needs nothing. Wire contract of re
   a clock sample, and the rest are cancelled. None answering is a failed connect, backed off like any. Signed in, the upgrade carries
   `Authorization: Ticket <ticket>` from `POST /v1/ymix/live-ticket`, fetched again within a minute of its
   `expiresAt`; a 401 on a signed-in upgrade only drops the ticket (retry at once), a 401 from the ticket call
-  itself ends the session. A 404 from the ticket call is a failed connect, backed off like any and asked again on the
-  next; the session token never goes on the socket (a leaf refuses it).
+  itself ends the session. A 404 or a 502–504 (whatever the body: a gateway, `unavailable`) from the ticket call is a
+  failed connect, backed off like any (a 502–504 to the upgrade too) and asked again on the next; the session token
+  never goes on the socket (a leaf refuses it).
 - **Clock** — `serverNow()`: every `pong` is a sample, the keepalive's (a `ping` after 25 s without sending) and
   a batch of five `ping`s on every connect and after a clock gap (the monotonic clock more than 1 s behind the wall
   clock since the last batch: the device slept; checked on the 5 s watchdog tick, and it drops the held samples); the

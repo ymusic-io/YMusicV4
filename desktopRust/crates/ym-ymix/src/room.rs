@@ -797,10 +797,10 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
     }
 
     /// The live channel for as long as the room is watched. [`Self::connect_loop`] retries only the
-    /// network (an I/O failure, a gateway answering for the service, a 404 from the ticket call) and
-    /// the session's own refusals; anything else, a panic included, ends it: reported once and shown
-    /// as `Failed`, with its own code or [`LOOP_FAILURE_CODE`], until [`Self::retry_now`] starts a
-    /// fresh one.
+    /// network (an I/O failure, a 502–504 to the ticket call or the upgrade: a gateway answering for
+    /// the service or a server not ready, a 404 from the ticket call) and the session's own refusals;
+    /// anything else, a panic included, ends it: reported once and shown as `Failed`, with its own
+    /// code or [`LOOP_FAILURE_CODE`], until [`Self::retry_now`] starts a fresh one.
     async fn connection(&self, kicks: &mut mpsc::Receiver<()>) {
         loop {
             let stopped = match AssertUnwindSafe(self.connect_loop(kicks)).catch_unwind().await {
@@ -885,6 +885,12 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
                     *lock(&self.ticket) = None;
                     retry_now = !fresh_ticket_refused;
                     fresh_ticket_refused = true;
+                }
+                // The service away or not ready yet (`unavailable`): retried like the network.
+                Err(
+                    error @ (YmixError::Gateway { .. } | YmixError::Refusal(YmixRefusal { status: 502..=504, .. })),
+                ) => {
+                    self.log.warn("ymix: the live ticket call failed", Some(&error));
                 }
                 // The live ticket's call ended a dead session already; signing out restarts this loop anonymously.
                 Err(YmixError::Refusal(refusal)) if refusal.reason == "unauthorized" => {}

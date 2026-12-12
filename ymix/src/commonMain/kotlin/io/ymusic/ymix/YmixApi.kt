@@ -3,6 +3,7 @@ package io.ymusic.ymix
 import kmphttp.WebSocketEvent
 import kotlinx.coroutines.flow.Flow
 import projectcommon.error.CodedError
+import projectcommon.error.NETWORK_CODE
 
 /**
  * The service turned the call down for a reason the user can act on. [code] is `ymix:<reason>` for
@@ -52,10 +53,26 @@ class YmixRefusal(
 }
 
 /**
+ * A gateway or proxy answered [status] (one of [STATUSES]) for the service, without the service's own reason: the
+ * service is away (a deploy, a restart). The network category: the user can only try again.
+ */
+class YmixGatewayFailure(val status: Int) :
+    Exception("ymix service: a gateway answered $status"),
+    CodedError {
+    override val code: String = NETWORK_CODE
+    override val userMessage: String? = null
+
+    companion object {
+        val STATUSES = 502..504
+    }
+}
+
+/**
  * The ymix room service as the app sees it (docs/ymix/room-protocol.md). Failure is thrown:
  * [io.ymusic.ymusicaccount.CaptchaRequired] for a 428 (vote / chat), [YmixRefusal] for a
- * refusal, a kmpHttp transport failure when the service was never reached, and a
- * [projectcommon.error.TechnicalException] (E94xxx) for an answer off the contract.
+ * refusal, a kmpHttp transport failure when the service was never reached, [YmixGatewayFailure]
+ * for a 502–504 without a reason, and a [projectcommon.error.TechnicalException] (E94xxx) for an
+ * answer off the contract.
  */
 interface YmixApi {
     /** The server clock, epoch ms, as the service at [origin] tells it (a leaf's origin; null = the API host). */
