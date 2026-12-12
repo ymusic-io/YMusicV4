@@ -46,7 +46,8 @@ internal const val YMIX_QUEUE_PREFIX = "ymix:"
  * A play's skipped intro and outro ([YmixPlay.skipStartMs], [YmixPlay.skipEndMs], decided by the server) are the
  * player's skip segments for everybody, whatever their own SponsorBlock setting; the live position starts past the
  * intro, and [livePlay] lets the UI show the trimmed length. The volume fades out [FADE_OUT_LEAD_MS] before a play's
- * end and stays down through the switch, the intro skip and the alignment of the next, which fades it back in.
+ * end and stays down through the switch, the intro skip and the alignment of the next, which fades it back in: the one
+ * its `now` starts, or, when that comes [NOW_GRACE_MS] late, the one the player's own switch to it starts.
  * Pausing leaves live ([behind], "Back to live"). Playing anything else ends live mode.
  * A live track the player fails on is reported once.
  *
@@ -121,7 +122,12 @@ class YmixLive(
             player.queue.map { (it.currentItem as? PlayableItem.YtMedia)?.videoId }.distinctUntilChanged().collect { videoId ->
                 if (!mutableFollowing.value || !currentIsLive() || videoId == null) return@collect
                 val state = room.state.value
-                listOfNotNull(state.now, state.next).firstOrNull { it.videoId == videoId }?.let { armTrim(it) }
+                val play = listOfNotNull(state.now, state.next).firstOrNull { it.videoId == videoId } ?: return@collect
+                armTrim(play)
+                // Down from the outro's fade: its `now` aligns it, else this, once `now` is late.
+                if (silenced && alignJob?.isActive != true) {
+                    align(play, muted = false, afterLoad = false, notBefore = play.startsAt + NOW_GRACE_MS)
+                }
             }
         }
         scope.launch {
@@ -265,13 +271,15 @@ class YmixLive(
     /**
      * Brings [play] to the live position: waits until it plays, seeks it (muted) when more than
      * [ALIGN_TOLERANCE_MS] off, learning the leads from where it lands, then fades the volume in. [muted]:
-     * the volume is already down (a load); [afterLoad]: the first landing teaches [loadLeadMs].
+     * the volume is already down (a load); [afterLoad]: the first landing teaches [loadLeadMs]; [notBefore]: the
+     * server time it waits for first.
      */
-    private fun align(play: YmixPlay, muted: Boolean, afterLoad: Boolean) {
+    private fun align(play: YmixPlay, muted: Boolean, afterLoad: Boolean, notBefore: Long? = null) {
         alignJob?.cancel()
         if (muted) silence()
         alignJob = scope.launch {
             try {
+                notBefore?.let { delay(it - room.serverNow()) }
                 if (!awaitPlaying(play)) return@launch
                 var landed = offLive(play)
                 if (afterLoad) loadLeadMs = learn(loadLeadMs, landed)
@@ -400,6 +408,9 @@ class YmixLive(
         const val FADE_OUT_MS = 800L
         const val FADE_OUT_LEAD_MS = 1_000L
         const val FADE_STEPS = 12
+
+        /** How long past a play's start the room's `now` for it may come before the player's own switch to it aligns it. */
+        const val NOW_GRACE_MS = 2_000L
 
         /** Long enough that a quick trip away keeps the room's socket and state. */
         const val LEAVE_AFTER_MS = 60_000L

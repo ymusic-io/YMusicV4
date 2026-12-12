@@ -16,7 +16,9 @@
 //! player's skip segments for everybody, whatever their own SponsorBlock setting; the live position
 //! starts past the intro, and `live_play` lets the UI show the trimmed length
 //! ([`live_shown`]). The volume fades out `FADE_OUT_LEAD_MS` before a play's end and stays down
-//! through the switch, the intro skip and the alignment of the next, which fades it back in.
+//! through the switch, the intro skip and the alignment of the next, which fades it back in: the one
+//! its `now` starts, or, when that comes `NOW_GRACE_MS` late, the one the player's own switch to it
+//! starts.
 //! Pausing leaves live (`behind`, "Back to live"). Replacing the live queue with any other ends live
 //! mode. A live track the player fails on is reported once.
 //!
@@ -57,6 +59,9 @@ const FADE: Duration = Duration::from_millis(600);
 const FADE_OUT: Duration = Duration::from_millis(800);
 const FADE_OUT_LEAD_MS: i64 = 1_000;
 const FADE_STEPS: u32 = 12;
+/// How long past a play's start the room's `now` for it may come before the player's own switch to it
+/// aligns it.
+const NOW_GRACE_MS: i64 = 2_000;
 /// Long enough that a quick trip away keeps the room's socket and state.
 const LEAVE_AFTER: Duration = Duration::from_secs(60);
 
@@ -287,6 +292,10 @@ impl YmixLive {
                     [&state.now, &state.next].into_iter().flatten().find(|play| play.video_id == video_id)
                 {
                     self.arm_trim(play, cx);
+                    // Down from the outro's fade: its `now` aligns it, else this, once `now` is late.
+                    if self.silenced && self.align_job.is_none() {
+                        self.align_not_before(play, false, false, Some(play.starts_at + NOW_GRACE_MS), cx);
+                    }
                 }
             }
         }
@@ -458,12 +467,29 @@ impl YmixLive {
     /// `muted`: the volume is already down (a load); `after_load`: the first landing teaches
     /// `load_lead_ms`.
     fn align(&mut self, play: &YmixPlay, muted: bool, after_load: bool, cx: &mut Context<Self>) {
+        self.align_not_before(play, muted, after_load, None, cx);
+    }
+
+    /// [`Self::align`], waiting first for the server time `not_before` (the JVM `align`'s `notBefore`).
+    fn align_not_before(
+        &mut self,
+        play: &YmixPlay,
+        muted: bool,
+        after_load: bool,
+        not_before: Option<i64>,
+        cx: &mut Context<Self>,
+    ) {
         self.align_job = None;
         if muted {
             self.silence(cx);
         }
         let play = play.clone();
+        let room = self.room.clone();
         self.align_job = Some(cx.spawn(async move |this, cx| {
+            if let Some(not_before) = not_before {
+                let wait = Duration::from_millis((not_before - room.server_now()).max(0) as u64);
+                cx.background_executor().timer(wait).await;
+            }
             Self::seek_to_live(&this, &play, after_load, cx).await;
             if this.read_with(cx, |live, _| live.silenced).unwrap_or(false) {
                 for step in 1..=FADE_STEPS {
