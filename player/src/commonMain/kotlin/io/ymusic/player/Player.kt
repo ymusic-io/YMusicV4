@@ -58,6 +58,10 @@ interface Player {
     /** [setRateLocked]: the engines play at speed 1 and pitch 1, whatever [config] holds. */
     val rateLocked: StateFlow<Boolean>
 
+    /** [setOrderLocked]: the queue plays in order and once through, whatever [QueueState.loopMode] and
+     *  [QueueState.shuffle] hold. */
+    val orderLocked: StateFlow<Boolean>
+
     /** Replace the queue and load [playIndex]. An empty [items] clears and stops. [queueId] becomes
      *  [QueueState.queueId] — pass a saved queue's id to resume it as the same queue; null mints one.
      *  [source] grows the queue past [items] (see [QueueSource]). [origin] labels it in the log. */
@@ -136,6 +140,10 @@ interface Player {
     fun setLoopMode(mode: LoopMode)
 
     fun setShuffle(enabled: Boolean)
+
+    /** While [locked], the queue plays in order and once through without touching [QueueState]: its
+     *  [QueueState.loopMode] and [QueueState.shuffle] apply again once unlocked. */
+    fun setOrderLocked(locked: Boolean)
 
     /** Last applied volume. Write pushes [PlaybackConfig]; not a flow. */
     var volume: Float

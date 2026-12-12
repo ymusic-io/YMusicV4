@@ -1389,7 +1389,7 @@ impl Playback {
         if self.sleep_after_current {
             self.sleep_after_current = false;
             self.play_when_ready = false;
-            if self.nav.loop_mode == LoopMode::One {
+            if self.nav.effective_loop_mode() == LoopMode::One {
                 self.ended_generation = Some(self.load_generation);
                 self.load_current(cx);
                 return;
@@ -1471,6 +1471,17 @@ impl Playback {
     pub fn set_shuffle(&mut self, shuffle: bool, cx: &mut Context<Self>) {
         self.nav.set_shuffle(shuffle, self.index);
         self.save_setting(SHUFFLE_KEY, if shuffle { "1" } else { "0" }.to_owned(), cx);
+        self.publish_queue(true, cx);
+        cx.notify();
+    }
+
+    /// While `locked`, the queue plays in order and once through without touching `nav`'s loop mode and
+    /// shuffle, which apply again once unlocked (the JVM `Player.setOrderLocked`).
+    pub fn set_order_locked(&mut self, locked: bool, cx: &mut Context<Self>) {
+        if self.nav.order_locked == locked {
+            return;
+        }
+        self.nav.order_locked = locked;
         self.publish_queue(true, cx);
         cx.notify();
     }
@@ -1891,7 +1902,7 @@ impl Playback {
         if duration_ms <= 0 || end < duration_ms - OUTRO_TOLERANCE_MS {
             return false;
         }
-        self.nav.loop_mode != LoopMode::One && !self.live && self.prepare_next_index.is_some()
+        self.nav.effective_loop_mode() != LoopMode::One && !self.live && self.prepare_next_index.is_some()
     }
 
     /// The JVM `loopsTrack`: Loop One restarts at an outro span, since a seek onto the MSE tail stalls
@@ -1900,7 +1911,7 @@ impl Playback {
         if duration_ms <= 0 || end < duration_ms - OUTRO_TOLERANCE_MS || self.live {
             return false;
         }
-        self.nav.loop_mode == LoopMode::One && !self.sleep_after_current
+        self.nav.effective_loop_mode() == LoopMode::One && !self.sleep_after_current
     }
 
     /// The JVM refreshPrepareNext: peeks the item an auto-advance plays and re-arms its preload; on a
@@ -1928,7 +1939,12 @@ impl Playback {
     fn shuffle_pick_lands_unloaded(&self) -> bool {
         let Some(more) = &self.more else { return false };
         let Some(total) = more.total_count else { return false };
-        if !self.nav.shuffle || self.nav.has_up_next() || !more.has_more || more.loading || more.error.is_some() {
+        if !self.nav.effective_shuffle()
+            || self.nav.has_up_next()
+            || !more.has_more
+            || more.loading
+            || more.error.is_some()
+        {
             return false;
         }
         let unloaded = total.max(0) as usize;
@@ -1948,7 +1964,7 @@ impl Playback {
             return;
         }
         let Some(next_index) = self.prepare_next_index else { return };
-        if self.live || self.nav.loop_mode == LoopMode::One {
+        if self.live || self.nav.effective_loop_mode() == LoopMode::One {
             self.prepare_next_armed = true;
             return;
         }
@@ -2726,7 +2742,7 @@ impl Playback {
             more.total_count = if page.has_more { total_count.or(more.total_count) } else { Some(loaded) };
             more.resume_token = resume_token.filter(|_| page.has_more);
         }
-        if pick_next && page_len > 0 && self.nav.shuffle {
+        if pick_next && page_len > 0 && self.nav.effective_shuffle() {
             self.prepare_next_index = Some(first_new + rand::Rng::random_range(&mut rand::rng(), 0..page_len));
             self.prepare_next_armed = false;
             self.next_from_page = true;

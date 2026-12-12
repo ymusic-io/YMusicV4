@@ -119,6 +119,7 @@ internal class StubPlayer : Player {
     override val watchNextSeen: kotlinx.coroutines.flow.SharedFlow<io.ymusic.player.WatchNextSeen> = watchNextReports
     override val skipSegments: StateFlow<List<io.ymusic.player.SkipSegment>> = MutableStateFlow(emptyList())
     override val rateLocked: StateFlow<Boolean> = MutableStateFlow(false)
+    override val orderLocked: StateFlow<Boolean> = MutableStateFlow(false)
 
     var lastQueue: List<PlayableItem>? = null
         private set
@@ -207,6 +208,8 @@ internal class StubPlayer : Player {
 
     override fun setPitch(pitch: Float) {}
     override fun setRateLocked(locked: Boolean) {}
+
+    override fun setOrderLocked(locked: Boolean) {}
 
     override fun setFadeGain(gain: Float) {}
 

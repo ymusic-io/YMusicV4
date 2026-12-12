@@ -46,6 +46,9 @@ impl LoopMode {
 pub struct QueueNav {
     pub loop_mode: LoopMode,
     pub shuffle: bool,
+    /// [`crate::playback::Playback::set_order_locked`]; `loop_mode` and `shuffle` stay the user's (the JVM
+    /// QueueController.orderLocked).
+    pub order_locked: bool,
     /// Indices in the order they played; the last is the current item.
     played: Vec<usize>,
     /// Indices queued by Play next, played in order before any shuffle pick; a jump, previous, move
@@ -55,7 +58,18 @@ pub struct QueueNav {
 
 impl QueueNav {
     pub fn new(loop_mode: LoopMode, shuffle: bool) -> Self {
-        Self { loop_mode, shuffle, played: Vec::new(), up_next: Vec::new() }
+        Self { loop_mode, shuffle, order_locked: false, played: Vec::new(), up_next: Vec::new() }
+    }
+
+    /// The loop mode next and previous follow: `loop_mode`, `None` while `order_locked` (the JVM
+    /// effectiveLoopMode).
+    pub fn effective_loop_mode(&self) -> LoopMode {
+        if self.order_locked { LoopMode::None } else { self.loop_mode }
+    }
+
+    /// Whether next and previous shuffle: `shuffle`, off while `order_locked` (the JVM effectiveShuffle).
+    pub fn effective_shuffle(&self) -> bool {
+        self.shuffle && !self.order_locked
     }
 
     /// A new queue starts its history at `index`.
@@ -137,16 +151,16 @@ impl QueueNav {
         if len == 0 {
             return None;
         }
-        if !user && self.loop_mode == LoopMode::One {
+        if !user && self.effective_loop_mode() == LoopMode::One {
             return Some(current);
         }
         if let Some(&queued) = self.up_next.first() {
             return Some(queued);
         }
-        if !self.shuffle {
+        if !self.effective_shuffle() {
             return match current + 1 {
                 next if next < len => Some(next),
-                _ if self.loop_mode == LoopMode::All => Some(0),
+                _ if self.effective_loop_mode() == LoopMode::All => Some(0),
                 _ => None,
             };
         }
@@ -155,7 +169,7 @@ impl QueueNav {
         if !unplayed.is_empty() {
             return Some(unplayed[random.random_range(0..unplayed.len())]);
         }
-        if self.loop_mode != LoopMode::All {
+        if self.effective_loop_mode() != LoopMode::All {
             return None;
         }
         // Every item played: a new cycle, avoiding an immediate repeat when possible.
@@ -175,7 +189,7 @@ impl QueueNav {
 
     /// Makes `index` (from [`Self::peek_next`] or a jump) current.
     pub fn commit(&mut self, index: usize, len: usize) {
-        if self.shuffle && (0..len).all(|candidate| self.played.contains(&candidate)) {
+        if self.effective_shuffle() && (0..len).all(|candidate| self.played.contains(&candidate)) {
             self.played.clear();
         }
         self.up_next.retain(|queued| *queued != index);
@@ -196,7 +210,7 @@ impl QueueNav {
         if len == 0 {
             return None;
         }
-        if self.shuffle {
+        if self.effective_shuffle() {
             if self.played.len() < 2 {
                 return None;
             }
@@ -205,7 +219,7 @@ impl QueueNav {
             return self.played.last().copied();
         }
         let previous = match current {
-            0 if self.loop_mode == LoopMode::All => len - 1,
+            0 if self.effective_loop_mode() == LoopMode::All => len - 1,
             0 => return None,
             current => current - 1,
         };

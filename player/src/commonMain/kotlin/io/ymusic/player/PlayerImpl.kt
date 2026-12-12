@@ -113,6 +113,9 @@ internal class PlayerImpl(
     private val _rateLocked = MutableStateFlow(false)
     override val rateLocked: StateFlow<Boolean> = _rateLocked.asStateFlow()
 
+    private val _orderLocked = MutableStateFlow(false)
+    override val orderLocked: StateFlow<Boolean> = _orderLocked.asStateFlow()
+
     /** [PlayableItem.loudnessScale] of the item last handed to an engine. */
     private var loudnessScale = 1f
 
@@ -374,6 +377,14 @@ internal class PlayerImpl(
         publishQueue()
     }
 
+    override fun setOrderLocked(locked: Boolean) {
+        if (_orderLocked.value == locked) return
+        _orderLocked.value = locked
+        controller.orderLocked = locked
+        syncEngineLoop()
+        publishQueue()
+    }
+
     override var volume: Float
         get() = currentConfig.volume
         set(value) = pushConfig(currentConfig.copy(volume = value.coerceIn(0f, 1f)))
@@ -498,7 +509,7 @@ internal class PlayerImpl(
 
     /** Engine-native loop-one never reports Ended, so it is lifted while end-of-track sleep is armed. */
     private fun syncEngineLoop() {
-        pushConfig(currentConfig.copy(loop = controller.state.loopMode == LoopMode.One && !_sleepAfterCurrent.value))
+        pushConfig(currentConfig.copy(loop = controller.effectiveLoopMode == LoopMode.One && !_sleepAfterCurrent.value))
     }
 
     override fun refreshOnNext() {
@@ -585,7 +596,7 @@ internal class PlayerImpl(
     private fun shufflePickLandsUnloaded(): Boolean {
         val state = more ?: return false
         val total = state.totalCount ?: return false
-        if (!controller.state.shuffle || controller.hasUpNext || !state.hasMore || state.loading || state.error != null) return false
+        if (!controller.effectiveShuffle || controller.hasUpNext || !state.hasMore || state.loading || state.error != null) return false
         val unloaded = total - controller.state.items.size
         if (unloaded <= 0) return false
         return random.nextInt(controller.unplayedCount() + unloaded) < unloaded
@@ -629,7 +640,7 @@ internal class PlayerImpl(
                     resumeToken = src.resumeToken.takeIf { page.hasMore },
                 )
             }
-            if (pickNext && page.items.isNotEmpty() && controller.state.shuffle) {
+            if (pickNext && page.items.isNotEmpty() && controller.effectiveShuffle) {
                 prepareNextIndex = firstNew + random.nextInt(page.items.size)
                 prepareNextArmed = false
                 nextFromPage = true
@@ -664,7 +675,7 @@ internal class PlayerImpl(
             prepareNextArmed = true
             return
         }
-        if (controller.state.loopMode == LoopMode.One) {
+        if (controller.effectiveLoopMode == LoopMode.One) {
             prepareNextArmed = true
             return
         }
@@ -900,14 +911,14 @@ internal class PlayerImpl(
             _sleepAfterCurrent.value = false
             syncEngineLoop()
             setPlayWhenReadyIntent(false)
-            if (controller.state.loopMode == LoopMode.One) {
+            if (controller.effectiveLoopMode == LoopMode.One) {
                 advancedGeneration = loadGeneration
                 loadCurrent(0L)
                 return
             }
         }
         val current = controller.state.currentItem
-        if (controller.state.loopMode == LoopMode.One &&
+        if (controller.effectiveLoopMode == LoopMode.One &&
             (current as? PlayableItem.YtMedia)?.live != true
         ) {
             return
@@ -1006,7 +1017,7 @@ internal class PlayerImpl(
     /** An outro skip can advance straight to the queued next item instead of seeking to the tail. */
     private fun finishesTrack(segment: SkipSegment, durationMs: Long): Boolean {
         if (durationMs <= 0L || segment.startMs + segment.lengthMs < durationMs - OUTRO_TOLERANCE_MS) return false
-        if (controller.state.loopMode == LoopMode.One) return false
+        if (controller.effectiveLoopMode == LoopMode.One) return false
         if ((controller.state.currentItem as? PlayableItem.YtMedia)?.live == true) return false
         return prepareNextIndex != null
     }
@@ -1015,7 +1026,7 @@ internal class PlayerImpl(
     private fun loopsTrack(segment: SkipSegment, durationMs: Long): Boolean {
         if (durationMs <= 0L || segment.startMs + segment.lengthMs < durationMs - OUTRO_TOLERANCE_MS) return false
         if ((controller.state.currentItem as? PlayableItem.YtMedia)?.live == true) return false
-        return controller.state.loopMode == LoopMode.One && !_sleepAfterCurrent.value
+        return controller.effectiveLoopMode == LoopMode.One && !_sleepAfterCurrent.value
     }
 
     private data class SkipSegmentData(

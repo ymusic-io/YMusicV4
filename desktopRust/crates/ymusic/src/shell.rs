@@ -532,7 +532,7 @@ impl Shell {
             Playback::warm_up_later(cx);
             playback
         });
-        let mut rate_lock = None;
+        let mut live_lock = None;
         if let Some(room) = cx.global::<AppGraph>().ymix_room.clone() {
             crate::ymusic_account_dialog::follow(room.subscribe_enabled(), cx, |_: &mut Self, _, cx| cx.notify());
             crate::ymusic_account_dialog::follow(room.subscribe_me(), cx, |shell: &mut Self, me, cx| {
@@ -545,11 +545,14 @@ impl Shell {
             let votes = cx.new(|_| crate::ymix_view::YmixVotes::new(room.clone()));
             cx.set_global(crate::ymix_view::YmixVotesHandle(votes));
             let live = cx.new(|cx| crate::ymix_live::YmixLive::new(playback.clone(), room, cx));
-            // A room plays as published; the saved speed and pitch stay the user's own.
+            // A room plays as published; the saved speed, pitch, repeat and shuffle stay the user's own.
             let target = playback.clone();
-            rate_lock = Some(cx.observe(&live, move |_, live, cx| {
+            live_lock = Some(cx.observe(&live, move |_, live, cx| {
                 let following = live.read(cx).following();
-                target.update(cx, |playback, cx| playback.set_rate_locked(following, cx));
+                target.update(cx, |playback, cx| {
+                    playback.set_rate_locked(following, cx);
+                    playback.set_order_locked(following, cx);
+                });
             }));
             cx.set_global(crate::ymix_live::YmixLiveHandle(live));
         }
@@ -757,7 +760,7 @@ impl Shell {
                 account_changed,
             ]
             .into_iter()
-            .chain(rate_lock)
+            .chain(live_lock)
             .collect(),
         };
         // A start back on ymix joins its room, as selecting the section does.

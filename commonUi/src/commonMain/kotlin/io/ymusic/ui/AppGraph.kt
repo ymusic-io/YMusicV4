@@ -398,8 +398,15 @@ class AppGraph(
             }
         }
         bindPlayerConfig(bindings)
-        // A room plays as published; the saved speed and pitch stay the user's own.
-        ymixLive?.let { live -> bindings.launch { live.following.collect { player.setRateLocked(it) } } }
+        // A room plays as published; the saved speed, pitch, repeat and shuffle stay the user's own.
+        ymixLive?.let { live ->
+            bindings.launch {
+                live.following.collect {
+                    player.setRateLocked(it)
+                    player.setOrderLocked(it)
+                }
+            }
+        }
         bindings.launch { pip.pictureHidden.collect { player.setVideoHidden(it) } }
         bindings.launch { settings.flow(AppSettings.stableVolume).collect { player.setStableVolume(it) } }
         bindPlayerCacheLimit(bindings)
