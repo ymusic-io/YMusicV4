@@ -89,6 +89,7 @@ class Media3PlayerAdapter(
                 player.config,
                 player.rateLocked,
                 player.orderLocked,
+                player.queueLocked,
                 liveLocked,
                 // The play-head is read live via PositionSupplier — a tick needs no invalidation.
                 // A seek re-anchors the snapshot, judged against the WALL CLOCK, not the previous
@@ -180,6 +181,7 @@ class Media3PlayerAdapter(
         if (playWhenReady) player.play() else player.pause()
     }
 
+    // Open under [Player.queueLocked]: a set plays something new (a browse tap), as the app's Play does.
     override fun handleSetMediaItems(
         mediaItems: MutableList<MediaItem>,
         startIndex: Int,
@@ -194,12 +196,14 @@ class Media3PlayerAdapter(
     // stranger boundary — controller edits arrive async and cross-process, in WINDOW coordinates,
     // against a queue snapshot that may already be stale — so indices translate to absolute and
     // clamp here, and only here. Add routes to the owner's converter hook (dropped when no hook
-    // is installed). Replace = add+remove.
+    // is installed). Replace = add+remove. All are dropped while [Player.queueLocked].
     override fun handleAddMediaItems(index: Int, mediaItems: MutableList<MediaItem>): ListenableFuture<*> = done {
+        if (player.queueLocked.value) return@done
         insertMediaItems?.invoke(player, toAbsolute(index), mediaItems)
     }
 
     override fun handleRemoveMediaItems(fromIndex: Int, toIndex: Int): ListenableFuture<*> = done {
+        if (player.queueLocked.value) return@done
         val size = player.queue.value.items.size
         val from = toAbsolute(fromIndex).coerceIn(0, size)
         val to = toAbsolute(toIndex).coerceIn(from, size)
@@ -212,6 +216,7 @@ class Media3PlayerAdapter(
     }
 
     override fun handleMoveMediaItems(fromIndex: Int, toIndex: Int, newIndex: Int): ListenableFuture<*> = done {
+        if (player.queueLocked.value) return@done
         val size = player.queue.value.items.size
         val from = toAbsolute(fromIndex).coerceIn(0, size)
         val to = toAbsolute(toIndex).coerceIn(from, size)
@@ -287,11 +292,13 @@ class Media3PlayerAdapter(
         val seekLocked = liveLocked.value
         val rateLocked = player.rateLocked.value
         val orderLocked = player.orderLocked.value
-        if (!seekLocked && !rateLocked && !orderLocked) return COMMANDS
+        val queueLocked = player.queueLocked.value
+        if (!seekLocked && !rateLocked && !orderLocked && !queueLocked) return COMMANDS
         return COMMANDS.buildUpon().apply {
             if (seekLocked) removeAll(*SEEK_COMMANDS)
             if (rateLocked) remove(Media3Player.COMMAND_SET_SPEED_AND_PITCH)
             if (orderLocked) removeAll(Media3Player.COMMAND_SET_SHUFFLE_MODE, Media3Player.COMMAND_SET_REPEAT_MODE)
+            if (queueLocked) remove(Media3Player.COMMAND_CHANGE_MEDIA_ITEMS)
         }.build()
     }
 
