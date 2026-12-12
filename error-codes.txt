@@ -7,6 +7,7 @@
 # Ranges: E1xxxx :quickjs | E2xxxx :dynamic-engine + engine-js | E3xxxx :kmpHttp
 #         E4xxxx :kmpFfmpeg | E5xxxx :media-store / :media-scanner | E6xxxx :player | E7xxxx :download
 #         E8xxxx :mse | E91xxx app updater (desktopApp / androidApp) | E92xxx data dir (desktopApp)
+#         E93xxx :ymusic-account (+ its commonUi dialogs) | E94xxx :ymix (+ its commonUi screen)
 
 E10001 - (example) kmpCommon CodedErrorTest fixture
 E10002 D quickjsjni or another boot library refused by an App Control policy: known state, one event per version, full-screen message (desktopApp)
@@ -102,6 +103,8 @@ E20162 D player/setAudioTrack: the video has no audio track with the requested i
 E20163 D player/setAudioTrack called without an id (engine-js logic/player.ts)
 E20164 D player/setAudioTrack before Application.create (no movie_player) (engine-js logic/player/boot.ts)
 E20165 D a PO token re-mint ran before the player session's first mint left anything to re-mint from (engine-js logic/player/pot.ts remint)
+E20166 - yt/videoMeta: InnerTube player answered without videoDetails for the video and without a verdict on it (status OK or none, or a LOGIN_REQUIRED bot check); a removed/private/unknown video answers notFound instead (engine-js logic/yt/videoMeta.ts)
+E20167 - yt/videoMeta: InnerTube player answered videoDetails without a microformat (engine-js logic/yt/videoMeta.ts)
 E24242 - (example) dynamic-engine HostCommandTest fixture
 E29999 - (example) EngineErrorDecodeTest / HOST_PROTOCOLS.md fixture
 
@@ -200,3 +203,23 @@ E92002 D data dir: a database SQLite reports corrupt or not a database was moved
 E92003 D data dir: an unreadable database could not be moved aside; its store fails to open as before (desktopApp openDatabase, logged; Rust R90407)
 E92004 D data dir: the data dir cannot be used (a file in the way, not writable, a link into a folder that is gone); the launch shows the code and quits (desktopApp dataDirUnusable, captured; Rust R90408)
 E92005 D app log: logs.db did not open; the app log stays in memory for this launch (desktopApp openLogStore, logged; Rust R90409)
+E93001 - ymusic account service answered an error status whose body is not a JSON reason (HttpYmusicAccountApi.answer; Rust R32001)
+E93002 - ymusic account service answered an error status with no `error` reason (HttpYmusicAccountApi.answer; Rust R32002)
+E93003 - ymusic account service refused with a reason this build doesn't know (YmusicAccountRefusal; Rust R32003)
+E93004 - ymusic account service answered success with a body that is not JSON (HttpYmusicAccountApi.answer; Rust R32004)
+E93005 - ymusic account service success body lacks what the contract promises (HttpYmusicAccountApi.parse; Rust R32005)
+E93006 - an account dialog action failed with no error code in its cause chain (accountErrorText; Rust R97001)
+E94001 - ymix service answered an error status whose body is not a JSON reason (HttpYmixApi.answer; Rust R33001)
+E94002 - ymix service answered an error status with no `error` reason (HttpYmixApi.answer; Rust R33002)
+E94003 - ymix service refused with a reason this build doesn't know (YmixRefusal; Rust R33003)
+E94004 - ymix service answered success with a body that is not JSON (HttpYmixApi.answer; Rust R33004)
+E94005 - ymix service success body lacks what the contract promises (HttpYmixApi.parse; Rust R33005)
+E94006 - a ymix live channel message is not JSON or lacks what the contract promises; skipped, logged (YmixRoom.Session.onMessage; Rust R33006)
+E94007 - a ymix screen action (vote, chat, report, block, room list) failed with no error code in its cause chain (ymixErrorText; Rust R97101)
+E94008 - ymix billing: a /v1/billing answer (products, a verified Google purchase) lacks what the contract promises (HttpYmixApi.parse; Rust R33008)
+E94009 - ymix store: loading the products or handing a purchase over failed with no error code in its cause chain (storeErrorText; no Rust twin: the desktop store loads no products and takes no purchases)
+E94010 - ymix store: Google Play Billing answered an error response that is neither a network failure nor billing unavailable on the device (SupportStore.refusal; no Rust twin: no purchases on desktop)
+E94011 - ymix store: Google Play has no details for a product the service sells, so its purchase cannot start (SupportStore.refusal; no Rust twin: no purchases on desktop)
+E94012 - ymix room: the live channel stopped on a failure that is neither the network (an I/O failure, a gateway answering for the service) nor one of the session's own refusals, and carries no code of its own; the room shows it with Try again (YmixRoom.connection; Rust R33010)
+E94013 - ymix store: the Support Development app's bridge did not answer: it is gone, died, or refused this build's signature (SupportStore.noAnswer; no Rust twin: no purchases on desktop)
+E94014 - Claim Premium: Google Play gave no license answer for the Support Development app, or one that does not verify (SupportStore.license; no Rust twin: no purchases on desktop)

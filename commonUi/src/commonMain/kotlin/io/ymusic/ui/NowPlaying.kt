@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -321,7 +322,7 @@ fun MiniPlayer(
                 .clickable(onClick = onExpand),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            MiniArtTile(coordinator, item, surface, onExpand, Modifier.height(tileH).aspectRatio(16f / 9f), coverOnly = true)
+            MiniArtTile(coordinator, item, surface, onExpand, Modifier.height(tileH).aspectRatio(16f / 9f), coverOnly = true, liveTag = true)
             Column(
                 Modifier.weight(1f)
                     .background(DesignColors.SurfaceDim)
@@ -339,14 +340,7 @@ fun MiniPlayer(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        artistText(item, status)?.let {
-                            Text(
-                                it,
-                                style = TextStyle(fontSize = 11.sp, color = DesignColors.InkSecondary),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+                        PlayerArtistLine(artistText(item, status), TextStyle(fontSize = 11.sp, color = DesignColors.InkSecondary), tag = false)
                     }
                     IconButton(
                         onClick = { coordinator.player.togglePlay() },
@@ -360,11 +354,13 @@ fun MiniPlayer(
                             tint = DesignColors.InkMuted,
                         )
                     }
+                    val liveLocked = LocalLiveLocked.current
                     IconButton(
                         onClick = { coordinator.player.skipNext() },
+                        enabled = !liveLocked,
                         modifier = Modifier.a11yActionLabel(stringResource(Res.string.cd_next)),
                     ) {
-                        Icon(Icons.Default.SkipNext, null, tint = DesignColors.InkMuted)
+                        Icon(Icons.Default.SkipNext, null, tint = DesignColors.InkMuted.lockedAlpha(liveLocked))
                     }
                 }
             }
@@ -382,6 +378,8 @@ internal fun MiniArtTile(
     modifier: Modifier = Modifier,
     /** Shows the cover over the [surface], which stays mounted so playback keeps going. */
     coverOnly: Boolean = false,
+    /** While following a room, "• ymix" in the picture's corner. */
+    liveTag: Boolean = false,
 ) {
     val status by coordinator.player.status.collectAsStateWithLifecycle()
     Box(
@@ -396,6 +394,7 @@ internal fun MiniArtTile(
             AudioOnlyCover(item.displayThumbnailUrl, Modifier.fillMaxSize())
         }
         BufferingIndicator(status, size = 22.dp, strokeWidth = 2.dp)
+        if (liveTag && LocalLiveLocked.current) YmixThumbTag(Modifier.align(Alignment.TopStart).padding(DesignSpacing.Space4))
         Box(
             Modifier.matchParentSize()
                 .focusProperties { canFocus = false }
@@ -407,9 +406,10 @@ internal fun MiniArtTile(
 
 @Composable
 internal fun MiniProgress(progress: () -> Progress, modifier: Modifier = Modifier) {
+    val livePlay = livePlayShown()
     LinearProgressIndicator(
         progress = {
-            val current = progress()
+            val current = progress().trimmedFor(livePlay)
             if (current.durationMs > 0) current.positionMs.toFloat() / current.durationMs else 0f
         },
         modifier = modifier.a11ySilent(),
@@ -652,6 +652,7 @@ private fun VideoOnlyNowPlaying(
     val progress by player.progress.collectAsStateWithLifecycle()
     val queue by player.queue.collectAsStateWithLifecycle()
     val current = queue.currentItem
+    val live = rememberLiveRoomView(graph)
 
     SideEffect { VideoOverlayNative.armed = true }
     LaunchedEffect(Unit) { VideoOverlayNative.show() }
@@ -697,6 +698,7 @@ private fun VideoOnlyNowPlaying(
             }
             status.error?.let { PlaybackErrorText(graph, it, VideoOverlayNative.showing, controlsStrip) }
             PlayerCaptionOverlay(graph, graph.player, VideoOverlayNative.showing, fill = fillScreen, controlsStrip = controlsStrip)
+            live?.let { LiveListeners(it, Modifier.align(Alignment.TopEnd).keepBelowStatusBar().fullscreenSidePadding()) }
         }
     }
 }
@@ -715,6 +717,7 @@ private fun PortraitNowPlaying(
     val progress by player.progress.collectAsStateWithLifecycle()
     val queue by player.queue.collectAsStateWithLifecycle()
     val current = queue.currentItem
+    val live = rememberLiveRoomView(graph)
 
     // Everything under the video scrolls as one list; once the meta/seek/transport block (item 0)
     // scrolls away, those controls re-appear overlaid on the video and the queue header pins.
@@ -772,6 +775,7 @@ private fun PortraitNowPlaying(
                 status.error?.let { PlaybackErrorText(graph, it, VideoOverlayNative.showing) }
                 val overlayOn = VideoOverlayNative.showing
                 PlayerCaptionOverlay(graph, player, overlayVisible = overlayOn)
+                live?.let { LiveListeners(it, Modifier.align(Alignment.TopEnd)) }
                 if (!overlayOn) {
                     Row(
                         Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = 4.dp),
@@ -791,60 +795,78 @@ private fun PortraitNowPlaying(
 
         val queueMoreFocus = remember { LoadMoreFocus() }
         QueueMoreSettle(queueMoreFocus, queue)
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.weight(1f).background(DesignColors.Surface).itemList(),
-            overscrollEffect = null,
-        ) {
-            item {
-                Column(Modifier.fillMaxWidth()) {
-                    Column(
-                        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 4.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(
-                            current?.displayTitle.orEmpty(),
-                            style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold, color = DesignColors.InkStrong),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center,
-                        )
-                        ArtistLine(
-                            current,
-                            status,
-                            TextStyle(fontSize = 13.sp, color = DesignColors.InkSecondary),
-                            Modifier.padding(top = 5.dp),
-                        )
+        val rankingFocus = rememberFocusReleasedOffScreen(listState)
+        Box(Modifier.weight(1f)) {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize().background(DesignColors.Surface)
+                    .then(if (live != null) Modifier.liveLeaderCard(listState, live) else Modifier).itemList(),
+                overscrollEffect = null,
+            ) {
+                item {
+                    Column(Modifier.fillMaxWidth()) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text(
+                                current?.displayTitle.orEmpty(),
+                                style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold, color = DesignColors.InkStrong),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                            )
+                            ArtistLine(
+                                current,
+                                status,
+                                TextStyle(fontSize = 13.sp, color = DesignColors.InkSecondary),
+                                Modifier.padding(top = 5.dp),
+                            )
+                        }
+                        SeekBar(player, progress)
+                        TransportRow(coordinator, status.showsPause())
                     }
-                    SeekBar(player, progress)
-                    TransportRow(coordinator, status.showsPause())
+                }
+                stickyHeader(key = QUEUE_HEADER_KEY) {
+                    // Pinned (= item 0 scrolled away, the same condition that overlays the controls):
+                    // the header lifts off the scrolling queue with a shadow and an elevated fill.
+                    val pinned = controlsOnVideo
+                    val headerShadow by animateDpAsState(if (pinned) 4.dp else 0.dp)
+                    val headerColor by animateColorAsState(
+                        if (pinned) DesignColors.SurfaceElevated else DesignColors.Surface,
+                    )
+                    Column(
+                        Modifier.fillMaxWidth().then(
+                            if (pinned) Modifier.shadow(headerShadow).background(headerColor)
+                            else Modifier,
+                        ),
+                    ) {
+                        QueueHeader(coordinator, queue.currentIndex, queue.displayTotal, queue.shuffle, queue.loopMode, locateCurrent, live)
+                        HorizontalDivider(color = DesignColors.Divider)
+                    }
+                }
+                if (live != null) {
+                    liveRankingItems(live, rankingFocus)
+                } else {
+                    itemsIndexed(queue.items) { index, item ->
+                        val current = index == queue.currentIndex
+                        QueueRow(coordinator, index, item, current = current, dragState, modifier = queueMoreFocus.item(index))
+                    }
+                    queue.more?.let { more -> item { QueueMoreRow(player, more, queue.items.size, queueMoreFocus) } }
                 }
             }
-            stickyHeader {
-                // Pinned (= item 0 scrolled away, the same condition that overlays the controls):
-                // the header lifts off the scrolling queue with a shadow and an elevated fill.
-                val pinned = controlsOnVideo
-                val headerShadow by animateDpAsState(if (pinned) 4.dp else 0.dp)
-                val headerColor by animateColorAsState(
-                    if (pinned) DesignColors.SurfaceElevated else DesignColors.Surface,
-                )
-                Column(
-                    Modifier.fillMaxWidth().then(
-                        if (pinned) Modifier.shadow(headerShadow).background(headerColor)
-                        else Modifier,
-                    ),
-                ) {
-                    QueueHeader(coordinator, queue.currentIndex, queue.displayTotal, queue.shuffle, queue.loopMode, locateCurrent)
-                    HorizontalDivider(color = DesignColors.Divider)
-                }
-            }
-            itemsIndexed(queue.items) { index, item ->
-                val current = index == queue.currentIndex
-                QueueRow(coordinator, index, item, current = current, dragState, modifier = queueMoreFocus.item(index))
-            }
-            queue.more?.let { more -> item { QueueMoreRow(player, more, queue.items.size, queueMoreFocus) } }
+            live?.let { LiveRoomDialogs(it) }
         }
     }
+}
+
+private const val QUEUE_HEADER_KEY = "queue-header"
+
+/** "• 1,204 listening" over the video while the player follows a ymix room. */
+@Composable
+private fun LiveListeners(live: LiveRoomView, modifier: Modifier) {
+    val listeners = live.listeners ?: return
+    ListeningBadge(listeners, modifier.padding(DesignSpacing.Space8))
 }
 
 /** Landscape split (mockup `.ls`): video left with overlaid controls; the queue pane on the right,
@@ -863,6 +885,7 @@ private fun LandscapeNowPlaying(
     val progress by player.progress.collectAsStateWithLifecycle()
     val queue by player.queue.collectAsStateWithLifecycle()
     val current = queue.currentItem
+    val live = rememberLiveRoomView(graph)
     SideEffect { VideoOverlayNative.armed = true }
     LaunchedEffect(Unit) { VideoOverlayNative.show() }
 
@@ -893,6 +916,7 @@ private fun LandscapeNowPlaying(
                     }
                     status.error?.let { PlaybackErrorText(graph, it, VideoOverlayNative.showing) }
                     PlayerCaptionOverlay(graph, player, VideoOverlayNative.showing)
+                    live?.let { LiveListeners(it, Modifier.align(Alignment.TopEnd)) }
                 }
             }
             VerticalDivider(color = DesignColors.Divider)
@@ -902,6 +926,10 @@ private fun LandscapeNowPlaying(
                     .background(DesignColors.Surface),
             ) {
                 PlayerTopBar(coordinator, onClose)
+                if (live != null) {
+                    LiveRankingPane(coordinator, queue.shuffle, queue.loopMode, live)
+                    return@Column
+                }
                 val queueListState = rememberLazyListState()
                 val locateCurrent = rememberLocateCurrent(queueListState, queue.currentIndex, indexOffset = 0)
                 QueueHeader(coordinator, queue.currentIndex, queue.displayTotal, queue.shuffle, queue.loopMode, locateCurrent)
@@ -928,6 +956,19 @@ private fun LandscapeNowPlaying(
             }
         }
     }
+}
+
+/** The landscape pane's ranking while the player follows a ymix room, under a header whose repeat and shuffle are off. */
+@Composable
+private fun ColumnScope.LiveRankingPane(coordinator: PlaybackCoordinator, shuffle: Boolean, loopMode: LoopMode, live: LiveRoomView) {
+    QueueHeader(coordinator, -1, 0, shuffle, loopMode, onLocateCurrent = null, live = live)
+    HorizontalDivider(color = DesignColors.Divider)
+    val list = rememberLazyListState()
+    val focused = rememberFocusReleasedOffScreen(list)
+    Box(Modifier.weight(1f).fillMaxWidth()) {
+        LazyColumn(Modifier.fillMaxSize().liveLeaderCard(list, live), state = list) { liveRankingItems(live, focused) }
+    }
+    LiveRoomDialogs(live)
 }
 
 /** Scrolls list item [index] (the one carrying this requester) into view and focuses it once it is composed. */
@@ -1332,7 +1373,7 @@ private fun OverlayTimeLabel(
 ) {
     val scale = LocalVideoOverlayScale.current
     val current = progress()
-    val labelProgress = scrubMs()?.let { current.copy(positionMs = it) } ?: current
+    val labelProgress = (scrubMs()?.let { current.copy(positionMs = it) } ?: current).liveShown()
     val overlayStyle = TextStyle(fontSize = 10.sp * scale, fontWeight = FontWeight.Bold, color = OverlayInk)
     Row(
         modifier,
@@ -1697,7 +1738,7 @@ private fun rememberSponsorBlockState(coordinator: PlaybackCoordinator): Sponsor
     return sbState
 }
 
-/** Skips the current video's sponsor segments while accent; hidden while the video has none or SponsorBlock is off. */
+/** Skips the current video's sponsor segments while accent; hidden while the video has none, SponsorBlock is off or a room plays. */
 @Composable
 private fun SponsorBlockToggle(
     coordinator: PlaybackCoordinator,
@@ -1713,7 +1754,7 @@ private fun SponsorBlockToggle(
     val showSnackbar = LocalSnackbar.current
     val includedMsg = stringResource(Res.string.sponsor_block_included)
     val excludedMsg = stringResource(Res.string.sponsor_block_excluded)
-    if (sbState == SponsorBlockState.Unavailable) return
+    if (sbState == SponsorBlockState.Unavailable || LocalLiveLocked.current) return
     val included = sbState == SponsorBlockState.Available
     ActionIcon(
         painterResource(Res.drawable.ic_sponsor_block),
@@ -1861,9 +1902,10 @@ private fun VideoDetailsAction(coordinator: PlaybackCoordinator, current: Playab
     if (detailsOpen) VideoDetails(coordinator, video.videoId) { detailsOpen = false }
 }
 
-/** Opens the speed and pitch sheet, as the ⋮ menu does; a speed other than 1× shows beside it. */
+/** Opens the speed and pitch sheet, as the ⋮ menu does; a speed other than 1× shows beside it. Hidden while a room plays. */
 @Composable
 private fun SpeedAction(player: io.ymusic.player.Player, tint: Color, iconSize: Dp, hitSize: Dp, scale: Float) {
+    if (LocalLiveLocked.current) return
     var speedOpen by remember { mutableStateOf(false) }
     HoldVideoOverlay(speedOpen)
     val speed = player.config.collectAsStateWithLifecycle().value.speed
@@ -2050,13 +2092,15 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
                 }
             }
             if (ytPlaylists != null || current != null) MoreMenuDivider()
-            MoreMenuItem(
-                Icons.Outlined.Speed,
-                stringResource(Res.string.menu_speed_pitch),
-                value = "${trimFloat(config.speed)}×",
-            ) {
-                playbackOpen = true
-                open = false
+            if (!LocalLiveLocked.current) {
+                MoreMenuItem(
+                    Icons.Outlined.Speed,
+                    stringResource(Res.string.menu_speed_pitch),
+                    value = "${trimFloat(config.speed)}×",
+                ) {
+                    playbackOpen = true
+                    open = false
+                }
             }
             MoreMenuItem(
                 Icons.Outlined.Equalizer,
@@ -2123,7 +2167,7 @@ private fun lyricsSearchUrl(item: PlayableItem): String {
 @Composable
 private fun SeekBar(player: io.ymusic.player.Player, progress: Progress) {
     var scrubMs by remember { mutableStateOf<Long?>(null) }
-    val labelProgress = scrubMs?.let { progress.copy(positionMs = it) } ?: progress
+    val labelProgress = (scrubMs?.let { progress.copy(positionMs = it) } ?: progress).liveShown()
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 2.dp)) {
         SeekSlider(player, progress, trackColor = DesignColors.OutlineSoft, onScrubMs = { scrubMs = it })
         MediaLtr {
@@ -2143,6 +2187,10 @@ internal fun DurationLabel(
     progress: Progress,
     style: TextStyle,
 ) {
+    if (LocalLiveLocked.current) {
+        YmixLiveTag(style)
+        return
+    }
     val text = if (progress.durationIsLive) {
         stringResource(Res.string.badge_live)
     } else {
@@ -2174,13 +2222,29 @@ internal fun SeekSlider(
     val skipSegments by player.skipSegments.collectAsStateWithLifecycle()
     val queue by player.queue.collectAsStateWithLifecycle()
     val streamed = queue.currentItem !is PlayableItem.LocalMedia
+    if (LocalLiveLocked.current) {
+        val live = progress.liveShown()
+        MediaLtr {
+            SlimSeekBar(
+                fraction = if (live.durationMs > 0) live.positionMs.toFloat() / live.durationMs else 0f,
+                enabled = false,
+                onSeek = {},
+                trackColor = trackColor,
+                fillColor = DesignColors.Accent,
+                thumbSize = 0.dp,
+                modifier = modifier.fillMaxWidth(),
+                a11y = SliderA11y(stringResource(Res.string.a11y_playback_position), stringResource(Res.string.badge_live), 0f),
+            )
+        }
+        return
+    }
     val skipFractions = remember(skipSegments, durationMs) { skipSegmentFractions(skipSegments, durationMs) }
     MediaLtr {
         SlimSeekBar(
             fraction = if (durationMs > 0) progress.positionMs.toFloat() / durationMs else 0f,
             bufferedFraction = if (streamed && durationMs > 0) progress.bufferedPositionMs.toFloat() / durationMs else 0f,
             bufferedColor = bufferedColor,
-            enabled = progress.seekable && durationMs > 0,
+            enabled = progress.seekable && durationMs > 0 && !LocalLiveLocked.current,
             onSeek = { f -> player.seekTo((f * durationMs).toLong()) },
             onScrub = { f -> onScrubMs?.invoke(if (f == null || durationMs <= 0) null else (f * durationMs).toLong()) },
             trackColor = trackColor,
@@ -2253,6 +2317,7 @@ private fun TransportButtons(
     val iconSize = (24.dp * scale).evenPx()
     val hitSize = (40.dp * scale).evenPx()
     val circle = playSize.evenPx()
+    val liveLocked = LocalLiveLocked.current
     Row(
         // SpaceEvenly inside a capped width: the gaps grow with the window (≈ the mockup's 26dp
         // at phone width) up to the cap, instead of a fixed cluster.
@@ -2268,7 +2333,8 @@ private fun TransportButtons(
             stringResource(Res.string.cd_rewind10),
             iconSize = iconSize,
             hitSize = hitSize,
-            tint = iconTint,
+            tint = iconTint.lockedAlpha(liveLocked),
+            enabled = !liveLocked,
             onClick = { player.seekTo((player.progress.value.positionMs - 10_000).coerceAtLeast(0)) },
         )
         ActionIcon(
@@ -2276,7 +2342,8 @@ private fun TransportButtons(
             stringResource(Res.string.cd_previous),
             iconSize = iconSize,
             hitSize = hitSize,
-            tint = iconTint,
+            tint = iconTint.lockedAlpha(liveLocked),
+            enabled = !liveLocked,
             onClick = { player.skipPrev() },
         )
         Box(
@@ -2298,7 +2365,8 @@ private fun TransportButtons(
             stringResource(Res.string.cd_next),
             iconSize = iconSize,
             hitSize = hitSize,
-            tint = iconTint,
+            tint = iconTint.lockedAlpha(liveLocked),
+            enabled = !liveLocked,
             onClick = { player.skipNext() },
         )
         ActionIcon(
@@ -2306,7 +2374,8 @@ private fun TransportButtons(
             stringResource(Res.string.cd_forward10),
             iconSize = iconSize,
             hitSize = hitSize,
-            tint = iconTint,
+            tint = iconTint.lockedAlpha(liveLocked),
+            enabled = !liveLocked,
             onClick = { player.seekTo(player.progress.value.positionMs + 10_000) },
         )
     }
@@ -2380,44 +2449,57 @@ private fun QueueHeader(
     shuffle: Boolean,
     loopMode: LoopMode,
     onLocateCurrent: (() -> Unit)?,
+    live: LiveRoomView? = null,
 ) {
     val player = coordinator.player
+    val liveLocked = LocalLiveLocked.current
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            stringResource(Res.string.up_next),
-            style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = DesignColors.Ink),
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(
-            "${currentIndex + 1} / $total",
-            style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkFaint),
-            modifier = Modifier.spokenAs(stringResource(Res.string.play_again_track_of, currentIndex + 1, total)),
-        )
-        if (onLocateCurrent != null) {
-            ActionIcon(
-                Icons.Default.GpsFixed,
-                stringResource(Res.string.cd_scroll_to_now_playing),
-                tint = DesignColors.InkSoft,
-                onClick = onLocateCurrent,
+        if (live != null) {
+            LiveRoomTitle(live)
+        } else {
+            Text(
+                stringResource(Res.string.up_next),
+                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = DesignColors.Ink),
+                modifier = Modifier.semantics { heading() },
             )
+            QueuePosition(currentIndex, total, onLocateCurrent)
         }
         Box(Modifier.weight(1f))
         ActionIcon(
             if (loopMode == LoopMode.One) Icons.Default.RepeatOne else Icons.Default.Repeat,
             stringResource(loopMode.label()),
-            tint = if (loopMode != LoopMode.None) DesignColors.Accent else DesignColors.InkSoft,
+            tint = (if (loopMode != LoopMode.None) DesignColors.Accent else DesignColors.InkSoft).lockedAlpha(liveLocked),
+            enabled = !liveLocked,
             onClick = { player.setLoopMode(loopMode.cycled()) },
         )
         ToggleActionIcon(
             Icons.Default.Shuffle,
             stringResource(Res.string.cd_shuffle),
             checked = shuffle,
-            tint = if (shuffle) DesignColors.Accent else DesignColors.InkSoft,
+            tint = (if (shuffle) DesignColors.Accent else DesignColors.InkSoft).lockedAlpha(liveLocked),
+            enabled = !liveLocked,
             onCheckedChange = { player.setShuffle(it) },
+        )
+    }
+}
+
+@Composable
+private fun QueuePosition(currentIndex: Int, total: Int, onLocateCurrent: (() -> Unit)?) {
+    Text(
+        "${currentIndex + 1} / $total",
+        style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkFaint),
+        modifier = Modifier.spokenAs(stringResource(Res.string.play_again_track_of, currentIndex + 1, total)),
+    )
+    if (onLocateCurrent != null) {
+        ActionIcon(
+            Icons.Default.GpsFixed,
+            stringResource(Res.string.cd_scroll_to_now_playing),
+            tint = DesignColors.InkSoft,
+            onClick = onLocateCurrent,
         )
     }
 }
@@ -2596,6 +2678,7 @@ private fun queueItemActions(coordinator: PlaybackCoordinator, index: Int, item:
     val downloadLauncher = LocalDownloadLauncher.current
     val startRadio = stringResource(Res.string.menu_start_radio)
     val download = stringResource(Res.string.cd_download)
+    val liveLocked = LocalLiveLocked.current
     return ItemActions(
         buildList {
             val video = coordinator.downloadable(item)
@@ -2621,6 +2704,7 @@ private fun queueItemActions(coordinator: PlaybackCoordinator, index: Int, item:
             }
             add(removeFromQueue to { player.removeAt(index) })
         },
+        disabled = if (liveLocked) setOf(playNext) else emptySet(),
     )
 }
 

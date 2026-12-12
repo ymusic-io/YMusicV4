@@ -284,32 +284,29 @@ impl SearchView {
     }
 }
 
+/// The app's search input bar (the JVM `SearchInputBar`): `back`, then the field with its clear button; their
+/// stops are `bar_focus`'s 0 and 1.
+pub(crate) fn search_input_bar(bar_focus: &FocusList, back: Button, input: &Entity<InputState>, cx: &App) -> Div {
+    h_flex()
+        .gap_2()
+        .px_2()
+        .pt(px(2.))
+        .pb(px(3.))
+        .border_b_1()
+        .border_color(cx.theme().border)
+        .child(bar_focus.button(0, back, cx))
+        .child(bar_focus.field(1, &input.focus_handle(cx), Input::new(input).cleanable(true), cx).flex_1())
+}
+
 impl Render for SearchView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         if std::mem::take(&mut self.focus_input) && self.editing {
             self.input.update(cx, |state, cx| state.focus(window, cx));
         }
         let theme = cx.theme().clone();
-        let bar = h_flex()
-            .gap_2()
-            .px_2()
-            .pt(px(2.))
-            .pb(px(3.))
-            .border_b_1()
-            .border_color(theme.border)
-            .child(
-                self.bar_focus.button(
-                    0,
-                    action_icon("search-back", auto_mirrored(MaterialIcon::ArrowBack), t(Str::CdBack))
-                        .on_click(cx.listener(|view, _, _, cx| view.back(cx))),
-                    cx,
-                ),
-            )
-            .child(
-                self.bar_focus
-                    .field(1, &self.input.focus_handle(cx), Input::new(&self.input).cleanable(true), cx)
-                    .flex_1(),
-            );
+        let back = action_icon("search-back", auto_mirrored(MaterialIcon::ArrowBack), t(Str::CdBack))
+            .on_click(cx.listener(|view, _, _, cx| view.back(cx)));
+        let bar = search_input_bar(&self.bar_focus, back, &self.input, cx);
         let typed = self.input.read(cx).value().trim().to_owned();
         if typed.is_empty() && self.history.is_empty() {
             let hint = div()

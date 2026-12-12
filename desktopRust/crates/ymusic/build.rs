@@ -30,6 +30,24 @@ fn main() {
             .unwrap_or_else(|| panic!("{constant} not found in {}", versions.display()));
         println!("cargo:rustc-env={variable}={value}");
     }
+    // The ymix mark's outlines: the JVM app's YmixMarkPaths.kt, so both apps draw the same mark.
+    let mark = v4.join("commonUi/src/commonMain/kotlin/io/ymusic/ui/YmixMarkPaths.kt");
+    println!("cargo:rerun-if-changed={}", mark.display());
+    let text = std::fs::read_to_string(&mark).expect("YMusicV4 commonUi YmixMarkPaths.kt");
+    for (constant, variable) in [
+        ("YMIX_MARK_UNITS_PER_EM", "YM_YMIX_MARK_UNITS_PER_EM"),
+        ("YMIX_MARK_WIDTH", "YM_YMIX_MARK_WIDTH"),
+        ("YMIX_MARK_HEIGHT", "YM_YMIX_MARK_HEIGHT"),
+        ("YMIX_MARK_Y_PATH", "YM_YMIX_MARK_Y_PATH"),
+        ("YMIX_MARK_MIX_PATH", "YM_YMIX_MARK_MIX_PATH"),
+    ] {
+        let value = text
+            .lines()
+            .find_map(|line| Some(line.split_once(&format!("const val {constant} = "))?.1.trim()))
+            .map(|value| value.trim_matches('"').trim_end_matches('f').to_owned())
+            .unwrap_or_else(|| panic!("{constant} not found in {}", mark.display()));
+        println!("cargo:rustc-env={variable}={value}");
+    }
     // The app's version continues the JVM desktop line: YMusicV4's ymusic.versionName and
     // ymusic.versionCode, which the update feed compares; YMUSIC_VERSION_NAME / YMUSIC_VERSION_CODE
     // override them for a release that runs ahead of that checkout.

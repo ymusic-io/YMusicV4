@@ -5,6 +5,33 @@ Module detail for the one-line summary in the root [`AGENTS.md`](../AGENTS.md) �
 - **What it is** — the Android product shell: plain AGP 9 application module booting the same shared `App` over ExoPlayer + MSE YouTube. The WebView is the login browser and the cookie store (`WebViewCookieJar` wraps `CookieManager`). Settings → Link devices scans a desktop QR (Play services code scanner, no CAMERA permission), confirms a matching code, unlocks with PIN/biometric, and POSTs the encrypted jar.
   - **`com.android.application` cannot combine with the KMP plugin since AGP 9** — plain layout `src/main/`, built-in Kotlin, `org.jetbrains.compose` plugin applied for dependency substitution.
 
+- **Version code** — the installed versionCode is 10000 + `ymusic.versionCode` (10036 for base 36). Everything
+  that compares or reports a version uses the base code, `BuildConfig.BASE_VERSION_CODE`: the updater against the
+  update manifest, `x-app-ver`, `versions.app` for the engine bundles, Sentry's dist, Settings › Versions.
+  `checkVersionCodeReads` (before every build) fails on any `BuildConfig.VERSION_CODE` in the app's sources.
+
+- **Billing (ymix store)** — YMusic isn't on Google Play, so it sells through the **Support Development app**
+  ([`SupportApp`], `com.kdev.ymusic.support`, a paid Play app). `SupportStore` is commonUi's `StoreBilling` over its bridge,
+  handed to `AppGraph.storeBilling` (used only while remote config names a ymix service, `features.ymixUrl`):
+  - the provider `com.kdev.ymusic.support.bridge`, `call()` through an unstable client: `license` (Play's signed word that
+    the Google account owns the app, for Claim Premium), `prices` (by product id) and `purchases` (what Play still holds);
+  - `com.kdev.ymusic.support.bridge.PurchaseActivity`, started for a result from the resumed MainActivity
+    (`startPurchase`): Play's sheet over YMusic, the purchase tagged with the ymusic account's hash
+    (`YmixStore.obfuscatedAccountId`). A cancelled result says nothing, so `YmixPurchases` rechecks.
+
+  Both answer only `io.ymusic.android` signed with YMusic's release key; a debug YMusic needs a debug build of that app.
+  `StoreBilling.app` is READY when the provider is there, OUTDATED when the app is installed without it (too old, or
+  turned off), MISSING otherwise, looked up again on every resume. The store treats OUTDATED as MISSING; the claim
+  asks to update it. Nothing is ever consumed or acknowledged here: commonUi's `YmixPurchases`
+  hands every paid purchase to `POST /v1/billing/google` and the server consumes / acknowledges it.
+  `YmixPurchases.recheck()` runs on sign-in and in `AppGraph.onReturnedToForeground` (MainActivity.onStart), re-posting
+  unconsumed packs and unacknowledged subscriptions (Play refunds them after 3 days); a PENDING purchase is picked up by a
+  later recheck. An acknowledged subscription carrying another account's hash, or a 409 `purchase_other_account`, offers
+  "Move it to this account" on the Buy me a coffee page (re-post with `reattach`). The installed app also unlocks YMusic's
+  legacy premium. Errors: billing unavailable / not supported / Play not there → `store:play_unavailable`, network-ish → `network`,
+  no such product → E94011, any other Play answer → E94010, the bridge gone or refusing → E94013, no license answer →
+  E94014. Testing a real purchase needs the products in that app's Play listing and a license tester.
+
 - **Home-screen widgets** — `PlayerWidgets` (Small / Compact / Large / Square, plain `RemoteViews`): live from `player.status × queue` once the graph is up; with an empty queue they show the newest "Play again" session and Play resumes it (`PlaybackService.playOrResume`); the play button sends the explicit Play/Pause its icon shows, never a toggle. Blur, palette and rounded crops are baked into bitmaps (RemoteViews can't), and the last track + its art are snapshotted to `filesDir/widget` so a refresh in a dead process still renders. Buttons are foreground-service starts of `PlaybackService` (a tap may revive the process).
 
 - **Folder pick** — the system tree picker (SAF `content://`). Where there is none (Android TV resolves it to `frameworkpackagestubs`, which only toasts): up to Android 10, `MainActivity.pickFolderByPath` asks for READ+WRITE_EXTERNAL_STORAGE and browses volume paths in `PathFolderPickerDialog`, yielding a `file://` folder; from Android 11, the YMusic Files helper ([android-saf](https://github.com/ymusic-io/android-saf), holds All files access) picks and returns an ordinary SAF tree. YMusic never downloads or installs it: `features.safHelperPackage` / `safHelperUrl` / `safHelperMinVersion` name it (built-in defaults `io.ymusic.android.saf`, the android-saf releases page, 1; the remote config may override them, `""` switches it off), and the user installs it from that link. `StorageCompanion` only checks it is installed and signed with YMusic's key. A download-location pick asks both fallbacks for a writable folder (`io.ymusic.android.saf.extra.WRITABLE` for the helper): "Use this folder" stays off on a folder that fails `canWrite()`. Every pick logs the folder it returned under `folder-pick`.

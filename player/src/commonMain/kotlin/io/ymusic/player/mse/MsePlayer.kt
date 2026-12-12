@@ -413,6 +413,9 @@ class MsePlayer internal constructor(
     override fun pcmLevels(out: FloatArray): Int =
         if (!hostLive() || out.isEmpty()) 0 else videoSurface.pcmLevels(out)
 
+    override fun pcmWave(out: FloatArray): Int =
+        if (!hostLive() || out.isEmpty()) 0 else videoSurface.pcmWave(out)
+
     override fun presentedFrames(): Int =
         if (!hostLive()) 0 else videoSurface.presentedFrames()
 

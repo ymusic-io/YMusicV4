@@ -36,6 +36,8 @@ sentry {
 }
 
 val appVersionName = appVersionName()
+val baseVersionCode = appVersionCode()
+val versionCodeOffset = 10_000
 
 // Outputs read YMusic-<versionName>-<abi>-release.apk.
 base { archivesName.set("YMusic-$appVersionName") }
@@ -55,18 +57,22 @@ android {
         applicationId = "io.ymusic.android"
         minSdk = Versions.minSdk
         targetSdk = Versions.targetSdk
-        versionCode = appVersionCode()
+        versionCode = versionCodeOffset + baseVersionCode
         versionName = appVersionName
+        // What the update manifests, the service's x-app-ver, telemetry and Settings › Versions compare, unlike
+        // the installed versionCode.
+        buildConfigField("int", "BASE_VERSION_CODE", "$baseVersionCode")
         buildConfigField("String", "SENTRY_DSN", "\"${sentryDsn()}\"")
         buildConfigField("String", "SENTRY_ENVIRONMENT", "\"${sentryEnvironment()}\"")
         buildConfigField("String", "GIT_COMMIT", "\"${gitCommit()}\"")
         // Base url of the remote config service. Empty = no request, compiled-in defaults.
         val configUrl = remoteConfigUrl()
         buildConfigField("String", "REMOTE_CONFIG_URL", "\"$configUrl\"")
-        // local.server.ip with -PuseLocalServerIp ("" otherwise). A dev server is
-        // plain http: cleartext is allowed only for a build whose service url is http.
-        buildConfigField("String", "LOCAL_IP", "\"${localServerIp()}\"")
-        manifestPlaceholders["usesCleartextTraffic"] = configUrl.startsWith("http://").toString()
+        // The ymix server on this machine with -PuseLocalServerIp, in place of remote config's ymixUrl ("" otherwise).
+        val devYmixUrl = localYmixServerUrl().orEmpty()
+        buildConfigField("String", "DEV_YMIX_URL", "\"$devYmixUrl\"")
+        // A dev server is plain http: cleartext is allowed only for a build whose service url is http.
+        manifestPlaceholders["usesCleartextTraffic"] = (configUrl.startsWith("http://") || devYmixUrl.startsWith("http://")).toString()
         // The key remote engine/player bundles must be signed with. Empty = shipped bundles only.
         buildConfigField("String", "BUNDLE_PUBLIC_KEY", "\"${bundleSigningPublicKey()}\"")
         // The shipped engine_ymusic.js asset's revision (Versions.engineJsVersion).
@@ -203,3 +209,28 @@ tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.con
 tasks.matching { it.name.contains("lint", ignoreCase = true) }.configureEach {
     dependsOn(copyEngineJs)
 }
+
+// BuildConfig.VERSION_CODE is the installed code (versionCodeOffset + base); everything the app compares or reports
+// must use BuildConfig.BASE_VERSION_CODE, the version every platform shares.
+val checkVersionCodeReads by tasks.registering {
+    // The source sets' code folders only: `src/main/assets` is another task's output.
+    val sources = files(
+        file("src").listFiles().orEmpty().flatMap { set -> listOf(set.resolve("kotlin"), set.resolve("java")) }.filter { it.isDirectory },
+    ).asFileTree.matching { include("**/*.kt", "**/*.java") }
+    inputs.files(sources)
+    doLast {
+        val installedCode = Regex("""\bBuildConfig\.VERSION_CODE\b""")
+        val reads = sources.files.flatMap { file ->
+            file.readLines().mapIndexedNotNull { index, line ->
+                if (installedCode.containsMatchIn(line)) "${file.relativeTo(rootDir)}:${index + 1}" else null
+            }
+        }
+        if (reads.isNotEmpty()) {
+            throw GradleException(
+                "BuildConfig.VERSION_CODE is Android's installed versionCode, not the app version; use " +
+                    "BuildConfig.BASE_VERSION_CODE:\n" + reads.joinToString("\n"),
+            )
+        }
+    }
+}
+tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(checkVersionCodeReads) }

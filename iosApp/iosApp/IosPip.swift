@@ -51,9 +51,9 @@ final class IosPip: NSObject, AVPictureInPictureControllerDelegate, AVPictureInP
             )
             let pip = AVPictureInPictureController(contentSource: source)
             pip.delegate = self
-            pip.requiresLinearPlayback = false
             controller = pip
         }
+        controller?.requiresLinearPlayback = IosPipHostKt.iosPipLiveLocked()
         let auto = IosPipHostKt.iosPipShouldAutoEnter()
         controller?.canStartPictureInPictureAutomaticallyFromInline = auto
         controller?.invalidatePlaybackState()

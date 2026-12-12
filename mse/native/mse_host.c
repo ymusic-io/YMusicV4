@@ -2499,6 +2499,13 @@ int mse_host_pcm_levels(MseHost *h, float *out, int n)
     return audio_fx_levels(h->fx, out, n, vis_delay_frames(h));
 }
 
+int mse_host_pcm_wave(MseHost *h, float *out, int n)
+{
+    if (!h || !h->fx)
+        return 0;
+    return audio_fx_wave(h->fx, out, n, vis_delay_frames(h));
+}
+
 void mse_ios_log(const char *msg)
 {
     if (!msg)

@@ -30,20 +30,23 @@ private fun digitIndex(key: Key): Int? = digitKeys.indexOf(key).takeIf { it >= 0
 
 /**
  * App-wide hot keys for every desktop OS. The command modifier accepts either Ctrl (Win/Linux) or
- * Meta/Cmd (macOS) so the same binding works everywhere without an OS switch.
+ * Meta/Cmd (macOS) so the same binding works everywhere without an OS switch. The seek keys do
+ * nothing while [liveLocked].
  */
 internal fun handleGlobalShortcut(
     event: KeyEvent,
     player: Player?,
+    liveLocked: Boolean,
     nowPlayingOpen: MutableStateFlow<Boolean>?,
     frame: DesktopFrame,
 ): Boolean {
     if (event.type != KeyEventType.KeyDown) return false
     val cmd = event.isMetaPressed || event.isCtrlPressed
+    val transport = player?.takeUnless { liveLocked }
     return when {
         event.key == Key.F8 -> { player?.togglePlay(); true }
-        event.key == Key.F7 -> { player?.let { seekBy(it, -SEEK_STEP_MS) }; true }
-        event.key == Key.F9 -> { player?.let { seekBy(it, SEEK_STEP_MS) }; true }
+        event.key == Key.F7 -> { transport?.let { seekBy(it, -SEEK_STEP_MS) }; true }
+        event.key == Key.F9 -> { transport?.let { seekBy(it, SEEK_STEP_MS) }; true }
         event.key == Key.F11 -> { frame.toggleFullscreen(); true }
         event.key == Key.F1 -> { GlobalShortcutActions.toggleShortcutsHelp(); true }
         cmd && event.key == Key.N -> {
@@ -63,16 +66,17 @@ internal fun handleGlobalShortcut(
 }
 
 /**
- * Cmd/Ctrl + arrows: ←/→ previous/next, with Shift rewind/forward; ↑/↓ volume. For the window's
- * onKeyEvent, not [handleGlobalShortcut]: a focused text field gets them first for word moves and
- * selection. [onVolume] gets the new volume, for the on-screen message.
+ * Cmd/Ctrl + arrows: ←/→ previous/next, with Shift rewind/forward (nothing while [liveLocked]); ↑/↓
+ * volume. For the window's onKeyEvent, not [handleGlobalShortcut]: a focused text field gets them
+ * first for word moves and selection. [onVolume] gets the new volume, for the on-screen message.
  */
-internal fun handleArrowShortcut(event: KeyEvent, player: Player?, onVolume: (Float) -> Unit): Boolean {
+internal fun handleArrowShortcut(event: KeyEvent, player: Player?, liveLocked: Boolean, onVolume: (Float) -> Unit): Boolean {
     if (event.type != KeyEventType.KeyDown || event.isAltPressed || !(event.isMetaPressed || event.isCtrlPressed)) return false
     val shift = event.isShiftPressed
+    val transport = player?.takeUnless { liveLocked }
     when {
-        event.key == Key.DirectionLeft -> if (shift) player?.let { seekBy(it, -SEEK_STEP_MS) } else player?.skipPrev()
-        event.key == Key.DirectionRight -> if (shift) player?.let { seekBy(it, SEEK_STEP_MS) } else player?.skipNext()
+        event.key == Key.DirectionLeft -> if (shift) transport?.let { seekBy(it, -SEEK_STEP_MS) } else transport?.skipPrev()
+        event.key == Key.DirectionRight -> if (shift) transport?.let { seekBy(it, SEEK_STEP_MS) } else transport?.skipNext()
         !shift && event.key == Key.DirectionUp -> player?.let { onVolume(stepVolume(it, 1)) }
         !shift && event.key == Key.DirectionDown -> player?.let { onVolume(stepVolume(it, -1)) }
         else -> return false

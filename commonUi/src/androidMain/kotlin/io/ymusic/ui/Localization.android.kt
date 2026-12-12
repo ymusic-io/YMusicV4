@@ -19,3 +19,6 @@ internal actual fun systemLocaleTag(): String = systemDefault.toLanguageTag()
 
 internal actual fun formatTimeOfDay(epochMs: Long): String =
     DateFormat.getTimeInstance(DateFormat.SHORT, Locale.getDefault()).format(Date(epochMs))
+
+internal actual fun countryDisplayName(code: String): String =
+    Locale("", code).getDisplayCountry(Locale.getDefault()).ifEmpty { code }

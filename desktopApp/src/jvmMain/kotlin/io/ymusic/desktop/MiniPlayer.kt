@@ -177,6 +177,7 @@ private fun MiniPlayerContent(graph: AppGraph, onOpenApp: () -> Unit, onClose: (
     val queue by player.queue.collectAsStateWithLifecycle()
     val item = queue.currentItem
     val playing = status.state.isPlaying()
+    val liveLocked by graph.ymixFollowing.collectAsStateWithLifecycle()
 
     Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -226,7 +227,7 @@ private fun MiniPlayerContent(graph: AppGraph, onOpenApp: () -> Unit, onClose: (
 
         Spacer(Modifier.height(6.dp))
 
-        TrayProgressRow(player)
+        TrayProgressRow(player, liveLocked)
 
         Spacer(Modifier.height(2.dp))
 
@@ -237,6 +238,7 @@ private fun MiniPlayerContent(graph: AppGraph, onOpenApp: () -> Unit, onClose: (
         ) {
             IconButton(
                 onClick = { player.skipPrev() },
+                enabled = !liveLocked,
                 modifier = Modifier.size(32.dp).a11yActionLabel(stringResource(Res.string.cd_previous)),
             ) {
                 Icon(Icons.Default.SkipPrevious, null, Modifier.size(20.dp))
@@ -249,6 +251,7 @@ private fun MiniPlayerContent(graph: AppGraph, onOpenApp: () -> Unit, onClose: (
             }
             IconButton(
                 onClick = { player.skipNext() },
+                enabled = !liveLocked,
                 modifier = Modifier.size(32.dp).a11yActionLabel(stringResource(Res.string.cd_next)),
             ) {
                 Icon(Icons.Default.SkipNext, null, Modifier.size(20.dp))
@@ -259,7 +262,7 @@ private fun MiniPlayerContent(graph: AppGraph, onOpenApp: () -> Unit, onClose: (
 
 /** The position row, its own scope: the playhead ticks several times a second while playing. */
 @Composable
-private fun TrayProgressRow(player: Player) {
+private fun TrayProgressRow(player: Player, liveLocked: Boolean) {
     val progress by player.progress.collectAsStateWithLifecycle()
     val skipSegments by player.skipSegments.collectAsStateWithLifecycle()
     val durationMs = progress.durationMs
@@ -273,7 +276,7 @@ private fun TrayProgressRow(player: Player) {
         )
         SlimSeekBar(
             fraction = if (durationMs > 0) (progress.positionMs.toFloat() / durationMs) else 0f,
-            enabled = progress.seekable && durationMs > 0,
+            enabled = progress.seekable && durationMs > 0 && !liveLocked,
             onSeek = { f -> player.seekTo((f * durationMs).toLong()) },
             trackColor = MaterialTheme.colorScheme.surfaceVariant,
             skipFractions = skipFractions,

@@ -8,11 +8,11 @@ plugins {
 // -PuseLocalServerIp (buildSrc LocalIp.kt / UpdateSigning.kt — same rules as Android and desktop).
 val generateIosBuildConfig by tasks.registering {
     val url = remoteConfigUrl()
-    val localIp = localServerIp()
+    val devYmixUrl = localYmixServerUrl().orEmpty()
     val bundlePublicKey = bundleSigningPublicKey()
     val outDir = layout.buildDirectory.dir("generated/buildconfig/kotlin")
     inputs.property("remoteConfigUrl", url)
-    inputs.property("localIp", localIp)
+    inputs.property("devYmixUrl", devYmixUrl)
     inputs.property("bundlePublicKey", bundlePublicKey)
     outputs.dir(outDir)
     doLast {
@@ -25,8 +25,8 @@ val generateIosBuildConfig by tasks.registering {
             // Base url of the YMusic service. Empty = no request, compiled-in defaults.
             internal const val REMOTE_CONFIG_URL = "$url"
 
-            // local.server.ip with -PuseLocalServerIp ("" otherwise).
-            internal const val LOCAL_IP = "$localIp"
+            // The ymix server on this machine with -PuseLocalServerIp, in place of remote config's ymixUrl ("" otherwise).
+            internal const val DEV_YMIX_URL = "$devYmixUrl"
 
             // The key remote JS bundles must be signed with. Empty: only the shipped bundles ever run.
             internal const val BUNDLE_PUBLIC_KEY = "$bundlePublicKey"

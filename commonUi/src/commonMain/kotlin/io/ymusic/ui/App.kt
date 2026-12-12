@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -32,15 +33,16 @@ import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.filled.PlayCircleOutline
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.StarBorder
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.material.icons.outlined.LocalCafe
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.OndemandVideo
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Sensors
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
@@ -64,6 +66,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.movableContentOf
@@ -139,8 +142,8 @@ import io.ymusic.ui.resources.link_queued_next
 import io.ymusic.ui.resources.link_unsupported
 import io.ymusic.ui.resources.search_videos
 import io.ymusic.ui.resources.section_catalogue
+import io.ymusic.ui.resources.section_coffee
 import io.ymusic.ui.resources.section_discover
-import io.ymusic.ui.resources.section_donate
 import io.ymusic.ui.resources.section_downloads
 import io.ymusic.ui.resources.section_feedback
 import io.ymusic.ui.resources.section_library
@@ -154,9 +157,11 @@ import io.ymusic.ui.resources.tab_home
 import io.ymusic.ui.resources.tab_music
 import io.ymusic.ui.resources.tab_recommended
 import io.ymusic.ui.resources.tab_top_tracks
+import io.ymusic.ui.resources.ymix_section
 import io.ymusic.ui.resources.yt_playlist_sign_in
 import kmpcommon.log.Logger
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
@@ -174,11 +179,12 @@ enum class AppSection(val key: String, val label: StringResource, val icon: Imag
     Discover("discover", Res.string.section_discover, Icons.Outlined.OndemandVideo, 0),
     YtMusic("ytmusic", Res.string.section_yt_music, Icons.Default.PlayCircleOutline, 0),
     Library("library", Res.string.section_library, Icons.Outlined.LibraryMusic, 0),
+    Ymix("ymix", Res.string.ymix_section, Icons.Outlined.Sensors, 0),
     PlayAgain("play_again", Res.string.section_play_again, Icons.Outlined.History, 1),
     Downloads("downloads", Res.string.section_downloads, Icons.Outlined.FileDownload, 1),
     Settings("settings", Res.string.section_settings, Icons.Outlined.Settings, 1),
     Catalogue("catalogue", Res.string.section_catalogue, Icons.Outlined.Palette, 1),
-    Donate("donate", Res.string.section_donate, Icons.Outlined.FavoriteBorder, 2),
+    Coffee("donate", Res.string.section_coffee, Icons.Outlined.LocalCafe, 2),
     Telegram("telegram", Res.string.section_telegram, TelegramIcon, 2),
     Feedback("feedback", Res.string.section_feedback, Icons.AutoMirrored.Outlined.Chat, 2),
 }
@@ -212,7 +218,7 @@ private val QueueActions = setOf(LinkAction.QUEUE_NEXT, LinkAction.QUEUE_LAST)
 private val DownloadActions = setOf(LinkAction.DOWNLOAD, LinkAction.DOWNLOAD_M4A, LinkAction.DOWNLOAD_MP3)
 
 /** The sections a restart resumes; anything else (Settings, Downloads, …) resumes the last of these. */
-private val ResumableSections = setOf(AppSection.Discover, AppSection.Library, AppSection.YtMusic)
+private val ResumableSections = setOf(AppSection.Discover, AppSection.Library, AppSection.YtMusic, AppSection.Ymix)
 
 /** The section state a shell hands to [App]: starts on the last resumable section the user had open. */
 @Composable
@@ -248,10 +254,15 @@ fun App(
             YMusicTheme(palette) {
                 val platformUriHandler = LocalUriHandler.current
                 val uriHandler = remember(platformUriHandler) { SafeUriHandler(platformUriHandler, graph.logger?.fork("uri-handler")) }
+                val liveLocked by graph.ymixFollowing.collectAsStateWithLifecycle()
+                val ymix by graph.ymix.collectAsStateWithLifecycle()
+                val livePlay by remember(ymix) { ymix?.live?.livePlay ?: MutableStateFlow(null) }.collectAsStateWithLifecycle()
                 CompositionLocalProvider(
                     LocalImageLoader provides graph.imageLoader,
                     LocalRefreshRequests provides graph.refreshRequests,
                     LocalUriHandler provides uriHandler,
+                    LocalLiveLocked provides liveLocked,
+                    LocalLivePlay provides livePlay,
                 ) {
                     AppRoot(graph, section, catalogue, uriFailures = uriHandler.failures, onSection = { section = it })
                 }
@@ -259,6 +270,12 @@ fun App(
         }
     }
 }
+
+/** The player follows a ymix room: seek, skip and rewind controls are off. */
+internal val LocalLiveLocked = compositionLocalOf { false }
+
+/** [this] dimmed while [locked]. */
+internal fun Color.lockedAlpha(locked: Boolean): Color = if (locked) copy(alpha = alpha * 0.38f) else this
 
 /** App-wide reload requests (desktop F5/Cmd+R) — the composed feed surface collects and refetches.
  *  Null outside the app shell. */
@@ -792,6 +809,7 @@ private fun AppRoot(
                                     startPositionMs = target.startMs ?: 0L,
                                     origin = io.ymusic.player.QueueOrigin.Link,
                                 )
+                            action in QueueActions && coordinator.player.queueLocked.value -> Unit
                             action == LinkAction.QUEUE_NEXT -> {
                                 coordinator.playNext(video)
                                 showSnackbar(linkQueuedNext)
@@ -838,10 +856,30 @@ private fun AppRoot(
         // Feedback sends the app logs on arrival, so with anonymous reports off it stays closed
         // until the user agrees in this dialog.
         var askFeedbackConsent by remember { mutableStateOf(false) }
+        // Buy me a coffee opens once the Support Development app can sell; until then, the dialog to get it.
+        var coffeeNeedsApp by remember { mutableStateOf(false) }
         fun openSection(target: AppSection) {
             val needsConsent = target == AppSection.Feedback && graph.captureFeedbackReport != null &&
                 !graph.settings.flow(AppSettings.crashReports).value
-            if (needsConsent) askFeedbackConsent = true else onSection(target)
+            val needsApp = target == AppSection.Coffee && graph.storeBilling?.app?.value != StoreApp.READY
+            when {
+                needsConsent -> askFeedbackConsent = true
+                needsApp -> coffeeNeedsApp = true
+                else -> onSection(target)
+            }
+        }
+        if (coffeeNeedsApp) {
+            graph.storeBilling?.let { billing ->
+                val app by billing.app.collectAsStateWithLifecycle()
+                if (app == StoreApp.READY) {
+                    LaunchedEffect(Unit) {
+                        coffeeNeedsApp = false
+                        onSection(AppSection.Coffee)
+                    }
+                } else {
+                    SupportAppDialog(billing) { coffeeNeedsApp = false }
+                }
+            }
         }
         if (askFeedbackConsent) {
             ReportsOffDialog(
@@ -879,6 +917,15 @@ private fun AppRoot(
             },
         )
         val premium by graph.premium.collectAsStateWithLifecycle()
+        val ymix by graph.ymix.collectAsStateWithLifecycle()
+        val ymixEnabled by remember(ymix) { ymix?.room?.enabled ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
+        val showYmix = ymix != null && ymixEnabled
+        val showCoffee = coffeeListed(graph, ymix)
+        if (!showYmix || !showCoffee) {
+            LaunchedEffect(section, showYmix, showCoffee) {
+                if (section == AppSection.Ymix && !showYmix || section == AppSection.Coffee && !showCoffee) onSection(AppSection.Discover)
+            }
+        }
         var updateRecheck by remember { mutableStateOf(0) }
         // The system back gesture/button walks the same path as the in-app back arrows: overlays
         // close first (drawer, Now Playing); the search input steps back to its results; then one
@@ -975,9 +1022,8 @@ private fun AppRoot(
                         .then(if (nowPlayingOpen && !shellHidden) Modifier.clearAndSetSemantics {} else Modifier),
                 ) {
                     val selectSection: (AppSection) -> Unit = { selected ->
-                        // Donate and Telegram are actions, not screens.
+                        // Telegram is an action, not a screen.
                         when (selected) {
-                            AppSection.Donate -> graph.openDonation?.invoke()
                             AppSection.Telegram -> uriHandler.openUri(AppLinks(config).telegram)
                             else -> openSection(selected)
                         }
@@ -994,7 +1040,7 @@ private fun AppRoot(
                             AppRail(
                                 rail = RailContent(
                                     section = section,
-                                    sections = listedSections(catalogue != null, graph.guest, graph.openDonation != null),
+                                    sections = listedSections(catalogue != null, graph.guest, showCoffee, showYmix),
                                     appVersion = graph.appVersion,
                                     premium = premium,
                                     updateWaiting = graph.updates?.status?.collectAsStateWithLifecycle()?.value is AppUpdateStatus.Offered,
@@ -1028,9 +1074,10 @@ private fun AppRoot(
                                         appVersion = graph.appVersion,
                                         guest = graph.guest,
                                         showCatalogue = catalogue != null,
+                                        showYmix = showYmix,
                                         onSelect = selectSection,
                                         premium = premium,
-                                        showDonate = graph.openDonation != null,
+                                        showCoffee = showCoffee,
                                         websiteUrl = AppLinks(config).website,
                                         updates = graph.updates,
                                         onCheckUpdate = onCheckUpdate,
@@ -1283,6 +1330,7 @@ private fun AppRoot(
                                                     onDeeplink = openDeeplink,
                                                 )
                                                 AppSection.Library -> LibraryScreen(graph, coordinator)
+                                                AppSection.Ymix -> ymix?.let { services -> key(services) { YmixScreen(graph, services) } }
                                                 AppSection.PlayAgain -> PlayAgainScreen(graph, coordinator)
                                                 AppSection.Downloads -> DownloadsScreen(graph, coordinator)
                                                 AppSection.Settings -> SettingsScreen(
@@ -1291,6 +1339,7 @@ private fun AppRoot(
                                                     onLogin = openLogin,
                                                 )
                                                 AppSection.Feedback -> FeedbackScreen(graph, onDismiss = { onSection(AppSection.Discover) })
+                                                AppSection.Coffee -> ymix?.let { services -> key(services) { CoffeeScreen(graph, services) } }
                                                 AppSection.Catalogue ->
                                                     if (catalogue != null) catalogue() else ComingSoon(section)
                                                 else -> ComingSoon(section)
@@ -1298,13 +1347,15 @@ private fun AppRoot(
                                         }
                                     }
                                 }
+                                // A phone on its side has no room for the chat field and the mini player over the keyboard.
+                                val miniHidden = section == AppSection.Ymix && keyboardOpen()
                                 val mini: @Composable (Modifier) -> Unit = { mod ->
                                     DisposableEffect(Unit) { onDispose { miniHeightPx = 0 } }
                                     MiniPlayer(
                                         coordinator,
                                         surface = if (needsSurface && !nowPlayingOpen) graph.playerSurface else null,
                                         onExpand = { graph.pip.nowPlayingOpen.value = true },
-                                        modifier = mod.onSizeChanged { miniHeightPx = it.height },
+                                        modifier = mod.onSizeChanged { miniHeightPx = it.height }.hidden(miniHidden),
                                     )
                                 }
                                 if (desktopLayoutHole) {
@@ -1349,6 +1400,7 @@ private fun AppRoot(
                 }
                 UpdateDialog(graph, recheck = updateRecheck)
                 UpgradeSnackbar(graph, snackbarHostState)
+                ymix?.takeIf { showYmix }?.let { services -> key(services) { SupporterClaimDialog(graph, services, onOpenYmix = { openSection(AppSection.Ymix) }) } }
                 if (checkingUpdate) {
                     CheckUpdateDialog(graph) { found ->
                         checkingUpdate = false
@@ -1687,6 +1739,25 @@ private fun ComingSoon(section: AppSection) {
             )
         }
     }
+}
+
+/** Takes no height and shows nothing while [hide], yet stays composed: the mini player keeps its video surface. */
+private fun Modifier.hidden(hide: Boolean): Modifier = if (!hide) {
+    this
+} else {
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        layout(placeable.width, 0) {}
+    }
+}
+
+/** The on-screen keyboard is up, or on its way. */
+@Composable
+internal fun keyboardOpen(): Boolean {
+    val ime = WindowInsets.ime
+    val density = LocalDensity.current
+    val open by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
+    return open
 }
 
 /** The part of [WindowInsets.safeDrawing]'s bottom that only the keyboard takes. */

@@ -129,6 +129,7 @@ impl MediaSession {
                     Command::Toggle => playback.toggle(cx),
                     Command::Play => playback.play(cx),
                     Command::Pause => playback.pause(cx),
+                    Command::Next | Command::Previous | Command::SeekTo(_) if crate::ymix_live::live_locked(cx) => {}
                     Command::Next => playback.next(cx),
                     Command::Previous => playback.previous(cx),
                     Command::SeekTo(position_ms) => playback.seek(position_ms.max(0), cx),
@@ -231,7 +232,7 @@ fn snapshot(playback: &Playback, local_artwork: Option<&(String, Option<String>)
         playing: playback.state.is_playing(),
         position_ms: playback.position_ms.max(0),
         duration_ms: (playback.duration_ms > 0).then_some(playback.duration_ms),
-        speed: playback.effects.speed,
+        speed: playback.engine_effects().speed,
         has_item: item.is_some(),
     }
 }

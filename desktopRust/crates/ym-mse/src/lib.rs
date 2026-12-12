@@ -51,6 +51,7 @@ unsafe extern "C" {
     fn mse_host_set_preamp(host: *mut c_void, db: f32);
     fn mse_host_set_video_hidden(host: *mut c_void, hidden: c_int);
     fn mse_host_pcm_levels(host: *mut c_void, out: *mut f32, count: c_int) -> c_int;
+    fn mse_host_pcm_wave(host: *mut c_void, out: *mut f32, count: c_int) -> c_int;
     fn mse_host_samples_played(host: *mut c_void) -> i64;
     fn mse_host_video_quality(host: *mut c_void, total: *mut c_int, dropped: *mut c_int);
     fn mse_host_video_decoder(host: *mut c_void, out: *mut c_char, cap: c_int);
@@ -324,6 +325,15 @@ impl MseHost {
         let mut out = vec![0.0; count];
         // SAFETY: `raw` is live; `out` has room for the `count` floats C writes at most.
         let filled = unsafe { mse_host_pcm_levels(self.raw, out.as_mut_ptr(), count as c_int) };
+        out.truncate(filled.max(0) as usize);
+        out
+    }
+
+    /// The waveform being heard: the newest `count` mono samples in -1..=1, oldest first.
+    pub fn wave(&self, count: usize) -> Vec<f32> {
+        let mut out = vec![0.0; count];
+        // SAFETY: `raw` is live; `out` has room for the `count` floats C writes at most.
+        let filled = unsafe { mse_host_pcm_wave(self.raw, out.as_mut_ptr(), count as c_int) };
         out.truncate(filled.max(0) as usize);
         out
     }

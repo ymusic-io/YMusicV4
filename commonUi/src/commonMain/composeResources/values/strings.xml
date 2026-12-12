@@ -68,7 +68,6 @@
     <string name="download_location_prompt_message">Save downloads to “%1$s”? You can change this in Settings.</string>
     <string name="section_settings">Settings</string>
     <string name="section_catalogue">UI catalogue</string>
-    <string name="section_donate">Donate</string>
     <string name="section_telegram">Telegram announcements</string>
     <string name="section_feedback">Feedback</string>
     <string name="coming_soon">%1$s — coming in a later milestone</string>
@@ -853,4 +852,403 @@
     <string name="downloads_cancel_selected_message">What was downloaded so far is deleted.</string>
     <string name="downloads_cancel_selected_keep">Keep</string>
     <string name="data_dir_unusable">YMusic can't open its data folder, %1$s. Make sure it's a folder you can write to, then open YMusic again. (%2$s)</string>
+    <string name="settings_section_ymix">ymix</string>
+    <string name="ymusic_account_title">ymusic account</string>
+    <string name="ymusic_account_row_signed_out">Sign in to vote in ymix</string>
+    <string name="ymusic_account_row_signed_in">Signed in as %1$s</string>
+    <!-- The ymusic account's nickname: the public name everyone sees in ymix (chat, thank-you, blocked list). The username stays private. -->
+    <string name="ymusic_account_nickname">Nickname</string>
+    <string name="ymusic_account_nickname_hint">What everyone sees in ymix. You can change it later.</string>
+    <string name="ymusic_account_nickname_edit_hint">What everyone sees in ymix. You can change it once every 7 days.</string>
+    <!-- Spoken name of the pencil beside the nickname on the account page. -->
+    <string name="ymusic_account_edit_nickname">Edit nickname</string>
+    <!-- In the nickname dialog after a moderator reset the nickname. -->
+    <string name="ymusic_account_nickname_reset">Your nickname was reset. Choose a new one.</string>
+    <!-- %1$s = a short date, e.g. "16 Dec". -->
+    <string name="ymusic_account_nickname_next">You can change it again on %1$s</string>
+    <string name="ymusic_account_username">Username</string>
+    <string name="ymusic_account_username_hint">Private: only for signing in, never shown to others. Lowercase letters, numbers, _ and .</string>
+    <string name="ymusic_account_username_or_email">Username or email</string>
+    <string name="ymusic_account_password">Password</string>
+    <string name="ymusic_account_password_hint">At least 6 characters, not something like 123456</string>
+    <string name="ymusic_account_confirm_password">Confirm password</string>
+    <string name="ymusic_account_error_password_mismatch">Passwords don't match</string>
+    <string name="ymusic_account_new_password">New password</string>
+    <string name="ymusic_account_current_password">Current password</string>
+    <string name="ymusic_account_email_optional">Email (optional)</string>
+    <string name="ymusic_account_email_hint">Only used to reset your password.</string>
+    <string name="ymusic_account_email">Email</string>
+    <string name="ymusic_account_sign_in">Sign in</string>
+    <string name="ymusic_account_sign_up">Create account</string>
+    <string name="ymusic_account_to_sign_in">Already have an account? Sign in</string>
+    <string name="ymusic_account_forgot">Forgot password?</string>
+    <string name="ymusic_account_recover_intro">We'll email a code to the address on your account. Without an email on the account, the password can't be reset.</string>
+    <string name="ymusic_account_send_code">Send code</string>
+    <string name="ymusic_account_code">6-digit code</string>
+    <string name="ymusic_account_code_sent">We sent a code to %1$s. It works for 15 minutes.</string>
+    <string name="ymusic_account_recover_code_sent">If the account has an email, a code is on its way. It works for 15 minutes.</string>
+    <string name="ymusic_account_set_password">Set password</string>
+    <string name="ymusic_account_verify">Verify</string>
+    <string name="ymusic_account_email_pending">%1$s · waiting for its code</string>
+    <string name="ymusic_account_email_verified">%1$s · verified</string>
+    <string name="ymusic_account_add_email">Add email</string>
+    <string name="ymusic_account_enter_code">Enter code</string>
+    <string name="ymusic_account_email_warning">Add an email so you can get back in if you forget your password.</string>
+    <string name="ymusic_account_change_password">Change password</string>
+    <string name="ymusic_account_password_changed">Password changed. Your other devices were signed out.</string>
+    <string name="ymusic_account_sign_out">Sign out</string>
+    <string name="ymusic_account_delete">Delete account</string>
+    <string name="ymusic_account_delete_confirm">This deletes your account and signs it out everywhere. Bought tickets are lost. Enter your password to confirm.</string>
+    <string name="ymusic_account_captcha_title">Quick check</string>
+    <string name="ymusic_account_captcha_intro">Slide the piece into the gap.</string>
+    <string name="ymusic_account_captcha_wrong">Not quite. Try this one.</string>
+    <string name="ymusic_account_captcha_image">Picture with a missing piece</string>
+    <string name="ymusic_account_captcha_slider">Slide to fit the piece</string>
+    <string name="ymusic_account_error_not_verified">Couldn’t verify. Try again.</string>
+    <string name="ymusic_account_error_invalid_username">Use 3 to 20 lowercase letters, numbers, _ or ., not starting or ending with a dot.</string>
+    <string name="ymusic_account_error_reserved_username">That name is reserved. Pick another.</string>
+    <string name="ymusic_account_error_weak_password">Use at least 6 characters, and not something like 123456 or your username.</string>
+    <string name="ymusic_account_error_invalid_email">That doesn't look like an email address.</string>
+    <string name="ymusic_account_error_username_taken">That name is taken. Try another; you won't need to do the puzzle again.</string>
+    <!-- Refusals of a nickname, under its field. -->
+    <string name="ymusic_account_error_nickname_length">Use 2 to 20 characters</string>
+    <string name="ymusic_account_error_nickname_characters">Use letters, numbers, emoji, spaces and . _ - '</string>
+    <string name="ymusic_account_error_nickname_taken">That nickname is taken</string>
+    <string name="ymusic_account_error_nickname_not_allowed">That nickname isn't allowed</string>
+    <string name="ymusic_account_error_bad_credentials">Wrong username or password.</string>
+    <string name="ymusic_account_error_too_many">Too many tries. Wait a few minutes and try again.</string>
+    <string name="ymusic_account_error_too_soon">A code was just sent. Wait a minute before asking for another.</string>
+    <string name="ymusic_account_error_code_wrong">That code isn't right.</string>
+    <string name="ymusic_account_error_code_expired">That code has expired. Ask for a new one.</string>
+    <string name="ymusic_account_error_email_taken">Another account already uses this email.</string>
+    <string name="ymusic_account_error_mail">We couldn't send the email right now. Try again later.</string>
+    <string name="ymusic_account_error_signed_out">You were signed out. Sign in again.</string>
+    <string name="ymusic_account_signed_up_mail_failed">Account created, but we couldn't send the email code. Add the email again from your account later.</string>
+    <string name="ymusic_account_start_title">Pick what plays next</string>
+    <string name="ymusic_account_start_body">Everyone gets free tickets. You only need a ymusic account to use them.</string>
+    <string name="ymusic_account_start_note">Free, no email needed</string>
+    <string name="ymusic_account_sign_in_subtitle">With your ymusic account, not your YouTube one.</string>
+    <string name="ymusic_account_reset_note">Password reset works only if you added an email to your account.</string>
+    <string name="ymusic_account_sign_up_subtitle">A nickname, a username and a password. Email is optional.</string>
+    <string name="ymusic_account_section_tickets">Tickets</string>
+    <string name="ymusic_account_section_sign_in">Sign-in</string>
+    <string name="ymusic_account_recovery_email">Recovery email</string>
+    <string name="ymusic_account_change_email">Change email</string>
+    <string name="ymusic_account_resend_code">Resend code</string>
+    <string name="ymusic_account_resend_in">Resend in %1$s</string>
+    <string name="ymusic_account_show_password">Show password</string>
+    <string name="ymusic_account_hide_password">Hide password</string>
+    <string name="ymix_section">ymix</string>
+    <string name="ymix_sign_in">Sign in</string>
+    <string name="ymix_your_account">Your account</string>
+    <string name="ymix_global">Global</string>
+    <string name="ymix_listening">%1$s listening</string>
+    <string name="ymix_connecting">Connecting…</string>
+    <string name="ymix_joining">Joining %1$s</string>
+    <string name="ymix_offline_title">You're offline</string>
+    <string name="ymix_offline_body">The room plays live, so ymix needs a connection.</string>
+    <string name="ymix_try_again">Try again</string>
+    <string name="ymix_retrying_in">Trying again in %1$s</string>
+    <string name="ymix_reconnecting">Reconnecting… votes wait until you're back</string>
+    <string name="ymix_nothing_playing">Nothing is playing in this room yet</string>
+    <string name="ymix_listen_live">Listen live</string>
+    <string name="ymix_back_to_live">Back to live</string>
+    <string name="ymix_nominate_song">Nominate a song</string>
+    <string name="ymix_nominate">Nominate</string>
+    <string name="ymix_up_next_locked_in">UP NEXT · LOCKED IN</string>
+    <string name="ymix_up_next">UP NEXT</string>
+    <string name="ymix_in_time">in %1$s</string>
+    <string name="ymix_next_in">Next in %1$s</string>
+    <string name="ymix_leading_locks_in">LEADING · LOCKS IN %1$s</string>
+    <string name="ymix_locked_in">Locked in</string>
+    <string name="ymix_tab_ranking">Ranking</string>
+    <string name="ymix_tab_chat">Chat</string>
+    <string name="ymix_ranking">Ranking</string>
+    <string name="ymix_rank_empty">No votes yet. Find a song and be the first.</string>
+    <string name="ymix_free_ticket_ready">Free ticket ready</string>
+    <string name="ymix_free_ticket_refill">+1 free in %1$s</string>
+    <string name="ymix_history_tickets">Ticket history</string>
+    <string name="ymix_history_tickets_sub">Votes, purchases and refunds</string>
+    <string name="ymix_history_purchases">Purchases</string>
+    <string name="ymix_history_purchases_sub">Your Google Play orders</string>
+    <string name="ymix_history_voted_in">Voted in %1$s · %2$s</string>
+    <string name="ymix_history_free">Free</string>
+    <string name="ymix_history_bought">Bought on Google Play · %1$s</string>
+    <string name="ymix_history_refund_purchase">Refunded by Google Play</string>
+    <string name="ymix_history_gift">From ymix</string>
+    <string name="ymix_history_today">Today</string>
+    <string name="ymix_history_yesterday">Yesterday</string>
+    <string name="ymix_history_empty">Nothing here yet</string>
+    <string name="ymix_purchase_added">Added</string>
+    <string name="ymix_purchase_ended">Ended</string>
+    <string name="ymix_purchase_refunded">Refunded</string>
+    <string name="ymix_purchases_note">Bought on Google Play. To ask for a refund, open the order in Google Play.</string>
+    <string name="ymix_listen_only_hint">You can listen here. Votes count in Global and in the room for the country you're in.</string>
+    <string name="ymix_vote">Vote</string>
+    <string name="ymix_voted">Voted</string>
+    <!-- %1$d = the minutes between free tickets, set by the server. -->
+    <string name="ymix_sign_in_hint">Pick what plays next. Everyone gets a free ticket every %1$d min.</string>
+    <string name="ymix_sign_in_to_vote">Sign in to vote</string>
+    <string name="ymix_nominate_search">Search songs</string>
+    <string name="ymix_nothing_found">Nothing found.</string>
+    <string name="ymix_playing_now">Playing now</string>
+    <string name="ymix_nominate_voting_in">Voting in %1$s</string>
+    <string name="ymix_nominate_ticket_ready">free ticket ready</string>
+    <string name="ymix_nominate_ticket_in">next free ticket in %1$s</string>
+    <string name="ymix_nominate_only_fit">only songs of 2–10 min are shown</string>
+    <string name="ymix_rank_in">#%1$d in %2$s</string>
+    <string name="ymix_cooldown_box">%1$dm</string>
+    <string name="ymix_rooms_title">Rooms</string>
+    <string name="ymix_rooms_hint">Listen in any room. You can vote in Global and in the room for the country you're in.</string>
+    <string name="ymix_rooms_other">OTHER ROOMS · LISTEN ONLY</string>
+    <string name="ymix_your_country">YOUR COUNTRY</string>
+    <string name="ymix_current_room">Current room</string>
+    <string name="ymix_listen_only">Listen only</string>
+    <string name="ymix_cannot_vote_in_room">You can't vote in the %1$s room</string>
+    <string name="ymix_no_ticket_title">You're out of tickets</string>
+    <!-- %1$d = the minutes between free tickets, set by the server. -->
+    <string name="ymix_no_ticket_body">Your free ticket comes back %1$d min after you use it.</string>
+    <string name="ymix_next_free_ticket">NEXT FREE TICKET IN</string>
+    <string name="ymix_no_ticket_wait">I'll wait</string>
+    <string name="ymix_chat_empty">No messages yet.</string>
+    <string name="ymix_chat_input">Say something to the room</string>
+    <string name="ymix_chat_send">Send</string>
+    <string name="ymix_chat_links">Links are removed</string>
+    <string name="ymix_chat_options">Message options</string>
+    <string name="ymix_chat_delete">Delete message</string>
+    <string name="ymix_chat_report">Report message</string>
+    <string name="ymix_chat_block">Block %1$s</string>
+    <string name="ymix_chat_reported">Reported. Hidden for you.</string>
+    <string name="ymix_reported">Message reported.</string>
+    <string name="ymix_blocked">%1$s is blocked. You won't see their messages.</string>
+    <string name="ymix_chat_now">now</string>
+    <string name="ymix_chat_minutes_ago">%1$d min</string>
+    <string name="ymix_chat_hours_ago">%1$d h</string>
+    <string name="ymix_chat_days_ago">%1$d d</string>
+    <string name="ymix_chat_muted">You can't post in chat right now.</string>
+    <string name="ymix_error_unknown_room">This room doesn't exist.</string>
+    <string name="ymix_error_signed_out">You were signed out. Sign in again to vote.</string>
+    <string name="ymix_error_no_ticket">You're out of tickets.</string>
+    <string name="ymix_error_room_not_allowed">Votes in this room are only for people in its country. You can still listen.</string>
+    <string name="ymix_error_vote_banned">Your account can't vote right now.</string>
+    <string name="ymix_error_locked">This song is locked in to play next. Vote for another one.</string>
+    <string name="ymix_error_cooldown">Played. Votes open in %1$d min</string>
+    <string name="ymix_error_cooldown_generic">This song played recently. Votes for it open again later.</string>
+    <string name="ymix_error_not_found">This video can't be found.</string>
+    <string name="ymix_error_not_music">Not a music video</string>
+    <string name="ymix_error_too_short">Shorter than 2 min</string>
+    <string name="ymix_error_too_long">Longer than 10 min</string>
+    <string name="ymix_error_live">Live streams can't be voted for</string>
+    <string name="ymix_error_age">Age-restricted</string>
+    <string name="ymix_error_region">Not available in all countries</string>
+    <string name="ymix_error_blocked">This video can't play in ymix</string>
+    <string name="ymix_error_muted">You can't post in chat right now.</string>
+    <string name="ymix_error_too_fast">Slow down: one message every 3 seconds.</string>
+    <string name="ymix_error_chat_empty">Write something first.</string>
+    <string name="ymix_error_chat_too_long">Messages can be up to 200 characters.</string>
+    <string name="ymix_error_unknown_message">That message is gone.</string>
+    <string name="ymix_error_too_many">Too many reports from you right now. Try again later.</string>
+    <string name="ymix_error_unavailable">ymix can't check that right now. Try again in a moment.</string>
+    <plurals name="ymix_won_with">
+        <item quantity="one">won with %1$s vote</item>
+        <item quantity="other">won with %1$s votes</item>
+    </plurals>
+    <plurals name="ymix_vote_count">
+        <item quantity="one">%1$s vote</item>
+        <item quantity="other">%1$s votes</item>
+    </plurals>
+    <plurals name="ymix_ticket_count">
+        <item quantity="one">%1$s ticket</item>
+        <item quantity="other">%1$s tickets</item>
+    </plurals>
+    <plurals name="ymix_nominate_tickets">
+        <item quantity="one">%1$d ticket left</item>
+        <item quantity="other">%1$d tickets left</item>
+    </plurals>
+    <plurals name="ymix_cd_cooldown">
+        <item quantity="one">Available again in %1$d minute</item>
+        <item quantity="other">Available again in %1$d minutes</item>
+    </plurals>
+    <plurals name="ymix_cd_vote">
+        <item quantity="one">Vote, %1$s vote</item>
+        <item quantity="other">Vote, %1$s votes</item>
+    </plurals>
+    <plurals name="ymix_cd_voted">
+        <item quantity="one">Voted, %1$s vote</item>
+        <item quantity="other">Voted, %1$s votes</item>
+    </plurals>
+    <!-- %1$s = the localized price from Google Play, e.g. "$5". -->
+    <string name="ymix_store_per_month">%1$s/month</string>
+    <string name="ymix_store_pending">Your purchase is pending. It goes through once Google Play confirms the payment.</string>
+    <string name="ymix_store_confirming">Confirming your purchase…</string>
+    <string name="ymix_store_error_invalid_purchase">Google Play couldn't confirm this purchase.</string>
+    <string name="ymix_store_error_other_account">This purchase belongs to another ymusic account. Sign in to that account to use it.</string>
+    <string name="ymix_store_error_billing_unavailable">Purchases can't be confirmed right now. If you paid, it's added the next time you open the app.</string>
+    <string name="ymix_store_error_network">Check your connection and try again.</string>
+    <string name="ymix_store_error_play_unavailable">Google Play purchases aren't available on this device.</string>
+    <string name="ymix_store_get_more">Get more</string>
+    <string name="ymix_store_get_tickets">Get tickets</string>
+    <string name="ymix_store_email_nudge">Add an email to protect your purchases. Without one, a forgotten password means losing this account and its tickets.</string>
+    <string name="ymix_store_empty">Nothing is for sale right now. Try again later.</string>
+    <!-- ymix donor badges, shown beside names in the chat (in capitals) and on the account page. -->
+    <string name="ymix_tier_gold">Gold</string>
+    <string name="ymix_tier_platinum">Platinum</string>
+    <string name="ymix_tier_diamond">Diamond</string>
+    <string name="ymix_tier_crown">Crown</string>
+    <!-- The status of an account that bought anything; inserted into ymix_premium_pitch. -->
+    <string name="ymix_premium">Premium</string>
+    <!-- Account page of an account that bought nothing; %1$s = ymix_premium, shown bold. -->
+    <string name="ymix_premium_pitch">Get %1$s with any tickets or a coffee, and join the chat.</string>
+    <!-- Under the chat for an account that can't write (not Premium). -->
+    <string name="ymix_chat_join_title">Join the chat</string>
+    <string name="ymix_chat_join_body">Any tickets or a coffee unlock chat, and help keep YMusic running.</string>
+    <!-- Donor badges' full names: the account page and the thank-you. -->
+    <string name="ymix_badge_gold_donor">Gold donor</string>
+    <string name="ymix_badge_platinum_donor">Platinum donor</string>
+    <string name="ymix_badge_diamond_donor">Diamond donor</string>
+    <string name="ymix_badge_crown_donor">Crown donor</string>
+    <!-- A Buy me a coffee purchase, by how many coffees it is (1, 2, 4, 10, 20). -->
+    <plurals name="ymix_coffee_count">
+        <item quantity="one">%1$d coffee</item>
+        <item quantity="other">%1$d coffees</item>
+    </plurals>
+    <!-- A monthly Buy me a coffee subscription, by how many coffees it gives each month. -->
+    <plurals name="ymix_coffee_monthly_count">
+        <item quantity="one">%1$d coffee a month</item>
+        <item quantity="other">%1$d coffees a month</item>
+    </plurals>
+    <!-- On desktop, in place of the ticket shop and Buy me a coffee: purchases are made only in the Android app. -->
+    <string name="ymix_buy_on_android">Please buy it on the YMusic Android app</string>
+    <string name="ymix_store_move_coffee_body">Google Play on this phone has a monthly coffee that belongs to another ymusic account.</string>
+    <string name="ymix_store_move_coffee">Move it to this account</string>
+    <!-- Account page, under the donor badge, while this phone's monthly coffee belongs to the signed-in account: %1$d = its coffees a month. -->
+    <plurals name="ymix_coffee_thanks_monthly">
+        <item quantity="one">Thank you for giving %1$d coffee a month</item>
+        <item quantity="other">Thank you for giving %1$d coffees a month</item>
+    </plurals>
+    <!-- Button on the coffee page, the account page and a monthly coffee's purchase row: opens the monthly coffee's subscription page in Google Play (cancel, resume, payment method). -->
+    <string name="ymix_coffee_manage">Manage in Google Play</string>
+    <!-- Buy me a coffee's Monthly tab: a small tag on the card of the monthly coffee this phone's Google account has. -->
+    <string name="ymix_coffee_your_plan">Your plan</string>
+    <!-- Title of the confirmation before buying another monthly coffee while one is active: %1$d = the new plan's coffees a month. -->
+    <plurals name="ymix_coffee_change_title">
+        <item quantity="one">Change to %1$d coffee a month?</item>
+        <item quantity="other">Change to %1$d coffees a month?</item>
+    </plurals>
+    <!-- Body of that confirmation: %1$s = the new plan's monthly price from Google Play, charged at once; the current plan is cancelled and runs out the month already paid. -->
+    <string name="ymix_coffee_change_body">You're charged %1$s today. Your current plan stops renewing and ends with the month you've paid for.</string>
+    <!-- ymix: the action that opens a sheet to put several tickets on one song (a long press or right click on a vote box); also that sheet's title on desktop. -->
+    <string name="ymix_vote_more">Vote with more tickets</string>
+    <!-- After a song's vote count ("46 votes · 3 of them yours"): how many of those votes are the user's tickets. -->
+    <plurals name="ymix_vote_yours">
+        <item quantity="one">%1$d of them yours</item>
+        <item quantity="other">%1$d of them yours</item>
+    </plurals>
+    <!-- A song's place in the ymix ranking, e.g. "#2". -->
+    <string name="ymix_rank_short">#%1$d</string>
+    <!-- Under the big number of tickets chosen on the vote sheet ("12" then this line): the plural follows that chosen number; %1$s = how many tickets the user holds. -->
+    <plurals name="ymix_vote_sheet_amount">
+        <item quantity="one">ticket · you have %1$s</item>
+        <item quantity="other">tickets · you have %1$s</item>
+    </plurals>
+    <!-- The vote sheet's button: puts that many tickets on the song. -->
+    <plurals name="ymix_vote_n">
+        <item quantity="one">Vote %1$d ticket</item>
+        <item quantity="other">Vote %1$d tickets</item>
+    </plurals>
+    <!-- A one-time tip on touch screens after the first vote. -->
+    <string name="ymix_vote_hint_many">Tap a vote box: +1 ticket · hold it: choose how many</string>
+    <!-- The same one-time tip with a mouse. -->
+    <string name="ymix_vote_hint_many_pointer">Click a vote box: +1 ticket · right-click it: choose how many</string>
+    <!-- The ticket shop's balance line; %1$s = the number of ymix vote tickets held. -->
+    <plurals name="ymix_shop_you_have">
+        <item quantity="one">You have %1$s ticket</item>
+        <item quantity="other">You have %1$s tickets</item>
+    </plurals>
+    <!-- The small print on a ticket stub in the ticket shop, like the top line of a real admission ticket (shown in capitals). -->
+    <string name="ymix_shop_admit">Admit · ymix vote</string>
+    <!-- After a big number on a ticket stub: "50" then this word. -->
+    <plurals name="ymix_tickets_word">
+        <item quantity="one">ticket</item>
+        <item quantity="other">tickets</item>
+    </plurals>
+    <string name="ymix_shop_buy">Buy</string>
+    <!-- Drawer item and page title: the donation page, where a coffee (a fixed amount) supports the app and gives ymix tickets back. -->
+    <string name="section_coffee">Buy me a coffee</string>
+    <string name="ymix_coffee_title">Enjoying YMusic?</string>
+    <!-- Buy me a coffee: the tab of one-time coffees (vs. Monthly). -->
+    <string name="ymix_coffee_one_time">One-time</string>
+    <!-- Buy me a coffee: the tab of monthly coffees, a subscription renewing each month. -->
+    <string name="ymix_coffee_monthly">Monthly</string>
+    <!-- On a coffee card: the ymix tickets that coffee gives back. -->
+    <plurals name="ymix_coffee_tickets">
+        <item quantity="one">+%1$s ticket</item>
+        <item quantity="other">+%1$s tickets</item>
+    </plurals>
+    <!-- On a monthly coffee card: the ymix tickets that coffee gives back each month. -->
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="one">+%1$s ticket each month</item>
+        <item quantity="other">+%1$s tickets each month</item>
+    </plurals>
+    <!-- The buy button for one-time coffees: %1$d = coffees, %2$s = the price from Google Play. -->
+    <plurals name="ymix_coffee_buy">
+        <item quantity="one">Buy %1$d coffee · %2$s</item>
+        <item quantity="other">Buy %1$d coffees · %2$s</item>
+    </plurals>
+    <!-- The buy button for a monthly coffee subscription: %1$d = coffees, %2$s = the monthly price, e.g. "$5/month". -->
+    <plurals name="ymix_coffee_subscribe">
+        <item quantity="one">Give %1$d coffee a month · %2$s</item>
+        <item quantity="other">Give %1$d coffees a month · %2$s</item>
+    </plurals>
+    <!-- After a purchase (a coffee or tickets); %1$s = the account's nickname. -->
+    <string name="ymix_thanks_title">Thank you, %1$s!</string>
+    <!-- Button after a purchase (a coffee or tickets): go vote with the tickets it gave. -->
+    <string name="ymix_thanks_spend">Spend them in ymix</string>
+    <string name="ymix_thanks_done">Done</string>
+    <!-- Thank-you after a purchase: what it brought. -->
+    <string name="ymix_thanks_premium">You're Premium now</string>
+    <string name="ymix_thanks_premium_body">The ymix chat is open to you.</string>
+    <!-- %1$s = a badge's full name, e.g. "Gold donor". -->
+    <string name="ymix_thanks_badge">You're awarded the %1$s badge</string>
+    <string name="ymix_thanks_badge_first">It shows beside your name in chat.</string>
+    <!-- %1$s = the earlier badge's short name, e.g. "Gold". -->
+    <string name="ymix_thanks_badge_next">It takes your %1$s badge's place beside your name.</string>
+    <!-- Thank-you after buying a ticket bundle. -->
+    <string name="ymix_thanks_tickets_body">Your support keeps YMusic going. Have fun with your tickets in ymix.</string>
+    <!-- Title of the ticket shop: buying ymix tickets supports YMusic's development, and the tickets are to have fun with in ymix. -->
+    <string name="ymix_shop_support_title">Support YMusic</string>
+    <!-- At the top of the ticket shop. -->
+    <string name="ymix_shop_intro">Every purchase supports YMusic's development. Have fun with your tickets in ymix.</string>
+    <!-- Small print at the bottom of the ticket shop and Buy me a coffee. -->
+    <string name="ymix_shop_small_print">Made through Google Play. Purchases support YMusic's development, and tickets never expire.</string>
+    <!-- Under the title of Buy me a coffee (the donation page). -->
+    <string name="ymix_coffee_support_body">A coffee supports YMusic's development. You also get ymix tickets to have fun with.</string>
+    <!-- The thank-you after buying coffees; %1$d = how many coffees. -->
+    <plurals name="ymix_thanks_support_body">
+        <item quantity="one">Your %1$d coffee supports YMusic's development. Have fun with your tickets in ymix.</item>
+        <item quantity="other">Your %1$d coffees support YMusic's development. Have fun with your tickets in ymix.</item>
+    </plurals>
+    <!-- After a ticket purchase went through; %1$d = the tickets added. -->
+    <plurals name="ymix_store_thanks_added">
+        <item quantity="one">Thank you for supporting YMusic! %1$d ticket added.</item>
+        <item quantity="other">Thank you for supporting YMusic! %1$d tickets added.</item>
+    </plurals>
+    <!-- In the out-of-tickets dialog, next to its Get tickets button. -->
+    <string name="ymix_no_ticket_support">Getting tickets supports YMusic's development. Have fun with them in ymix.</string>
+    <!-- In the ticket shop and Buy me a coffee, in place of the Buy buttons, for an account whose purchases are paused (shown only to that account). Neutral, not accusing. -->
+    <string name="ymix_store_purchase_blocked">Purchases are paused for this account.</string>
+    <!-- A vote refused because a refunded purchase left the account owing tickets. Neutral, not accusing. -->
+    <string name="ymix_error_refund_blocked">Voting is paused for this account after a refunded purchase.</string>
+    <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
+    <string name="ymix_claim_title">Claim Premium</string>
+    <string name="ymix_claim_body">Thank you for buying Support Development! Your account gets Premium and ymix tickets. You can claim it once, for one account.</string>
+    <string name="ymix_claim_update_body">Thank you for buying Support Development! Update it on Google Play to claim Premium and ymix tickets for your account.</string>
+    <string name="ymix_claim_later">Not now</string>
+    <!-- The claim was refused: the Premium is on another account. -->
+    <string name="ymix_claim_taken">Premium was already claimed with this Google account.</string>
+    <string name="ymix_claim_not_bought">This Google account hasn't bought Support Development.</string>
+    <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
+    <string name="ymix_store_app_title">Support Development</string>
+    <string name="ymix_store_app_body">Purchases go through our Support Development app on Google Play. It's a paid app: buying it also gives your account Premium and ymix tickets. If you already have it, update it.</string>
+    <string name="ymix_store_app_open">Open Google Play</string>
 </resources>

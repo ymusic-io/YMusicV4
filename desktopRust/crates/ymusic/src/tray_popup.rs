@@ -79,7 +79,7 @@ impl TrayPopup {
         let seek = cx.new(|_| SliderState::new().min(0.).max(1.).step(0.001));
         let focus = cx.focus_handle();
         focus.focus(window, cx);
-        let subscriptions = vec![
+        let mut subscriptions = vec![
             cx.observe_in(&playback, window, |popup, playback, window, cx| {
                 if !popup.dragging_seek {
                     let playback = playback.read(cx);
@@ -113,6 +113,7 @@ impl TrayPopup {
                 }
             }),
         ];
+        subscriptions.push(crate::ymix_live::observe_lock(cx));
         Self { playback, commands, seek, dragging_seek: false, focus, _subscriptions: subscriptions }
     }
 
@@ -149,6 +150,7 @@ impl Render for TrayPopup {
         let (playing, loading) = (playback.state.is_playing(), item.is_some() && playback.is_buffering_or_loading());
         let (position, duration) = (playback.position_ms, playback.duration_ms);
         let (live, seekable) = (playback.live, playback.seekable);
+        let live_locked = crate::ymix_live::live_locked(cx);
         let segments = segment_fractions(playback.skip_segments(), duration);
         let title =
             item.as_ref().map_or_else(|| t(Str::MiniPlayerNothingPlaying).to_owned(), |item| item.title.clone());
@@ -281,7 +283,7 @@ impl Render for TrayPopup {
                             .child(
                                 Slider::new(&self.seek)
                                     .accessibility_label(t(Str::A11yPlaybackPosition))
-                                    .disabled(!seekable || duration <= 0),
+                                    .disabled(!seekable || duration <= 0 || live_locked),
                             )
                             .child(skip_marks),
                     )
@@ -301,7 +303,7 @@ impl Render for TrayPopup {
                             SKIP_ICON,
                             SKIP_HIT,
                         )
-                        .disabled(item.is_none())
+                        .disabled(item.is_none() || live_locked)
                         .on_click(cx.listener(|popup, _, _, cx| {
                             popup.playback.update(cx, |playback, cx| playback.previous(cx))
                         })),
@@ -324,6 +326,7 @@ impl Render for TrayPopup {
                     )
                     .child(
                         sized_action_icon("tray-next", MaterialIcon::SkipNext, t(Str::CdNext), SKIP_ICON, SKIP_HIT)
+                            .disabled(live_locked)
                             .on_click(cx.listener(|popup, _, _, cx| {
                                 popup.playback.update(cx, |playback, cx| playback.next(cx))
                             })),

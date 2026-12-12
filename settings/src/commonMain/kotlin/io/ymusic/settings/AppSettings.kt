@@ -153,6 +153,33 @@ object AppSettings {
      *  never derived from hardware identity. Empty = unseeded. */
     val deviceId = StringSetting("telemetry.deviceId", "")
 
+    /** The ymusic account's bearer token; empty = signed out. */
+    val ymusicAccountToken = StringSetting("ymusicAccount.token", "")
+
+    /** The account as the service last described it (JSON), shown until the next refresh answers. */
+    val ymusicAccountCache = StringSetting("ymusicAccount.account", "")
+
+    /** A random UUID per install for the account service's sign-up limits; never [deviceId], which stays account-free. */
+    val ymusicAccountInstallId = StringSetting("ymusicAccount.installId", "")
+
+    /** The ymix service's last answer to whether ymix is on; false until it first answers. */
+    val ymixEnabled = BoolSetting("ymix.enabled", false)
+
+    /** The ymix room last picked (`global` or a country code); empty = global. */
+    val ymixRoom = StringSetting("ymix.room", "")
+
+    /** The one-time "a vote uses a ticket" hint was shown on this install. */
+    val ymixVoteHintShown = BoolSetting("ymix.voteHintShown", false)
+
+    /** "Claim Premium" for this device's Support Development app: `later` = put off, `claimed` = an account has it; empty = not asked yet. */
+    val ymixSupporterClaim = StringSetting("ymix.supporterClaim", "")
+
+    /** Purchase tokens of monthly coffees a plan change replaced, kept while Google Play still lists them. */
+    val ymixReplacedCoffees = StringSetSetting("ymix.replacedCoffees")
+
+    /** Plan changes not yet handed to the service, each `<new product id> <purchase token it replaces>`. */
+    val ymixCoffeeChanges = StringSetSetting("ymix.coffeeChanges")
+
     /** The engine.js / player.js revision last loaded on this device (0 = never): reported before the bundle boots. */
     val lastLoadedEngineJsVer = IntSetting("telemetry.lastLoadedEngineJsVer", 0)
     val lastLoadedPlayerJsVer = IntSetting("telemetry.lastLoadedPlayerJsVer", 0)

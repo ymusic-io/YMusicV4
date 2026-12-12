@@ -151,9 +151,6 @@ class Features(private val flags: JsonObject = EMPTY_JSON) {
     /** Settings › About's "Terms" link; null = the app's built-in one. */
     val termsUrl: String? get() = flags.stringOrNull("termsUrl")
 
-    /** Where "Donate" opens when the supporter app isn't installed; null = its store page. */
-    val donationUrl: String? get() = flags.stringOrNull("donationUrl")
-
     /** The official download site, where a failed or impossible in-app update sends the user. */
     val downloadPageUrl: String? get() = flags.stringOrNull("downloadPageUrl")
 
@@ -192,6 +189,14 @@ class Features(private val flags: JsonObject = EMPTY_JSON) {
 
     /** Whether playback reads and fills the player cache; downloads still reuse what it holds. */
     val playerCacheEnabled: Boolean get() = flags.boolOrNull("playerCacheEnabled") ?: true
+
+    /** The ymix service's base url (an `https://` origin): ymusic accounts, ymix rooms and the ymix store; null = no ymix. */
+    val ymixUrl: String? get() = flags.stringOrNull("ymixUrl")?.trim()?.takeIf { it.isNotEmpty() }
+
+    /** The ymix live channel's regional servers (`https://` origins), raced before each connect; empty hides ymix. */
+    val ymixLeaves: List<String>
+        get() = flags.arrayOrNull("ymixLeaves").orEmpty()
+            .mapNotNull { (it as? JsonPrimitive)?.takeIf { primitive -> primitive.isString }?.content }
 
     fun getByKey(key: String): JsonElement? = flags[key]
 

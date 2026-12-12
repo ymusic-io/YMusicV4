@@ -46,6 +46,7 @@ import io.ymusic.ui.App
 import io.ymusic.ui.AppGraph
 import io.ymusic.ui.AppHttpClients
 import io.ymusic.ui.CatalogueScreen
+import io.ymusic.ui.YmixClients
 import io.ymusic.ui.bundleConfig
 import io.ymusic.ui.ensureAppLanguage
 import io.ymusic.ui.playhistory.PlayHistoryStore
@@ -53,6 +54,8 @@ import io.ymusic.ui.playhistory.playHistoryNativeDriver
 import io.ymusic.ui.sponsorblock.SqliteSponsorBlockStore
 import io.ymusic.ui.sponsorblock.sponsorBlockNativeDriver
 import io.ymusic.ui.startupFailedMessage
+import io.ymusic.ymix.HttpYmixApi
+import io.ymusic.ymusicaccount.HttpYmusicAccountApi
 import io.ymusic.ytmedia.YOUTUBE_USER_AGENT
 import io.ymusic.ytmedia.cache.DiskMediaBlobCache
 import io.ymusic.ytmedia.cache.MediaCache
@@ -117,7 +120,7 @@ private fun IosAppRoot() {
         g == null -> Center { CircularProgressIndicator() }
         else -> {
             LaunchedEffect(g) {
-                connectIosMediaSession(g.player, this, g.logger?.fork("now-playing"), g.imageLoader)
+                connectIosMediaSession(g.player, this, g.ymixFollowing, g.logger?.fork("now-playing"), g.imageLoader)
             }
             LaunchedEffect(g) {
                 combine(
@@ -128,6 +131,7 @@ private fun IosAppRoot() {
                     g.player.videoQuality,
                 ) { _, _, _, _, _ -> }
                     .combine(g.player.config) { _, _ -> }
+                    .combine(g.ymixFollowing) { _, _ -> }
                     .collect { iosNotifyPipPrepare() }
             }
             App(g, catalogue = if (DEBUG_BUILD) ({ CatalogueScreen() }) else null)
@@ -340,6 +344,9 @@ private suspend fun buildIosGraph(container: UIView): AppGraph {
         runningBundles = runningBundles,
         stats = stats,
         api = api,
+        ymixClients = { baseUrl -> YmixClients(HttpYmusicAccountApi(http.engine, baseUrl, "ios"), HttpYmixApi(http.engine, baseUrl, "ios")) },
+        devYmixUrl = DEV_YMIX_URL.ifEmpty { null },
+        offersYmixShop = false,
         remoteConfig = remoteConfig.config,
         surfaceScalesDown = true,
         loginBrowser = { url, userAgent, state, onPageChanged, modifier ->
@@ -354,5 +361,6 @@ private suspend fun buildIosGraph(container: UIView): AppGraph {
     IosPipHost.pip = graph.pip
     IosPipHost.player = player
     IosPipHost.mse = msePlayer
+    IosPipHost.liveLocked = graph.ymixFollowing
     return graph
 }

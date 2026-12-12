@@ -36,4 +36,7 @@ expect object MseHostNative {
 
     /** Fixed-position log-frequency bars in 0..1. Returns count written. */
     fun pcmLevels(handle: Long, out: FloatArray): Int
+
+    /** The waveform being heard: the newest samples in -1..1, oldest first; returns how many were written. */
+    fun pcmWave(handle: Long, out: FloatArray): Int
 }

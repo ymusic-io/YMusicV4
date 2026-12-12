@@ -221,7 +221,7 @@ private class FocusedItemNode(focused: FocusedItem) : DelegatingNode() {
     }
 }
 
-private val KeyEvent.isMenuKey: Boolean
+internal val KeyEvent.isMenuKey: Boolean
     get() = (key == Key.F10 && isShiftPressed) || (key == contextMenuKey && !isShiftPressed)
 
 /** One [itemList]'s ⋮ menus on screen, so the context-menu key on a focused item opens the one inside it. */

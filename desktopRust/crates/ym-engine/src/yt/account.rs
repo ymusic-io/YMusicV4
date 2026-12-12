@@ -76,6 +76,12 @@ impl DynamicEngine {
         self.json_command("yt/video-details", args([("videoId", text(Some(video_id)))]), &log).await
     }
 
+    /// The video's title, channel, duration, category, family safety, live state and region.
+    pub async fn video_meta(&self, video_id: &str, log: &Logger) -> Result<YtVideoMeta, EngineError> {
+        let log = hop(log, "video_meta", [("videoId", Some(video_id))]);
+        self.json_command("yt/videoMeta", args([("videoId", text(Some(video_id)))]), &log).await
+    }
+
     /// `status` is the target `LIKE` / `DISLIKE` / `INDIFFERENT`, `token` its rate token.
     pub async fn rate_video(&self, video_id: &str, status: &str, token: &str, log: &Logger) -> Result<(), EngineError> {
         let log = hop(log, "rate_video", [("videoId", Some(video_id)), ("status", Some(status))]);

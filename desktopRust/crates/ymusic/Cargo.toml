@@ -39,6 +39,8 @@ ym-ffmpeg = { path = "../ym-ffmpeg" }
 ym-ytmedia = { path = "../ym-ytmedia" }
 ym-history = { path = "../ym-history" }
 ym-update = { path = "../ym-update" }
+ym-ymusic-account = { path = "../ym-ymusic-account" }
+ym-ymix = { path = "../ym-ymix" }
 ym-image-loader = { path = "../ym-image-loader", features = ["gpui"] }
 qrcode = { version = "0.14", default-features = false }
 rand = "0.9"

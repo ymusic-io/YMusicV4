@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -72,6 +73,7 @@ import io.ymusic.ui.resources.settings_section_devices
 import io.ymusic.ui.resources.settings_section_downloads
 import io.ymusic.ui.resources.settings_section_playback
 import io.ymusic.ui.resources.settings_section_privacy
+import io.ymusic.ui.resources.settings_section_ymix
 import io.ymusic.ui.resources.settings_show_fps
 import io.ymusic.ui.resources.settings_show_fps_hint
 import io.ymusic.ui.resources.settings_source_code
@@ -96,6 +98,7 @@ import io.ymusic.ui.resources.sound_eq
 import io.ymusic.ui.resources.sound_speed
 import kmpcommon.log.Logger
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -203,6 +206,11 @@ fun SettingsScreen(graph: AppGraph, signedIn: Boolean = false, onLogin: () -> Un
             SettingsSection(Res.string.settings_section_devices) {
                 LinkDevicesRow(graph, signedIn = signedIn, onLogin = onLogin)
             }
+        }
+        val ymix by graph.ymix.collectAsStateWithLifecycle()
+        val ymixEnabled by remember(ymix) { ymix?.room?.enabled ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
+        ymix?.takeIf { ymixEnabled }?.let { services ->
+            key(services) { SettingsSection(Res.string.settings_section_ymix) { YmusicAccountRow(graph, services.accounts, services.purchases) } }
         }
         // Both telemetry consents are LIVE: the shells mirror them into the send-gates, so nothing
         // leaves the app while a switch is off, and no restart is needed either way.

@@ -9,7 +9,7 @@ import org.gradle.api.Project
 fun Project.useLocalServerIp(): Boolean =
     providers.gradleProperty("useLocalServerIp").orNull?.let { it != "false" } ?: false
 
-/** `local.server.ip` with [useLocalServerIp], else "" — the `LOCAL_IP` constant. */
+/** `local.server.ip` with [useLocalServerIp], else "". */
 fun Project.localServerIp(): String {
     if (!useLocalServerIp()) return ""
     return localProp("local.server.ip")?.trim()?.takeIf { it.isNotEmpty() }
@@ -19,3 +19,7 @@ fun Project.localServerIp(): String {
 /** The dev server's url with [useLocalServerIp], else null. */
 fun Project.localServerUrl(): String? =
     if (useLocalServerIp()) "http://${localServerIp()}:${localProp("local.server.port")?.trim() ?: "8787"}" else null
+
+/** The dev ymix server's url with [useLocalServerIp] (`local.ymix.port`, default 8790), else null. */
+fun Project.localYmixServerUrl(): String? =
+    if (useLocalServerIp()) "http://${localServerIp()}:${localProp("local.ymix.port")?.trim() ?: "8790"}" else null

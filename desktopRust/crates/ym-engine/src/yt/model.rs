@@ -300,6 +300,26 @@ wire! {
 }
 
 wire! {
+    /// A video's filter-relevant metadata, read from YouTube's player answer.
+    pub struct YtVideoMeta {
+        pub title: String,
+        pub channel: String,
+        pub channel_id: String,
+        pub duration_ms: i64,
+        /// YouTube's category name, e.g. `Music`.
+        pub category: String,
+        pub family_safe: bool,
+        pub live: bool,
+        /// ISO country codes the video plays in; `None` = everywhere.
+        pub countries: Option<Vec<String>>,
+        pub age_gated: bool,
+        /// YouTube has no video under the id for this viewer (removed, private, unknown); no other
+        /// field holds.
+        pub not_found: bool,
+    }
+}
+
+wire! {
     pub struct YtComment {
         pub id: String,
         pub text: String,

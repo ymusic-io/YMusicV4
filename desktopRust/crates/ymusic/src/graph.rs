@@ -15,13 +15,14 @@ use ym_engine::{
     HttpCache,
 };
 use ym_remote_config::{
-    ApiIdentity, BundleError, BundleSource, BundleVersion, RemoteConfig, StatUsage, VerifiedBundle,
+    ApiIdentity, BundleError, BundleSource, BundleVersion, RemoteConfig, RemoteConfigData, StatUsage, VerifiedBundle,
 };
 use ym_settings::{AppDb, SettingsStore};
 use ym_store::MediaStore;
 
 use crate::cookie_session::{CookieSession, ENGINE_CACHE_DIR, HTTP_CACHE_DIR, SealedJar};
 use crate::downloads::DownloadInputs;
+use crate::ymix_services::YmixServices;
 use crate::youtube_session::{CandidateSource, YoutubeSessions};
 
 const ENGINE_JS: &str = include_str!(concat!(env!("YMUSIC_V4_DIR"), "/engine-js/build/dist/engine.js"));
@@ -74,6 +75,10 @@ pub struct AppGraph {
     pub sponsor_block: Arc<ym_history::sponsor::SponsorBlockStore>,
     /// The self-updater; `None` in a build without the update key.
     pub updates: Option<Arc<ym_update::UpdateService>>,
+    /// ymix (the ymusic account, the watched room, the store) at the service url remote config
+    /// names, `ymixUrl` (debug: `YMUSIC_DEV_YMIX_URL`): from the cached config at start, rebuilt
+    /// whenever the url changes, `None` while there is none (the JVM `AppGraph.ymix`).
+    pub ymix: tokio::sync::watch::Receiver<Option<Arc<YmixServices>>>,
 }
 
 impl Global for AppGraph {}
@@ -125,6 +130,12 @@ impl AppGraph {
             .then(|| std::env::var("YMUSIC_DEV_REMOTE_CONFIG_URL").ok())
             .flatten()
             .or_else(|| option_env!("YMUSIC_REMOTE_CONFIG_URL").map(str::to_owned));
+        // Debug: `YMUSIC_DEV_YMIX_URL` points ymix (rooms, accounts, the store) at a test server, in
+        // place of remote config's `ymixUrl`.
+        let dev_ymix_url = cfg!(debug_assertions)
+            .then(|| std::env::var("YMUSIC_DEV_YMIX_URL").ok())
+            .flatten()
+            .filter(|ymix_url| !ymix_url.trim().is_empty());
         let identity = base_url.map(|base_url| ApiIdentity {
             base_url,
             api_key: option_env!("YMUSIC_API_KEY").map(str::to_owned),
@@ -143,6 +154,7 @@ impl AppGraph {
                 .await
                 .map_err(|error| boot_error("R90011", "remote config")(error.to_string()))?,
         );
+        let ymix = follow_ymix_url(&remote, dev_ymix_url, &http, &settings, &tokio, &log);
         let floor = |embedded: &str, key: &str| {
             i64::from(embedded.parse::<i32>().unwrap_or(0).max(settings.int(key, 0).unwrap_or(0)))
         };
@@ -323,9 +335,15 @@ impl AppGraph {
             temporary_uris: Arc::default(),
             sponsor_block,
             updates,
+            ymix,
         };
         graph.follow_published_bundles(engine_source, rejected_player);
         Ok(graph)
+    }
+
+    /// The current [`Self::ymix`].
+    pub fn ymix(&self) -> Option<Arc<YmixServices>> {
+        self.ymix.borrow().clone()
     }
 
     /// The engine new work goes to; hold it for one job. Each job also refreshes a stale config,
@@ -513,4 +531,62 @@ where
 {
     let handle = cx.global::<AppGraph>().tokio.spawn(future);
     async move { handle.await.ok() }
+}
+
+/// [`YmixServices`] at every url remote config names, or at `dev_url`, closing the one it replaces
+/// (the JVM `AppGraph.bindYmix`).
+fn follow_ymix_url(
+    remote: &RemoteConfig,
+    dev_url: Option<String>,
+    http: &HttpClients,
+    settings: &Arc<dyn SettingsStore>,
+    tokio: &Handle,
+    log: &Logger,
+) -> tokio::sync::watch::Receiver<Option<Arc<YmixServices>>> {
+    let leaves = match &dev_url {
+        // The test server is its own only leaf, never the config's production ones.
+        Some(dev_url) => tokio::sync::watch::channel(vec![dev_url.clone()]).1,
+        None => ymix_leaves(remote, tokio),
+    };
+    let url_of = move |config: &RemoteConfigData| dev_url.clone().or_else(|| config.ymix_url());
+    let start = {
+        let (http, settings, tokio, log) = (http.clone(), settings.clone(), tokio.clone(), log.clone());
+        move |url: String| Arc::new(YmixServices::start(url, &http, &settings, leaves.clone(), &tokio, &log))
+    };
+    let mut configs = remote.subscribe();
+    let first = url_of(&configs.borrow_and_update()).map(&start);
+    let (sender, ymix) = tokio::sync::watch::channel(first);
+    tokio.spawn(async move {
+        while configs.changed().await.is_ok() {
+            let url = url_of(&configs.borrow_and_update());
+            let previous = sender.borrow().clone();
+            if previous.as_ref().map(|ymix| &ymix.url) == url.as_ref() {
+                continue;
+            }
+            if let Some(previous) = previous {
+                previous.close();
+            }
+            sender.send_replace(url.map(&start));
+        }
+    });
+    ymix
+}
+
+/// The remote config's `ymix_leaves`, following every config it publishes.
+fn ymix_leaves(remote: &RemoteConfig, tokio: &Handle) -> tokio::sync::watch::Receiver<Vec<String>> {
+    let mut configs = remote.subscribe();
+    let (sender, leaves) = tokio::sync::watch::channel(configs.borrow_and_update().ymix_leaves());
+    tokio.spawn(async move {
+        while configs.changed().await.is_ok() {
+            let next = configs.borrow_and_update().ymix_leaves();
+            sender.send_if_modified(|held| {
+                let changed = *held != next;
+                if changed {
+                    *held = next;
+                }
+                changed
+            });
+        }
+    });
+    leaves
 }

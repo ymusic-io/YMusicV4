@@ -98,6 +98,7 @@ import io.ymusic.ui.AppHttpClients
 import io.ymusic.ui.CookieSignInScreen
 import io.ymusic.ui.FolderWriteProblem
 import io.ymusic.ui.ScanResult
+import io.ymusic.ui.YmixClients
 import io.ymusic.ui.YtEngineSabrSpecResolver
 import io.ymusic.ui.bundleConfig
 import io.ymusic.ui.downloadLocationFolder
@@ -110,6 +111,8 @@ import io.ymusic.ui.playhistory.playHistoryAndroidDriver
 import io.ymusic.ui.registerCompletedDownload
 import io.ymusic.ui.sponsorblock.SqliteSponsorBlockStore
 import io.ymusic.ui.sponsorblock.sponsorBlockAndroidDriver
+import io.ymusic.ymix.HttpYmixApi
+import io.ymusic.ymusicaccount.HttpYmusicAccountApi
 import io.ymusic.ytmedia.YOUTUBE_USER_AGENT
 import io.ymusic.ytmedia.cache.DiskMediaBlobCache
 import io.ymusic.ytmedia.cache.MediaCache
@@ -191,11 +194,15 @@ class YMusicApplication : Application() {
     /** The Support Development app is installed ([SupportApp]); re-checked on every resume. */
     val premium: StateFlow<Boolean> = _premium
 
+    /** Play's billing through that app, for the ymix store. */
+    internal val supportStore: SupportStore by lazy { SupportStore(this, { resumedActivity?.get() as? MainActivity }, rootLogger) }
+
     fun refreshPremium() {
         _premium.value = SupportApp.installed(this)
+        supportStore.refresh()
     }
 
-    /** The resumed MainActivity, for launches that must stay in YMusic's task (Donate). */
+    /** The resumed MainActivity, for launches that must stay in YMusic's task (Play's purchase sheet, share). */
     var resumedActivity: WeakReference<Activity>? = null
 
     /** The system share sheet, over the visible activity when there is one. */
@@ -275,11 +282,14 @@ class YMusicApplication : Application() {
     fun graphAsync(): Deferred<AppGraph> =
         builtGraph ?: appScope.async { buildGraph() }.also { builtGraph = it }
 
+    /** The graph [graphAsync] has built, without starting a build; null before (nothing plays yet). */
     @OptIn(ExperimentalCoroutinesApi::class)
+    fun graphIfBuilt(): AppGraph? = builtGraph?.takeIf { it.isCompleted && !it.isCancelled }?.getCompleted()
+
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         // A system language change resets the default locale before the Activity is recreated.
-        builtGraph?.takeIf { it.isCompleted && !it.isCancelled }?.getCompleted()?.reapplyUiLanguage()
+        graphIfBuilt()?.reapplyUiLanguage()
     }
 
     /** Device facts every engine sees in `versions`: the real display for YouTube's quality cap, the
@@ -337,7 +347,7 @@ class YMusicApplication : Application() {
                     it.release = "${BuildConfig.APPLICATION_ID}@${BuildConfig.VERSION_NAME}+${BuildConfig.GIT_COMMIT}"
                     // Explicit and persisted: without it, ANR/tombstone events replayed by the next
                     // process take dist from the text after '+' in the release (the commit).
-                    it.dist = BuildConfig.VERSION_CODE.toString()
+                    it.dist = BuildConfig.BASE_VERSION_CODE.toString()
                     it.environment = if (BuildConfig.DEBUG) "debug" else BuildConfig.SENTRY_ENVIRONMENT
                     // One trace per app open: no new trace per Activity, and no gesture listener on
                     // every window (it cannot resolve Compose elements, so it only costs hooks).
@@ -365,7 +375,7 @@ class YMusicApplication : Application() {
                 }.build(),
                 os = "android",
                 osVersion = android.os.Build.VERSION.RELEASE ?: "",
-                appVersionCode = BuildConfig.VERSION_CODE,
+                appVersionCode = BuildConfig.BASE_VERSION_CODE,
                 appVersionName = BuildConfig.VERSION_NAME,
                 deviceId = deviceId,
                 baseUrl = baseUrl,
@@ -386,7 +396,7 @@ class YMusicApplication : Application() {
             now = { System.currentTimeMillis() },
             log = rootLogger.fork("remote-config"),
         ).also { it.checkUpdate() } // app open is itself a hotpoint
-        installErrorLogs(logStore, remoteConfig, BuildConfig.VERSION_CODE)
+        installErrorLogs(logStore, remoteConfig, BuildConfig.BASE_VERSION_CODE)
         bindErrorPolicy(appScope, remoteConfig, rootLogger.fork("error-policy"))
         bindSentryTags(appScope, remoteConfig)
         appScope.launch {
@@ -427,7 +437,7 @@ class YMusicApplication : Application() {
         val cacheStore = androidEngineCacheStore(this, logger = rootLogger)
         val engines = DynamicEngineManager(
             http.engine,
-            appVersion = BuildConfig.VERSION_CODE,
+            appVersion = BuildConfig.BASE_VERSION_CODE,
             logger = rootLogger,
             cacheStore = cacheStore,
             cookieJar = cookies,
@@ -472,7 +482,7 @@ class YMusicApplication : Application() {
                         artLogger,
                         coverCache = ImageSourceCache(FileSystem.SYSTEM, cacheDir.resolve("image-cover-cache").toOkioPath(), 32L * 1024 * 1024),
                         frameFallback = PlatformVideoFrameExtractor(this, artLogger),
-                        extractorVersion = BuildConfig.VERSION_CODE.toString(),
+                        extractorVersion = BuildConfig.BASE_VERSION_CODE.toString(),
                     )
                 },
             ),
@@ -499,7 +509,7 @@ class YMusicApplication : Application() {
         val updates = AndroidAppUpdates(
             context = this,
             client = http.engine,
-            currentVersionCode = BuildConfig.VERSION_CODE,
+            currentVersionCode = BuildConfig.BASE_VERSION_CODE,
             scope = scope,
             logger = rootLogger,
             autoDownload = { settings.flow(AppSettings.autoDownloadUpdates).value },
@@ -631,7 +641,7 @@ class YMusicApplication : Application() {
                 youtube = {
                     MsePlayer.create(
                         client = shared.http.engine,
-                        appVersion = BuildConfig.VERSION_CODE,
+                        appVersion = BuildConfig.BASE_VERSION_CODE,
                         logger = rootLogger,
                         cacheStore = shared.cacheStore,
                         cookieJar = shared.cookies,
@@ -731,17 +741,17 @@ class YMusicApplication : Application() {
             audioFocusSetting = true,
             stats = shared.stats,
             updates = shared.updates,
-            premium = premium,
-            openDonation = {
-                resumedActivity?.get()?.let { activity ->
-                    SupportApp.openDonation(activity, shared.remoteConfig.config.value.features.donationUrl, rootLogger)
-                }
-            },
+            legacyPremium = premium,
             shareText = { text ->
                 startShare(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text))
             },
             fileRenaming = AndroidFileRenaming(contentResolver),
             api = shared.api,
+            ymixClients = { baseUrl ->
+                YmixClients(HttpYmusicAccountApi(shared.http.engine, baseUrl, "android"), HttpYmixApi(shared.http.engine, baseUrl, "android"))
+            },
+            devYmixUrl = BuildConfig.DEV_YMIX_URL.ifEmpty { null },
+            storeBilling = supportStore,
             remoteConfig = shared.remoteConfig.config,
             mediaStore = shared.mediaStore,
             playHistory = PlayHistoryStore(playHistoryAndroidDriver(this)),
@@ -791,7 +801,7 @@ class YMusicApplication : Application() {
             },
             appVersion = listOfNotNull(versionName, android.os.Build.SUPPORTED_ABIS.firstOrNull()).joinToString(" · "),
             appVersionName = versionName,
-            appVersionCode = BuildConfig.VERSION_CODE,
+            appVersionCode = BuildConfig.BASE_VERSION_CODE,
             runningBundles = shared.runningBundles,
             imageLoader = shared.imageLoader,
             settings = shared.settings,

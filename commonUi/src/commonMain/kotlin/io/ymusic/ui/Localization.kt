@@ -113,6 +113,9 @@ internal expect fun systemLanguageTag(): String
 /** The device's full UI locale as a BCP-47 tag ("zh-Hant-TW"), unaffected by [applyUiLocale] overrides. */
 internal expect fun systemLocaleTag(): String
 
+/** [code] (ISO 3166-1 alpha-2) as the country's name in the UI language; the code itself when unknown. */
+internal expect fun countryDisplayName(code: String): String
+
 /**
  * The app language for an unseeded install: the device language when we ship its translation, else
  * English (the base). Resolved and PERSISTED once on first launch — the app language is a concrete

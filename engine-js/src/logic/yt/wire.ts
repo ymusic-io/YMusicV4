@@ -355,3 +355,19 @@ export interface WireLinkTarget {
   startMs?: number;
   query?: string;
 }
+
+/** A video's filter-relevant metadata from InnerTube `player` (yt/videoMeta). `countries` is the
+ *  microformat's availableCountries, null when it names none (playable everywhere). `notFound`:
+ *  YouTube has no video under the id for this viewer (removed, private, unknown); no other field holds. */
+export interface WireVideoMeta {
+  title: string;
+  channel: string;
+  channelId: string;
+  durationMs: number;
+  category: string;
+  familySafe: boolean;
+  live: boolean;
+  countries: string[] | null;
+  ageGated: boolean;
+  notFound?: boolean;
+}

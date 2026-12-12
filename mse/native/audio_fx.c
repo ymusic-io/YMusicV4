@@ -498,13 +498,38 @@ int audio_fx_levels(AudioFx *fx, float *out, int n, int delay_frames)
     return got;
 }
 
+int audio_fx_wave(AudioFx *fx, float *out, int n, int delay_frames)
+{
+    int i, end, avail, take;
+    if (!fx || !out || n <= 0)
+        return 0;
+    if (n > AFX_WAVE_MAX)
+        n = AFX_WAVE_MAX;
+    if (delay_frames < 0)
+        delay_frames = 0;
+    if (delay_frames > AFX_VIS_CAP - AFX_WAVE_MAX)
+        delay_frames = AFX_VIS_CAP - AFX_WAVE_MAX;
+    pthread_mutex_lock(&fx->mu);
+    end = fx->vis_w - delay_frames;
+    avail = fx->vis_n - delay_frames;
+    take = avail < n ? avail : n;
+    if (take < 0)
+        take = 0;
+    for (i = 0; i < take; i++)
+        out[i] = fx->vis[(end - take + i) & (AFX_VIS_CAP - 1)];
+    pthread_mutex_unlock(&fx->mu);
+    return take;
+}
+
 void audio_fx_color(AudioFx *fx, int16_t *s16, int frames, int ch)
 {
     int i, c, nch;
+    float volume;
     if (!fx || !s16 || frames <= 0)
         return;
     nch = ch < 1 ? 1 : (ch > 2 ? 2 : ch);
     pthread_mutex_lock(&fx->mu);
+    volume = fx->color_on ? fx->volume : 1.f;
     if (fx->color_on) {
         for (i = 0; i < frames; i++) {
             float l, r, mid, side, y, peak, target;
@@ -531,14 +556,19 @@ void audio_fx_color(AudioFx *fx, int16_t *s16, int frames, int ch)
                 fx->lim_gain = target;
             else
                 fx->lim_gain += (target - fx->lim_gain) * fx->lim_release;
-            y = fx->lim_gain * fx->volume;
+            y = fx->lim_gain;
             s16[i * nch] = sat16(l * y);
             if (nch > 1)
                 s16[i * nch + 1] = sat16(r * y);
         }
     }
     pthread_mutex_unlock(&fx->mu);
+    /* The visualizer reads the music before the volume, so the wave doesn't shrink with it. */
     feed_levels(fx, s16, frames, nch);
+    if (fabsf(volume - 1.f) >= 0.001f) {
+        for (i = 0; i < frames * nch; i++)
+            s16[i] = sat16((float)s16[i] * volume);
+    }
 }
 
 static int ensure_buf(float **buf, int *cap, int need, int ch)

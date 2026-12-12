@@ -173,6 +173,33 @@ fun darkenedAccent(color: Color): Color {
     return Color(color.red * low, color.green * low, color.blue * low)
 }
 
+/** WCAG 2 contrast ratio of two opaque colors, from 1 to 21. */
+fun contrastRatio(first: Color, second: Color): Float {
+    val firstLuminance = first.luminance()
+    val secondLuminance = second.luminance()
+    return (maxOf(firstLuminance, secondLuminance) + 0.05f) / (minOf(firstLuminance, secondLuminance) + 0.05f)
+}
+
+/**
+ * [color] moved toward black (light theme) or white ([dark]) only as far as it takes to reach [ratio] against every one
+ * of [grounds]: the accent as a line or text on its own tints.
+ */
+fun readableOn(color: Color, grounds: List<Color>, ratio: Float, dark: Boolean): Color {
+    val toward = if (dark) Color.White else Color.Black
+    fun passes(fraction: Float): Boolean {
+        val shade = lerp(color, toward, fraction)
+        return grounds.all { ground -> contrastRatio(shade, ground) >= ratio }
+    }
+    if (passes(0f)) return color
+    var low = 0f
+    var high = 1f
+    repeat(16) {
+        val mid = (low + high) / 2f
+        if (passes(mid)) high = mid else low = mid
+    }
+    return lerp(color, toward, high)
+}
+
 fun accentHexOf(color: Color): String {
     fun channel(v: Float) = (v * 255f + 0.5f).toInt().coerceIn(0, 255).toString(16).padStart(2, '0')
     return (channel(color.red) + channel(color.green) + channel(color.blue)).uppercase()

@@ -24,6 +24,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.merge
@@ -71,6 +73,8 @@ class Media3PlayerAdapter(
     /** The user-facing message controllers (Android Auto) show for a playback failure; null = the
      *  raw code + message. Re-read on every [extraInvalidations] emission. */
     private val errorMessage: (PlayerError) -> String? = { null },
+    /** The owner's transport lock (a followed live room): no seek, skip or queue jump is offered or applied. */
+    private val liveLocked: StateFlow<Boolean> = MutableStateFlow(false),
 ) : SimpleBasePlayer(Looper.getMainLooper()) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
@@ -83,6 +87,10 @@ class Media3PlayerAdapter(
                 player.status,
                 player.queue,
                 player.config,
+                player.rateLocked,
+                player.orderLocked,
+                player.queueLocked,
+                liveLocked,
                 // The play-head is read live via PositionSupplier — a tick needs no invalidation.
                 // A seek re-anchors the snapshot, judged against the WALL CLOCK, not the previous
                 // tick: while playing, position is expected to advance by elapsed×speed, so slow
@@ -92,7 +100,7 @@ class Media3PlayerAdapter(
                     val now = SystemClock.elapsedRealtime()
                     val status = player.status.value
                     val expectedAdvance =
-                        if (status.state.isPlaying()) ((now - prevAtMs) * player.speed).toLong() else 0L
+                        if (status.state.isPlaying()) ((now - prevAtMs) * engineSpeed).toLong() else 0L
                     val jumped = abs((p.positionMs - prevPositionMs) - expectedAdvance) > POSITION_JUMP_MS
                     val durationChanged = meaningfulDurationChange(p.durationMs, prevDurationMs)
                     prevPositionMs = p.positionMs
@@ -112,6 +120,7 @@ class Media3PlayerAdapter(
         val items = queue.items
         val prepared = status.state as? PlaybackState.Prepared
         val error = (status.state as? PlaybackState.Error)?.error
+        val orderLocked = player.orderLocked.value
 
         // media3 has no CONNECTING state: an engine still initializing with a queue reads as
         // BUFFERING, so session surfaces show their loading treatment instead of a dead IDLE.
@@ -126,21 +135,21 @@ class Media3PlayerAdapter(
         }
 
         val builder = State.Builder()
-            .setAvailableCommands(COMMANDS)
+            .setAvailableCommands(availableCommands())
             .setPlaybackState(playbackState)
             .setPlayWhenReady(status.playWhenReady, Media3Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
             .setIsLoading(playbackState == Media3Player.STATE_BUFFERING)
             .setRepeatMode(
-                when (queue.loopMode) {
+                when (if (orderLocked) LoopMode.None else queue.loopMode) {
                     LoopMode.None -> Media3Player.REPEAT_MODE_OFF
                     LoopMode.One -> Media3Player.REPEAT_MODE_ONE
                     LoopMode.All -> Media3Player.REPEAT_MODE_ALL
                 },
             )
-            .setShuffleModeEnabled(queue.shuffle)
+            .setShuffleModeEnabled(queue.shuffle && !orderLocked)
             .setVolume(player.volume.coerceIn(0f, 1f))
             .setPlaybackParameters(
-                if (player.speed == 1f) PlaybackParameters.DEFAULT else PlaybackParameters(player.speed),
+                if (engineSpeed == 1f) PlaybackParameters.DEFAULT else PlaybackParameters(engineSpeed),
             )
             .setSeekBackIncrementMs(SEEK_INCREMENT_MS)
             .setSeekForwardIncrementMs(SEEK_INCREMENT_MS)
@@ -172,6 +181,7 @@ class Media3PlayerAdapter(
         if (playWhenReady) player.play() else player.pause()
     }
 
+    // Open under [Player.queueLocked]: a set plays something new (a browse tap), as the app's Play does.
     override fun handleSetMediaItems(
         mediaItems: MutableList<MediaItem>,
         startIndex: Int,
@@ -186,12 +196,14 @@ class Media3PlayerAdapter(
     // stranger boundary — controller edits arrive async and cross-process, in WINDOW coordinates,
     // against a queue snapshot that may already be stale — so indices translate to absolute and
     // clamp here, and only here. Add routes to the owner's converter hook (dropped when no hook
-    // is installed). Replace = add+remove.
+    // is installed). Replace = add+remove. All are dropped while [Player.queueLocked].
     override fun handleAddMediaItems(index: Int, mediaItems: MutableList<MediaItem>): ListenableFuture<*> = done {
+        if (player.queueLocked.value) return@done
         insertMediaItems?.invoke(player, toAbsolute(index), mediaItems)
     }
 
     override fun handleRemoveMediaItems(fromIndex: Int, toIndex: Int): ListenableFuture<*> = done {
+        if (player.queueLocked.value) return@done
         val size = player.queue.value.items.size
         val from = toAbsolute(fromIndex).coerceIn(0, size)
         val to = toAbsolute(toIndex).coerceIn(from, size)
@@ -204,6 +216,7 @@ class Media3PlayerAdapter(
     }
 
     override fun handleMoveMediaItems(fromIndex: Int, toIndex: Int, newIndex: Int): ListenableFuture<*> = done {
+        if (player.queueLocked.value) return@done
         val size = player.queue.value.items.size
         val from = toAbsolute(fromIndex).coerceIn(0, size)
         val to = toAbsolute(toIndex).coerceIn(from, size)
@@ -230,6 +243,7 @@ class Media3PlayerAdapter(
     override fun handleRelease(): ListenableFuture<*> = done { scope.cancel() }
 
     override fun handleSeek(mediaItemIndex: Int, positionMs: Long, seekCommand: Int): ListenableFuture<*> = done {
+        if (liveLocked.value) return@done
         when (seekCommand) {
             Media3Player.COMMAND_SEEK_TO_NEXT, Media3Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM -> player.skipNext()
             Media3Player.COMMAND_SEEK_TO_PREVIOUS, Media3Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM ->
@@ -247,10 +261,11 @@ class Media3PlayerAdapter(
     }
 
     override fun handleSetShuffleModeEnabled(shuffleModeEnabled: Boolean): ListenableFuture<*> = done {
-        player.setShuffle(shuffleModeEnabled)
+        if (!player.orderLocked.value) player.setShuffle(shuffleModeEnabled)
     }
 
     override fun handleSetRepeatMode(repeatMode: Int): ListenableFuture<*> = done {
+        if (player.orderLocked.value) return@done
         player.setLoopMode(
             when (repeatMode) {
                 Media3Player.REPEAT_MODE_ONE -> LoopMode.One
@@ -266,7 +281,25 @@ class Media3PlayerAdapter(
     }
 
     override fun handleSetPlaybackParameters(playbackParameters: PlaybackParameters): ListenableFuture<*> = done {
-        player.speed = playbackParameters.speed
+        if (!player.rateLocked.value) player.speed = playbackParameters.speed
+    }
+
+    /** The speed the engines play at: 1 while [Player.rateLocked], whatever [Player.speed] holds. */
+    private val engineSpeed: Float
+        get() = if (player.rateLocked.value) 1f else player.speed
+
+    private fun availableCommands(): Media3Player.Commands {
+        val seekLocked = liveLocked.value
+        val rateLocked = player.rateLocked.value
+        val orderLocked = player.orderLocked.value
+        val queueLocked = player.queueLocked.value
+        if (!seekLocked && !rateLocked && !orderLocked && !queueLocked) return COMMANDS
+        return COMMANDS.buildUpon().apply {
+            if (seekLocked) removeAll(*SEEK_COMMANDS)
+            if (rateLocked) remove(Media3Player.COMMAND_SET_SPEED_AND_PITCH)
+            if (orderLocked) removeAll(Media3Player.COMMAND_SET_SHUFFLE_MODE, Media3Player.COMMAND_SET_REPEAT_MODE)
+            if (queueLocked) remove(Media3Player.COMMAND_CHANGE_MEDIA_ITEMS)
+        }.build()
     }
 
     // getState runs only on the main looper (as do the invalidation collectors), so the memo
@@ -342,22 +375,27 @@ class Media3PlayerAdapter(
         fun meaningfulDurationChange(durationMs: Long, prevMs: Long): Boolean =
             (durationMs > 0) != (prevMs > 0) || (durationMs > 0 && abs(durationMs - prevMs) > DURATION_EPSILON_MS)
 
+        /** Every command [handleSeek] serves. */
+        val SEEK_COMMANDS = intArrayOf(
+            Media3Player.COMMAND_SEEK_TO_DEFAULT_POSITION,
+            Media3Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM,
+            Media3Player.COMMAND_SEEK_TO_PREVIOUS,
+            Media3Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
+            Media3Player.COMMAND_SEEK_TO_NEXT,
+            Media3Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
+            Media3Player.COMMAND_SEEK_TO_MEDIA_ITEM,
+            Media3Player.COMMAND_SEEK_BACK,
+            Media3Player.COMMAND_SEEK_FORWARD,
+        )
+
         val COMMANDS: Media3Player.Commands = Media3Player.Commands.Builder()
+            .addAll(*SEEK_COMMANDS)
             .addAll(
                 Media3Player.COMMAND_PLAY_PAUSE,
                 Media3Player.COMMAND_PREPARE,
                 Media3Player.COMMAND_STOP,
                 Media3Player.COMMAND_SET_MEDIA_ITEM,
                 Media3Player.COMMAND_CHANGE_MEDIA_ITEMS,
-                Media3Player.COMMAND_SEEK_TO_DEFAULT_POSITION,
-                Media3Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM,
-                Media3Player.COMMAND_SEEK_TO_PREVIOUS,
-                Media3Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
-                Media3Player.COMMAND_SEEK_TO_NEXT,
-                Media3Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
-                Media3Player.COMMAND_SEEK_TO_MEDIA_ITEM,
-                Media3Player.COMMAND_SEEK_BACK,
-                Media3Player.COMMAND_SEEK_FORWARD,
                 Media3Player.COMMAND_SET_SPEED_AND_PITCH,
                 Media3Player.COMMAND_SET_SHUFFLE_MODE,
                 Media3Player.COMMAND_SET_REPEAT_MODE,

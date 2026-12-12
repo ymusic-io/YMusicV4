@@ -562,7 +562,7 @@ impl FeedView {
         self.refreshing = true;
         cx.notify();
         let generation = self.generation;
-        let load = self.load_reloaded(cx);
+        let (log, load) = self.load_reloaded(cx);
         cx.spawn_in(window, async move |this, cx| {
             let result = load.await;
             this.update_in(cx, |view, window, cx| {
@@ -577,7 +577,10 @@ impl FeedView {
                         view.replace(page, false);
                         view.scroll.set_offset(point(px(0.), px(0.)));
                     }
-                    Some(Err(error)) => window.push_notification(error_text(&error), cx),
+                    Some(Err(error)) => {
+                        capture_unless_environmental(&log, &error, "feed reload failed");
+                        window.push_notification(error_text(&error), cx);
+                    }
                     None => {}
                 }
                 cx.notify();
@@ -646,7 +649,7 @@ impl FeedView {
         self.refreshing = false;
         self.generation += 1;
         let generation = self.generation;
-        let load = self.load(Some(token), cx);
+        let (log, load) = self.load(Some(token), cx);
         cx.notify();
         cx.spawn_in(window, async move |this, cx| {
             let result = load.await;
@@ -671,7 +674,10 @@ impl FeedView {
                             }
                         }
                     }
-                    Some(Err(error)) => window.push_notification(error_text(&error), cx),
+                    Some(Err(error)) => {
+                        capture_unless_environmental(&log, &error, "feed reload failed");
+                        window.push_notification(error_text(&error), cx);
+                    }
                     None => {}
                 }
                 cx.notify();
@@ -681,23 +687,24 @@ impl FeedView {
         .detach();
     }
 
+    /// The page load and the trail it runs on, which its failure is captured with.
     fn load(
         &self,
         continuation: Option<String>,
         cx: &mut Context<Self>,
-    ) -> impl Future<Output = Option<Result<YtFeedPage, EngineError>>> + 'static {
+    ) -> (Logger, impl Future<Output = Option<Result<YtFeedPage, EngineError>>> + 'static) {
         let graph = cx.global::<AppGraph>();
         let (engine, history, log) = (graph.engine(), graph.history.clone(), graph.log.fork("feed"));
-        on_core(cx, self.source.clone().load(engine, history, continuation, log))
+        (log.clone(), on_core(cx, self.source.clone().load(engine, history, continuation, log)))
     }
 
     fn load_reloaded(
         &self,
         cx: &mut Context<Self>,
-    ) -> impl Future<Output = Option<Result<YtFeedPage, EngineError>>> + 'static {
+    ) -> (Logger, impl Future<Output = Option<Result<YtFeedPage, EngineError>>> + 'static) {
         let graph = cx.global::<AppGraph>();
         let (engine, history, log) = (graph.engine(), graph.history.clone(), graph.log.fork("feed"));
-        on_core(cx, self.source.clone().reload(engine, history, log))
+        (log.clone(), on_core(cx, self.source.clone().reload(engine, history, log)))
     }
 
     fn fetch(&mut self, continuation: Option<String>, append: bool, cx: &mut Context<Self>) {
@@ -707,7 +714,7 @@ impl FeedView {
             self.refiltering = None;
         }
         let generation = self.generation;
-        let load = self.load(continuation, cx);
+        let (log, load) = self.load(continuation, cx);
         cx.spawn(async move |this, cx| {
             let result = load.await;
             this.update(cx, |view, cx| {
@@ -720,8 +727,14 @@ impl FeedView {
                     Some(Ok(page)) => {
                         view.replace(page, false);
                     }
-                    Some(Err(error)) if append => view.more_failed = Some(error),
-                    Some(Err(error)) => view.phase = Phase::Failed(error),
+                    Some(Err(error)) => {
+                        capture_unless_environmental(&log, &error, "feed load failed");
+                        if append {
+                            view.more_failed = Some(error);
+                        } else {
+                            view.phase = Phase::Failed(error);
+                        }
+                    }
                     None => {}
                 }
                 cx.notify();
@@ -827,6 +840,15 @@ impl FeedView {
         if let Some(url) = self.page.page_tabs.get(index).and_then(|tab| tab.url.clone()) {
             self.open_tab(url, cx);
         }
+    }
+}
+
+/// A network failure is the user's environment, worth a warning; anything else is captured.
+pub(crate) fn capture_unless_environmental(log: &Logger, error: &EngineError, message: &str) {
+    if error.kind == ErrorKind::Network {
+        log.warn(message, Some(error));
+    } else {
+        log.capture_error(message, error);
     }
 }
 
@@ -1244,6 +1266,7 @@ impl FeedView {
             .filter(|id| !id.is_empty());
         ItemMenu::new(move |mut menu, _, cx| {
             let video = target.kind == "video";
+            let live_locked = crate::ymix_live::live_locked(cx);
             let mut actions: Vec<(Str, MenuAction)> = Vec::new();
             if video {
                 actions.push((Str::MenuPlaySingle, MenuAction::PlaySingle));
@@ -1270,10 +1293,13 @@ impl FeedView {
             }
             for (label, action) in actions {
                 let (view, item) = (view.clone(), target.clone());
-                menu = menu.item(PopupMenuItem::new(t(label)).on_click(move |_, window, cx| {
-                    let item = item.clone();
-                    view.update(cx, |view, cx| view.menu_action(item, action, window, cx)).ok();
-                }));
+                let queues = matches!(action, MenuAction::Feed(FeedAction::QueueNext | FeedAction::QueueLast));
+                menu = menu.item(PopupMenuItem::new(t(label)).disabled(queues && live_locked).on_click(
+                    move |_, window, cx| {
+                        let item = item.clone();
+                        view.update(cx, |view, cx| view.menu_action(item, action, window, cx)).ok();
+                    },
+                ));
             }
             // Kept last: quickest to reach with a screen reader (#340).
             if video && !target.live {

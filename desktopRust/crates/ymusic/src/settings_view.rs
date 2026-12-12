@@ -25,6 +25,7 @@ use crate::settings_lists::{Licenses, RegionPicker};
 use crate::spinner::BusyButton;
 use crate::sponsor_block::SPONSOR_BLOCK_KEY;
 use crate::telemetry::STATS_KEY;
+use crate::ymix_services::YmixServicesHandle;
 
 pub const THEME_KEY: &str = "app.theme";
 /// The JVM app's hover: the accent at Material's hover alpha (its `AccentRipple`).
@@ -523,6 +524,7 @@ pub struct SettingsView {
     cache_used: i64,
     scroll: ScrollHandle,
     focus: FocusList,
+    _ymix_changed: Subscription,
 }
 
 impl EventEmitter<LocaleChanged> for SettingsView {}
@@ -530,6 +532,10 @@ impl EventEmitter<LocaleChanged> for SettingsView {}
 impl SettingsView {
     pub fn new(playback: Entity<crate::playback::Playback>, cx: &mut Context<Self>) -> Self {
         let scroll = ScrollHandle::new();
+        let ymix_changed = cx.observe_global::<YmixServicesHandle>(|_, cx| {
+            Self::follow_ymix(cx);
+            cx.notify();
+        });
         let mut view = Self {
             playback,
             locales: None,
@@ -537,10 +543,19 @@ impl SettingsView {
             cache_used: 0,
             scroll: scroll.clone(),
             focus: FocusList::new(Some(scroll)),
+            _ymix_changed: ymix_changed,
         };
         view.load_locales(cx);
         view.refresh_cache_used(None, cx);
+        Self::follow_ymix(cx);
         view
+    }
+
+    /// Redraws with the account of ymix's current service and its answer whether ymix is on.
+    fn follow_ymix(cx: &mut Context<Self>) {
+        let Some(ymix) = crate::ymix_services::current(cx) else { return };
+        crate::ymusic_account_dialog::follow(ymix.accounts.subscribe(), cx, |_, _, cx| cx.notify());
+        crate::ymusic_account_dialog::follow(ymix.room.subscribe_enabled(), cx, |_, _, cx| cx.notify());
     }
 
     /// Applies a new cap first when `max_mb` is set (evicting down to it), then re-reads the
@@ -877,6 +892,9 @@ impl Render for SettingsView {
         let can_update = graph.updates.is_some();
         let cache_saved = graph.player_cache.as_ref().map(|cache| cache.hit_bytes());
         let cache_max_mb = crate::player_cache::saved_max_mb(settings.as_ref());
+        let ymix_services = crate::ymix_services::current(cx);
+        let graph_accounts = ymix_services.as_ref().map(|ymix| ymix.accounts.clone());
+        let ymusic_account_enabled = ymix_services.is_some_and(|ymix| ymix.room.enabled());
 
         let stops = Cell::new(0);
         let next = || stops.replace(stops.get() + 1);
@@ -1056,6 +1074,28 @@ impl Render for SettingsView {
             self.wide(self.focus.row_button(next(), quick_row, cx)),
         ];
 
+        let ymix = graph_accounts.filter(|_| ymusic_account_enabled).map(|accounts| {
+            let status = match accounts.state() {
+                ym_ymusic_account::YmusicAccountState::SignedIn(account) => {
+                    tf(Str::YmusicAccountRowSignedIn, &[&account.nickname])
+                }
+                ym_ymusic_account::YmusicAccountState::SignedOut => t(Str::YmusicAccountRowSignedOut).to_owned(),
+            };
+            let account_row =
+                button_row("ymusic-account", t(Str::YmusicAccountTitle), Some(status.clone()), chevron(cx), cx)
+                    .accessibility_label(spoken(t(Str::YmusicAccountTitle), &status))
+                    .on_click(move |_, window, cx| {
+                        crate::ymusic_account_dialog::YmusicAccountDialog::open(
+                            accounts.clone(),
+                            None,
+                            false,
+                            window,
+                            cx,
+                        );
+                    });
+            vec![self.wide(self.focus.row_button(next(), account_row, cx))]
+        });
+
         let privacy = vec![
             self.toggle(next(), CRASH_REPORTS_KEY, t(Str::SettingsCrashReports), t(Str::SettingsCrashReportsHint), cx),
             self.toggle(next(), STATS_KEY, t(Str::SettingsStats), t(Str::SettingsStatsHint), cx),
@@ -1100,6 +1140,7 @@ impl Render for SettingsView {
             .child(section(t(Str::SettingsSectionContent), content, cx))
             .child(section(t(Str::SettingsSectionPlayback), playback, cx))
             .child(section(t(Str::SettingsSectionDownloads), downloads, cx))
+            .when_some(ymix, |content, ymix| content.child(section(t(Str::SettingsSectionYmix), ymix, cx)))
             .child(section(t(Str::SettingsSectionPrivacy), privacy, cx))
             .child(section(t(Str::SettingsSectionAbout), about, cx))
             .child(section(t(Str::SettingsDebug), debug, cx));

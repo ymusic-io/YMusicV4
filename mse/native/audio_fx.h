@@ -34,6 +34,11 @@ void audio_fx_color(AudioFx *fx, int16_t *s16, int frames, int ch);
  * [delay_frames] before the newest colored frame — the frames the sink still holds unplayed. */
 int audio_fx_levels(AudioFx *fx, float *out, int n, int delay_frames);
 
+/* The newest [n] (at most AFX_WAVE_MAX) mono samples in -1..1 ending [delay_frames] before the newest colored
+ * frame, oldest first: the waveform being heard. Returns how many were written. */
+#define AFX_WAVE_MAX 2048
+int audio_fx_wave(AudioFx *fx, float *out, int n, int delay_frames);
+
 /*
  * SoundTouch pair: rate = pitch, tempo = speed/pitch.
  * Cubic+FIR transpose; TDStretch with energy-normalized overlap seek.
