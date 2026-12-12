@@ -25,6 +25,7 @@
 //! The room is held while a ymix screen is in sight ([`YmixLive::set_screen_shown`]) or live mode follows
 //! it, and left `LEAVE_AFTER` after neither does.
 
+use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -92,9 +93,30 @@ pub fn live_shown(position_ms: i64, duration_ms: i64, cx: &App) -> (i64, i64) {
 }
 
 /// Redraws the view whenever live mode starts or stops following.
-pub fn observe_lock<V: 'static>(cx: &mut Context<V>) -> Option<Subscription> {
+pub fn observe_lock<V: 'static>(cx: &mut Context<V>) -> Subscription {
+    observe_live(cx, |_, cx| cx.notify())
+}
+
+/// Runs `changed` whenever live mode changes, or ymix's service brings, replaces or takes away the
+/// process's live mode (the JVM `AppGraph.ymixFollowing`).
+pub fn observe_live<V: 'static>(
+    cx: &mut Context<V>,
+    changed: impl Fn(&mut V, &mut Context<V>) + 'static,
+) -> Subscription {
+    let changed: LiveChanged<V> = Rc::new(changed);
+    let mut _observing = observe_current_live(&changed, cx);
+    cx.observe_global::<YmixLiveHandle>(move |view, cx| {
+        _observing = observe_current_live(&changed, cx);
+        changed(view, cx);
+    })
+}
+
+type LiveChanged<V> = Rc<dyn Fn(&mut V, &mut Context<V>)>;
+
+fn observe_current_live<V: 'static>(changed: &LiveChanged<V>, cx: &mut Context<V>) -> Option<Subscription> {
     let live = cx.try_global::<YmixLiveHandle>()?.0.clone();
-    Some(cx.observe(&live, |_, _, cx| cx.notify()))
+    let changed = changed.clone();
+    Some(cx.observe(&live, move |view, _, cx| changed(view, cx)))
 }
 
 pub fn ymix_thumbnail_url(video_id: &str) -> String {
@@ -331,6 +353,13 @@ impl YmixLive {
             self.log.warn(&format!("ymix: live track seq={seq} failed to play: {}", failure.code), None);
             let room = self.room.clone();
             cx.background_executor().spawn(on_core(cx, async move { room.report_unplayable(seq).await })).detach();
+        }
+    }
+
+    /// Ends live mode, the player keeping its track: the room is going away (the JVM `stop`).
+    pub fn stop(&mut self, cx: &mut Context<Self>) {
+        if self.following {
+            self.stop_following(cx);
         }
     }
 

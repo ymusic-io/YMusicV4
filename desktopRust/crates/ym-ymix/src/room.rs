@@ -278,6 +278,8 @@ pub struct YmixRoom<Api = HttpYmixApi> {
     /// Cuts the wait before the next connect attempt short ([`Self::retry_now`]).
     retry_kick: mpsc::Sender<()>,
     confined: Mutex<Confined>,
+    /// The room's own tasks, the live channel's among them; [`Self::close`] ends them.
+    tasks: Mutex<Vec<tokio::task::AbortHandle>>,
 }
 
 /// One web socket: what it ended with, and what it holds of the joined room.
@@ -381,11 +383,21 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
                 sent_view: View::default(),
                 blocked: HashSet::new(),
             }),
+            tasks: Mutex::new(Vec::new()),
         });
-        tokio.spawn(room.clone().supervise(kicks));
-        tokio.spawn(room.clone().read_me_on_sign_in());
-        tokio.spawn(room.clone().follow_enabled());
+        *lock(&room.tasks) = vec![
+            tokio.spawn(room.clone().supervise(kicks)).abort_handle(),
+            tokio.spawn(room.clone().read_me_on_sign_in()).abort_handle(),
+            tokio.spawn(room.clone().follow_enabled()).abort_handle(),
+        ];
         room
+    }
+
+    /// Ends every task of the room, the live channel's socket included: its service is going away.
+    pub fn close(&self) {
+        for task in lock(&self.tasks).drain(..) {
+            task.abort();
+        }
     }
 
     pub fn state(&self) -> Arc<YmixRoomState> {

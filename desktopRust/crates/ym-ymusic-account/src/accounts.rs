@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError};
 
 use serde_json::Value;
 use tokio::runtime::Handle;
@@ -48,6 +48,9 @@ pub struct YmusicAccounts<Api = HttpYmusicAccountApi> {
     /// Stored beside a cached account that can't be read: signed out, and sent once more only to end its session.
     unreadable_token: Option<String>,
     state: watch::Sender<YmusicAccountState>,
+    /// The start's refresh, or its ending of an unreadable account's session, while it runs;
+    /// [`Self::close`] ends it.
+    starting: std::sync::Mutex<Option<tokio::task::AbortHandle>>,
 }
 
 impl<Api: YmusicAccountApi + 'static> YmusicAccounts<Api> {
@@ -62,6 +65,7 @@ impl<Api: YmusicAccountApi + 'static> YmusicAccounts<Api> {
             session_lock: Mutex::new(()),
             unreadable_token: None,
             state: watch::Sender::new(YmusicAccountState::SignedOut),
+            starting: std::sync::Mutex::new(None),
         };
         let stored = accounts.stored_token();
         let cached = stored.as_ref().and_then(|_| accounts.cached_account());
@@ -72,21 +76,32 @@ impl<Api: YmusicAccountApi + 'static> YmusicAccounts<Api> {
             None => accounts.unreadable_token = stored.clone(),
         }
         let accounts = Arc::new(accounts);
-        if let Some(token) = accounts.unreadable_token.clone() {
+        let starting = if let Some(token) = accounts.unreadable_token.clone() {
             let ending = accounts.clone();
-            tokio.spawn(async move {
+            Some(tokio.spawn(async move {
                 ending.if_current(None, async || ending.forget().await).await;
                 ending.end_on_service(&token).await;
-            });
+            }))
         } else if stored.is_some() {
             let refreshing = accounts.clone();
-            tokio.spawn(async move {
+            Some(tokio.spawn(async move {
                 if let Err(error) = refreshing.refresh().await {
                     capture_unless_environmental(&refreshing.log, &error, "ymusic account refresh failed");
                 }
-            });
-        }
+            }))
+        } else {
+            None
+        };
+        *accounts.starting.lock().unwrap_or_else(PoisonError::into_inner) = starting.map(|task| task.abort_handle());
         accounts
+    }
+
+    /// Ends the start's refresh or session ending: the service is going away. The session stays in
+    /// the settings.
+    pub fn close(&self) {
+        if let Some(task) = self.starting.lock().unwrap_or_else(PoisonError::into_inner).take() {
+            task.abort();
+        }
     }
 
     pub fn state(&self) -> YmusicAccountState {

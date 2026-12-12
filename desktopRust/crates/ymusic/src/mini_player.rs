@@ -135,7 +135,7 @@ impl MiniPlayer {
             }),
         ];
         let mut subscriptions = subscriptions;
-        subscriptions.extend(crate::ymix_live::observe_lock(cx));
+        subscriptions.push(crate::ymix_live::observe_lock(cx));
         Self {
             playback,
             seek,

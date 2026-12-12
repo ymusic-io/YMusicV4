@@ -7,6 +7,7 @@
 
 use std::cell::Cell;
 use std::rc::Rc;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use gpui_kit::base::slider::{SliderEvent, SliderState};
@@ -41,7 +42,7 @@ use crate::sponsor_block::SponsorBlock;
 use crate::video_layer::VideoLayer;
 #[cfg(target_os = "windows")]
 use crate::win_video_layer::VideoLayer;
-use crate::ymix_live::YmixLiveHandle;
+use crate::ymix_services::YmixServicesHandle;
 use crate::ymix_view::LiveRoomView;
 use crate::ymusic_account_dialog::follow;
 use crate::youtube_thumbnails::art_request_sources;
@@ -431,19 +432,12 @@ impl NowPlaying {
         });
         Self::dev_hook(window, cx);
         let mut subscriptions = subscriptions;
-        if let Some(live) = cx.try_global::<YmixLiveHandle>().map(|handle| handle.0.clone()) {
-            subscriptions.push(cx.observe(&live, |view, _, cx| {
-                view.sync_live_room(cx);
-                cx.notify();
-            }));
-        }
-        if let Some(room) = cx.global::<AppGraph>().ymix_room.clone() {
-            follow(room.subscribe(), cx, |view: &mut Self, _, cx| {
-                if view.live_room.is_some() {
-                    cx.notify();
-                }
-            });
-        }
+        subscriptions.push(crate::ymix_live::observe_live(cx, |view: &mut Self, cx| {
+            view.sync_live_room(cx);
+            cx.notify();
+        }));
+        Self::follow_ymix_room(cx);
+        subscriptions.push(cx.observe_global::<YmixServicesHandle>(|_, cx| Self::follow_ymix_room(cx)));
         let queue_scroll = ScrollHandle::new();
         let video_box = Rc::new(Cell::new((0, 0)));
         let audio_only_art = cx.new(|_| AudioOnlyArt::new(playback.clone(), video_box.clone()));
@@ -568,13 +562,22 @@ impl NowPlaying {
     /// Holds the followed room's view while shown and following; dropping it stops viewing the chart.
     fn sync_live_room(&mut self, cx: &mut Context<Self>) {
         let wanted = self.shown && crate::ymix_live::live_locked(cx);
-        if wanted == self.live_room.is_some() {
+        let room = crate::ymix_services::current(cx).map(|ymix| ymix.room.clone()).filter(|_| wanted);
+        let held = self.live_room.as_ref().map(LiveRoomView::room);
+        if room.as_ref().map(Arc::as_ptr) == held.map(Arc::as_ptr) {
             return;
         }
-        self.live_room = match cx.global::<AppGraph>().ymix_room.clone() {
-            Some(room) if wanted => Some(LiveRoomView::new(room, self.ymix_started, cx)),
-            _ => None,
-        };
+        self.live_room = room.map(|room| LiveRoomView::new(room, self.ymix_started, cx));
+    }
+
+    /// Redraws the followed room's view with its room's state, for the room of ymix's current service.
+    fn follow_ymix_room(cx: &mut Context<Self>) {
+        let Some(ymix) = crate::ymix_services::current(cx) else { return };
+        follow(ymix.room.subscribe(), cx, |view: &mut Self, _, cx| {
+            if view.live_room.is_some() {
+                cx.notify();
+            }
+        });
     }
 
     pub fn hide_video(&self) {

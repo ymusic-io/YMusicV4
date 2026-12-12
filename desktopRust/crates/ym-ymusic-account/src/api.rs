@@ -267,8 +267,8 @@ pub trait YmusicAccountApi: Send + Sync {
     ) -> impl Future<Output = YmusicAccountResult<CaptchaAnswer>> + Send;
 }
 
-/// [`YmusicAccountApi`] over reqwest, against the ymix service at `base_url` (the build's
-/// `ymix.url`). Holds everything request-shaped: paths, the `x-os` / `x-install-id` / bearer
+/// [`YmusicAccountApi`] over reqwest, against the ymix service at `base_url` (remote config's
+/// `ymixUrl`). Holds everything request-shaped: paths, the `x-os` / `x-install-id` / bearer
 /// headers, hashing each password before it is sent ([`password_hash`]), and turning an answer into a typed value or an error.
 pub struct HttpYmusicAccountApi {
     client: reqwest::Client,

@@ -5,6 +5,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use gpui_kit::component::{ActiveTheme, Icon, StyledExt, WindowExt, h_flex, v_flex};
@@ -39,7 +40,10 @@ use crate::signin_dialog::{SignInEvent, SignInView};
 use crate::sponsor_block::SponsorBlock;
 use crate::spring::Spring;
 use crate::tab_row::tab_row;
-use crate::ymix_view::{YmixEvent, YmixView};
+use crate::ymix_live::{YmixLive, YmixLiveHandle};
+use crate::ymix_services::{YmixServices, YmixServicesHandle};
+use crate::ymix_view::{YmixEvent, YmixView, YmixVotes, YmixVotesHandle};
+use crate::ymusic_account_dialog::follow;
 
 mod incoming;
 mod tray;
@@ -482,6 +486,11 @@ pub struct Shell {
     settings: Option<Entity<SettingsView>>,
     feedback: Option<Entity<FeedbackView>>,
     ymix: Option<Entity<YmixView>>,
+    _ymix_events: Option<Subscription>,
+    /// The ymix service the UI runs on ([`YmixServicesHandle`]), following [`AppGraph::ymix`].
+    ymix_services: Option<Arc<YmixServices>>,
+    /// Locks the player's rate, repeat and shuffle while [`YmixLive`] follows a room.
+    _ymix_live_lock: Option<Subscription>,
     /// The ymix account is Premium: the brand wears the Premium tag (the JVM `AppGraph.premium`).
     premium: bool,
     /// Debug: open the sign-in dialog on the next frame.
@@ -532,30 +541,9 @@ impl Shell {
             Playback::warm_up_later(cx);
             playback
         });
-        let mut live_lock = None;
-        if let Some(room) = cx.global::<AppGraph>().ymix_room.clone() {
-            crate::ymusic_account_dialog::follow(room.subscribe_enabled(), cx, |_: &mut Self, _, cx| cx.notify());
-            crate::ymusic_account_dialog::follow(room.subscribe_me(), cx, |shell: &mut Self, me, cx| {
-                let premium = me.is_some_and(|me| me.premium);
-                if shell.premium != premium {
-                    shell.premium = premium;
-                    cx.notify();
-                }
-            });
-            let votes = cx.new(|_| crate::ymix_view::YmixVotes::new(room.clone()));
-            cx.set_global(crate::ymix_view::YmixVotesHandle(votes));
-            let live = cx.new(|cx| crate::ymix_live::YmixLive::new(playback.clone(), room, cx));
-            // A room plays as published; the saved speed, pitch, repeat and shuffle stay the user's own.
-            let target = playback.clone();
-            live_lock = Some(cx.observe(&live, move |_, live, cx| {
-                let following = live.read(cx).following();
-                target.update(cx, |playback, cx| {
-                    playback.set_rate_locked(following, cx);
-                    playback.set_order_locked(following, cx);
-                });
-            }));
-            cx.set_global(crate::ymix_live::YmixLiveHandle(live));
-        }
+        let ymix_services = cx.global::<AppGraph>().ymix();
+        let ymix_live_lock = ymix_services.as_ref().map(|ymix| Self::start_ymix(ymix, &playback, cx));
+        follow(cx.global::<AppGraph>().ymix.clone(), cx, |shell: &mut Self, ymix, cx| shell.ymix_changed(ymix, cx));
         let mini_player = cx.new(|cx| MiniPlayer::new(playback.clone(), window, cx));
         let sponsor_block = cx.new(|cx| SponsorBlock::new(playback.clone(), cx));
         let now_playing = cx.new(|cx| NowPlaying::new(playback.clone(), sponsor_block.clone(), window, cx));
@@ -711,7 +699,10 @@ impl Shell {
             settings: None,
             feedback: None,
             ymix: None,
-            premium: cx.global::<AppGraph>().ymix_room.as_ref().and_then(|room| room.me()).is_some_and(|me| me.premium),
+            _ymix_events: None,
+            premium: ymix_services.as_ref().and_then(|ymix| ymix.room.me()).is_some_and(|me| me.premium),
+            ymix_services,
+            _ymix_live_lock: ymix_live_lock,
             pending_signin: false,
             pending_search: false,
             guest,
@@ -758,10 +749,7 @@ impl Shell {
                 tray_state,
                 focus_lost,
                 account_changed,
-            ]
-            .into_iter()
-            .chain(live_lock)
-            .collect(),
+            ],
         };
         // A start back on ymix joins its room, as selecting the section does.
         if shell.section == Section::Ymix
@@ -1126,7 +1114,7 @@ impl Shell {
             _ if route == "ymixlive" || route == "ymixnowplaying" => {
                 self.select_section(Section::Ymix, cx);
                 self.now_playing_open = route == "ymixnowplaying";
-                if let Some(live) = cx.try_global::<crate::ymix_live::YmixLiveHandle>().map(|handle| handle.0.clone()) {
+                if let Some(live) = cx.try_global::<YmixLiveHandle>().map(|handle| handle.0.clone()) {
                     live.update(cx, |live, cx| live.start(cx));
                 }
             }
@@ -1143,7 +1131,7 @@ impl Shell {
             Some(("settings", spec)) if spec.starts_with("account") => {
                 self.section = Section::Settings;
                 let page = spec.trim_start_matches("account").trim_start_matches(':').to_owned();
-                if let Some(accounts) = cx.global::<AppGraph>().ymusic_accounts.clone() {
+                if let Some(accounts) = crate::ymix_services::current(cx).map(|ymix| ymix.accounts.clone()) {
                     window.defer(cx, move |window, cx| {
                         let pages =
                             crate::ymusic_account_dialog::YmusicAccountDialog::open(accounts, None, false, window, cx);
@@ -1892,17 +1880,92 @@ impl Shell {
         cx.notify();
     }
 
-    /// Lists ymix: the build has a ymix service and it last answered that ymix is on.
+    /// Lists ymix: remote config names a ymix service and it last answered that ymix is on.
     fn show_ymix(cx: &App) -> bool {
-        cx.global::<AppGraph>().ymix_room.as_ref().is_some_and(|room| room.enabled())
+        crate::ymix_services::current(cx).is_some_and(|ymix| ymix.room.enabled())
+    }
+
+    /// Publishes `ymix` to the UI with the live mode and the votes built on it (the JVM `YmixServices.live` /
+    /// `votes`); the subscription returned locks the player's rate, repeat and shuffle while live mode follows.
+    fn start_ymix(ymix: &Arc<YmixServices>, playback: &Entity<Playback>, cx: &mut Context<Self>) -> Subscription {
+        let room = ymix.room.clone();
+        follow(room.subscribe_enabled(), cx, |_: &mut Self, _, cx| cx.notify());
+        let followed = Arc::downgrade(&room);
+        follow(room.subscribe_me(), cx, move |shell: &mut Self, me, cx| {
+            let current = shell
+                .ymix_services
+                .as_ref()
+                .is_some_and(|ymix| std::ptr::eq(Arc::as_ptr(&ymix.room), followed.as_ptr()));
+            let premium = me.is_some_and(|me| me.premium);
+            if current && shell.premium != premium {
+                shell.premium = premium;
+                cx.notify();
+            }
+        });
+        let votes = cx.new(|_| YmixVotes::new(room.clone()));
+        let live = cx.new(|cx| YmixLive::new(playback.clone(), room, cx));
+        // A room plays as published; the saved speed, pitch, repeat and shuffle stay the user's own.
+        let target = playback.clone();
+        let live_lock = cx.observe(&live, move |_, live, cx| {
+            let following = live.read(cx).following();
+            target.update(cx, |playback, cx| {
+                playback.set_rate_locked(following, cx);
+                playback.set_order_locked(following, cx);
+            });
+        });
+        cx.set_global(YmixServicesHandle(ymix.clone()));
+        cx.set_global(YmixVotesHandle(votes));
+        cx.set_global(YmixLiveHandle(live));
+        live_lock
+    }
+
+    /// ymix's service came, moved to another url or went (the JVM `AppGraph.bindYmix`): the old one's live
+    /// mode stops and its screen goes, and the UI runs on the new one, or without ymix.
+    fn ymix_changed(&mut self, ymix: Option<Arc<YmixServices>>, cx: &mut Context<Self>) {
+        if self.ymix_services.as_ref().map(Arc::as_ptr) == ymix.as_ref().map(Arc::as_ptr) {
+            return;
+        }
+        if let Some(live) = cx.try_global::<YmixLiveHandle>().map(|handle| handle.0.clone()) {
+            live.update(cx, |live, cx| live.stop(cx));
+        }
+        if let Some(view) = self.ymix.take() {
+            view.update(cx, |view, cx| view.hidden(cx));
+        }
+        self._ymix_events = None;
+        self._ymix_live_lock = None;
+        self.playback.update(cx, |playback, cx| {
+            playback.set_rate_locked(false, cx);
+            playback.set_order_locked(false, cx);
+        });
+        self.premium = ymix.as_ref().and_then(|ymix| ymix.room.me()).is_some_and(|me| me.premium);
+        self.ymix_services = ymix.clone();
+        match ymix {
+            Some(ymix) => {
+                let playback = self.playback.clone();
+                self._ymix_live_lock = Some(Self::start_ymix(&ymix, &playback, cx));
+            }
+            None if cx.has_global::<YmixServicesHandle>() => {
+                cx.remove_global::<YmixServicesHandle>();
+                cx.remove_global::<YmixVotesHandle>();
+                cx.remove_global::<YmixLiveHandle>();
+            }
+            None => {}
+        }
+        if self.section == Section::Ymix
+            && Self::show_ymix(cx)
+            && let Some(view) = self.ymix_view(cx)
+        {
+            view.update(cx, |view, cx| view.shown(cx));
+        }
+        cx.notify();
     }
 
     fn ymix_view(&mut self, cx: &mut Context<Self>) -> Option<Entity<YmixView>> {
         if let Some(view) = &self.ymix {
             return Some(view.clone());
         }
-        let room = cx.global::<AppGraph>().ymix_room.clone()?;
-        let live = cx.try_global::<crate::ymix_live::YmixLiveHandle>()?.0.clone();
+        let room = crate::ymix_services::current(cx)?.room.clone();
+        let live = cx.try_global::<YmixLiveHandle>()?.0.clone();
         let playback = self.playback.clone();
         let started = self.ymix_started;
         let view = cx.new(|cx| {
@@ -1916,7 +1979,7 @@ impl Shell {
             }
             cx.notify();
         });
-        self._subscriptions.push(events);
+        self._ymix_events = Some(events);
         self.ymix = Some(view.clone());
         Some(view)
     }

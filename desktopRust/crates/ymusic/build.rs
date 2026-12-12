@@ -87,7 +87,6 @@ fn main() {
     // which wins; the environment wins over both.
     for variable in [
         "YMUSIC_REMOTE_CONFIG_URL",
-        "YMUSIC_YMIX_URL",
         "YMUSIC_BUNDLE_PUBLIC_KEY",
         "YMUSIC_UPDATE_PUBLIC_KEY",
         "YMUSIC_API_KEY",
@@ -110,7 +109,6 @@ fn main() {
     let mut missing = Vec::new();
     for (key, variable, required) in [
         ("remote.config.url", "YMUSIC_REMOTE_CONFIG_URL", true),
-        ("ymix.url", "YMUSIC_YMIX_URL", false),
         ("bundle.signing.public.key", "YMUSIC_BUNDLE_PUBLIC_KEY", true),
         ("update.public.key", "YMUSIC_UPDATE_PUBLIC_KEY", true),
         ("api.key", "YMUSIC_API_KEY", false),

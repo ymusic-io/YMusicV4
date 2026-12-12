@@ -113,7 +113,7 @@ impl TrayPopup {
                 }
             }),
         ];
-        subscriptions.extend(crate::ymix_live::observe_lock(cx));
+        subscriptions.push(crate::ymix_live::observe_lock(cx));
         Self { playback, commands, seek, dragging_seek: false, focus, _subscriptions: subscriptions }
     }
 

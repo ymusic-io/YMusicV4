@@ -25,6 +25,7 @@ use crate::settings_lists::{Licenses, RegionPicker};
 use crate::spinner::BusyButton;
 use crate::sponsor_block::SPONSOR_BLOCK_KEY;
 use crate::telemetry::STATS_KEY;
+use crate::ymix_services::YmixServicesHandle;
 
 pub const THEME_KEY: &str = "app.theme";
 /// The JVM app's hover: the accent at Material's hover alpha (its `AccentRipple`).
@@ -523,6 +524,7 @@ pub struct SettingsView {
     cache_used: i64,
     scroll: ScrollHandle,
     focus: FocusList,
+    _ymix_changed: Subscription,
 }
 
 impl EventEmitter<LocaleChanged> for SettingsView {}
@@ -530,6 +532,10 @@ impl EventEmitter<LocaleChanged> for SettingsView {}
 impl SettingsView {
     pub fn new(playback: Entity<crate::playback::Playback>, cx: &mut Context<Self>) -> Self {
         let scroll = ScrollHandle::new();
+        let ymix_changed = cx.observe_global::<YmixServicesHandle>(|_, cx| {
+            Self::follow_ymix(cx);
+            cx.notify();
+        });
         let mut view = Self {
             playback,
             locales: None,
@@ -537,18 +543,19 @@ impl SettingsView {
             cache_used: 0,
             scroll: scroll.clone(),
             focus: FocusList::new(Some(scroll)),
+            _ymix_changed: ymix_changed,
         };
         view.load_locales(cx);
         view.refresh_cache_used(None, cx);
-        let graph = cx.global::<AppGraph>();
-        if let Some(accounts) = graph.ymusic_accounts.clone() {
-            let enabled = graph.ymix_room.as_ref().map(|room| room.subscribe_enabled());
-            crate::ymusic_account_dialog::follow(accounts.subscribe(), cx, |_, _, cx| cx.notify());
-            if let Some(enabled) = enabled {
-                crate::ymusic_account_dialog::follow(enabled, cx, |_, _, cx| cx.notify());
-            }
-        }
+        Self::follow_ymix(cx);
         view
+    }
+
+    /// Redraws with the account of ymix's current service and its answer whether ymix is on.
+    fn follow_ymix(cx: &mut Context<Self>) {
+        let Some(ymix) = crate::ymix_services::current(cx) else { return };
+        crate::ymusic_account_dialog::follow(ymix.accounts.subscribe(), cx, |_, _, cx| cx.notify());
+        crate::ymusic_account_dialog::follow(ymix.room.subscribe_enabled(), cx, |_, _, cx| cx.notify());
     }
 
     /// Applies a new cap first when `max_mb` is set (evicting down to it), then re-reads the
@@ -885,8 +892,9 @@ impl Render for SettingsView {
         let can_update = graph.updates.is_some();
         let cache_saved = graph.player_cache.as_ref().map(|cache| cache.hit_bytes());
         let cache_max_mb = crate::player_cache::saved_max_mb(settings.as_ref());
-        let graph_accounts = graph.ymusic_accounts.clone();
-        let ymusic_account_enabled = graph.ymix_room.as_ref().is_some_and(|room| room.enabled());
+        let ymix_services = crate::ymix_services::current(cx);
+        let graph_accounts = ymix_services.as_ref().map(|ymix| ymix.accounts.clone());
+        let ymusic_account_enabled = ymix_services.is_some_and(|ymix| ymix.room.enabled());
 
         let stops = Cell::new(0);
         let next = || stops.replace(stops.get() + 1);

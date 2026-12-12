@@ -1402,11 +1402,12 @@ impl YmixVoting {
     pub(crate) fn new<V: 'static>(log: Logger, account_in_screen: Option<OnAccount>, cx: &mut Context<V>) -> Self {
         let room_votes = cx.global::<YmixVotesHandle>().0.clone();
         let redraw = cx.observe(&room_votes, |_, _, cx| cx.notify());
+        let ymix = crate::ymix_services::current(cx);
         let graph = cx.global::<AppGraph>();
         let voting = Self {
             room: room_votes.read(cx).room.clone(),
-            accounts: graph.ymusic_accounts.clone(),
-            store: graph.ymix_store.clone(),
+            accounts: ymix.as_ref().map(|ymix| ymix.accounts.clone()),
+            store: ymix.map(|ymix| ymix.store.clone()),
             log,
             region_names: Rc::default(),
             account_in_screen,
@@ -1737,6 +1738,10 @@ impl LiveRoomView {
         Self { room, viewer, voting, ranking: RankingList::new(ScrollHandle::new()), started, _tick: tick }
     }
 
+    pub(crate) fn room(&self) -> &Arc<YmixRoom> {
+        &self.room
+    }
+
     pub(crate) fn set_started<V: 'static>(&mut self, started: bool, cx: &mut Context<V>) {
         if started == self.started {
             return;
@@ -2024,10 +2029,10 @@ impl YmixView {
         playback: Entity<crate::playback::Playback>,
         cx: &mut Context<Self>,
     ) -> Self {
-        let graph = cx.global::<AppGraph>();
-        let accounts = graph.ymusic_accounts.clone();
-        let store = graph.ymix_store.clone();
-        let log = graph.log.fork("ymix-screen");
+        let ymix = crate::ymix_services::current(cx);
+        let accounts = ymix.as_ref().map(|ymix| ymix.accounts.clone());
+        let store = ymix.map(|ymix| ymix.store.clone());
+        let log = cx.global::<AppGraph>().log.fork("ymix-screen");
         follow(room.subscribe(), cx, |view: &mut Self, state, cx| view.room_changed(&state, cx));
         if let Some(accounts) = &accounts {
             follow(accounts.subscribe(), cx, |_: &mut Self, _, cx| cx.notify());

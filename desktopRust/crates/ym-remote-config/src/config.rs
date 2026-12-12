@@ -103,8 +103,14 @@ impl RemoteConfigData {
             .unwrap_or_default()
     }
 
+    /// The ymix service's base url (an `https://` origin): ymusic accounts, ymix rooms and the ymix
+    /// store; `None` = no ymix (the JVM `ymixUrl`).
+    pub fn ymix_url(&self) -> Option<String> {
+        self.feature("ymixUrl").and_then(Value::as_str).map(str::trim).filter(|url| !url.is_empty()).map(str::to_owned)
+    }
+
     /// The ymix live channel's regional servers (`https://` origins), raced before each connect; empty
-    /// = the `ymix.url` host (the JVM `ymixLeaves`).
+    /// hides ymix (the JVM `ymixLeaves`).
     pub fn ymix_leaves(&self) -> Vec<String> {
         self.feature("ymixLeaves")
             .and_then(Value::as_array)

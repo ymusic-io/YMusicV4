@@ -258,7 +258,7 @@ pub trait YmixApi: Send + Sync {
     fn live(&self, origin: &str, authorization: Option<&str>) -> impl Future<Output = YmixResult<LiveSocket>> + Send;
 }
 
-/// [`YmixApi`] over reqwest, against the ymix service at `base_url` (the build's `ymix.url`). Holds
+/// [`YmixApi`] over reqwest, against the ymix service at `base_url` (remote config's `ymixUrl`). Holds
 /// everything request-shaped: paths, the `x-os` / bearer headers, and turning an answer into a typed
 /// value or an error.
 #[derive(Clone)]

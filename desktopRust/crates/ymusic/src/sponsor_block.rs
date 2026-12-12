@@ -36,19 +36,16 @@ pub struct SponsorBlock {
     /// off, the item has no YouTube id, or SponsorBlock has no segments for it (nothing to toggle).
     pub current: Option<(String, bool)>,
     _observe: Subscription,
-    _observe_live: Option<Subscription>,
+    _observe_live: Subscription,
 }
 
 impl SponsorBlock {
     pub fn new(playback: Entity<Playback>, cx: &mut Context<Self>) -> Self {
         let observe = cx.observe(&playback, |sponsor, playback, cx| sponsor.observe(&playback, cx));
-        let observe_live =
-            cx.try_global::<crate::ymix_live::YmixLiveHandle>().map(|handle| handle.0.clone()).map(|live| {
-                cx.observe(&live, |sponsor, _, cx| {
-                    let playback = sponsor.playback.clone();
-                    sponsor.observe(&playback, cx);
-                })
-            });
+        let observe_live = crate::ymix_live::observe_live(cx, |sponsor: &mut Self, cx| {
+            let playback = sponsor.playback.clone();
+            sponsor.observe(&playback, cx);
+        });
         cx.set_global(Handle(cx.entity().downgrade()));
         Self {
             playback,
