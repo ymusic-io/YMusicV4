@@ -131,6 +131,7 @@ private fun IosAppRoot() {
                     g.player.videoQuality,
                 ) { _, _, _, _, _ -> }
                     .combine(g.player.config) { _, _ -> }
+                    .combine(g.ymixFollowing) { _, _ -> }
                     .collect { iosNotifyPipPrepare() }
             }
             App(g, catalogue = if (DEBUG_BUILD) ({ CatalogueScreen() }) else null)
@@ -360,5 +361,6 @@ private suspend fun buildIosGraph(container: UIView): AppGraph {
     IosPipHost.pip = graph.pip
     IosPipHost.player = player
     IosPipHost.mse = msePlayer
+    IosPipHost.liveLocked = graph.ymixFollowing
     return graph
 }
