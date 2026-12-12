@@ -83,6 +83,7 @@ class Media3PlayerAdapter(
                 player.status,
                 player.queue,
                 player.config,
+                player.rateLocked,
                 // The play-head is read live via PositionSupplier — a tick needs no invalidation.
                 // A seek re-anchors the snapshot, judged against the WALL CLOCK, not the previous
                 // tick: while playing, position is expected to advance by elapsed×speed, so slow
@@ -92,7 +93,7 @@ class Media3PlayerAdapter(
                     val now = SystemClock.elapsedRealtime()
                     val status = player.status.value
                     val expectedAdvance =
-                        if (status.state.isPlaying()) ((now - prevAtMs) * player.speed).toLong() else 0L
+                        if (status.state.isPlaying()) ((now - prevAtMs) * engineSpeed).toLong() else 0L
                     val jumped = abs((p.positionMs - prevPositionMs) - expectedAdvance) > POSITION_JUMP_MS
                     val durationChanged = meaningfulDurationChange(p.durationMs, prevDurationMs)
                     prevPositionMs = p.positionMs
@@ -126,7 +127,7 @@ class Media3PlayerAdapter(
         }
 
         val builder = State.Builder()
-            .setAvailableCommands(COMMANDS)
+            .setAvailableCommands(availableCommands())
             .setPlaybackState(playbackState)
             .setPlayWhenReady(status.playWhenReady, Media3Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
             .setIsLoading(playbackState == Media3Player.STATE_BUFFERING)
@@ -140,7 +141,7 @@ class Media3PlayerAdapter(
             .setShuffleModeEnabled(queue.shuffle)
             .setVolume(player.volume.coerceIn(0f, 1f))
             .setPlaybackParameters(
-                if (player.speed == 1f) PlaybackParameters.DEFAULT else PlaybackParameters(player.speed),
+                if (engineSpeed == 1f) PlaybackParameters.DEFAULT else PlaybackParameters(engineSpeed),
             )
             .setSeekBackIncrementMs(SEEK_INCREMENT_MS)
             .setSeekForwardIncrementMs(SEEK_INCREMENT_MS)
@@ -266,8 +267,15 @@ class Media3PlayerAdapter(
     }
 
     override fun handleSetPlaybackParameters(playbackParameters: PlaybackParameters): ListenableFuture<*> = done {
-        player.speed = playbackParameters.speed
+        if (!player.rateLocked.value) player.speed = playbackParameters.speed
     }
+
+    /** The speed the engines play at: 1 while [Player.rateLocked], whatever [Player.speed] holds. */
+    private val engineSpeed: Float
+        get() = if (player.rateLocked.value) 1f else player.speed
+
+    private fun availableCommands(): Media3Player.Commands =
+        if (player.rateLocked.value) COMMANDS.buildUpon().remove(Media3Player.COMMAND_SET_SPEED_AND_PITCH).build() else COMMANDS
 
     // getState runs only on the main looper (as do the invalidation collectors), so the memo
     // needs no locking. Rebuilding one MediaItemData per queue item on EVERY snapshot is the
