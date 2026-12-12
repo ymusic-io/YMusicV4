@@ -819,7 +819,6 @@
     <string name="ymix_history_yesterday">গতকাল</string>
     <string name="ymix_history_empty">এখনও কিছু নেই</string>
     <string name="ymix_purchase_added">যোগ হয়েছে</string>
-    <string name="ymix_purchase_active">%1$s পর্যন্ত সক্রিয়</string>
     <string name="ymix_purchase_ended">শেষ</string>
     <string name="ymix_purchase_refunded">ফেরত দেওয়া হয়েছে</string>
     <string name="ymix_purchases_note">Google Play-এ কেনা। ফেরত চাইতে Google Play-এ অর্ডারটি খুলুন।</string>

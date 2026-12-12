@@ -832,7 +832,6 @@
     <string name="ymix_history_yesterday">Ieri</string>
     <string name="ymix_history_empty">Ancora niente qui</string>
     <string name="ymix_purchase_added">Aggiunti</string>
-    <string name="ymix_purchase_active">Attivo fino al %1$s</string>
     <string name="ymix_purchase_ended">Scaduto</string>
     <string name="ymix_purchase_refunded">Rimborsato</string>
     <string name="ymix_purchases_note">Acquistato su Google Play. Per chiedere un rimborso, apri l'ordine su Google Play.</string>

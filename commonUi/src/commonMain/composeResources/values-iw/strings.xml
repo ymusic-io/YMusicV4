@@ -832,7 +832,6 @@
     <string name="ymix_history_yesterday">אתמול</string>
     <string name="ymix_history_empty">אין כאן עדיין כלום</string>
     <string name="ymix_purchase_added">נוספו</string>
-    <string name="ymix_purchase_active">פעיל עד %1$s</string>
     <string name="ymix_purchase_ended">הסתיים</string>
     <string name="ymix_purchase_refunded">הוחזר</string>
     <string name="ymix_purchases_note">נרכש ב-Google Play. לבקשת החזר, פתחו את ההזמנה ב-Google Play.</string>

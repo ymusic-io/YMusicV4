@@ -806,7 +806,6 @@
     <string name="ymix_history_yesterday">昨日</string>
     <string name="ymix_history_empty">まだ何もありません</string>
     <string name="ymix_purchase_added">追加済み</string>
-    <string name="ymix_purchase_active">%1$s まで有効</string>
     <string name="ymix_purchase_ended">終了</string>
     <string name="ymix_purchase_refunded">払い戻し済み</string>
     <string name="ymix_purchases_note">Google Play で購入しました。払い戻しは Google Play の注文からリクエストしてください。</string>

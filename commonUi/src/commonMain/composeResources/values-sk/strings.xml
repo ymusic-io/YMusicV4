@@ -845,7 +845,6 @@
     <string name="ymix_history_yesterday">Včera</string>
     <string name="ymix_history_empty">Zatiaľ tu nič nie je</string>
     <string name="ymix_purchase_added">Pridané</string>
-    <string name="ymix_purchase_active">Aktívne do %1$s</string>
     <string name="ymix_purchase_ended">Skončilo</string>
     <string name="ymix_purchase_refunded">Vrátené</string>
     <string name="ymix_purchases_note">Kúpené v Google Play. O vrátenie peňazí požiadajte v objednávke v Google Play.</string>

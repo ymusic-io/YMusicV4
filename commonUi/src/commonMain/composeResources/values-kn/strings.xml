@@ -819,7 +819,6 @@
     <string name="ymix_history_yesterday">ನಿನ್ನೆ</string>
     <string name="ymix_history_empty">ಇಲ್ಲಿ ಇನ್ನೂ ಏನೂ ಇಲ್ಲ</string>
     <string name="ymix_purchase_added">ಸೇರಿಸಲಾಗಿದೆ</string>
-    <string name="ymix_purchase_active">%1$s ರವರೆಗೆ ಸಕ್ರಿಯ</string>
     <string name="ymix_purchase_ended">ಮುಗಿದಿದೆ</string>
     <string name="ymix_purchase_refunded">ಮರುಪಾವತಿಯಾಗಿದೆ</string>
     <string name="ymix_purchases_note">Google Play ನಲ್ಲಿ ಖರೀದಿಸಲಾಗಿದೆ. ಮರುಪಾವತಿಗಾಗಿ Google Play ನಲ್ಲಿ ಆರ್ಡರ್ ತೆರೆಯಿರಿ.</string>

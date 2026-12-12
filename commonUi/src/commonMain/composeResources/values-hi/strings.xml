@@ -819,7 +819,6 @@
     <string name="ymix_history_yesterday">कल</string>
     <string name="ymix_history_empty">अभी यहाँ कुछ नहीं है</string>
     <string name="ymix_purchase_added">जोड़े गए</string>
-    <string name="ymix_purchase_active">%1$s तक सक्रिय</string>
     <string name="ymix_purchase_ended">खत्म</string>
     <string name="ymix_purchase_refunded">रिफ़ंड हुआ</string>
     <string name="ymix_purchases_note">Google Play पर खरीदा गया। रिफ़ंड के लिए Google Play में ऑर्डर खोलें।</string>

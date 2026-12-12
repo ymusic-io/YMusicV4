@@ -819,7 +819,6 @@
     <string name="ymix_history_yesterday">Eile</string>
     <string name="ymix_history_empty">Siin pole veel midagi</string>
     <string name="ymix_purchase_added">Lisatud</string>
-    <string name="ymix_purchase_active">Aktiivne kuni %1$s</string>
     <string name="ymix_purchase_ended">Lõppenud</string>
     <string name="ymix_purchase_refunded">Tagasi makstud</string>
     <string name="ymix_purchases_note">Ostetud Google Plays. Tagasimakse küsimiseks ava tellimus Google Plays.</string>

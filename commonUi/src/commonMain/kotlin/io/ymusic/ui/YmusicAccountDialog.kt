@@ -132,7 +132,6 @@ import io.ymusic.ui.resources.ymix_history_voted_in
 import io.ymusic.ui.resources.ymix_history_yesterday
 import io.ymusic.ui.resources.ymix_premium
 import io.ymusic.ui.resources.ymix_premium_pitch
-import io.ymusic.ui.resources.ymix_purchase_active
 import io.ymusic.ui.resources.ymix_purchase_added
 import io.ymusic.ui.resources.ymix_purchase_ended
 import io.ymusic.ui.resources.ymix_purchase_refunded
@@ -2057,18 +2056,19 @@ private fun PurchaseRow(entry: YmixPurchaseEntry) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        val expires = entry.expiresAt
         val state = when (entry.state) {
             YmixPurchaseEntry.State.CREDITED -> stringResource(Res.string.ymix_purchase_added)
-            YmixPurchaseEntry.State.ACTIVE -> if (expires != null) stringResource(Res.string.ymix_purchase_active, formatShortDate(expires)) else stringResource(Res.string.ymix_purchase_added)
+            YmixPurchaseEntry.State.ACTIVE -> if (entry.kind == YmixProductKind.SUBSCRIPTION) null else stringResource(Res.string.ymix_purchase_added)
             YmixPurchaseEntry.State.EXPIRED -> stringResource(Res.string.ymix_purchase_ended)
             YmixPurchaseEntry.State.REFUNDED -> stringResource(Res.string.ymix_purchase_refunded)
         }
-        Text(
-            state,
-            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink),
-            maxLines = 1,
-            modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(plate).padding(horizontal = DesignSpacing.Space8, vertical = 3.dp),
-        )
+        state?.let {
+            Text(
+                it,
+                style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink),
+                maxLines = 1,
+                modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(plate).padding(horizontal = DesignSpacing.Space8, vertical = 3.dp),
+            )
+        }
     }
 }

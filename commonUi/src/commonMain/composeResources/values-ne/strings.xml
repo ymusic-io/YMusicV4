@@ -819,7 +819,6 @@
     <string name="ymix_history_yesterday">हिजो</string>
     <string name="ymix_history_empty">अहिलेसम्म केही छैन</string>
     <string name="ymix_purchase_added">थपियो</string>
-    <string name="ymix_purchase_active">%1$s सम्म सक्रिय</string>
     <string name="ymix_purchase_ended">सकियो</string>
     <string name="ymix_purchase_refunded">फिर्ता गरियो</string>
     <string name="ymix_purchases_note">Google Play मा किनिएको। फिर्ताका लागि Google Play मा अर्डर खोल्नुहोस्।</string>

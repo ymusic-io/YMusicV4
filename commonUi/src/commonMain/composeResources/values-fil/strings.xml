@@ -819,7 +819,6 @@
     <string name="ymix_history_yesterday">Kahapon</string>
     <string name="ymix_history_empty">Wala pa rito</string>
     <string name="ymix_purchase_added">Naidagdag</string>
-    <string name="ymix_purchase_active">Aktibo hanggang %1$s</string>
     <string name="ymix_purchase_ended">Natapos</string>
     <string name="ymix_purchase_refunded">Na-refund</string>
     <string name="ymix_purchases_note">Binili sa Google Play. Para humingi ng refund, buksan ang order sa Google Play.</string>

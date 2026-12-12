@@ -927,7 +927,6 @@
     <string name="ymix_history_yesterday">Hôm qua</string>
     <string name="ymix_history_empty">Chưa có gì ở đây</string>
     <string name="ymix_purchase_added">Đã cộng</string>
-    <string name="ymix_purchase_active">Hiệu lực đến %1$s</string>
     <string name="ymix_purchase_ended">Đã hết hạn</string>
     <string name="ymix_purchase_refunded">Đã hoàn tiền</string>
     <string name="ymix_purchases_note">Mua trên Google Play. Để yêu cầu hoàn tiền, hãy mở đơn hàng trong Google Play.</string>

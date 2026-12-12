@@ -819,7 +819,6 @@
     <string name="ymix_history_yesterday">Dün</string>
     <string name="ymix_history_empty">Henüz bir şey yok</string>
     <string name="ymix_purchase_added">Eklendi</string>
-    <string name="ymix_purchase_active">%1$s tarihine kadar etkin</string>
     <string name="ymix_purchase_ended">Sona erdi</string>
     <string name="ymix_purchase_refunded">İade edildi</string>
     <string name="ymix_purchases_note">Google Play'den satın alındı. İade istemek için siparişi Google Play'de aç.</string>

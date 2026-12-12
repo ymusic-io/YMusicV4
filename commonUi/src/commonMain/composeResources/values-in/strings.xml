@@ -806,7 +806,6 @@
     <string name="ymix_history_yesterday">Kemarin</string>
     <string name="ymix_history_empty">Belum ada apa-apa</string>
     <string name="ymix_purchase_added">Ditambahkan</string>
-    <string name="ymix_purchase_active">Aktif hingga %1$s</string>
     <string name="ymix_purchase_ended">Berakhir</string>
     <string name="ymix_purchase_refunded">Di-refund</string>
     <string name="ymix_purchases_note">Dibeli di Google Play. Untuk meminta refund, buka pesanannya di Google Play.</string>

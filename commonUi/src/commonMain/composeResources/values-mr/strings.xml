@@ -819,7 +819,6 @@
     <string name="ymix_history_yesterday">काल</string>
     <string name="ymix_history_empty">अजून काहीही नाही</string>
     <string name="ymix_purchase_added">जोडली</string>
-    <string name="ymix_purchase_active">%1$s पर्यंत सक्रिय</string>
     <string name="ymix_purchase_ended">संपले</string>
     <string name="ymix_purchase_refunded">परतावा दिला</string>
     <string name="ymix_purchases_note">Google Play वर खरेदी केले. परताव्यासाठी Google Play मध्ये ऑर्डर उघडा.</string>

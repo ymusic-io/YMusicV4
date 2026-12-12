@@ -806,7 +806,6 @@
     <string name="ymix_history_yesterday">Semalam</string>
     <string name="ymix_history_empty">Belum ada apa-apa</string>
     <string name="ymix_purchase_added">Ditambah</string>
-    <string name="ymix_purchase_active">Aktif hingga %1$s</string>
     <string name="ymix_purchase_ended">Tamat</string>
     <string name="ymix_purchase_refunded">Dibayar balik</string>
     <string name="ymix_purchases_note">Dibeli di Google Play. Untuk meminta bayaran balik, buka pesanan dalam Google Play.</string>

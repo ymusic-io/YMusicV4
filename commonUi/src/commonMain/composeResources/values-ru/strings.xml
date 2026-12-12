@@ -845,7 +845,6 @@
     <string name="ymix_history_yesterday">Вчера</string>
     <string name="ymix_history_empty">Пока ничего нет</string>
     <string name="ymix_purchase_added">Начислено</string>
-    <string name="ymix_purchase_active">Активна до %1$s</string>
     <string name="ymix_purchase_ended">Закончилась</string>
     <string name="ymix_purchase_refunded">Возвращено</string>
     <string name="ymix_purchases_note">Куплено в Google Play. Чтобы запросить возврат, откройте заказ в Google Play.</string>

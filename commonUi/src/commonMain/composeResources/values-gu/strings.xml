@@ -819,7 +819,6 @@
     <string name="ymix_history_yesterday">ગઈકાલે</string>
     <string name="ymix_history_empty">હજુ કંઈ નથી</string>
     <string name="ymix_purchase_added">ઉમેરાઈ</string>
-    <string name="ymix_purchase_active">%1$s સુધી સક્રિય</string>
     <string name="ymix_purchase_ended">સમાપ્ત</string>
     <string name="ymix_purchase_refunded">રિફંડ થયું</string>
     <string name="ymix_purchases_note">Google Play પર ખરીદ્યું. રિફંડ માટે Google Play માં ઑર્ડર ખોલો.</string>

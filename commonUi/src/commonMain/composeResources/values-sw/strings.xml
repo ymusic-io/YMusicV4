@@ -819,7 +819,6 @@
     <string name="ymix_history_yesterday">Jana</string>
     <string name="ymix_history_empty">Bado hakuna kitu hapa</string>
     <string name="ymix_purchase_added">Zimeongezwa</string>
-    <string name="ymix_purchase_active">Inatumika hadi %1$s</string>
     <string name="ymix_purchase_ended">Imeisha</string>
     <string name="ymix_purchase_refunded">Imerejeshwa</string>
     <string name="ymix_purchases_note">Imenunuliwa Google Play. Ili kuomba rejesho, fungua agizo kwenye Google Play.</string>

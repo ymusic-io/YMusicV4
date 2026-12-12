@@ -819,7 +819,6 @@
     <string name="ymix_history_yesterday">Gisteren</string>
     <string name="ymix_history_empty">Nog niets hier</string>
     <string name="ymix_purchase_added">Toegevoegd</string>
-    <string name="ymix_purchase_active">Actief tot %1$s</string>
     <string name="ymix_purchase_ended">Afgelopen</string>
     <string name="ymix_purchase_refunded">Terugbetaald</string>
     <string name="ymix_purchases_note">Gekocht via Google Play. Vraag een terugbetaling aan via de bestelling in Google Play.</string>

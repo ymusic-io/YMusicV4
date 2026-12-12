@@ -806,7 +806,6 @@
     <string name="ymix_history_yesterday">昨天</string>
     <string name="ymix_history_empty">还没有记录</string>
     <string name="ymix_purchase_added">已到账</string>
-    <string name="ymix_purchase_active">有效期至 %1$s</string>
     <string name="ymix_purchase_ended">已结束</string>
     <string name="ymix_purchase_refunded">已退款</string>
     <string name="ymix_purchases_note">在 Google Play 购买。如需退款，请在 Google Play 中打开该订单。</string>

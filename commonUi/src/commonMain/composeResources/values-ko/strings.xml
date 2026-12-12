@@ -806,7 +806,6 @@
     <string name="ymix_history_yesterday">어제</string>
     <string name="ymix_history_empty">아직 내역이 없어요</string>
     <string name="ymix_purchase_added">지급됨</string>
-    <string name="ymix_purchase_active">%1$s까지 이용</string>
     <string name="ymix_purchase_ended">종료</string>
     <string name="ymix_purchase_refunded">환불됨</string>
     <string name="ymix_purchases_note">Google Play에서 구매했어요. 환불은 Google Play의 주문에서 요청하세요.</string>

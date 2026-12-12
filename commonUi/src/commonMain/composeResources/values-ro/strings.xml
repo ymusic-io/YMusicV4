@@ -832,7 +832,6 @@
     <string name="ymix_history_yesterday">Ieri</string>
     <string name="ymix_history_empty">Nimic încă</string>
     <string name="ymix_purchase_added">Adăugate</string>
-    <string name="ymix_purchase_active">Activ până la %1$s</string>
     <string name="ymix_purchase_ended">Încheiat</string>
     <string name="ymix_purchase_refunded">Rambursat</string>
     <string name="ymix_purchases_note">Cumpărat din Google Play. Pentru o rambursare, deschide comanda în Google Play.</string>

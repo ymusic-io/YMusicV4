@@ -819,7 +819,6 @@
     <string name="ymix_history_yesterday">ഇന്നലെ</string>
     <string name="ymix_history_empty">ഇതുവരെ ഒന്നുമില്ല</string>
     <string name="ymix_purchase_added">ചേർത്തു</string>
-    <string name="ymix_purchase_active">%1$s വരെ സജീവം</string>
     <string name="ymix_purchase_ended">അവസാനിച്ചു</string>
     <string name="ymix_purchase_refunded">റീഫണ്ട് ചെയ്തു</string>
     <string name="ymix_purchases_note">Google Play-ൽ വാങ്ങിയത്. റീഫണ്ടിനായി Google Play-ൽ ഓർഡർ തുറക്കുക.</string>

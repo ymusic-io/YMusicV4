@@ -819,7 +819,6 @@
     <string name="ymix_history_yesterday">Atzo</string>
     <string name="ymix_history_empty">Oraindik ez dago ezer</string>
     <string name="ymix_purchase_added">Gehituta</string>
-    <string name="ymix_purchase_active">%1$s arte aktibo</string>
     <string name="ymix_purchase_ended">Amaituta</string>
     <string name="ymix_purchase_refunded">Itzulita</string>
     <string name="ymix_purchases_note">Google Play-n erosia. Dirua itzultzeko, ireki eskaera Google Play-n.</string>

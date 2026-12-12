@@ -819,7 +819,6 @@
     <string name="ymix_history_yesterday">Χθες</string>
     <string name="ymix_history_empty">Τίποτα ακόμα</string>
     <string name="ymix_purchase_added">Προστέθηκαν</string>
-    <string name="ymix_purchase_active">Ενεργό έως %1$s</string>
     <string name="ymix_purchase_ended">Έληξε</string>
     <string name="ymix_purchase_refunded">Επιστράφηκε</string>
     <string name="ymix_purchases_note">Αγοράστηκε στο Google Play. Για επιστροφή χρημάτων άνοιξε την παραγγελία στο Google Play.</string>

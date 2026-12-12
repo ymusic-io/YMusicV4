@@ -819,7 +819,6 @@
     <string name="ymix_history_yesterday">Tegnap</string>
     <string name="ymix_history_empty">Még nincs itt semmi</string>
     <string name="ymix_purchase_added">Hozzáadva</string>
-    <string name="ymix_purchase_active">Aktív eddig: %1$s</string>
     <string name="ymix_purchase_ended">Lejárt</string>
     <string name="ymix_purchase_refunded">Visszatérítve</string>
     <string name="ymix_purchases_note">Google Playen vásárolva. Visszatérítést a rendelésnél kérhetsz a Google Playen.</string>

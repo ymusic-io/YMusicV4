@@ -1003,7 +1003,6 @@
     <string name="ymix_history_yesterday">أمس</string>
     <string name="ymix_history_empty">لا شيء هنا بعد</string>
     <string name="ymix_purchase_added">أُضيفت</string>
-    <string name="ymix_purchase_active">نشط حتى %1$s</string>
     <string name="ymix_purchase_ended">انتهى</string>
     <string name="ymix_purchase_refunded">مُستردّ</string>
     <string name="ymix_purchases_note">تم الشراء من Google Play. لطلب استرداد، افتح الطلب في Google Play.</string>

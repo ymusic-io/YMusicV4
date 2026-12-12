@@ -3183,13 +3183,14 @@ fn purchase_row(index: usize, entry: &YmixPurchaseEntry, tones: Tones) -> AnyEle
     let title = purchase_title(entry);
     let meta =
         [Some(short_date(entry.at)), entry.order_id.clone()].into_iter().flatten().collect::<Vec<_>>().join(" · ");
-    let state = match (entry.state, entry.expires_at) {
-        (YmixPurchaseState::Credited, _) | (YmixPurchaseState::Active, None) => t(Str::YmixPurchaseAdded).to_owned(),
-        (YmixPurchaseState::Active, Some(expires)) => tf(Str::YmixPurchaseActive, &[&short_date(expires)]),
-        (YmixPurchaseState::Expired, _) => t(Str::YmixPurchaseEnded).to_owned(),
-        (YmixPurchaseState::Refunded, _) => t(Str::YmixPurchaseRefunded).to_owned(),
+    let state = match entry.state {
+        YmixPurchaseState::Active if entry.kind == YmixProductKind::Subscription => None,
+        YmixPurchaseState::Credited | YmixPurchaseState::Active => Some(t(Str::YmixPurchaseAdded).to_owned()),
+        YmixPurchaseState::Expired => Some(t(Str::YmixPurchaseEnded).to_owned()),
+        YmixPurchaseState::Refunded => Some(t(Str::YmixPurchaseRefunded).to_owned()),
     };
-    let spoken = [title.clone(), meta.clone(), state.clone()].join(", ");
+    let spoken =
+        [Some(title.clone()), Some(meta.clone()), state.clone()].into_iter().flatten().collect::<Vec<_>>().join(", ");
     div()
         .id(("ymusic-account-purchase", index))
         .role(Role::Label)
@@ -3227,7 +3228,7 @@ fn purchase_row(index: usize, entry: &YmixPurchaseEntry, tones: Tones) -> AnyEle
                 .child(div().text_size(px(15.)).font_semibold().text_color(tones.ink_strong).child(title))
                 .child(div().truncate().text_size(px(12.)).text_color(tones.ink_soft).child(meta)),
         )
-        .child(
+        .children(state.map(|state| {
             div()
                 .flex_shrink_0()
                 .rounded(px(10.))
@@ -3237,8 +3238,8 @@ fn purchase_row(index: usize, entry: &YmixPurchaseEntry, tones: Tones) -> AnyEle
                 .text_size(px(12.))
                 .font_bold()
                 .text_color(ink)
-                .child(state),
-        )
+                .child(state)
+        }))
         .into_any_element()
 }
 

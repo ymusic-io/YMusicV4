@@ -832,7 +832,6 @@
     <string name="ymix_history_yesterday">Ahir</string>
     <string name="ymix_history_empty">Encara no hi ha res</string>
     <string name="ymix_purchase_added">Afegides</string>
-    <string name="ymix_purchase_active">Actiu fins al %1$s</string>
     <string name="ymix_purchase_ended">Acabat</string>
     <string name="ymix_purchase_refunded">Reemborsat</string>
     <string name="ymix_purchases_note">Comprat a Google Play. Per demanar un reemborsament, obre la comanda a Google Play.</string>

@@ -832,7 +832,6 @@
     <string name="ymix_history_yesterday">Jučer</string>
     <string name="ymix_history_empty">Ovdje još nema ničega</string>
     <string name="ymix_purchase_added">Dodano</string>
-    <string name="ymix_purchase_active">Aktivno do %1$s</string>
     <string name="ymix_purchase_ended">Završeno</string>
     <string name="ymix_purchase_refunded">Vraćeno</string>
     <string name="ymix_purchases_note">Kupljeno na Google Playu. Za povrat novca otvori narudžbu na Google Playu.</string>

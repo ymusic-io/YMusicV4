@@ -980,7 +980,6 @@
     <string name="ymix_history_yesterday">Yesterday</string>
     <string name="ymix_history_empty">Nothing here yet</string>
     <string name="ymix_purchase_added">Added</string>
-    <string name="ymix_purchase_active">Active until %1$s</string>
     <string name="ymix_purchase_ended">Ended</string>
     <string name="ymix_purchase_refunded">Refunded</string>
     <string name="ymix_purchases_note">Bought on Google Play. To ask for a refund, open the order in Google Play.</string>

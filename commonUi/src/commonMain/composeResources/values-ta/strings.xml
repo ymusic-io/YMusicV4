@@ -819,7 +819,6 @@
     <string name="ymix_history_yesterday">நேற்று</string>
     <string name="ymix_history_empty">இன்னும் எதுவும் இல்லை</string>
     <string name="ymix_purchase_added">சேர்க்கப்பட்டது</string>
-    <string name="ymix_purchase_active">%1$s வரை செயலில்</string>
     <string name="ymix_purchase_ended">முடிந்தது</string>
     <string name="ymix_purchase_refunded">திருப்பப்பட்டது</string>
     <string name="ymix_purchases_note">Google Play இல் வாங்கியது. பணத்திருப்பம் கேட்க Google Play இல் ஆர்டரைத் திறக்கவும்.</string>

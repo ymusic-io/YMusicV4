@@ -819,7 +819,6 @@
     <string name="ymix_history_yesterday">Shalay</string>
     <string name="ymix_history_empty">Weli waxba ma jiraan</string>
     <string name="ymix_purchase_added">La daray</string>
-    <string name="ymix_purchase_active">Firfircoon ilaa %1$s</string>
     <string name="ymix_purchase_ended">Dhammaaday</string>
     <string name="ymix_purchase_refunded">La celiyay</string>
     <string name="ymix_purchases_note">Laga iibsaday Google Play. Si aad lacag celin u codsato, ka fur dalabka Google Play.</string>

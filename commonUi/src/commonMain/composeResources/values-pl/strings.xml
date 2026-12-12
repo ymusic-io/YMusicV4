@@ -845,7 +845,6 @@
     <string name="ymix_history_yesterday">Wczoraj</string>
     <string name="ymix_history_empty">Na razie nic tu nie ma</string>
     <string name="ymix_purchase_added">Dodano</string>
-    <string name="ymix_purchase_active">Aktywne do %1$s</string>
     <string name="ymix_purchase_ended">Wygasło</string>
     <string name="ymix_purchase_refunded">Zwrócono</string>
     <string name="ymix_purchases_note">Kupiono w Google Play. Aby poprosić o zwrot, otwórz zamówienie w Google Play.</string>

@@ -819,7 +819,6 @@
     <string name="ymix_history_yesterday">ඊයේ</string>
     <string name="ymix_history_empty">තවම කිසිවක් නැත</string>
     <string name="ymix_purchase_added">එක් කළා</string>
-    <string name="ymix_purchase_active">%1$s දක්වා සක්‍රිය</string>
     <string name="ymix_purchase_ended">අවසන්</string>
     <string name="ymix_purchase_refunded">ආපසු ගෙව්වා</string>
     <string name="ymix_purchases_note">Google Play හි මිලදී ගත්තා. ආපසු ගෙවීමක් සඳහා Google Play හි ඇණවුම විවෘත කරන්න.</string>

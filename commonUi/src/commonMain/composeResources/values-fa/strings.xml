@@ -819,7 +819,6 @@
     <string name="ymix_history_yesterday">دیروز</string>
     <string name="ymix_history_empty">هنوز چیزی نیست</string>
     <string name="ymix_purchase_added">افزوده شد</string>
-    <string name="ymix_purchase_active">فعال تا %1$s</string>
     <string name="ymix_purchase_ended">پایان‌یافته</string>
     <string name="ymix_purchase_refunded">بازپرداخت‌شده</string>
     <string name="ymix_purchases_note">از Google Play خریداری شده. برای درخواست بازپرداخت، سفارش را در Google Play باز کنید.</string>

@@ -819,7 +819,6 @@
     <string name="ymix_history_yesterday">Երեկ</string>
     <string name="ymix_history_empty">Դեռ ոչինչ չկա</string>
     <string name="ymix_purchase_added">Ավելացվեց</string>
-    <string name="ymix_purchase_active">Ակտիվ մինչև %1$s</string>
     <string name="ymix_purchase_ended">Ավարտված</string>
     <string name="ymix_purchase_refunded">Վերադարձված</string>
     <string name="ymix_purchases_note">Գնված Google Play-ում։ Վերադարձ խնդրելու համար բացեք պատվերը Google Play-ում։</string>
