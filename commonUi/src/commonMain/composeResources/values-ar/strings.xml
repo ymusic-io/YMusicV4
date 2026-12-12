@@ -1264,7 +1264,7 @@
     <string name="ymix_shop_support_title">ادعم YMusic</string>
     <string name="ymix_shop_intro">كل عملية شراء تدعم تطوير YMusic. استمتع بتذاكرك في ymix.</string>
     <string name="ymix_shop_small_print">تتم عبر Google Play. المشتريات تدعم تطوير YMusic، والتذاكر لا تنتهي صلاحيتها.</string>
-    <string name="ymix_coffee_support_body">القهوة تدعم تطوير YMusic، وكل واحدة تأتي مع تذاكر ymix لتستمتع بها.</string>
+    <string name="ymix_coffee_support_body">القهوة تدعم تطوير YMusic، وتحصل أيضًا على تذاكر ymix لتستمتع بها.</string>
     <string name="ymix_coffee_monthly_note">تتجدد القهوات الشهرية كل شهر وتمنح تذاكرها في كل مرة. يمكنك الإلغاء في أي وقت من Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="zero">قهواتك (%1$d) تدعم تطوير YMusic. استمتع بتذاكرك في ymix.</item>

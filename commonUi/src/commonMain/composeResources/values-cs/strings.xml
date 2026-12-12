@@ -1070,7 +1070,7 @@
     <string name="ymix_shop_support_title">Podpořte YMusic</string>
     <string name="ymix_shop_intro">Každý nákup podporuje vývoj YMusicu. Užijte si své lístky v ymixu.</string>
     <string name="ymix_shop_small_print">Probíhá přes Google Play. Nákupy podporují vývoj YMusicu a lístky nikdy nevyprší.</string>
-    <string name="ymix_coffee_support_body">Káva podporuje vývoj YMusicu. Ke každé dostanete lístky do ymixu pro zábavu.</string>
+    <string name="ymix_coffee_support_body">Káva podporuje vývoj YMusicu. Navíc dostanete lístky do ymixu pro zábavu.</string>
     <string name="ymix_coffee_monthly_note">Měsíční kávy se každý měsíc obnovují a pokaždé dají své lístky. Zrušit je můžete kdykoli v Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Vaše %1$d káva podporuje vývoj YMusicu. Užijte si své lístky v ymixu.</item>

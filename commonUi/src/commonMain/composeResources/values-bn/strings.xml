@@ -1008,7 +1008,7 @@
     <string name="ymix_shop_support_title">YMusic-কে সমর্থন করুন</string>
     <string name="ymix_shop_intro">প্রতিটি কেনাকাটা YMusic-এর উন্নয়নে সহায়তা করে। ymix-এ আপনার টিকিটগুলো নিয়ে মজা করুন।</string>
     <string name="ymix_shop_small_print">Google Play-এর মাধ্যমে কেনা হয়। কেনাকাটা YMusic-এর উন্নয়নে সহায়তা করে, আর টিকিটের মেয়াদ কখনও শেষ হয় না।</string>
-    <string name="ymix_coffee_support_body">একটি কফি YMusic-এর উন্নয়নে সহায়তা করে। প্রতিটির সাথে মজা করার জন্য ymix টিকিট আসে।</string>
+    <string name="ymix_coffee_support_body">একটি কফি YMusic-এর উন্নয়নে সহায়তা করে। সাথে মজা করার জন্য ymix টিকিটও পাবেন।</string>
     <string name="ymix_coffee_monthly_note">মাসিক কফি প্রতি মাসে নবায়ন হয় এবং প্রতিবার তার টিকিট দেয়। যেকোনো সময় Google Play-তে বাতিল করুন।</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">আপনার %1$dটি কফি YMusic-এর উন্নয়নে সহায়তা করে। ymix-এ আপনার টিকিটগুলো নিয়ে মজা করুন।</item>

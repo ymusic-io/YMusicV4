@@ -1039,7 +1039,7 @@
     <string name="ymix_shop_support_title">Apoya a YMusic</string>
     <string name="ymix_shop_intro">Cada compra apoya el desarrollo de YMusic. Diviértete con tus tickets en ymix.</string>
     <string name="ymix_shop_small_print">Se realiza a través de Google Play. Las compras apoyan el desarrollo de YMusic, y los tickets nunca caducan.</string>
-    <string name="ymix_coffee_support_body">Un café apoya el desarrollo de YMusic. Cada uno incluye tickets de ymix para que te diviertas.</string>
+    <string name="ymix_coffee_support_body">Un café apoya el desarrollo de YMusic. Además, recibes tickets de ymix para que te diviertas.</string>
     <string name="ymix_coffee_monthly_note">Los cafés mensuales se renuevan cada mes y dan sus tickets cada vez. Cancela cuando quieras en Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Tu %1$d café apoya el desarrollo de YMusic. Diviértete con tus tickets en ymix.</item>

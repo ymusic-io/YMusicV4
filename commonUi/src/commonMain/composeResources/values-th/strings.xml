@@ -977,7 +977,7 @@
     <string name="ymix_shop_support_title">สนับสนุน YMusic</string>
     <string name="ymix_shop_intro">ทุกการซื้อช่วยสนับสนุนการพัฒนา YMusic สนุกกับตั๋วของคุณใน ymix ได้เลย</string>
     <string name="ymix_shop_small_print">ซื้อผ่าน Google Play การซื้อช่วยสนับสนุนการพัฒนา YMusic และตั๋วไม่มีวันหมดอายุ</string>
-    <string name="ymix_coffee_support_body">กาแฟหนึ่งแก้วช่วยสนับสนุนการพัฒนา YMusic ทุกแก้วมาพร้อมตั๋ว ymix ไว้สนุกกัน</string>
+    <string name="ymix_coffee_support_body">กาแฟหนึ่งแก้วช่วยสนับสนุนการพัฒนา YMusic และคุณยังได้ตั๋ว ymix ไว้สนุกกันด้วย</string>
     <string name="ymix_coffee_monthly_note">กาแฟรายเดือนจะต่ออายุทุกเดือนและให้ตั๋วทุกครั้ง ยกเลิกได้ทุกเมื่อใน Google Play</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="other">กาแฟ %1$d แก้วของคุณช่วยสนับสนุนการพัฒนา YMusic สนุกกับตั๋วของคุณใน ymix ได้เลย</item>

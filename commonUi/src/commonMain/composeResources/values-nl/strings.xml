@@ -1008,7 +1008,7 @@
     <string name="ymix_shop_support_title">Steun YMusic</string>
     <string name="ymix_shop_intro">Elke aankoop steunt de ontwikkeling van YMusic. Veel plezier met je tickets in ymix.</string>
     <string name="ymix_shop_small_print">Aankoop via Google Play. Aankopen steunen de ontwikkeling van YMusic, en tickets verlopen nooit.</string>
-    <string name="ymix_coffee_support_body">Een koffie steunt de ontwikkeling van YMusic. Bij elke koffie krijg je ymix-tickets om plezier mee te hebben.</string>
+    <string name="ymix_coffee_support_body">Een koffie steunt de ontwikkeling van YMusic. Je krijgt er ook ymix-tickets bij om plezier mee te hebben.</string>
     <string name="ymix_coffee_monthly_note">Maandelijkse koffies worden elke maand verlengd en geven elke keer hun tickets. Opzeggen kan altijd in Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Je %1$d koffie steunt de ontwikkeling van YMusic. Veel plezier met je tickets in ymix.</item>

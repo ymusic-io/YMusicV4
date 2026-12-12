@@ -1008,7 +1008,7 @@
     <string name="ymix_shop_support_title">حمایت از YMusic</string>
     <string name="ymix_shop_intro">هر خرید از توسعه‌ی YMusic حمایت می‌کند. در ymix با بلیت‌هایتان خوش بگذرانید.</string>
     <string name="ymix_shop_small_print">از طریق Google Play انجام می‌شود. خریدها از توسعه‌ی YMusic حمایت می‌کنند و بلیت‌ها هرگز منقضی نمی‌شوند.</string>
-    <string name="ymix_coffee_support_body">یک قهوه از توسعه‌ی YMusic حمایت می‌کند. هر کدام با بلیت‌های ymix همراه است تا با آن‌ها خوش بگذرانید.</string>
+    <string name="ymix_coffee_support_body">یک قهوه از توسعه‌ی YMusic حمایت می‌کند. بلیت‌های ymix هم می‌گیرید تا با آن‌ها خوش بگذرانید.</string>
     <string name="ymix_coffee_monthly_note">قهوه‌های ماهانه هر ماه تمدید می‌شوند و هر بار بلیت‌هایشان را می‌دهند. هر زمان از Google Play لغو کنید.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">%1$d قهوه‌ی شما از توسعه‌ی YMusic حمایت می‌کند. در ymix با بلیت‌هایتان خوش بگذرانید.</item>

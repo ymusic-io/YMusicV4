@@ -1008,7 +1008,7 @@
     <string name="ymix_shop_support_title">Suportahan ang YMusic</string>
     <string name="ymix_shop_intro">Sinusuportahan ng bawat pagbili ang pag-develop ng YMusic. Mag-enjoy sa mga ticket mo sa ymix.</string>
     <string name="ymix_shop_small_print">Ginagawa sa Google Play. Sinusuportahan ng mga pagbili ang pag-develop ng YMusic, at hindi nag-e-expire ang mga ticket.</string>
-    <string name="ymix_coffee_support_body">Sinusuportahan ng isang kape ang pag-develop ng YMusic. May kasamang mga ymix ticket ang bawat isa para mag-enjoy ka.</string>
+    <string name="ymix_coffee_support_body">Sinusuportahan ng isang kape ang pag-develop ng YMusic. Makakakuha ka rin ng mga ymix ticket para mag-enjoy.</string>
     <string name="ymix_coffee_monthly_note">Nagre-renew ang buwanang kape bawat buwan at nagbibigay ng mga ticket nito sa bawat pagkakataon. Mag-cancel anumang oras sa Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Sinusuportahan ng %1$d kape mo ang pag-develop ng YMusic. Mag-enjoy sa mga ticket mo sa ymix.</item>

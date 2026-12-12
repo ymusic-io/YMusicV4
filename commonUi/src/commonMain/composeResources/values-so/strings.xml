@@ -1008,7 +1008,7 @@
     <string name="ymix_shop_support_title">Taageer YMusic</string>
     <string name="ymix_shop_intro">Iibsasho kasta waxay taageertaa horumarinta YMusic. Tigidhadaada ku raaxayso ymix.</string>
     <string name="ymix_shop_small_print">Waxaa laga iibsaday Google Play. Iibsashadu waxay taageertaa horumarinta YMusic, tigidhaduna waligood ma dhacaan.</string>
-    <string name="ymix_coffee_support_body">Qaxwo waxay taageertaa horumarinta YMusic. Mid kastaa waxay la timaadaa tigidho ymix ah, si aad ugu raaxaysato.</string>
+    <string name="ymix_coffee_support_body">Qaxwo waxay taageertaa horumarinta YMusic. Sidoo kale waxaad helaysaa tigidho ymix ah si aad ugu raaxaysato.</string>
     <string name="ymix_coffee_monthly_note">Qaxwooyinka bishiiba waxay cusboonaysiiyaan bil kasta, mar kastana waxay bixiyaan tigidhadooda. Ka jooji goor kasta Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Qaxwadaada %1$d waxay taageertaa horumarinta YMusic. Tigidhadaada ku raaxayso ymix.</item>

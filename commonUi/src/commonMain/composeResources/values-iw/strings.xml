@@ -1039,7 +1039,7 @@
     <string name="ymix_shop_support_title">תמיכה ב-YMusic</string>
     <string name="ymix_shop_intro">כל רכישה תומכת בפיתוח של YMusic. שיהיה לך כיף עם הכרטיסים שלך ב-ymix.</string>
     <string name="ymix_shop_small_print">הרכישה מתבצעת דרך Google Play. הרכישות תומכות בפיתוח של YMusic, והכרטיסים לא פגים לעולם.</string>
-    <string name="ymix_coffee_support_body">קפה תומך בפיתוח של YMusic. כל אחד מגיע עם כרטיסי ymix, בשביל הכיף.</string>
+    <string name="ymix_coffee_support_body">קפה תומך בפיתוח של YMusic. מקבלים גם כרטיסי ymix, בשביל הכיף.</string>
     <string name="ymix_coffee_monthly_note">קפה חודשי מתחדש מדי חודש ונותן את הכרטיסים שלו בכל פעם. אפשר לבטל בכל עת ב-Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">כוס הקפה שלך (%1$d) תומכת בפיתוח של YMusic. שיהיה לך כיף עם הכרטיסים שלך ב-ymix.</item>

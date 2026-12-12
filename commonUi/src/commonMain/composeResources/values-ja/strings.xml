@@ -977,7 +977,7 @@
     <string name="ymix_shop_support_title">YMusicを応援</string>
     <string name="ymix_shop_intro">ご購入はすべてYMusicの開発を支えます。チケットはymixで楽しんでください。</string>
     <string name="ymix_shop_small_print">Google Playでの購入です。購入はYMusicの開発を支え、チケットに有効期限はありません。</string>
-    <string name="ymix_coffee_support_body">コーヒー1杯がYMusicの開発を支えます。1杯ごとにymixチケットが付くので、楽しんでください。</string>
+    <string name="ymix_coffee_support_body">コーヒー1杯がYMusicの開発を支えます。さらに、楽しめるymixチケットも付いてきます。</string>
     <string name="ymix_coffee_monthly_note">毎月のコーヒーは毎月更新され、そのたびにチケットが付与されます。Google Playでいつでも解約できます。</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="other">%1$d杯のコーヒーがYMusicの開発を支えます。チケットはymixで楽しんでください。</item>

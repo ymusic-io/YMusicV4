@@ -1008,7 +1008,7 @@
     <string name="ymix_shop_support_title">Lagundu YMusic</string>
     <string name="ymix_shop_intro">Erosketa bakoitzak YMusicen garapena laguntzen du. Ondo pasa zure txartelekin ymixen.</string>
     <string name="ymix_shop_small_print">Google Play bidez egiten da. Erosketek YMusicen garapena laguntzen dute, eta txartelek ez dute inoiz iraungitzen.</string>
-    <string name="ymix_coffee_support_body">Kafe batek YMusicen garapena laguntzen du. Bakoitzarekin ymix txartelak datoz, ondo pasatzeko.</string>
+    <string name="ymix_coffee_support_body">Kafe batek YMusicen garapena laguntzen du. Gainera, ymix txartelak jasotzen dituzu, ondo pasatzeko.</string>
     <string name="ymix_coffee_monthly_note">Hileko kafeak hilero berritzen dira eta aldi bakoitzean beren txartelak ematen dituzte. Ezeztatu noiznahi Google Playn.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Zure kafe %1$dk YMusicen garapena laguntzen du. Ondo pasa zure txartelekin ymixen.</item>

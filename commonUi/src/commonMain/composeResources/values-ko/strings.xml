@@ -977,7 +977,7 @@
     <string name="ymix_shop_support_title">YMusic 응원하기</string>
     <string name="ymix_shop_intro">모든 구매는 YMusic 개발을 지원해요. ymix에서 티켓을 즐겁게 써 주세요.</string>
     <string name="ymix_shop_small_print">Google Play를 통해 구매해요. 구매는 YMusic 개발을 지원하며, 티켓은 만료되지 않아요.</string>
-    <string name="ymix_coffee_support_body">커피 한 잔이 YMusic 개발을 지원해요. 한 잔마다 ymix 티켓을 드리니 즐겁게 써 주세요.</string>
+    <string name="ymix_coffee_support_body">커피 한 잔이 YMusic 개발을 지원해요. 즐겁게 쓸 수 있는 ymix 티켓도 함께 받아요.</string>
     <string name="ymix_coffee_monthly_note">매월 커피는 매달 갱신되며 갱신 때마다 티켓이 지급돼요. Google Play에서 언제든 해지할 수 있어요.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="other">커피 %1$d잔이 YMusic 개발을 지원해요. ymix에서 티켓을 즐겁게 써 주세요.</item>

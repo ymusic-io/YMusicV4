@@ -1039,7 +1039,7 @@
     <string name="ymix_shop_support_title">Подржите YMusic</string>
     <string name="ymix_shop_intro">Свака куповина подржава развој YMusic-а. Забавите се са својим картама у ymix-у.</string>
     <string name="ymix_shop_small_print">Купљено преко Google Play-а. Куповине подржавају развој YMusic-а, а карте никада не истичу.</string>
-    <string name="ymix_coffee_support_body">Кафа подржава развој YMusic-а. Уз сваку добијате ymix карте за забаву.</string>
+    <string name="ymix_coffee_support_body">Кафа подржава развој YMusic-а. Уз то добијате и ymix карте за забаву.</string>
     <string name="ymix_coffee_monthly_note">Месечне кафе се обнављају сваког месеца и сваки пут дају своје карте. Откажите кад год у Google Play-у.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Ваша %1$d кафа подржава развој YMusic-а. Забавите се са својим картама у ymix-у.</item>

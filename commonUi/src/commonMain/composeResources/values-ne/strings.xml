@@ -1008,7 +1008,7 @@
     <string name="ymix_shop_support_title">YMusic लाई सहयोग गर्नुहोस्</string>
     <string name="ymix_shop_intro">हरेक खरिदले YMusic को विकासमा सहयोग गर्छ। ymix मा आफ्ना टिकटहरूको रमाइलो लिनुहोस्।</string>
     <string name="ymix_shop_small_print">Google Play मार्फत किनिन्छ। खरिदले YMusic को विकासमा सहयोग गर्छ, र टिकटको म्याद कहिल्यै सकिँदैन।</string>
-    <string name="ymix_coffee_support_body">एक कप कफीले YMusic को विकासमा सहयोग गर्छ। हरेक कफीसँग रमाइलोका लागि ymix टिकट आउँछन्।</string>
+    <string name="ymix_coffee_support_body">एक कप कफीले YMusic को विकासमा सहयोग गर्छ। साथै रमाइलोका लागि ymix टिकट पनि पाउनुहुन्छ।</string>
     <string name="ymix_coffee_monthly_note">मासिक कफी हरेक महिना नवीकरण हुन्छ र हरेक पटक आफ्ना टिकट दिन्छ। Google Play मा जुनसुकै बेला रद्द गर्नुहोस्।</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">तपाईंको %1$d कफीले YMusic को विकासमा सहयोग गर्छ। ymix मा आफ्ना टिकटहरूको रमाइलो लिनुहोस्।</item>

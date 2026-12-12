@@ -1008,7 +1008,7 @@
     <string name="ymix_shop_support_title">Saidia YMusic</string>
     <string name="ymix_shop_intro">Kila ununuzi unasaidia maendeleo ya YMusic. Furahia tiketi zako kwenye ymix.</string>
     <string name="ymix_shop_small_print">Imenunuliwa kupitia Google Play. Ununuzi unasaidia maendeleo ya YMusic, na tiketi haziisha muda.</string>
-    <string name="ymix_coffee_support_body">Kahawa moja inasaidia maendeleo ya YMusic. Kila moja inakuja na tiketi za ymix ili ufurahie.</string>
+    <string name="ymix_coffee_support_body">Kahawa moja inasaidia maendeleo ya YMusic. Pia unapata tiketi za ymix ili ufurahie.</string>
     <string name="ymix_coffee_monthly_note">Kahawa za kila mwezi hujirudia kila mwezi na kutoa tiketi zake kila mara. Ghairi wakati wowote kwenye Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Kahawa yako %1$d inasaidia maendeleo ya YMusic. Furahia tiketi zako kwenye ymix.</item>

@@ -1039,7 +1039,7 @@
     <string name="ymix_shop_support_title">Apoie o YMusic</string>
     <string name="ymix_shop_intro">Cada compra apoia o desenvolvimento do YMusic. Divirta-se com seus ingressos no ymix.</string>
     <string name="ymix_shop_small_print">Comprado no Google Play. As compras apoiam o desenvolvimento do YMusic, e os ingressos nunca expiram.</string>
-    <string name="ymix_coffee_support_body">Um café apoia o desenvolvimento do YMusic. Cada um vem com ingressos ymix para você se divertir.</string>
+    <string name="ymix_coffee_support_body">Um café apoia o desenvolvimento do YMusic. Você também ganha ingressos ymix para se divertir.</string>
     <string name="ymix_coffee_monthly_note">Cafés mensais renovam todo mês e dão seus ingressos a cada vez. Cancele quando quiser no Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Seu %1$d café apoia o desenvolvimento do YMusic. Divirta-se com seus ingressos no ymix.</item>

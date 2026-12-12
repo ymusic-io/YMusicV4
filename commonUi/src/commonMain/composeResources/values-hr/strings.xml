@@ -1039,7 +1039,7 @@
     <string name="ymix_shop_support_title">Podržite YMusic</string>
     <string name="ymix_shop_intro">Svaka kupnja podržava razvoj YMusica. Zabavite se sa svojim ulaznicama u ymixu.</string>
     <string name="ymix_shop_small_print">Kupnja putem Google Playa. Kupnje podržavaju razvoj YMusica, a ulaznice nikad ne istječu.</string>
-    <string name="ymix_coffee_support_body">Kava podržava razvoj YMusica. Uz svaku dobivate ymix ulaznice za zabavu.</string>
+    <string name="ymix_coffee_support_body">Kava podržava razvoj YMusica. Uz to dobivate i ymix ulaznice za zabavu.</string>
     <string name="ymix_coffee_monthly_note">Mjesečne kave obnavljaju se svaki mjesec i svaki put daju svoje ulaznice. Otkažite bilo kada u Google Playu.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Vaša %1$d kava podržava razvoj YMusica. Zabavite se sa svojim ulaznicama u ymixu.</item>

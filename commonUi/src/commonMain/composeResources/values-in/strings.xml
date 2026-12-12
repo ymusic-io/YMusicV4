@@ -977,7 +977,7 @@
     <string name="ymix_shop_support_title">Dukung YMusic</string>
     <string name="ymix_shop_intro">Setiap pembelian mendukung pengembangan YMusic. Bersenang-senanglah dengan tiket Anda di ymix.</string>
     <string name="ymix_shop_small_print">Dibeli melalui Google Play. Pembelian mendukung pengembangan YMusic, dan tiket tidak pernah kedaluwarsa.</string>
-    <string name="ymix_coffee_support_body">Secangkir kopi mendukung pengembangan YMusic. Setiap kopi disertai tiket ymix untuk bersenang-senang.</string>
+    <string name="ymix_coffee_support_body">Secangkir kopi mendukung pengembangan YMusic. Anda juga mendapat tiket ymix untuk bersenang-senang.</string>
     <string name="ymix_coffee_monthly_note">Kopi bulanan diperpanjang setiap bulan dan memberi tiketnya setiap kali. Batalkan kapan saja di Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="other">%1$d kopi Anda mendukung pengembangan YMusic. Bersenang-senanglah dengan tiket Anda di ymix.</item>

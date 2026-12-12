@@ -1008,7 +1008,7 @@
     <string name="ymix_shop_support_title">Υποστηρίξτε το YMusic</string>
     <string name="ymix_shop_intro">Κάθε αγορά υποστηρίζει την ανάπτυξη του YMusic. Διασκεδάστε με τα εισιτήριά σας στο ymix.</string>
     <string name="ymix_shop_small_print">Μέσω Google Play. Οι αγορές υποστηρίζουν την ανάπτυξη του YMusic και τα εισιτήρια δεν λήγουν ποτέ.</string>
-    <string name="ymix_coffee_support_body">Ένας καφές υποστηρίζει την ανάπτυξη του YMusic. Κάθε ένας συνοδεύεται από εισιτήρια ymix για να διασκεδάσετε.</string>
+    <string name="ymix_coffee_support_body">Ένας καφές υποστηρίζει την ανάπτυξη του YMusic. Παίρνετε επίσης εισιτήρια ymix για να διασκεδάσετε.</string>
     <string name="ymix_coffee_monthly_note">Οι μηνιαίοι καφέδες ανανεώνονται κάθε μήνα και δίνουν τα εισιτήριά τους κάθε φορά. Ακυρώστε οποιαδήποτε στιγμή στο Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Ο %1$d καφές σας υποστηρίζει την ανάπτυξη του YMusic. Διασκεδάστε με τα εισιτήριά σας στο ymix.</item>

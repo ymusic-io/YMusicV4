@@ -1008,7 +1008,7 @@
     <string name="ymix_shop_support_title">YMusic ට සහාය දෙන්න</string>
     <string name="ymix_shop_intro">සෑම මිලදී ගැනීමක්ම YMusic හි සංවර්ධනයට සහාය වේ. ymix හි ඔබේ ටිකට්පත් සමඟ විනෝද වන්න.</string>
     <string name="ymix_shop_small_print">Google Play හරහා මිලදී ගැනේ. මිලදී ගැනීම් YMusic හි සංවර්ධනයට සහාය වන අතර, ටිකට්පත් කිසිදා කල් ඉකුත් නොවේ.</string>
-    <string name="ymix_coffee_support_body">කෝපි එකක් YMusic හි සංවර්ධනයට සහාය වේ. සෑම එකක් සමඟම විනෝද වීමට ymix ටිකට්පත් ලැබේ.</string>
+    <string name="ymix_coffee_support_body">කෝපි එකක් YMusic හි සංවර්ධනයට සහාය වේ. විනෝද වීමට ymix ටිකට්පත් ද ඔබට ලැබේ.</string>
     <string name="ymix_coffee_monthly_note">මාසික කෝපි සෑම මසකම අලුත් වී සෑම වාරයකම ටිකට්පත් ලබා දේ. Google Play හිදී ඕනෑම වේලාවක අවලංගු කරන්න.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">ඔබේ කෝපි %1$d ක් YMusic හි සංවර්ධනයට සහාය වේ. ymix හි ඔබේ ටිකට්පත් සමඟ විනෝද වන්න.</item>

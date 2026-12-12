@@ -1226,7 +1226,7 @@
     <string name="ymix_shop_support_title">Підтримати YMusic</string>
     <string name="ymix_shop_intro">Кожна покупка підтримує розвиток YMusic. Розважайтеся з квитками в ymix.</string>
     <string name="ymix_shop_small_print">Оплата через Google Play. Покупки підтримують розвиток YMusic, а квитки не втрачають чинності.</string>
-    <string name="ymix_coffee_support_body">Кава підтримує розвиток YMusic. До кожної додаються квитки ymix — розважайтеся.</string>
+    <string name="ymix_coffee_support_body">Кава підтримує розвиток YMusic. А ще ви отримуєте квитки ymix, щоб розважитися.</string>
     <string name="ymix_coffee_monthly_note">Щомісячні кави поновлюються щомісяця й щоразу дають квитки. Скасувати можна будь-коли в Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Ваша %1$d кава підтримує розвиток YMusic. Розважайтеся з квитками в ymix.</item>

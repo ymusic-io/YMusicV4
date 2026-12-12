@@ -1008,7 +1008,7 @@
     <string name="ymix_shop_support_title">YMusic-i dəstəkləyin</string>
     <string name="ymix_shop_intro">Hər alış YMusic-in inkişafını dəstəkləyir. Biletlərinizlə ymix-də əylənin.</string>
     <string name="ymix_shop_small_print">Google Play vasitəsilə. Alışlar YMusic-in inkişafını dəstəkləyir və biletlərin müddəti bitmir.</string>
-    <string name="ymix_coffee_support_body">Bir qəhvə YMusic-in inkişafını dəstəkləyir. Hər biri əylənmək üçün ymix biletləri ilə gəlir.</string>
+    <string name="ymix_coffee_support_body">Bir qəhvə YMusic-in inkişafını dəstəkləyir. Üstəlik, əylənmək üçün ymix biletləri də alırsınız.</string>
     <string name="ymix_coffee_monthly_note">Aylıq qəhvələr hər ay yenilənir və hər dəfə biletlərini verir. İstənilən vaxt Google Play-də ləğv edin.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">%1$d qəhvəniz YMusic-in inkişafını dəstəkləyir. Biletlərinizlə ymix-də əylənin.</item>

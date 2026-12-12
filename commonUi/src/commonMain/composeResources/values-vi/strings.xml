@@ -1098,7 +1098,7 @@
     <string name="ymix_shop_support_title">Ủng hộ YMusic</string>
     <string name="ymix_shop_intro">Mỗi lần mua đều ủng hộ việc phát triển YMusic. Hãy vui cùng vé của bạn trong ymix.</string>
     <string name="ymix_shop_small_print">Thanh toán qua Google Play. Các giao dịch mua ủng hộ việc phát triển YMusic, và vé không bao giờ hết hạn.</string>
-    <string name="ymix_coffee_support_body">Một ly cà phê ủng hộ việc phát triển YMusic. Mỗi ly đi kèm vé ymix để bạn vui chơi.</string>
+    <string name="ymix_coffee_support_body">Một ly cà phê ủng hộ việc phát triển YMusic. Bạn còn nhận thêm vé ymix để vui chơi.</string>
     <string name="ymix_coffee_monthly_note">Cà phê hằng tháng gia hạn mỗi tháng và tặng vé mỗi lần. Hủy bất cứ lúc nào trong Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="other">%1$d ly cà phê của bạn ủng hộ việc phát triển YMusic. Hãy vui cùng vé của bạn trong ymix.</item>

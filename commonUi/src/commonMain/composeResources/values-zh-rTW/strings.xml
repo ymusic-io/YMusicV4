@@ -977,7 +977,7 @@
     <string name="ymix_shop_support_title">支持 YMusic</string>
     <string name="ymix_shop_intro">每一筆購買都在支持 YMusic 的開發。拿著你的票券去 ymix 裡玩吧。</string>
     <string name="ymix_shop_small_print">透過 Google Play 購買。購買將支持 YMusic 的開發，票券永不過期。</string>
-    <string name="ymix_coffee_support_body">一杯咖啡支持 YMusic 的開發。每一杯都附帶 ymix 票券，拿去玩吧。</string>
+    <string name="ymix_coffee_support_body">一杯咖啡支持 YMusic 的開發。你還會獲得 ymix 票券，盡情玩吧。</string>
     <string name="ymix_coffee_monthly_note">每月咖啡按月續訂，每次都會贈送相應的票券。可隨時在 Google Play 取消。</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="other">你的 %1$d 杯咖啡支持了 YMusic 的開發。拿著你的票券去 ymix 裡玩吧。</item>

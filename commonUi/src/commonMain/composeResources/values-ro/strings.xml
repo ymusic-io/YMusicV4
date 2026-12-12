@@ -1039,7 +1039,7 @@
     <string name="ymix_shop_support_title">Susține YMusic</string>
     <string name="ymix_shop_intro">Fiecare achiziție susține dezvoltarea YMusic. Distrează-te cu biletele tale în ymix.</string>
     <string name="ymix_shop_small_print">Cumpărate prin Google Play. Achizițiile susțin dezvoltarea YMusic, iar biletele nu expiră niciodată.</string>
-    <string name="ymix_coffee_support_body">O cafea susține dezvoltarea YMusic. Fiecare vine cu bilete ymix, ca să te distrezi.</string>
+    <string name="ymix_coffee_support_body">O cafea susține dezvoltarea YMusic. Primești și bilete ymix, ca să te distrezi.</string>
     <string name="ymix_coffee_monthly_note">Cafelele lunare se reînnoiesc în fiecare lună și dau biletele de fiecare dată. Poți anula oricând în Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Ai oferit %1$d cafea și susții dezvoltarea YMusic. Distrează-te cu biletele tale în ymix.</item>

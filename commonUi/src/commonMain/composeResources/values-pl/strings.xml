@@ -1070,7 +1070,7 @@
     <string name="ymix_shop_support_title">Wesprzyj YMusic</string>
     <string name="ymix_shop_intro">Każdy zakup wspiera rozwój YMusic. Miłej zabawy z biletami w ymix.</string>
     <string name="ymix_shop_small_print">Zakup przez Google Play. Zakupy wspierają rozwój YMusic, a bilety nigdy nie wygasają.</string>
-    <string name="ymix_coffee_support_body">Kawa wspiera rozwój YMusic. Do każdej dostajesz bilety ymix do zabawy.</string>
+    <string name="ymix_coffee_support_body">Kawa wspiera rozwój YMusic. Dostajesz też bilety ymix do zabawy.</string>
     <string name="ymix_coffee_monthly_note">Kawy miesięczne odnawiają się co miesiąc i za każdym razem dają bilety. Anuluj w dowolnej chwili w Google Play.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Twoja %1$d kawa wspiera rozwój YMusic. Miłej zabawy z biletami w ymix.</item>

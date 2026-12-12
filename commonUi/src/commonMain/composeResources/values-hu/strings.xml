@@ -1008,7 +1008,7 @@
     <string name="ymix_shop_support_title">A YMusic támogatása</string>
     <string name="ymix_shop_intro">Minden vásárlás a YMusic fejlesztését támogatja. Érezd jól magad a jegyeiddel a ymixben.</string>
     <string name="ymix_shop_small_print">Vásárlás a Google Playen keresztül. A vásárlások a YMusic fejlesztését támogatják, és a jegyek soha nem járnak le.</string>
-    <string name="ymix_coffee_support_body">Egy kávé a YMusic fejlesztését támogatja. Mindegyikhez ymix jegyek járnak, szórakozásra.</string>
+    <string name="ymix_coffee_support_body">Egy kávé a YMusic fejlesztését támogatja. Emellett ymix jegyeket is kapsz, szórakozásra.</string>
     <string name="ymix_coffee_monthly_note">A havi kávék minden hónapban megújulnak, és minden alkalommal megadják a jegyeiket. Bármikor lemondhatod a Google Playben.</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">A(z) %1$d kávéd a YMusic fejlesztését támogatja. Érezd jól magad a jegyeiddel a ymixben.</item>

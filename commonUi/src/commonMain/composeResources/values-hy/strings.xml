@@ -1008,7 +1008,7 @@
     <string name="ymix_shop_support_title">Աջակցել YMusic-ին</string>
     <string name="ymix_shop_intro">Յուրաքանչյուր գնում աջակցում է YMusic-ի զարգացմանը։ Զվարճացեք ձեր տոմսերով ymix-ում։</string>
     <string name="ymix_shop_small_print">Գնումները կատարվում են Google Play-ով։ Դրանք աջակցում են YMusic-ի զարգացմանը, և տոմսերը երբեք չեն սպառվում։</string>
-    <string name="ymix_coffee_support_body">Սուրճն աջակցում է YMusic-ի զարգացմանը։ Յուրաքանչյուրի հետ ստանում եք ymix տոմսեր՝ զվարճանալու համար։</string>
+    <string name="ymix_coffee_support_body">Սուրճն աջակցում է YMusic-ի զարգացմանը։ Բացի այդ, ստանում եք ymix տոմսեր՝ զվարճանալու համար։</string>
     <string name="ymix_coffee_monthly_note">Ամսական սուրճերը թարմացվում են ամեն ամիս և ամեն անգամ տալիս են իրենց տոմսերը։ Չեղարկեք ցանկացած ժամանակ Google Play-ում։</string>
     <plurals name="ymix_thanks_support_body">
         <item quantity="one">Ձեր %1$d սուրճն աջակցում է YMusic-ի զարգացմանը։ Զվարճացեք ձեր տոմսերով ymix-ում։</item>
