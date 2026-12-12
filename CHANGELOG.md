@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.0.29
 
 ### NEW
 - ymix: listen together in live rooms, vote for the next song and chat ([cca1ec52c](https://github.com/ymusic-io/YMusicV4/commit/cca1ec52c9498a645d6bc46ac05f5819b2a290a4))
