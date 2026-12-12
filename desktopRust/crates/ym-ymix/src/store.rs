@@ -30,11 +30,12 @@ impl<Api: YmixApi + 'static> YmixStore<Api> {
         purchase_token: &str,
         product_id: &str,
         reattach: bool,
+        replaces: Option<&str>,
     ) -> YmixResult<YmixPurchaseResult> {
         let Some(token) = self.accounts.as_ref().and_then(|accounts| accounts.session_token()) else {
             return Err(YmixError::Refusal(YmixRefusal::new("unauthorized", 401)));
         };
-        let result = self.api.verify_google_purchase(&token, purchase_token, product_id, reattach).await;
+        let result = self.api.verify_google_purchase(&token, purchase_token, product_id, reattach, replaces).await;
         match &result {
             Err(YmixError::Refusal(refusal)) if refusal.reason == "unauthorized" => {
                 if let Some(accounts) = &self.accounts {

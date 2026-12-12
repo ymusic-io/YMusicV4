@@ -103,9 +103,10 @@ interface YmixApi {
     /**
      * Hands a Google Play purchase to the service, which verifies it with Play, credits it once per
      * [purchaseToken] and consumes / acknowledges it. [reattach] moves an active subscription that
-     * another account bought to this one.
+     * another account bought to this one. [replaces] is the monthly coffee's token this one switches from: the
+     * service cancels it at Play, where it runs out its paid month; a token it can't cancel is ignored.
      */
-    suspend fun verifyGooglePurchase(token: String, purchaseToken: String, productId: String, reattach: Boolean): YmixPurchaseResult
+    suspend fun verifyGooglePurchase(token: String, purchaseToken: String, productId: String, reattach: Boolean, replaces: String?): YmixPurchaseResult
 
     /** Whether an account has claimed Premium as the Support Development buyer of this Google Play license. */
     suspend fun supporterClaimed(signedData: String, signature: String): Boolean

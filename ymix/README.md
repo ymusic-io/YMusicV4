@@ -90,8 +90,9 @@ ymusic account (`:ymusic-account`). Listening needs nothing. Wire contract of re
   `consumable` or `subscription`, `group` `tickets` (bundles `tickets_20/50/100`) or `coffee` (one-time `coffee_N`,
   monthly `coffee_monthly_N`, N = coffees), the `tickets` one purchase or renewal grants and its `valueCents`; an
   unknown kind or group is left out) and
-  `verifyGooglePurchase(token, purchaseToken, productId, reattach)` (`POST /v1/billing/google`). Its known
-  refusals are `invalid_purchase`, `purchase_other_account` (409: another account's purchase; `reattach`
+  `verifyGooglePurchase(token, purchaseToken, productId, reattach, replaces)` (`POST /v1/billing/google`; `replaces`
+  is the monthly coffee's token a plan change switches from, which the service cancels at Play, ignoring one it can't).
+  Its known refusals are `invalid_purchase`, `purchase_other_account` (409: another account's purchase; `reattach`
   moves an active subscription) and `billing_unavailable`; its answer is the account (`me`), `granted` (the tickets
   added), `premiumAwarded` (this purchase made the account Premium) and `badgeAwarded` (the badge it newly reached,
   else null); an answer off the contract is E94008.

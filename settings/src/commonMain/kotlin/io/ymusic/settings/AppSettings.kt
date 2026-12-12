@@ -174,6 +174,12 @@ object AppSettings {
     /** "Claim Premium" for this device's Support Development app: `later` = put off, `claimed` = an account has it; empty = not asked yet. */
     val ymixSupporterClaim = StringSetting("ymix.supporterClaim", "")
 
+    /** Purchase tokens of monthly coffees a plan change replaced, kept while Google Play still lists them. */
+    val ymixReplacedCoffees = StringSetSetting("ymix.replacedCoffees")
+
+    /** Plan changes not yet handed to the service, each `<new product id> <purchase token it replaces>`. */
+    val ymixCoffeeChanges = StringSetSetting("ymix.coffeeChanges")
+
     /** The engine.js / player.js revision last loaded on this device (0 = never): reported before the bundle boots. */
     val lastLoadedEngineJsVer = IntSetting("telemetry.lastLoadedEngineJsVer", 0)
     val lastLoadedPlayerJsVer = IntSetting("telemetry.lastLoadedPlayerJsVer", 0)

@@ -49,7 +49,7 @@ class YmixServices internal constructor(
 
     /** Play purchases handed to the service; null without [StoreBilling]. */
     val purchases: YmixPurchases? = storeBilling?.let { billing ->
-        YmixPurchases(billing, store, accounts, scope, logger, badgeNow = { room.me.value?.badge })
+        YmixPurchases(billing, store, accounts, settings, scope, logger, badgeNow = { room.me.value?.badge })
     }
 
     /** "Claim Premium" for an owner of the Support Development app; null without [StoreBilling]. */

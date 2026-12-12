@@ -1,5 +1,9 @@
 package io.ymusic.ui
 
+import io.ymusic.settings.AppSettings
+import io.ymusic.settings.SettingsStore
+import io.ymusic.settings.flow
+import io.ymusic.settings.put
 import io.ymusic.ymix.YmixBadge
 import io.ymusic.ymix.YmixMe
 import io.ymusic.ymix.YmixProduct
@@ -26,6 +30,24 @@ import projectcommon.log.captureUnlessEnvironmental
 
 /** How many coffees a coffee product is: the number its id ends with (`coffee_3`, `coffee_monthly_3`). */
 internal fun coffeeCount(productId: String): Int? = productId.substringAfterLast('_').toIntOrNull()
+
+internal const val MONTHLY_COFFEE_PREFIX = "coffee_monthly_"
+
+/** A monthly coffee on this device's Google account: Play's [purchase] of [productId], [coffees] a month. */
+class MonthlyCoffee(val purchase: StorePurchase, val productId: String, val coffees: Int)
+
+/**
+ * The plan of the paid monthly coffees Play lists: one no plan change [replaced] (any when every one was), the most
+ * coffees of those.
+ */
+internal fun currentMonthlyCoffee(owned: List<StorePurchase>, replaced: Set<String>): MonthlyCoffee? {
+    val plans = owned.mapNotNull { purchase ->
+        if (!purchase.subscription || !purchase.purchased) return@mapNotNull null
+        val productId = purchase.productIds.firstOrNull { it.startsWith(MONTHLY_COFFEE_PREFIX) } ?: return@mapNotNull null
+        MonthlyCoffee(purchase, productId, coffeeCount(productId) ?: return@mapNotNull null)
+    }
+    return plans.filter { it.purchase.purchaseToken !in replaced }.ifEmpty { plans }.maxByOrNull { it.coffees }
+}
 
 /** [captureUnlessEnvironmental] for a store job: Play billing missing on the device and the service's refusals are
  *  the user's to act on, so they stay warnings too. */
@@ -64,18 +86,23 @@ sealed interface StoreOutcome {
  * the server. Play refunds what is not acknowledged within 3 days, so [recheck] — on start, on sign-in,
  * and whenever the app is back on screen — hands over again whatever Play still holds unfinished. A
  * subscription another ymusic account owns becomes [moveOffer]. [badgeNow] reads the account's badge, kept from before a
- * hand-over for the thank-you.
+ * hand-over for the thank-you. [monthly] is the device's monthly coffee; a change of plan carries the plan it replaces
+ * to the service, kept in [settings] until handed over.
  */
 class YmixPurchases(
     private val billing: StoreBilling,
     private val store: YmixStore,
     private val accounts: YmusicAccounts,
+    private val settings: SettingsStore,
     private val scope: CoroutineScope,
     logger: Logger?,
     private val badgeNow: () -> YmixBadge? = { null },
 ) {
     private val log = logger?.fork("ymix-purchases")
     private val handOver = Mutex()
+
+    /** Guards [AppSettings.ymixCoffeeChanges] and [AppSettings.ymixReplacedCoffees]; never held while taking [handOver]. */
+    private val planChanges = Mutex()
 
     /** (account id, token) the service verified in this process: a replay would only repeat its grant. */
     private val verified = mutableSetOf<Pair<Long, String>>()
@@ -99,6 +126,11 @@ class YmixPurchases(
     /** An active subscription on this device's Google account that another ymusic account owns. */
     val moveOffer: StateFlow<StorePurchase?> = mutableMoveOffer.asStateFlow()
 
+    private val mutableMonthly = MutableStateFlow<MonthlyCoffee?>(null)
+
+    /** The monthly coffee on this device's Google account, whichever ymusic account is signed in; null until Play is read. */
+    val monthly: StateFlow<MonthlyCoffee?> = mutableMonthly.asStateFlow()
+
     init {
         scope.launch { billing.updates.collect(::onUpdate) }
         scope.launch {
@@ -109,20 +141,31 @@ class YmixPurchases(
         }
     }
 
-    /** Hands over what Play still holds unfinished, unasked: a failure already shown for a purchase isn't said again. */
+    /**
+     * Hands over what Play still holds unfinished, unasked: a failure already shown for a purchase isn't said again.
+     * [monthly] is read again with it.
+     */
     fun recheck() = handOverUnfinished(userStarted = false)
+
+    /** Reads [monthly] from Play again: a page showing it opened. */
+    fun refreshMonthly() {
+        scope.launch { readOwned()?.let { updateMonthly(it) } }
+    }
+
+    private suspend fun readOwned(): List<StorePurchase>? = try {
+        billing.ownedPurchases()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        log?.captureStoreFailure(e, "ymix: reading Play's purchases failed")
+        null
+    }
 
     private fun handOverUnfinished(userStarted: Boolean) {
         scope.launch {
+            val owned = readOwned() ?: return@launch
+            updateMonthly(owned)
             val accountId = signedInId() ?: return@launch
-            val owned = try {
-                billing.ownedPurchases()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                log?.captureStoreFailure(e, "ymix: reading Play's purchases failed")
-                return@launch
-            }
             val mine = YmixStore.obfuscatedAccountId(accountId)
             for (purchase in owned) {
                 if (!purchase.purchased) continue
@@ -137,9 +180,21 @@ class YmixPurchases(
         }
     }
 
-    /** Opens Play's sheet for [product]; the outcome arrives on [outcomes]. Throws when the sheet can't open. */
-    suspend fun buy(product: YmixProduct) {
+    /**
+     * Opens Play's sheet for [product]; the outcome arrives on [outcomes]. A monthly coffee bought in place of [replacing]
+     * is handed over with that plan's token, kept across restarts until the service has it. Throws when the sheet can't
+     * open.
+     */
+    suspend fun buy(product: YmixProduct, replacing: MonthlyCoffee? = null) {
         val accountId = signedInId() ?: throw YmixRefusal("unauthorized", 401)
+        if (product.id.startsWith(MONTHLY_COFFEE_PREFIX)) {
+            planChanges.withLock {
+                val changes = coffeeChanges()
+                val replaced = replacing?.purchase?.purchaseToken
+                val updated = if (replaced != null) changes + (product.id to replaced) else changes - product.id
+                if (updated != changes) saveCoffeeChanges(updated)
+            }
+        }
         billing.launchPurchase(product, YmixStore.obfuscatedAccountId(accountId))
     }
 
@@ -172,14 +227,19 @@ class YmixPurchases(
         val key = accountId to purchase.purchaseToken
         if (!reattach && (key in verified || key in refused)) return@withLock
         val productId = purchase.productIds.firstOrNull() ?: return@withLock
+        val replaces = coffeeChanges()[productId]?.takeIf { purchase.subscription && !reattach && it != purchase.purchaseToken }
         mutableConfirming.value = true
         val badgeBefore = badgeNow()
         try {
-            val result = store.verifyGooglePurchase(purchase.purchaseToken, productId, reattach)
+            val result = store.verifyGooglePurchase(purchase.purchaseToken, productId, reattach, replaces)
             verified += key
             refused -= key
             failuresShown -= key
-            if (purchase.subscription) mutableMoveOffer.value = null
+            if (replaces != null) changeHandedOver(productId, replaces)
+            if (purchase.subscription) {
+                mutableMoveOffer.value = null
+                refreshMonthly()
+            }
             mutableOutcomes.tryEmit(StoreOutcome.Granted(productId, result.granted, result.me, result.premiumAwarded, result.badgeAwarded, badgeBefore))
         } catch (e: CancellationException) {
             throw e
@@ -208,6 +268,48 @@ class YmixPurchases(
         // Without a collector the outcome is dropped unseen: the next recheck says it.
         if (mutableOutcomes.subscriptionCount.value > 0) failuresShown.getOrPut(key) { mutableSetOf() } += code
     }
+
+    /**
+     * [monthly] from Play's [owned] purchases. A change whose new plan Play lists acknowledged reached the service, though
+     * its answer may not have; a replaced plan or a change is forgotten once Play stops listing the plan it replaces.
+     */
+    private suspend fun updateMonthly(owned: List<StorePurchase>) = planChanges.withLock {
+        // Without the app Play's list is empty, not authoritative.
+        if (billing.app.value != StoreApp.READY) {
+            mutableMonthly.value = null
+            return@withLock
+        }
+        val listed = owned.mapTo(HashSet()) { it.purchaseToken }
+        val replacedBefore = settings.flow(AppSettings.ymixReplacedCoffees).value
+        val changes = coffeeChanges()
+        val handedOver = changes.filter { (productId, replaced) ->
+            owned.any { purchase ->
+                purchase.subscription && purchase.acknowledged && productId in purchase.productIds &&
+                    purchase.purchaseToken != replaced && purchase.purchaseToken !in replacedBefore
+            }
+        }
+        val replaced = (replacedBefore + handedOver.values).filterTo(LinkedHashSet()) { it in listed }
+        val pending = (changes - handedOver.keys).filterValues { it in listed }
+        if (replaced != replacedBefore) settings.put(AppSettings.ymixReplacedCoffees, replaced)
+        if (pending != changes) saveCoffeeChanges(pending)
+        mutableMonthly.value = currentMonthlyCoffee(owned, replaced)
+    }
+
+    private suspend fun changeHandedOver(productId: String, replaced: String) = planChanges.withLock {
+        val changes = coffeeChanges()
+        if (changes[productId] == replaced) saveCoffeeChanges(changes - productId)
+        settings.put(AppSettings.ymixReplacedCoffees, settings.flow(AppSettings.ymixReplacedCoffees).value + replaced)
+    }
+
+    /** New monthly coffee product id → the purchase token of the plan it replaces. */
+    private fun coffeeChanges(): Map<String, String> = settings.flow(AppSettings.ymixCoffeeChanges).value.mapNotNull { entry ->
+        val productId = entry.substringBefore(' ', "")
+        val replaced = entry.substringAfter(' ', "")
+        if (productId.isEmpty() || replaced.isEmpty()) null else productId to replaced
+    }.toMap()
+
+    private suspend fun saveCoffeeChanges(changes: Map<String, String>) =
+        settings.put(AppSettings.ymixCoffeeChanges, changes.mapTo(LinkedHashSet()) { (productId, replaced) -> "$productId $replaced" })
 
     private fun signedInId(): Long? = (accounts.state.value as? YmusicAccountState.SignedIn)?.account?.id
 }

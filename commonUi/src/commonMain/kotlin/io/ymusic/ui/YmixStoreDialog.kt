@@ -192,7 +192,8 @@ internal class StoreSession(
 
     val canSell: Boolean get() = billing?.app?.value == StoreApp.READY
 
-    fun buy(product: YmixProduct) {
+    /** [replacing]: the monthly coffee a monthly [product] takes the place of ([YmixPurchases.buy]). */
+    fun buy(product: YmixProduct, replacing: MonthlyCoffee? = null) {
         val purchases = purchases ?: return
         if (!canSell) {
             appNeeded = true
@@ -202,7 +203,7 @@ internal class StoreSession(
             launching = true
             outcome = null
             try {
-                purchases.buy(product)
+                purchases.buy(product, replacing)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

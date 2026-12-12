@@ -228,13 +228,16 @@ pub trait YmixApi: Send + Sync {
 
     /// Hands a Google Play purchase to the service, which verifies it with Play, credits it once per
     /// `purchase_token` and consumes / acknowledges it. `reattach` moves an active subscription that
-    /// another account bought to this one.
+    /// another account bought to this one. `replaces` is the monthly coffee's token this one switches
+    /// from: the service cancels it at Play, where it runs out its paid month; a token it can't cancel is
+    /// ignored.
     fn verify_google_purchase(
         &self,
         token: &str,
         purchase_token: &str,
         product_id: &str,
         reattach: bool,
+        replaces: Option<&str>,
     ) -> impl Future<Output = YmixResult<YmixPurchaseResult>> + Send;
 
     /// The account's ticket history from `before` (a page's `next`, `None` for the newest); an entry
@@ -451,10 +454,14 @@ impl YmixApi for HttpYmixApi {
         purchase_token: &str,
         product_id: &str,
         reattach: bool,
+        replaces: Option<&str>,
     ) -> YmixResult<YmixPurchaseResult> {
         let mut body = json!({ "purchaseToken": purchase_token, "productId": product_id });
         if reattach {
             body["reattach"] = json!(true);
+        }
+        if let Some(replaces) = replaces {
+            body["replaces"] = json!(replaces);
         }
         let options = CallOptions { token: Some(token), body: Some(body), ..CallOptions::default() };
         parse_as(BILLING_SHAPE_CODE, self.call(Method::POST, "billing/google", options).await?, models::purchase_result)

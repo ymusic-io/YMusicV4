@@ -28,8 +28,8 @@ class YmixStore(
         }
     }
 
-    suspend fun verifyGooglePurchase(purchaseToken: String, productId: String, reattach: Boolean = false): YmixPurchaseResult =
-        credited { api.verifyGooglePurchase(it, purchaseToken, productId, reattach) }
+    suspend fun verifyGooglePurchase(purchaseToken: String, productId: String, reattach: Boolean = false, replaces: String? = null): YmixPurchaseResult =
+        credited { api.verifyGooglePurchase(it, purchaseToken, productId, reattach, replaces) }
 
     suspend fun supporterClaimed(signedData: String, signature: String): Boolean = api.supporterClaimed(signedData, signature)
 

@@ -177,11 +177,12 @@ class HttpYmixApi(
             )
         }
 
-    override suspend fun verifyGooglePurchase(token: String, purchaseToken: String, productId: String, reattach: Boolean): YmixPurchaseResult {
+    override suspend fun verifyGooglePurchase(token: String, purchaseToken: String, productId: String, reattach: Boolean, replaces: String?): YmixPurchaseResult {
         val answer = call("POST", "billing/google", token = token) {
             name("purchaseToken").value(purchaseToken)
             name("productId").value(productId)
             if (reattach) name("reattach").value(true)
+            if (replaces != null) name("replaces").value(replaces)
         }
         return purchaseResult(answer)
     }

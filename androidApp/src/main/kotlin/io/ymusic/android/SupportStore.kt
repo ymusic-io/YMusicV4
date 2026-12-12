@@ -96,6 +96,9 @@ internal class SupportStore(
         return answer.purchases()
     }
 
+    override fun subscriptionPage(productId: String): String =
+        "https://play.google.com/store/account/subscriptions?sku=$productId&package=${SupportApp.PACKAGE}"
+
     override suspend fun launchPurchase(product: YmixProduct, obfuscatedAccountId: String) {
         val intent = Intent()
             .setComponent(ComponentName(SupportApp.PACKAGE, "${SupportApp.PACKAGE}.bridge.PurchaseActivity"))

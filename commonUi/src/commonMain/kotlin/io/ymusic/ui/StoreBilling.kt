@@ -46,6 +46,9 @@ interface StoreBilling {
 
     /** Every purchase Play still holds: unconsumed one-time products and active subscriptions; none without the app. */
     suspend fun ownedPurchases(): List<StorePurchase>
+
+    /** Google Play's page of the Google account's subscription to [productId], where it is cancelled, resumed or paid. */
+    fun subscriptionPage(productId: String): String
 }
 
 /** [formatted] as Play shows it ("$5.00"); [micros] for comparing packs. */
