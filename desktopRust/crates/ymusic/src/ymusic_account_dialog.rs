@@ -20,7 +20,6 @@ use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use tokio::runtime::Handle;
 use tokio::sync::watch;
-use ym_common::graphemes;
 use ym_common::log::Logger;
 use ym_i18n::{Plural, Str, plural, t, tf};
 use ym_image_loader::async_image::async_image_of;
@@ -1858,7 +1857,8 @@ impl Builder<'_> {
             Some(badge) => (badge_colors(badge, cx).ink, tones.surface),
             None => (tones.accent, tones.on_accent),
         };
-        let initial = graphemes::first(&account.nickname).map(str::to_uppercase).unwrap_or_default();
+        let initial =
+            account.nickname.chars().next().map(|first| first.to_uppercase().collect::<String>()).unwrap_or_default();
         let stop = self.next_stop();
         let act = self.act(|pages, window, cx| pages.edit_nickname(window, cx));
         let pencil = sized_action_icon(

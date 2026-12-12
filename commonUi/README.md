@@ -106,8 +106,8 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   stubs with Play's prices and a Buy each, and the balance; without `StoreBilling`,
   on desktop, only a dialog saying to buy in the Android app; iOS offers no purchase for now, `AppGraph.offersYmixShop`
   false: no Get more / Get tickets, no coffee), and the account / vote-captcha dialogs.
-  The account page (PB-account) shows the nickname with a pencil (Edit nickname: `NicknameDialog`, the length counted as
-  a reader counts it, the service's refusal, the date it may change again; it opens by itself once after a moderator
+  The account page (PB-account) shows the nickname with a pencil (Edit nickname: `NicknameDialog`, the length in code
+  points, the service's refusal, the date it may change again; it opens by itself once after a moderator
   reset), then the private `@username` and the donor badge (`BadgeChip`, its full name); an account that bought nothing
   sees what makes it Premium (`PremiumLine`) instead. No Premium tag there: Premium shows only in the drawer.
   Signed out the account opens on its start page (`StartPage`: Create account or Sign in under a decorative ranking, left out

@@ -13,10 +13,6 @@ Small helpers shared by the app's modules, grouped by package. Pure Kotlin, no p
   (an Android SQLite store that is corrupt or can't be read right now, by typed exception) and
   `isEnvironmental()` (network, disk full or a storage fault), and `runSuspendCatching` (a `runCatching`
   that rethrows cancellation).
-- `projectcommon.text` — `Graphemes`: text split the way a reader counts characters (UAX #29 extended
-  grapheme clusters: an emoji sequence, a flag or an Indic conjunct is one), in pure Kotlin so every
-  platform counts alike; the nickname length check and name initials use it. `GraphemeTable` holds the
-  Rust app's unicode-segmentation tables (Unicode 17), so both apps count the same.
 - `projectcommon.log` — app telemetry plumbing over `kmpcommon.log.Logger`: `TrailMark` /
   `markTrail` / `trailMark()` (a logger trail riding a throw as a suppressed marker),
   `captureUnlessEnvironmental` (a job's crash record, or a warning when the device ended it),

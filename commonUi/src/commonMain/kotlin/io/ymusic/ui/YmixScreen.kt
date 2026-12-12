@@ -312,6 +312,7 @@ import io.ymusic.ymusicaccount.CaptchaRequired
 import io.ymusic.ymusicaccount.YmusicAccount
 import io.ymusic.ymusicaccount.YmusicAccountState
 import io.ymusic.ymusicaccount.YmusicAccounts
+import kmpcommon.firstCodePoint
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -328,7 +329,6 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.errorCode
 import projectcommon.log.captureUnlessEnvironmental
-import projectcommon.text.Graphemes
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
@@ -2969,7 +2969,7 @@ private fun ChatInvite(button: String, onClick: (() -> Unit)?) {
 private fun Avatar(name: String, size: Dp, color: Color, ink: Color = Color.White) {
     Box(Modifier.size(size).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
         Text(
-            Graphemes.first(name)?.uppercase().orEmpty(),
+            name.firstCodePoint()?.uppercase().orEmpty(),
             style = TextStyle(fontSize = (size.value * 0.44f).sp, fontWeight = FontWeight.Bold, color = ink),
         )
     }

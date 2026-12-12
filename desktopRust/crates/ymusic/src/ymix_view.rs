@@ -22,7 +22,6 @@ use gpui_kit::component::{ActiveTheme, Disableable, Icon, StyledExt, WindowExt, 
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use regex::Regex;
-use ym_common::graphemes;
 use ym_common::log::Logger;
 use ym_engine::yt::YtFeedItem;
 use ym_engine::{DynamicEngine, EngineError};
@@ -406,7 +405,7 @@ fn avatar(name: &str, size: f32) -> Div {
 
 /// A name's initial on a round plate; a badge holder's in its badge's colour.
 fn badge_avatar(name: &str, size: f32, plate: Hsla, ink: Hsla) -> Div {
-    let initial = graphemes::first(name).map(str::to_uppercase).unwrap_or_default();
+    let initial = name.chars().next().map(|first| first.to_uppercase().collect::<String>()).unwrap_or_default();
     div()
         .size(px(size))
         .flex_shrink_0()

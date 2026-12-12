@@ -1,6 +1,6 @@
 package io.ymusic.ymusicaccount
 
-import projectcommon.text.Graphemes
+import kmpcommon.codePointCount
 
 /**
  * The sign-up form's checks. For usernames and emails the same the service applies (`accounts/validate.ts`),
@@ -58,8 +58,8 @@ object YmusicAccountRules {
     /** The nickname as the service keeps it: trimmed, each run of spaces one space. */
     fun normalizeNickname(nickname: String): String = nickname.trim().replace(SPACES, " ")
 
-    /** As a reader counts it (an emoji or a flag is 1). The only nickname rule checked here; the service judges the rest. */
-    fun nicknameLength(nickname: String): Int = Graphemes.count(normalizeNickname(nickname))
+    /** In Unicode code points. The only nickname rule checked here; the service judges the rest. */
+    fun nicknameLength(nickname: String): Int = normalizeNickname(nickname).codePointCount()
 
     fun nicknameLengthOk(nickname: String): Boolean = nicknameLength(nickname) in NICKNAME_MIN..NICKNAME_MAX
 

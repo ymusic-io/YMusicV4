@@ -29,6 +29,20 @@ fun CharSequence.getCodePointAt(index: Int): Int {
     return char.code
 }
 
+/** A lone surrogate counts as one code point. */
+fun CharSequence.codePointCount(): Int {
+    var count = 0
+    var index = 0
+    while (index < length) {
+        index += getCodePointAt(index).utfCodePointSize()
+        count++
+    }
+    return count
+}
+
+fun CharSequence.firstCodePoint(): String? =
+    if (isEmpty()) null else subSequence(0, getCodePointAt(0).utfCodePointSize()).toString()
+
 fun CharSequence.subSequence(startIndex: Int) = subSequence(startIndex, length)
 
 fun CharSequence.splitSequence(char: Char, offset: Int = 0): Sequence<CharSequence> {

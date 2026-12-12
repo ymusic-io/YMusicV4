@@ -228,6 +228,7 @@ import io.ymusic.ymusicaccount.YmusicAccountRefusal
 import io.ymusic.ymusicaccount.YmusicAccountRules
 import io.ymusic.ymusicaccount.YmusicAccountState
 import io.ymusic.ymusicaccount.YmusicAccounts
+import kmpcommon.firstCodePoint
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -244,7 +245,6 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.errorCode
 import projectcommon.log.captureUnlessEnvironmental
-import projectcommon.text.Graphemes
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TimeSource
@@ -1384,7 +1384,7 @@ private fun AccountHeader(account: YmusicAccount, me: YmixMe?, onEditNickname: (
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                Graphemes.first(account.nickname)?.uppercase().orEmpty(),
+                account.nickname.firstCodePoint()?.uppercase().orEmpty(),
                 style = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = if (badge != null) DesignColors.Surface else OnYmixAccent),
             )
         }

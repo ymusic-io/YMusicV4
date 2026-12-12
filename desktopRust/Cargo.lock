@@ -9882,7 +9882,6 @@ dependencies = [
  "reqwest",
  "rusqlite",
  "serde_json",
- "unicode-segmentation",
 ]
 
 [[package]]

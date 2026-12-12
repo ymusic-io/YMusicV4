@@ -2,8 +2,6 @@
 //! so most mistakes are caught before a captcha is spent on them; the service stays the authority. The
 //! password's are the only ones it gets: the service sees its hash alone.
 
-use ym_common::graphemes;
-
 pub const PASSWORD_MIN: usize = 6;
 pub const NICKNAME_MIN: usize = 2;
 pub const NICKNAME_MAX: usize = 20;
@@ -145,10 +143,9 @@ pub fn normalize_nickname(nickname: &str) -> String {
     normalized
 }
 
-/// As a reader counts it (an emoji or a flag is 1). The only nickname rule checked here; the service
-/// judges the rest.
+/// In Unicode code points. The only nickname rule checked here; the service judges the rest.
 pub fn nickname_length(nickname: &str) -> usize {
-    graphemes::count(&normalize_nickname(nickname))
+    normalize_nickname(nickname).chars().count()
 }
 
 pub fn nickname_length_ok(nickname: &str) -> bool {

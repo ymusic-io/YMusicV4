@@ -22,8 +22,8 @@ the slider captcha the service guards sign-up / log-in with. Server side: `ymusi
   device: PBKDF2-HMAC-SHA256 (200,000 rounds, one fixed salt), lowercase hex. The service stores a scrypt hash of that.
   The Rust app and the web deletion page must compute the same value.
 - **`YmusicAccountRules`** — the service's username / email checks, so the form catches
-  mistakes before a captcha is spent, the password's (the app's alone to check), and a nickname's length counted as a reader counts it (an emoji or a
-  flag is 1; `projectcommon.text.Graphemes`). Every other nickname rule is the service's alone; the UI words
+  mistakes before a captcha is spent, the password's (the app's alone to check), and a nickname's length in Unicode code points
+  (`kmpcommon.codePointCount`, the Rust app's `chars().count()`). Every other nickname rule is the service's alone; the UI words
   its refusal (`nickname_length` / `_characters` / `_taken` / `_not_allowed`, and `nickname_too_soon` with
   `nextAt`, `YmusicAccountRefusal.nextAt`).
 
