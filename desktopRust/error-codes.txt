@@ -44,21 +44,21 @@ R30003 D remote config: fetching /v1/config failed (logged; the held config stay
 R30004 D js bundle: the cached remote bundle failed its signature and was deleted (logged; embedded used)
 R31801 D remote config: /v1/config refused this build (a 4xx other than 403 or 429; captured, the held config stays)
 R31802 D remote config: /v1/config answered a config this build cannot read (captured, the held config stays)
-R32001 - ymusic account service answered an error status whose body is not a JSON reason (HttpYmusicAccountApi answer; the JVM E93001)
-R32002 - ymusic account service answered an error status with no `error` reason (HttpYmusicAccountApi answer; the JVM E93002)
-R32003 - ymusic account service refused with a reason this build doesn't know (YmusicAccountRefusal; the JVM E93003)
-R32004 - ymusic account service answered success with a body that is not JSON, or the body broke off (HttpYmusicAccountApi answer; the JVM E93004)
-R32005 - ymusic account service success body lacks what the contract promises (HttpYmusicAccountApi parse; the JVM E93005)
-R32006 - ymusic account: a ymusicAccount.* setting could not be saved to app.db (logged; the state in memory stands)
-R33001 - ymix service answered an error status whose body is not a JSON reason, other than a gateway's 502–504 (YmixError::Gateway, the network category) (HttpYmixApi answer; the JVM E94001)
-R33002 - ymix service answered an error status with no `error` reason, other than a gateway's 502–504 (YmixError::Gateway, the network category) (HttpYmixApi answer; the JVM E94002)
-R33003 - ymix service refused with a reason this build doesn't know (YmixRefusal; the JVM E94003)
-R33004 - ymix service answered success with a body that is not JSON, or the body broke off (HttpYmixApi answer; the JVM E94004)
-R33005 - ymix service success body lacks what the contract promises (HttpYmixApi parse; the JVM E94005)
-R33006 - a ymix live channel message is not JSON or lacks what the contract promises; skipped, logged (YmixRoom on_message; the JVM E94006)
-R33008 - ymix billing: a /v1/billing answer (products, a verified Google purchase) lacks what the contract promises (HttpYmixApi parse; the JVM E94008)
-R33009 - ymix: the ymix.enabled setting could not be saved to app.db (logged; the answer holds for this run, the next launch asks again)
-R33010 - ymix room: the live channel stopped on a failure that is neither the network (an I/O failure, a gateway answering for the service) nor one of the session's own refusals, and carries no code of its own, or on a panic; the room shows it with Try again (YmixRoom::connection; Kotlin E94012)
+R32001 D ymusic account service answered an error status whose body is not a JSON reason (HttpYmusicAccountApi answer; the JVM E93001)
+R32002 D ymusic account service answered an error status with no `error` reason (HttpYmusicAccountApi answer; the JVM E93002)
+R32003 D ymusic account service refused with a reason this build doesn't know (YmusicAccountRefusal; the JVM E93003)
+R32004 D ymusic account service answered success with a body that is not JSON, or the body broke off (HttpYmusicAccountApi answer; the JVM E93004)
+R32005 D ymusic account service success body lacks what the contract promises (HttpYmusicAccountApi parse; the JVM E93005)
+R32006 D ymusic account: a ymusicAccount.* setting could not be saved to app.db (logged; the state in memory stands)
+R33001 D ymix service answered an error status whose body is not a JSON reason, other than a gateway's 502–504 (YmixError::Gateway, the network category) (HttpYmixApi answer; the JVM E94001)
+R33002 D ymix service answered an error status with no `error` reason, other than a gateway's 502–504 (YmixError::Gateway, the network category) (HttpYmixApi answer; the JVM E94002)
+R33003 D ymix service refused with a reason this build doesn't know (YmixRefusal; the JVM E94003)
+R33004 D ymix service answered success with a body that is not JSON, or the body broke off (HttpYmixApi answer; the JVM E94004)
+R33005 D ymix service success body lacks what the contract promises (HttpYmixApi parse; the JVM E94005)
+R33006 D a ymix live channel message is not JSON or lacks what the contract promises; skipped, logged (YmixRoom on_message; the JVM E94006)
+R33008 D ymix billing: a /v1/billing answer (products, a verified Google purchase) lacks what the contract promises (HttpYmixApi parse; the JVM E94008)
+R33009 D ymix: the ymix.enabled setting could not be saved to app.db (logged; the answer holds for this run, the next launch asks again)
+R33010 D ymix room: the live channel stopped on a failure that is neither the network (an I/O failure, a gateway answering for the service) nor one of the session's own refusals, and carries no code of its own, or on a panic; the room shows it with Try again (YmixRoom::connection; Kotlin E94012)
 R40001 D ffmpeg: no ffmpeg binary found (YMUSIC_FFMPEG, beside the executable, the dev build)
 R40002 D ffmpeg: the ffmpeg binary could not be started
 R40003 D ffmpeg: a metadata or image run passed its timeout and was killed
@@ -224,7 +224,7 @@ R95000 D now playing: a local queue item could not be looked up in the library t
 R96000 D single instance: another process holds the data dir's instance lock but took no request
 R96001 D single instance: the lock, loopback listener or port file could not be set up
 R96002 D open with: none of the files the OS asked the app to open could be read
-R96010 - debug workspace: the worktree's .ymusic-dev-data is unreadable or lacks name= / an absolute root= (logged; the default dev data dir is used)
+R96010 D debug workspace: the worktree's .ymusic-dev-data is unreadable or lacks name= / an absolute root= (logged; the default dev data dir is used)
 R98000 D cookies: the cookie store (app.db secret) could not be read at launch
 R98001 D cookies: sealing the saved sign-in under a password failed
 R98002 D cookies: the unlock screen's unlock, guest or sign-out failed for a reason other than a wrong password
@@ -239,6 +239,6 @@ R99012 D rename file: the Library row could not be moved to the new path (media 
 R99013 D rename file: the finished download could not be moved to the new path (downloads.db)
 R99014 D rename file: the core runtime stopped before the rename finished
 R91200 D playback: a queue page (radio / playlist continuation) ended without a result or engine error (the tokio task died); Up next shows the code with Retry (the JVM E60063, logged)
-R97001 - ymusic account dialog: an action failed with no error code (a captcha still asked for, a base url that does not parse; the JVM E93006)
-R97002 - ymusic captcha: the service's puzzle picture or piece does not decode; the dialog shows the code (captured)
-R97101 - ymix screen: an action (vote, chat, report, block, room list) failed with no error code (a call before a room is joined, a block without the author's id, a base url that does not parse; the JVM E94007)
+R97001 D ymusic account dialog: an action failed with no error code (a captcha still asked for, a base url that does not parse; the JVM E93006)
+R97002 D ymusic captcha: the service's puzzle picture or piece does not decode; the dialog shows the code (captured)
+R97101 D ymix screen: an action (vote, chat, report, block, room list) failed with no error code (a call before a room is joined, a block without the author's id, a base url that does not parse; the JVM E94007)
