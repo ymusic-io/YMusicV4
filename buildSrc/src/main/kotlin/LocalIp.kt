@@ -9,7 +9,7 @@ import org.gradle.api.Project
 fun Project.useLocalServerIp(): Boolean =
     providers.gradleProperty("useLocalServerIp").orNull?.let { it != "false" } ?: false
 
-/** `local.server.ip` with [useLocalServerIp], else "" — the `LOCAL_IP` constant. */
+/** `local.server.ip` with [useLocalServerIp], else "". */
 fun Project.localServerIp(): String {
     if (!useLocalServerIp()) return ""
     return localProp("local.server.ip")?.trim()?.takeIf { it.isNotEmpty() }

@@ -71,9 +71,7 @@ android {
         // The ymix server on this machine with -PuseLocalServerIp, in place of remote config's ymixUrl ("" otherwise).
         val devYmixUrl = localYmixServerUrl().orEmpty()
         buildConfigField("String", "DEV_YMIX_URL", "\"$devYmixUrl\"")
-        // local.server.ip with -PuseLocalServerIp ("" otherwise). A dev server is
-        // plain http: cleartext is allowed only for a build whose service url is http.
-        buildConfigField("String", "LOCAL_IP", "\"${localServerIp()}\"")
+        // A dev server is plain http: cleartext is allowed only for a build whose service url is http.
         manifestPlaceholders["usesCleartextTraffic"] = (configUrl.startsWith("http://") || devYmixUrl.startsWith("http://")).toString()
         // The key remote engine/player bundles must be signed with. Empty = shipped bundles only.
         buildConfigField("String", "BUNDLE_PUBLIC_KEY", "\"${bundleSigningPublicKey()}\"")

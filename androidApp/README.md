@@ -12,7 +12,7 @@ Module detail for the one-line summary in the root [`AGENTS.md`](../AGENTS.md) â
 
 - **Billing (ymix store)** â€” YMusic isn't on Google Play, so it sells through the **Support Development app**
   ([`SupportApp`], `com.kdev.ymusic.support`, a paid Play app). `SupportStore` is commonUi's `StoreBilling` over its bridge,
-  handed to `AppGraph.storeBilling` when the build has a ymix service (`ymix.url`):
+  handed to `AppGraph.storeBilling` (used only while remote config names a ymix service, `features.ymixUrl`):
   - the provider `com.kdev.ymusic.support.bridge`, `call()` through an unstable client: `license` (Play's signed word that
     the Google account owns the app, for Claim Premium), `prices` (by product id) and `purchases` (what Play still holds);
   - `com.kdev.ymusic.support.bridge.PurchaseActivity`, started for a result from the resumed MainActivity

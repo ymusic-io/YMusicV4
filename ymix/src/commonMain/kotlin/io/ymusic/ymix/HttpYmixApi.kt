@@ -42,7 +42,7 @@ import projectcommon.json.string
 import projectcommon.json.stringOrNull
 
 /**
- * [YmixApi] over [KmpHttpClient], against the ymix service at [baseUrl] (the build's `ymix.url`).
+ * [YmixApi] over [KmpHttpClient], against the ymix service at [baseUrl] (remote config's `ymixUrl`).
  * Holds everything request-shaped: paths, the `x-os` / bearer headers, and turning an answer into a
  * typed value or a thrown failure.
  */

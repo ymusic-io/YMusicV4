@@ -1129,7 +1129,7 @@ type OnAccount = Rc<dyn Fn(&mut Window, &mut App)>;
 
 /// The votes cast on the watched room from every place that shows its ranking (the JVM `YmixVotes`): each
 /// song's run of votes and the order the rankings hold while the "+N" of a vote cast from a ranking shows, so
-/// a vote shows the same "+N" and freezes every ranking together. One per process ([`YmixVotesHandle`]);
+/// a vote shows the same "+N" and freezes every ranking together. One per ymix service ([`YmixVotesHandle`]);
 /// every view showing it observes it.
 pub struct YmixVotes {
     room: Arc<YmixRoom>,
@@ -1143,7 +1143,7 @@ pub struct YmixVotes {
     hold_end: Option<Task<()>>,
 }
 
-/// The process's ymix votes (the JVM `AppGraph.ymixVotes`), for every view that votes in the room.
+/// The current ymix service's votes (the JVM `YmixServices.votes`), for every view that votes in the room.
 pub struct YmixVotesHandle(pub Entity<YmixVotes>);
 
 impl Global for YmixVotesHandle {}

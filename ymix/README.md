@@ -9,12 +9,12 @@ ymusic account (`:ymusic-account`). Listening needs nothing. Wire contract of re
 `src/ymix/`).
 
 - **`YmixApi` / `HttpYmixApi`** — every REST call over `KmpHttpClient`, against the ymix service at
-  `ymix.url` (`time(origin)` against a leaf's origin too), plus `live(origin, authorization)`: the live
+  remote config's `features.ymixUrl` (`time(origin)` against a leaf's origin too), plus `live(origin, authorization)`: the live
   channel on a leaf as a `kmpHttp` web socket flow (`webSocketEvents`). Failure is thrown like `HttpYmusicAccountApi`:
   `CaptchaRequired(ticket)` for a 428, `YmixRefusal(reason)` for a refusal (code
   `ymix:<reason>` for the protocol's reasons, E94003 otherwise; a cooldown's `until` rides along), a
   kmpHttp transport failure, and E94001/2/4/5 for answers off the contract.
-- **`YmixRoom`** — one per process (`AppGraph.ymixRoom`): `join(roomId)` / `leave()`, and `state`
+- **`YmixRoom`** — one per ymix service (commonUi's `YmixServices.room`): `join(roomId)` / `leave()`, and `state`
   (`YmixRoomState`: connection, now / next plays, the chart, watched songs, chat, listeners, `me`, `myVotes`, the room's rules). One socket for the
   process; switching rooms is another `join` on it. It reconnects when the socket fails or closes, after a
   random wait (half to all of a backoff doubling 1 → 30 s; 0.5–5 s after a socket that stayed open 30 s, the only
@@ -95,13 +95,14 @@ ymusic account (`:ymusic-account`). Listening needs nothing. Wire contract of re
   moves an active subscription) and `billing_unavailable`; its answer is the account (`me`), `granted` (the tickets
   added), `premiumAwarded` (this purchase made the account Premium) and `badgeAwarded` (the badge it newly reached,
   else null); an answer off the contract is E94008.
-  `YmixStore` (`AppGraph.ymixStore`) makes the verify call with the session token and applies the
+  `YmixStore` (`YmixServices.store`) makes the verify call with the session token and applies the
   answered `Me` to the room when its `ver` is newer (`YmixRoom.applyAccount`: nickname, tickets, Premium, badge, canChat; the
   room's canVote stays). `YmixStore.obfuscatedAccountId(id)` is the hash every Play purchase carries. Buying itself
   (Play Billing) lives in the Android shell behind commonUi's `StoreBilling`.
 
-A build gets its ymix service from `ymix.url` (`local.properties` / `secrets.properties`, or `YMUSIC_YMIX_URL`);
-without one there is no ymix at all. The service switches ymix off remotely: `GET /v1/ymix/rooms` answers
+The app gets its ymix service from remote config, `features.ymixUrl` (an `https://` origin; the cached config at start,
+then each one fetched); without one there is no ymix at all, and a changed url rebuilds every ymix client on the new one.
+`-PuseLocalServerIp` (Rust debug: `YMUSIC_DEV_YMIX_URL`) points it at a dev server instead. The service switches ymix off remotely: `GET /v1/ymix/rooms` answers
 `"enabled": false`; its last answer is kept (`ymix.enabled`), asked at every start. `YmixRoom.enabled` is that
 answer and a non-empty leaf list: without a leaf there is no live channel, so ymix stays hidden.
 

@@ -62,9 +62,14 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   Watch-time ranking (Library Recent play / Top tracks, Discover Top tracks) lives in
   `PlayHistoryStore` (its own SQLite file), not `:media-store`.
 
-- **ymix** (`YmixScreen.kt`, `YmixLive.kt`) — the drawer section when the build has a ymix service (`ymix.url`), it last said ymix is on
-  and remote config names a leaf (`YmixRoom.enabled`, asked at start):
-  the watched room (`AppGraph.ymixRoom`, `:ymix`), joined while the screen is on screen (the app started) or the player
+- **ymix** (`YmixScreen.kt`, `YmixLive.kt`) — the drawer section when remote config names a ymix service
+  (`features.ymixUrl`), it last said ymix is on and remote config names a leaf (`YmixRoom.enabled`, asked at start).
+  Everything ymix runs on is one `YmixServices` (`YmixServices.kt`: the account, the room, the store, Play purchases,
+  Claim Premium, live mode, the votes) at that url: `AppGraph.ymix`, built from the cached config at start, rebuilt
+  when the url changes (the old one closed: live mode stopped, its jobs and socket gone) and null while there is none;
+  `-PuseLocalServerIp` puts the dev ymix server in its place (`devYmixUrl`, its own only leaf). The screens take the
+  services and are keyed on them.
+  The watched room (`YmixServices.room`, `:ymix`), joined while the screen is on screen (the app started) or the player
   follows it (`YmixLive.holdOnScreen`) and left 60 s after neither, so a quick trip away keeps its socket. Opening it plays nothing: the current track's thumbnail and a play
   button join the room; while following, the picture is three layers: the thumbnail blurred and dimmed as Now
   Playing's audio-only backdrop is; `YmixAmbience` added over it (a Windows Media Player "Ambience"-style feedback
@@ -86,7 +91,7 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   position): a tap puts one ticket on the song, again and again; a long press, a right click or the context-menu key
   (Shift+F10) opens `VoteSheet` (`YmixVoteSheet.kt`: a bottom sheet on touch, a dialog otherwise) with a slider from 1
   to the tickets held and "Vote N tickets"; each tap sends its own vote at once and slides the run's "+N" in ("+1",
-  "+2", … while taps come before the count is back; `YmixVotes.cast`, `VoteRun`: one `AppGraph.ymixVotes` per process,
+  "+2", … while taps come before the count is back; `YmixVotes.cast`, `VoteRun`: one `YmixServices.votes` per service,
   so this screen's ranking and Now Playing's show the same "+N" and hold their order together (a vote from the search
   page holds no order: `SendVote.holdsOrder`), each place's `YmixVoting` keeping its own dialogs), the count kept at least the room's
   plus the tickets on their way (`onFlyCount`), then the count slides in once all are answered, the search page (only 2–10 min results; a chart song shows "#rank in <room>" and its count

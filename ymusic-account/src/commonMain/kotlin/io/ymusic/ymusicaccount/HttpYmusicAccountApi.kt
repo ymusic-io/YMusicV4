@@ -30,8 +30,8 @@ import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
 /**
- * [YmusicAccountApi] over [KmpHttpClient], against the ymix service at [baseUrl] (the build's
- * `ymix.url`). Holds everything request-shaped: paths, the `x-os` / `x-install-id` / bearer
+ * [YmusicAccountApi] over [KmpHttpClient], against the ymix service at [baseUrl] (remote config's
+ * `ymixUrl`). Holds everything request-shaped: paths, the `x-os` / `x-install-id` / bearer
  * headers, hashing each password before it is sent ([PasswordHash]), and turning an answer into a typed value or a thrown failure.
  */
 class HttpYmusicAccountApi(

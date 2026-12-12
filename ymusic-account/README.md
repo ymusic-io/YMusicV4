@@ -9,11 +9,11 @@ the slider captcha the service guards sign-up / log-in with. Server side: `ymusi
 (`src/routes/account.ts`, `src/routes/captcha.ts`).
 
 - **`YmusicAccountApi` / `HttpYmusicAccountApi`** — the service calls over `KmpHttpClient`, against
-  the ymix service at `ymix.url`. Failure is thrown: `CaptchaRequired(ticket)` for a 428,
+  the ymix service at remote config's `features.ymixUrl`. Failure is thrown: `CaptchaRequired(ticket)` for a 428,
   `YmusicAccountRefusal(reason)` for a refusal (its `code` is `account:<reason>` for the reasons this
   build words, E93003 otherwise), a kmpHttp transport failure (= the `network` category), and
   E93001/2/4/5 for answers off the contract.
-- **`YmusicAccounts`** — one per process (`AppGraph.ymusicAccounts`): the session token and the last
+- **`YmusicAccounts`** — one per ymix service (commonUi's `YmixServices.accounts`; the session outlives it in the settings): the session token and the last
   account in `SettingsStore` (`ymusicAccount.*` keys), `state` as a `StateFlow`, and every call made
   with the token. A call answered `unauthorized` signs out; so does a stored token whose cached account can't be read
   (captured, its session ended on the service best effort), so the UI and the calls never disagree on who is signed in. Sign-up / log-in send `x-install-id`, a
