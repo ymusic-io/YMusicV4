@@ -65,10 +65,10 @@ ymusic account (`:ymusic-account`). Listening needs nothing. Wire contract of re
   There is no UI to undo a block yet (`YmixApi.unblock` is the call for it).
   `reportUnplayable(seq)` is best effort.
 - **Vote claims** — `vote(videoId, meta)` sends `YmixVideoMeta` (the app's own reading of the video: engine
-  `yt/videoMeta`) as the contract's unverified `meta` claim; `ageGated` is checked locally, never sent. The app reads
+  `yt/videoMeta`) as the contract's unverified `meta` claim; `ageGated` and `notFound` are checked locally, never sent. The app reads
   it only when the service lacks the song: its `watched` entry says `known` false, or a vote without it is refused
   `meta_required` (then voted again once with it).
-  `YmixFilter` is the service's filter run on it first (live, `Music` category, family-safe / age gate, the room's
+  `YmixFilter` is the service's filter run on it first (no such video on YouTube, live, `Music` category, family-safe / age gate, the room's
   length range, region: every country in the room's `regions`) and answers the service's reasons, so a refusal is
   worded like the service's.
 - **Premium and donor badges** — `Me.premium`: the account made a purchase (tickets or a coffee); only Premium accounts

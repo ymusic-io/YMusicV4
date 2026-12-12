@@ -3418,6 +3418,7 @@ private suspend fun videoClaim(graph: AppGraph, videoId: String, log: Logger?): 
         live = meta.live,
         countries = meta.countries,
         ageGated = meta.ageGated,
+        notFound = meta.notFound,
     )
 }
 

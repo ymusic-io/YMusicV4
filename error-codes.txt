@@ -103,7 +103,7 @@ E20162 D player/setAudioTrack: the video has no audio track with the requested i
 E20163 D player/setAudioTrack called without an id (engine-js logic/player.ts)
 E20164 D player/setAudioTrack before Application.create (no movie_player) (engine-js logic/player/boot.ts)
 E20165 D a PO token re-mint ran before the player session's first mint left anything to re-mint from (engine-js logic/player/pot.ts remint)
-E20166 - yt/videoMeta: InnerTube player answered without videoDetails for the video (bot challenge, error status) (engine-js logic/yt/videoMeta.ts)
+E20166 - yt/videoMeta: InnerTube player answered without videoDetails for the video and without a verdict on it (status OK or none, or a LOGIN_REQUIRED bot check); a removed/private/unknown video answers notFound instead (engine-js logic/yt/videoMeta.ts)
 E20167 - yt/videoMeta: InnerTube player answered videoDetails without a microformat (engine-js logic/yt/videoMeta.ts)
 E24242 - (example) dynamic-engine HostCommandTest fixture
 E29999 - (example) EngineErrorDecodeTest / HOST_PROTOCOLS.md fixture

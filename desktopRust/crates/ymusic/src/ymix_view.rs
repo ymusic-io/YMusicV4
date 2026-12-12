@@ -2643,6 +2643,7 @@ async fn video_claim(engine: &DynamicEngine, video_id: &str, log: &Logger) -> Re
         live: meta.live,
         countries: meta.countries,
         age_gated: meta.age_gated,
+        not_found: meta.not_found,
     })
 }
 

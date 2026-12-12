@@ -313,6 +313,9 @@ wire! {
         /// ISO country codes the video plays in; `None` = everywhere.
         pub countries: Option<Vec<String>>,
         pub age_gated: bool,
+        /// YouTube has no video under the id for this viewer (removed, private, unknown); no other
+        /// field holds.
+        pub not_found: bool,
     }
 }
 

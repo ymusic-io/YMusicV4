@@ -23,6 +23,8 @@ data class YtVideoMeta(
     /** ISO country codes the video plays in; null = everywhere. */
     val countries: List<String>?,
     val ageGated: Boolean,
+    /** YouTube has no video under the id for this viewer (removed, private, unknown); no other field holds. */
+    val notFound: Boolean,
 )
 
 /** [videoId]'s title, channel, duration, category, family safety, live state and region. */
@@ -48,5 +50,6 @@ internal suspend fun readVideoMeta(r: JsonReader): YtVideoMeta {
         live = flag("live"),
         countries = (body["countries"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull },
         ageGated = flag("ageGated"),
+        notFound = flag("notFound"),
     )
 }

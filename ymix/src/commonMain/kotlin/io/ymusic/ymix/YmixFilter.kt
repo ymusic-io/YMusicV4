@@ -14,6 +14,8 @@ data class YmixVideoMeta(
     val countries: List<String>?,
     /** YouTube asks a sign-in to confirm age. Checked here, not part of the claim. */
     val ageGated: Boolean,
+    /** YouTube has no such video (removed, private, unknown); no other field holds. Checked here, not part of the claim. */
+    val notFound: Boolean,
 )
 
 /**
@@ -23,8 +25,9 @@ data class YmixVideoMeta(
 object YmixFilter {
     const val MUSIC_CATEGORY = "Music"
 
-    /** Why a room with [rules] refuses [meta] (`live`, `not_music`, `age`, `too_short`, `too_long`, `region`), or null. */
+    /** Why a room with [rules] refuses [meta] (`not_found`, `live`, `not_music`, `age`, `too_short`, `too_long`, `region`), or null. */
     fun reason(meta: YmixVideoMeta, rules: YmixRules): String? = when {
+        meta.notFound -> "not_found"
         meta.live -> "live"
         meta.category != MUSIC_CATEGORY -> "not_music"
         meta.ageGated || !meta.familySafe -> "age"

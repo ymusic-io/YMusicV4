@@ -26,19 +26,37 @@ function countriesOf(value: unknown): string[] | null {
 /** The ymix server's reading of the same fields (`innerTubeMeta`): an upcoming or still-running
  *  broadcast counts as live, a finished one's recording does not. */
 export function videoMetaOf(root: Record<string, unknown>, videoId: string): WireVideoMeta {
+  const status = asString(get(root, "playabilityStatus", "status")) ?? "none";
+  const reason = asString(get(root, "playabilityStatus", "reason")) ?? "";
+  const ageGated =
+    status === "LOGIN_REQUIRED" &&
+    (get(root, "playabilityStatus", "desktopLegacyAgeGateReason") !== undefined ||
+      /age/i.test(reason));
   const details = root["videoDetails"];
   if (!isObj(details) || details["videoId"] !== videoId) {
-    const status = asString(get(root, "playabilityStatus", "status")) ?? "none";
-    throw new JsEngineErrorImpl("player answered without videoDetails, status " + status, "E20166");
+    // A removed, private or unknown video answers a non-OK status alone; a bot check is no verdict.
+    const botCheck = status === "LOGIN_REQUIRED" && /bot/i.test(reason);
+    if (status === "none" || status === "OK" || botCheck) {
+      throw new JsEngineErrorImpl(
+        "player answered without videoDetails, status " + status,
+        "E20166",
+      );
+    }
+    return {
+      "title": "",
+      "channel": "",
+      "channelId": "",
+      "durationMs": 0,
+      "category": "",
+      "familySafe": true,
+      "live": false,
+      "countries": null,
+      "ageGated": ageGated,
+      "notFound": true,
+    };
   }
   const micro = get(root, "microformat", "playerMicroformatRenderer");
   if (!isObj(micro)) throw new JsEngineErrorImpl("player answered without a microformat", "E20167");
-  const playability = root["playabilityStatus"];
-  const ageGated =
-    isObj(playability) &&
-    playability["status"] === "LOGIN_REQUIRED" &&
-    (playability["desktopLegacyAgeGateReason"] !== undefined ||
-      /age/i.test(asString(playability["reason"]) ?? ""));
   const broadcast = micro["liveBroadcastDetails"];
   const live =
     details["isLive"] === true ||

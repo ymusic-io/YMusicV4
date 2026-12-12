@@ -20,12 +20,17 @@ pub struct YmixVideoMeta {
     pub countries: Option<Vec<String>>,
     /// YouTube asks a sign-in to confirm age. Checked here, not part of the claim.
     pub age_gated: bool,
+    /// YouTube has no such video (removed, private, unknown); no other field holds. Checked here,
+    /// not part of the claim.
+    pub not_found: bool,
 }
 
-/// Why a room with `rules` refuses `meta` (`live`, `not_music`, `age`, `too_short`, `too_long`,
-/// `region`), or `None`.
+/// Why a room with `rules` refuses `meta` (`not_found`, `live`, `not_music`, `age`, `too_short`,
+/// `too_long`, `region`), or `None`.
 pub fn reason(meta: &YmixVideoMeta, rules: &YmixRules) -> Option<&'static str> {
-    if meta.live {
+    if meta.not_found {
+        Some("not_found")
+    } else if meta.live {
         Some("live")
     } else if meta.category != MUSIC_CATEGORY {
         Some("not_music")
