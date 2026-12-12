@@ -371,7 +371,8 @@ const SIGN_IN_PASSWORD: usize = 1;
 const SIGN_UP_NICKNAME: usize = 0;
 const SIGN_UP_USERNAME: usize = 1;
 const SIGN_UP_PASSWORD: usize = 2;
-const SIGN_UP_EMAIL: usize = 3;
+const SIGN_UP_CONFIRM: usize = 3;
+const SIGN_UP_EMAIL: usize = 4;
 const RECOVER_LOGIN: usize = 0;
 const RECOVER_CODE: usize = 1;
 const RECOVER_PASSWORD: usize = 2;
@@ -388,7 +389,9 @@ const START_SIGN_UP_STOP: usize = BACK_STOP + 1;
 fn page_fields(page: AccountPage) -> &'static [FieldKind] {
     match page {
         AccountPage::SignIn => &[FieldKind::Text, FieldKind::Password],
-        AccountPage::SignUp => &[FieldKind::Nickname, FieldKind::Username, FieldKind::Password, FieldKind::Email],
+        AccountPage::SignUp => {
+            &[FieldKind::Nickname, FieldKind::Username, FieldKind::Password, FieldKind::Password, FieldKind::Email]
+        }
         AccountPage::Recover => &[FieldKind::Text, FieldKind::Code, FieldKind::Password],
         AccountPage::BindEmail => &[FieldKind::Email, FieldKind::Code],
         AccountPage::ChangePassword => &[FieldKind::Password, FieldKind::Password],
@@ -788,8 +791,8 @@ impl YmusicAccountPages {
     }
 
     /// Sign up's fields as typed, checked by the service's own rules (of the nickname only its length): the
-    /// nickname's and the name's problems, whether the password and the email pass. A refused nickname stays
-    /// marked until it changes.
+    /// nickname's and the name's problems, whether the password, its confirmation and the email pass. A refused
+    /// nickname stays marked until it changes.
     fn sign_up_check(&self, cx: &App) -> SignUpCheck {
         let typed_nickname = self.form.value(SIGN_UP_NICKNAME, cx);
         let nickname = rules::normalize_nickname(&typed_nickname);
@@ -801,6 +804,7 @@ impl YmusicAccountPages {
         };
         let name = self.form.value(SIGN_UP_USERNAME, cx).trim().to_lowercase();
         let password = self.form.value(SIGN_UP_PASSWORD, cx);
+        let confirm = self.form.value(SIGN_UP_CONFIRM, cx);
         let email = self.form.value(SIGN_UP_EMAIL, cx);
         let address = Some(email.trim().to_owned()).filter(|address| !address.is_empty());
         let name_problem = if self.form.taken_name.as_deref() == Some(name.as_str()) {
@@ -815,8 +819,20 @@ impl YmusicAccountPages {
             && !name.is_empty()
             && name_problem.is_none()
             && password_ok
+            && confirm == password
             && email_ok;
-        SignUpCheck { nickname, nickname_problem, name, password, address, name_problem, password_ok, email_ok, valid }
+        SignUpCheck {
+            nickname,
+            nickname_problem,
+            name,
+            password,
+            confirm,
+            address,
+            name_problem,
+            password_ok,
+            email_ok,
+            valid,
+        }
     }
 
     fn sign_up(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -1176,6 +1192,7 @@ struct SignUpCheck {
     nickname_problem: Option<Str>,
     name: String,
     password: String,
+    confirm: String,
     address: Option<String>,
     name_problem: Option<Str>,
     password_ok: bool,
@@ -2404,6 +2421,8 @@ impl YmusicAccountPages {
         let name_error = check.name_problem.filter(|_| !check.name.is_empty()).map(|problem| t(problem).to_owned());
         let password_error = (!check.password.is_empty() && !check.password_ok)
             .then(|| t(Str::YmusicAccountErrorWeakPassword).to_owned());
+        let confirm_error = (!check.confirm.is_empty() && check.confirm != check.password)
+            .then(|| t(Str::YmusicAccountErrorPasswordMismatch).to_owned());
         let email_error = (!check.email_ok).then(|| t(Str::YmusicAccountErrorInvalidEmail).to_owned());
         let mut rows = vec![
             builder.field(
@@ -2430,6 +2449,7 @@ impl YmusicAccountPages {
                 window,
                 cx,
             ),
+            builder.field(SIGN_UP_CONFIRM, t(Str::YmusicAccountConfirmPassword), None, confirm_error, window, cx),
             builder.field(
                 SIGN_UP_EMAIL,
                 t(Str::YmusicAccountEmailOptional),

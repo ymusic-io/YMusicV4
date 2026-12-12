@@ -711,6 +711,8 @@
     <string name="ymusic_account_username_or_email">Magaca isticmaalaha ama iimaylka</string>
     <string name="ymusic_account_password">Furaha sirta ah</string>
     <string name="ymusic_account_password_hint">Ugu yaraan 6 xaraf, wax sida 123456 ma noqon karo</string>
+    <string name="ymusic_account_confirm_password">Xaqiiji furaha</string>
+    <string name="ymusic_account_error_password_mismatch">Furayaashu isma lahan</string>
     <string name="ymusic_account_new_password">Furaha sirta ah ee cusub</string>
     <string name="ymusic_account_current_password">Furaha sirta ah ee hadda</string>
     <string name="ymusic_account_email_optional">Iimayl (ikhtiyaari)</string>

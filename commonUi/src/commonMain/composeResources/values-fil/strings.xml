@@ -711,6 +711,8 @@
     <string name="ymusic_account_username_or_email">Username o email</string>
     <string name="ymusic_account_password">Password</string>
     <string name="ymusic_account_password_hint">Hindi bababa sa 6 na character, hindi tulad ng 123456</string>
+    <string name="ymusic_account_confirm_password">Kumpirmahin ang password</string>
+    <string name="ymusic_account_error_password_mismatch">Hindi magkatugma ang mga password</string>
     <string name="ymusic_account_new_password">Bagong password</string>
     <string name="ymusic_account_current_password">Kasalukuyang password</string>
     <string name="ymusic_account_email_optional">Email (opsyonal)</string>

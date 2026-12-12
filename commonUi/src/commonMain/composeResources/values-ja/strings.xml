@@ -698,6 +698,8 @@
     <string name="ymusic_account_username_or_email">ユーザー名またはメールアドレス</string>
     <string name="ymusic_account_password">パスワード</string>
     <string name="ymusic_account_password_hint">6文字以上、123456 のようなものは不可</string>
+    <string name="ymusic_account_confirm_password">パスワード（確認）</string>
+    <string name="ymusic_account_error_password_mismatch">パスワードが一致しません</string>
     <string name="ymusic_account_new_password">新しいパスワード</string>
     <string name="ymusic_account_current_password">現在のパスワード</string>
     <string name="ymusic_account_email_optional">メールアドレス(任意)</string>

@@ -893,6 +893,8 @@
     <string name="ymusic_account_username_or_email">Ім'я користувача або email</string>
     <string name="ymusic_account_password">Пароль</string>
     <string name="ymusic_account_password_hint">Щонайменше 6 символів, нічого на кшталт 123456</string>
+    <string name="ymusic_account_confirm_password">Повторіть пароль</string>
+    <string name="ymusic_account_error_password_mismatch">Паролі не збігаються</string>
     <string name="ymusic_account_new_password">Новий пароль</string>
     <string name="ymusic_account_current_password">Поточний пароль</string>
     <string name="ymusic_account_email_optional">Email (необов'язково)</string>

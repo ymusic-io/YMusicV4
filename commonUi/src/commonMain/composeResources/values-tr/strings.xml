@@ -711,6 +711,8 @@
     <string name="ymusic_account_username_or_email">Kullanıcı adı veya e-posta</string>
     <string name="ymusic_account_password">Şifre</string>
     <string name="ymusic_account_password_hint">En az 6 karakter, 123456 gibi olmasın</string>
+    <string name="ymusic_account_confirm_password">Şifreyi onayla</string>
+    <string name="ymusic_account_error_password_mismatch">Şifreler eşleşmiyor</string>
     <string name="ymusic_account_new_password">Yeni şifre</string>
     <string name="ymusic_account_current_password">Mevcut şifre</string>
     <string name="ymusic_account_email_optional">E-posta (isteğe bağlı)</string>

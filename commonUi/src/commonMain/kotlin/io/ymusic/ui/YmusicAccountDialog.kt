@@ -144,6 +144,7 @@ import io.ymusic.ui.resources.ymusic_account_change_email
 import io.ymusic.ui.resources.ymusic_account_change_password
 import io.ymusic.ui.resources.ymusic_account_code
 import io.ymusic.ui.resources.ymusic_account_code_sent
+import io.ymusic.ui.resources.ymusic_account_confirm_password
 import io.ymusic.ui.resources.ymusic_account_current_password
 import io.ymusic.ui.resources.ymusic_account_delete
 import io.ymusic.ui.resources.ymusic_account_delete_confirm
@@ -167,6 +168,7 @@ import io.ymusic.ui.resources.ymusic_account_error_nickname_length
 import io.ymusic.ui.resources.ymusic_account_error_nickname_not_allowed
 import io.ymusic.ui.resources.ymusic_account_error_nickname_taken
 import io.ymusic.ui.resources.ymusic_account_error_not_verified
+import io.ymusic.ui.resources.ymusic_account_error_password_mismatch
 import io.ymusic.ui.resources.ymusic_account_error_reserved_username
 import io.ymusic.ui.resources.ymusic_account_error_signed_out
 import io.ymusic.ui.resources.ymusic_account_error_too_many
@@ -1065,6 +1067,7 @@ private fun SignUpPage(context: AccountContext, onBack: () -> Unit, toSignIn: ()
     var username by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
     var takenName by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<UiText?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -1085,7 +1088,7 @@ private fun SignUpPage(context: AccountContext, onBack: () -> Unit, toSignIn: ()
     }
     val passwordOk = YmusicAccountRules.passwordAcceptable(password, name.ifEmpty { null })
     val emailOk = address == null || YmusicAccountRules.normalizeEmail(address) != null
-    val valid = nicknameOk && nicknameProblem == null && name.isNotEmpty() && nameProblem == null && passwordOk && emailOk
+    val valid = nicknameOk && nicknameProblem == null && name.isNotEmpty() && nameProblem == null && passwordOk && confirm == password && emailOk
 
     fun submit() {
         if (busy || !valid) return
@@ -1126,6 +1129,7 @@ private fun SignUpPage(context: AccountContext, onBack: () -> Unit, toSignIn: ()
         Form {
             val usernameFocus = remember { FocusRequester() }
             val passwordFocus = remember { FocusRequester() }
+            val confirmFocus = remember { FocusRequester() }
             val emailFocus = remember { FocusRequester() }
             LabeledField(
                 stringResource(Res.string.ymusic_account_nickname),
@@ -1159,6 +1163,15 @@ private fun SignUpPage(context: AccountContext, onBack: () -> Unit, toSignIn: ()
                 hint = stringResource(Res.string.ymusic_account_password_hint),
                 error = if (password.isNotEmpty() && !passwordOk) UiText.Resource(Res.string.ymusic_account_error_weak_password) else null,
                 focus = passwordFocus,
+                next = confirmFocus,
+            )
+            LabeledField(
+                stringResource(Res.string.ymusic_account_confirm_password),
+                confirm,
+                { confirm = it },
+                FieldKind.NEW_PASSWORD,
+                error = if (confirm.isNotEmpty() && confirm != password) UiText.Resource(Res.string.ymusic_account_error_password_mismatch) else null,
+                focus = confirmFocus,
                 next = emailFocus,
             )
             LabeledField(

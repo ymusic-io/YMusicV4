@@ -698,6 +698,8 @@
     <string name="ymusic_account_username_or_email">Nama pengguna atau e-mel</string>
     <string name="ymusic_account_password">Kata laluan</string>
     <string name="ymusic_account_password_hint">Sekurang-kurangnya 6 aksara, bukan seperti 123456</string>
+    <string name="ymusic_account_confirm_password">Sahkan kata laluan</string>
+    <string name="ymusic_account_error_password_mismatch">Kata laluan tidak sepadan</string>
     <string name="ymusic_account_new_password">Kata laluan baharu</string>
     <string name="ymusic_account_current_password">Kata laluan semasa</string>
     <string name="ymusic_account_email_optional">E-mel (pilihan)</string>

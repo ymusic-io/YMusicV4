@@ -711,6 +711,8 @@
     <string name="ymusic_account_username_or_email">පරිශීලක නාමය හෝ ඊමේල්</string>
     <string name="ymusic_account_password">මුරපදය</string>
     <string name="ymusic_account_password_hint">අවම වශයෙන් අක්ෂර 6ක්, 123456 වැනි දෙයක් නොවේ</string>
+    <string name="ymusic_account_confirm_password">මුරපදය තහවුරු කරන්න</string>
+    <string name="ymusic_account_error_password_mismatch">මුරපද නොගැළපේ</string>
     <string name="ymusic_account_new_password">නව මුරපදය</string>
     <string name="ymusic_account_current_password">වත්මන් මුරපදය</string>
     <string name="ymusic_account_email_optional">ඊමේල් (විකල්ප)</string>

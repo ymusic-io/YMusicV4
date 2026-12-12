@@ -724,6 +724,8 @@
     <string name="ymusic_account_username_or_email">Nom d'utilisateur ou e-mail</string>
     <string name="ymusic_account_password">Mot de passe</string>
     <string name="ymusic_account_password_hint">Au moins 6 caractères, rien comme 123456</string>
+    <string name="ymusic_account_confirm_password">Confirmer le mot de passe</string>
+    <string name="ymusic_account_error_password_mismatch">Les mots de passe ne correspondent pas</string>
     <string name="ymusic_account_new_password">Nouveau mot de passe</string>
     <string name="ymusic_account_current_password">Mot de passe actuel</string>
     <string name="ymusic_account_email_optional">E-mail (facultatif)</string>

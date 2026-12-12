@@ -724,6 +724,8 @@
     <string name="ymusic_account_username_or_email">שם משתמש או אימייל</string>
     <string name="ymusic_account_password">סיסמה</string>
     <string name="ymusic_account_password_hint">לפחות 6 תווים, לא משהו כמו 123456</string>
+    <string name="ymusic_account_confirm_password">אימות סיסמה</string>
+    <string name="ymusic_account_error_password_mismatch">הסיסמאות לא תואמות</string>
     <string name="ymusic_account_new_password">סיסמה חדשה</string>
     <string name="ymusic_account_current_password">סיסמה נוכחית</string>
     <string name="ymusic_account_email_optional">אימייל (אופציונלי)</string>

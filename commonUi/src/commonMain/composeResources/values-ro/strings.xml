@@ -724,6 +724,8 @@
     <string name="ymusic_account_username_or_email">Nume de utilizator sau e-mail</string>
     <string name="ymusic_account_password">Parolă</string>
     <string name="ymusic_account_password_hint">Cel puțin 6 caractere, nimic precum 123456</string>
+    <string name="ymusic_account_confirm_password">Confirmă parola</string>
+    <string name="ymusic_account_error_password_mismatch">Parolele nu se potrivesc</string>
     <string name="ymusic_account_new_password">Parolă nouă</string>
     <string name="ymusic_account_current_password">Parola actuală</string>
     <string name="ymusic_account_email_optional">E-mail (opțional)</string>

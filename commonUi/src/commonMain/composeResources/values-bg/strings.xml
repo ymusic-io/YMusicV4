@@ -711,6 +711,8 @@
     <string name="ymusic_account_username_or_email">Потребителско име или имейл</string>
     <string name="ymusic_account_password">Парола</string>
     <string name="ymusic_account_password_hint">Поне 6 знака, нищо като 123456</string>
+    <string name="ymusic_account_confirm_password">Потвърди паролата</string>
+    <string name="ymusic_account_error_password_mismatch">Паролите не съвпадат</string>
     <string name="ymusic_account_new_password">Нова парола</string>
     <string name="ymusic_account_current_password">Текуща парола</string>
     <string name="ymusic_account_email_optional">Имейл (по избор)</string>

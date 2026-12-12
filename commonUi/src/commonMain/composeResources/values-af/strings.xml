@@ -711,6 +711,8 @@
     <string name="ymusic_account_username_or_email">Gebruikersnaam of e-pos</string>
     <string name="ymusic_account_password">Wagwoord</string>
     <string name="ymusic_account_password_hint">Minstens 6 karakters, niks soos 123456</string>
+    <string name="ymusic_account_confirm_password">Bevestig wagwoord</string>
+    <string name="ymusic_account_error_password_mismatch">Wagwoorde stem nie ooreen nie</string>
     <string name="ymusic_account_new_password">Nuwe wagwoord</string>
     <string name="ymusic_account_current_password">Huidige wagwoord</string>
     <string name="ymusic_account_email_optional">E-pos (opsioneel)</string>

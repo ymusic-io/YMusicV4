@@ -711,6 +711,8 @@
     <string name="ymusic_account_username_or_email">Օգտանուն կամ էլ. փոստ</string>
     <string name="ymusic_account_password">Գաղտնաբառ</string>
     <string name="ymusic_account_password_hint">Առնվազն 6 նիշ, ոչ 123456-ի նման</string>
+    <string name="ymusic_account_confirm_password">Հաստատեք գաղտնաբառը</string>
+    <string name="ymusic_account_error_password_mismatch">Գաղտնաբառերը չեն համընկնում</string>
     <string name="ymusic_account_new_password">Նոր գաղտնաբառ</string>
     <string name="ymusic_account_current_password">Ընթացիկ գաղտնաբառ</string>
     <string name="ymusic_account_email_optional">Էլ. փոստ (ըստ ցանկության)</string>

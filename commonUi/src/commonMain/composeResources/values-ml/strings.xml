@@ -711,6 +711,8 @@
     <string name="ymusic_account_username_or_email">ഉപയോക്തൃനാമം അല്ലെങ്കിൽ ഇമെയിൽ</string>
     <string name="ymusic_account_password">പാസ്‌വേഡ്</string>
     <string name="ymusic_account_password_hint">കുറഞ്ഞത് 6 അക്ഷരങ്ങൾ, 123456 പോലെയല്ലാത്തത്</string>
+    <string name="ymusic_account_confirm_password">പാസ്‌വേഡ് സ്ഥിരീകരിക്കുക</string>
+    <string name="ymusic_account_error_password_mismatch">പാസ്‌വേഡുകൾ പൊരുത്തപ്പെടുന്നില്ല</string>
     <string name="ymusic_account_new_password">പുതിയ പാസ്‌വേഡ്</string>
     <string name="ymusic_account_current_password">നിലവിലെ പാസ്‌വേഡ്</string>
     <string name="ymusic_account_email_optional">ഇമെയിൽ (ഓപ്ഷണൽ)</string>

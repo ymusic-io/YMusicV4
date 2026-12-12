@@ -737,6 +737,8 @@
     <string name="ymusic_account_username_or_email">Používateľské meno alebo e-mail</string>
     <string name="ymusic_account_password">Heslo</string>
     <string name="ymusic_account_password_hint">Aspoň 6 znakov, nič ako 123456</string>
+    <string name="ymusic_account_confirm_password">Potvrdenie hesla</string>
+    <string name="ymusic_account_error_password_mismatch">Heslá sa nezhodujú</string>
     <string name="ymusic_account_new_password">Nové heslo</string>
     <string name="ymusic_account_current_password">Aktuálne heslo</string>
     <string name="ymusic_account_email_optional">E-mail (voliteľné)</string>

@@ -711,6 +711,8 @@
     <string name="ymusic_account_username_or_email">Jina la mtumiaji au barua pepe</string>
     <string name="ymusic_account_password">Nenosiri</string>
     <string name="ymusic_account_password_hint">Angalau herufi 6, si kitu kama 123456</string>
+    <string name="ymusic_account_confirm_password">Thibitisha nenosiri</string>
+    <string name="ymusic_account_error_password_mismatch">Manenosiri hayalingani</string>
     <string name="ymusic_account_new_password">Nenosiri jipya</string>
     <string name="ymusic_account_current_password">Nenosiri la sasa</string>
     <string name="ymusic_account_email_optional">Barua pepe (hiari)</string>

@@ -895,6 +895,8 @@
     <string name="ymusic_account_username_or_email">اسم المستخدم أو البريد الإلكتروني</string>
     <string name="ymusic_account_password">كلمة المرور</string>
     <string name="ymusic_account_password_hint">6 أحرف على الأقل، وليست مثل 123456</string>
+    <string name="ymusic_account_confirm_password">تأكيد كلمة المرور</string>
+    <string name="ymusic_account_error_password_mismatch">كلمتا المرور غير متطابقتين</string>
     <string name="ymusic_account_new_password">كلمة مرور جديدة</string>
     <string name="ymusic_account_current_password">كلمة المرور الحالية</string>
     <string name="ymusic_account_email_optional">البريد الإلكتروني (اختياري)</string>

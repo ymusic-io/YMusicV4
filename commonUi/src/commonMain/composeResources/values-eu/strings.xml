@@ -711,6 +711,8 @@
     <string name="ymusic_account_username_or_email">Erabiltzaile-izena edo posta</string>
     <string name="ymusic_account_password">Pasahitza</string>
     <string name="ymusic_account_password_hint">Gutxienez 6 karaktere, 123456 bezalakorik ez</string>
+    <string name="ymusic_account_confirm_password">Berretsi pasahitza</string>
+    <string name="ymusic_account_error_password_mismatch">Pasahitzak ez datoz bat</string>
     <string name="ymusic_account_new_password">Pasahitz berria</string>
     <string name="ymusic_account_current_password">Uneko pasahitza</string>
     <string name="ymusic_account_email_optional">Posta (aukerakoa)</string>

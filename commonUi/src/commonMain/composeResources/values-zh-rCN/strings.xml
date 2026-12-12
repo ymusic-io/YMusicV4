@@ -698,6 +698,8 @@
     <string name="ymusic_account_username_or_email">用户名或邮箱</string>
     <string name="ymusic_account_password">密码</string>
     <string name="ymusic_account_password_hint">至少 6 个字符，不能是 123456 这类</string>
+    <string name="ymusic_account_confirm_password">确认密码</string>
+    <string name="ymusic_account_error_password_mismatch">两次输入的密码不一致</string>
     <string name="ymusic_account_new_password">新密码</string>
     <string name="ymusic_account_current_password">当前密码</string>
     <string name="ymusic_account_email_optional">邮箱（可选）</string>

@@ -711,6 +711,8 @@
     <string name="ymusic_account_username_or_email">Gebruikersnaam of e-mail</string>
     <string name="ymusic_account_password">Wachtwoord</string>
     <string name="ymusic_account_password_hint">Minstens 6 tekens, niets als 123456</string>
+    <string name="ymusic_account_confirm_password">Wachtwoord bevestigen</string>
+    <string name="ymusic_account_error_password_mismatch">Wachtwoorden komen niet overeen</string>
     <string name="ymusic_account_new_password">Nieuw wachtwoord</string>
     <string name="ymusic_account_current_password">Huidig wachtwoord</string>
     <string name="ymusic_account_email_optional">E-mail (optioneel)</string>

@@ -724,6 +724,8 @@
     <string name="ymusic_account_username_or_email">Nom d'usuari o correu</string>
     <string name="ymusic_account_password">Contrasenya</string>
     <string name="ymusic_account_password_hint">Almenys 6 caràcters, res com 123456</string>
+    <string name="ymusic_account_confirm_password">Confirma la contrasenya</string>
+    <string name="ymusic_account_error_password_mismatch">Les contrasenyes no coincideixen</string>
     <string name="ymusic_account_new_password">Contrasenya nova</string>
     <string name="ymusic_account_current_password">Contrasenya actual</string>
     <string name="ymusic_account_email_optional">Correu (opcional)</string>

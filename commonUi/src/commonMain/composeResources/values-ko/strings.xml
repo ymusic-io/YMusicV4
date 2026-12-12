@@ -698,6 +698,8 @@
     <string name="ymusic_account_username_or_email">사용자 이름 또는 이메일</string>
     <string name="ymusic_account_password">비밀번호</string>
     <string name="ymusic_account_password_hint">6자 이상, 123456 같은 것은 안 돼요</string>
+    <string name="ymusic_account_confirm_password">비밀번호 확인</string>
+    <string name="ymusic_account_error_password_mismatch">비밀번호가 일치하지 않아요</string>
     <string name="ymusic_account_new_password">새 비밀번호</string>
     <string name="ymusic_account_current_password">현재 비밀번호</string>
     <string name="ymusic_account_email_optional">이메일(선택)</string>

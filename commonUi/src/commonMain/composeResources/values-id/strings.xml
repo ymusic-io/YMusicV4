@@ -698,6 +698,8 @@
     <string name="ymusic_account_username_or_email">Nama pengguna atau email</string>
     <string name="ymusic_account_password">Kata sandi</string>
     <string name="ymusic_account_password_hint">Minimal 6 karakter, bukan yang seperti 123456</string>
+    <string name="ymusic_account_confirm_password">Konfirmasi kata sandi</string>
+    <string name="ymusic_account_error_password_mismatch">Kata sandi tidak cocok</string>
     <string name="ymusic_account_new_password">Kata sandi baru</string>
     <string name="ymusic_account_current_password">Kata sandi saat ini</string>
     <string name="ymusic_account_email_optional">Email (opsional)</string>

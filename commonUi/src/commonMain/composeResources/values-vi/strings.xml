@@ -819,6 +819,8 @@
     <string name="ymusic_account_username_or_email">Tên người dùng hoặc email</string>
     <string name="ymusic_account_password">Mật khẩu</string>
     <string name="ymusic_account_password_hint">Ít nhất 6 ký tự, không dùng kiểu 123456</string>
+    <string name="ymusic_account_confirm_password">Nhập lại mật khẩu</string>
+    <string name="ymusic_account_error_password_mismatch">Mật khẩu không khớp</string>
     <string name="ymusic_account_new_password">Mật khẩu mới</string>
     <string name="ymusic_account_current_password">Mật khẩu hiện tại</string>
     <string name="ymusic_account_email_optional">Email (không bắt buộc)</string>

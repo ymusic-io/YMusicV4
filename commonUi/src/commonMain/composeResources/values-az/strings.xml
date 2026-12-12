@@ -711,6 +711,8 @@
     <string name="ymusic_account_username_or_email">İstifadəçi adı və ya e-poçt</string>
     <string name="ymusic_account_password">Parol</string>
     <string name="ymusic_account_password_hint">Ən azı 6 simvol, 123456 kimi olmasın</string>
+    <string name="ymusic_account_confirm_password">Parolu təsdiqləyin</string>
+    <string name="ymusic_account_error_password_mismatch">Parollar uyğun gəlmir</string>
     <string name="ymusic_account_new_password">Yeni parol</string>
     <string name="ymusic_account_current_password">Cari parol</string>
     <string name="ymusic_account_email_optional">E-poçt (ixtiyari)</string>

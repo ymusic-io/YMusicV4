@@ -737,6 +737,8 @@
     <string name="ymusic_account_username_or_email">Имя пользователя или email</string>
     <string name="ymusic_account_password">Пароль</string>
     <string name="ymusic_account_password_hint">Не менее 6 символов, ничего вроде 123456</string>
+    <string name="ymusic_account_confirm_password">Повторите пароль</string>
+    <string name="ymusic_account_error_password_mismatch">Пароли не совпадают</string>
     <string name="ymusic_account_new_password">Новый пароль</string>
     <string name="ymusic_account_current_password">Текущий пароль</string>
     <string name="ymusic_account_email_optional">Email (необязательно)</string>

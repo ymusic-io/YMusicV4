@@ -711,6 +711,8 @@
     <string name="ymusic_account_username_or_email">Όνομα χρήστη ή email</string>
     <string name="ymusic_account_password">Κωδικός πρόσβασης</string>
     <string name="ymusic_account_password_hint">Τουλάχιστον 6 χαρακτήρες, τίποτα σαν 123456</string>
+    <string name="ymusic_account_confirm_password">Επιβεβαίωση κωδικού</string>
+    <string name="ymusic_account_error_password_mismatch">Οι κωδικοί δεν ταιριάζουν</string>
     <string name="ymusic_account_new_password">Νέος κωδικός πρόσβασης</string>
     <string name="ymusic_account_current_password">Τρέχων κωδικός πρόσβασης</string>
     <string name="ymusic_account_email_optional">Email (προαιρετικό)</string>

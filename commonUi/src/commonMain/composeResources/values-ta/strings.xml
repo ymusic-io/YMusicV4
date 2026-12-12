@@ -711,6 +711,8 @@
     <string name="ymusic_account_username_or_email">பயனர்பெயர் அல்லது மின்னஞ்சல்</string>
     <string name="ymusic_account_password">கடவுச்சொல்</string>
     <string name="ymusic_account_password_hint">குறைந்தது 6 எழுத்துகள், 123456 போன்றது அல்ல</string>
+    <string name="ymusic_account_confirm_password">கடவுச்சொல்லை உறுதிப்படுத்து</string>
+    <string name="ymusic_account_error_password_mismatch">கடவுச்சொற்கள் பொருந்தவில்லை</string>
     <string name="ymusic_account_new_password">புதிய கடவுச்சொல்</string>
     <string name="ymusic_account_current_password">தற்போதைய கடவுச்சொல்</string>
     <string name="ymusic_account_email_optional">மின்னஞ்சல் (விருப்பம்)</string>

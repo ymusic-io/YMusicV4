@@ -711,6 +711,8 @@
     <string name="ymusic_account_username_or_email">نام کاربری یا ایمیل</string>
     <string name="ymusic_account_password">گذرواژه</string>
     <string name="ymusic_account_password_hint">حداقل ۶ نویسه، نه چیزی شبیه ۱۲۳۴۵۶</string>
+    <string name="ymusic_account_confirm_password">تأیید رمز</string>
+    <string name="ymusic_account_error_password_mismatch">رمزها یکسان نیستند</string>
     <string name="ymusic_account_new_password">گذرواژه جدید</string>
     <string name="ymusic_account_current_password">گذرواژه فعلی</string>
     <string name="ymusic_account_email_optional">ایمیل (اختیاری)</string>

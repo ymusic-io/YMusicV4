@@ -737,6 +737,8 @@
     <string name="ymusic_account_username_or_email">Uživatelské jméno nebo e-mail</string>
     <string name="ymusic_account_password">Heslo</string>
     <string name="ymusic_account_password_hint">Alespoň 6 znaků, nic jako 123456</string>
+    <string name="ymusic_account_confirm_password">Potvrzení hesla</string>
+    <string name="ymusic_account_error_password_mismatch">Hesla se neshodují</string>
     <string name="ymusic_account_new_password">Nové heslo</string>
     <string name="ymusic_account_current_password">Současné heslo</string>
     <string name="ymusic_account_email_optional">E-mail (volitelné)</string>

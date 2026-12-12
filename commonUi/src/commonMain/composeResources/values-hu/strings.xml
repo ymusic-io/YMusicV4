@@ -711,6 +711,8 @@
     <string name="ymusic_account_username_or_email">Felhasználónév vagy e-mail</string>
     <string name="ymusic_account_password">Jelszó</string>
     <string name="ymusic_account_password_hint">Legalább 6 karakter, semmi olyan, mint a 123456</string>
+    <string name="ymusic_account_confirm_password">Jelszó megerősítése</string>
+    <string name="ymusic_account_error_password_mismatch">A jelszavak nem egyeznek</string>
     <string name="ymusic_account_new_password">Új jelszó</string>
     <string name="ymusic_account_current_password">Jelenlegi jelszó</string>
     <string name="ymusic_account_email_optional">E-mail (nem kötelező)</string>

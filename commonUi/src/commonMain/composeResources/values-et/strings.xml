@@ -711,6 +711,8 @@
     <string name="ymusic_account_username_or_email">Kasutajanimi või e-post</string>
     <string name="ymusic_account_password">Parool</string>
     <string name="ymusic_account_password_hint">Vähemalt 6 märki, mitte midagi nagu 123456</string>
+    <string name="ymusic_account_confirm_password">Kinnita parool</string>
+    <string name="ymusic_account_error_password_mismatch">Paroolid ei ühti</string>
     <string name="ymusic_account_new_password">Uus parool</string>
     <string name="ymusic_account_current_password">Praegune parool</string>
     <string name="ymusic_account_email_optional">E-post (valikuline)</string>

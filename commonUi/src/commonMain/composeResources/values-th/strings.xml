@@ -698,6 +698,8 @@
     <string name="ymusic_account_username_or_email">ชื่อผู้ใช้หรืออีเมล</string>
     <string name="ymusic_account_password">รหัสผ่าน</string>
     <string name="ymusic_account_password_hint">อย่างน้อย 6 ตัวอักษร และไม่ใช่แบบ 123456</string>
+    <string name="ymusic_account_confirm_password">ยืนยันรหัสผ่าน</string>
+    <string name="ymusic_account_error_password_mismatch">รหัสผ่านไม่ตรงกัน</string>
     <string name="ymusic_account_new_password">รหัสผ่านใหม่</string>
     <string name="ymusic_account_current_password">รหัสผ่านปัจจุบัน</string>
     <string name="ymusic_account_email_optional">อีเมล (ไม่บังคับ)</string>
