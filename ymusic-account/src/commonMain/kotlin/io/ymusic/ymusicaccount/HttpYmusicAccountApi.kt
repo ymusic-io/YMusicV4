@@ -5,7 +5,7 @@ import kmphttp.KmpHttpClient
 import kmphttp.MediaTypeX.toMediaType
 import kmphttp.Request
 import kmphttp.RequestBody
-import kmphttp.RequestBodyX.asOneshotRequestBody
+import kmphttp.RequestBodyX.asRequestBody
 import kmphttp.RequestBuilder
 import kmphttp.Response
 import kmphttp.asyncSource
@@ -168,7 +168,7 @@ class HttpYmusicAccountApi(
             writer.beginObject()
             writer.write()
             writer.endObject()
-            writer.buffer.asOneshotRequestBody("application/json".toMediaType())
+            writer.buffer.asRequestBody("application/json".toMediaType())
         }
         when {
             method == "GET" -> request.get()
