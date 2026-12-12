@@ -15,10 +15,10 @@
 //! A play's skipped intro and outro (`skip_start_ms`, `skip_end_ms`, decided by the server) are the
 //! player's skip segments for everybody, whatever their own SponsorBlock setting; the live position
 //! starts past the intro, and `live_play` lets the UI show the trimmed length
-//! ([`live_shown`]). The volume fades out `FADE_OUT_LEAD_MS` before a play's end and stays down
-//! through the switch, the intro skip and the alignment of the next, which fades it back in: the one
-//! its `now` starts, or, when that comes `NOW_GRACE_MS` late, the one the player's own switch to it
-//! starts.
+//! ([`live_shown`]). The volume fades out `FADE_OUT_LEAD_MS` before the player's own copy of a play
+//! ends, wherever the room is, and stays down through the switch, the intro skip and the alignment of
+//! the next, which fades it back in: the one its `now` starts, or, when that comes `NOW_GRACE_MS`
+//! late, the one the player's own switch to it starts.
 //! Pausing leaves live (`behind`, "Back to live"). Replacing the live queue with any other ends live
 //! mode. A live track the player fails on is reported once.
 //!
@@ -407,7 +407,7 @@ impl YmixLive {
 
     /// `play` is the player's current track: its skipped intro and outro become the player's skip
     /// segments, `live_play` shows its trim, and the volume is set to fade out `FADE_OUT_LEAD_MS` before
-    /// its end.
+    /// the player's own copy of it ends.
     fn arm_trim(&mut self, play: &YmixPlay, cx: &mut Context<Self>) {
         let Some(key) = self
             .playback
@@ -437,12 +437,14 @@ impl YmixLive {
             }
             cx.notify();
         });
-        let wait = Duration::from_millis((play.ends_at() - FADE_OUT_LEAD_MS - self.room.server_now()).max(0) as u64);
-        let video_id = play.video_id.clone();
+        let play = play.clone();
         self.fade_out_job = Some(cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(wait).await;
+            if !Self::await_outro(&this, &play, cx).await {
+                return;
+            }
             let fading = this.update(cx, |live, cx| {
-                let playing = live.playback.read(cx).current().and_then(QueueItem::video_id) == Some(video_id.as_str());
+                let playing =
+                    live.playback.read(cx).current().and_then(QueueItem::video_id) == Some(play.video_id.as_str());
                 if !live.following || !playing || live.align_job.is_some() {
                     return false;
                 }
@@ -460,6 +462,55 @@ impl YmixLive {
                 cx.background_executor().timer(FADE_OUT / FADE_STEPS).await;
             }
         }));
+    }
+
+    /// Until the player's own copy of `play` plays `FADE_OUT_LEAD_MS` before its trimmed end, where its
+    /// outro skip fires: a listener behind the room hears theirs out. Counted from each position
+    /// reported while it plays; false once live mode is gone.
+    async fn await_outro(this: &WeakEntity<Self>, play: &YmixPlay, cx: &mut AsyncApp) -> bool {
+        let Ok((mut changes, armed_position)) =
+            this.read_with(cx, |live, cx| (live.changes.subscribe(), live.playback.read(cx).position_ms))
+        else {
+            return false;
+        };
+        // A position from before the call can still be the previous track's.
+        let mut fresh = false;
+        let mut counted = None;
+        let mut fade_at = None;
+        loop {
+            let Ok((playing, position)) = this.read_with(cx, |live, cx| {
+                let playback = live.playback.read(cx);
+                let playing = matches!(
+                    playback.state,
+                    PlaybackState::Prepared { play_when_ready: true, buffering: false, ended: false }
+                ) && playback.current().and_then(QueueItem::video_id) == Some(play.video_id.as_str());
+                (playing, playback.position_ms)
+            }) else {
+                return false;
+            };
+            fresh |= position != armed_position;
+            let counting = (fresh && playing).then_some(position);
+            if counting != counted {
+                counted = counting;
+                fade_at = counting.map(|position| {
+                    let until_fade = (play.media_end_ms() - FADE_OUT_LEAD_MS - position).max(0) as u64;
+                    Instant::now() + Duration::from_millis(until_fade)
+                });
+            }
+            let changed = std::pin::pin!(changes.changed());
+            let Some(fade_at) = fade_at else {
+                if changed.await.is_err() {
+                    return false;
+                }
+                continue;
+            };
+            let timer = cx.background_executor().timer(fade_at.saturating_duration_since(Instant::now()));
+            match select(changed, timer).await {
+                Either::Left((Ok(()), _)) => {}
+                Either::Left((Err(_), _)) => return false,
+                Either::Right(_) => return true,
+            }
+        }
     }
 
     /// Brings `play` to the live position: waits until it plays, seeks it (muted) when more than

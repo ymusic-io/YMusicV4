@@ -9,6 +9,7 @@ import io.ymusic.ymix.YmixPlay
 import io.ymusic.ymix.YmixRoom
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
@@ -18,8 +19,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -45,9 +48,10 @@ internal const val YMIX_QUEUE_PREFIX = "ymix:"
  *
  * A play's skipped intro and outro ([YmixPlay.skipStartMs], [YmixPlay.skipEndMs], decided by the server) are the
  * player's skip segments for everybody, whatever their own SponsorBlock setting; the live position starts past the
- * intro, and [livePlay] lets the UI show the trimmed length. The volume fades out [FADE_OUT_LEAD_MS] before a play's
- * end and stays down through the switch, the intro skip and the alignment of the next, which fades it back in: the one
- * its `now` starts, or, when that comes [NOW_GRACE_MS] late, the one the player's own switch to it starts.
+ * intro, and [livePlay] lets the UI show the trimmed length. The volume fades out [FADE_OUT_LEAD_MS] before the
+ * player's own copy of a play ends, wherever the room is, and stays down through the switch, the intro skip and the
+ * alignment of the next, which fades it back in: the one its `now` starts, or, when that comes [NOW_GRACE_MS] late,
+ * the one the player's own switch to it starts.
  * Pausing leaves live ([behind], "Back to live"). Playing anything else ends live mode.
  * A live track the player fails on is reported once.
  *
@@ -244,7 +248,7 @@ class YmixLive(
 
     /**
      * [play] is the player's current track: its skipped intro and outro become the player's skip segments, [livePlay]
-     * shows its trim, and the volume is set to fade out [FADE_OUT_LEAD_MS] before its end.
+     * shows its trim, and the volume is set to fade out [FADE_OUT_LEAD_MS] before the player's own copy of it ends.
      */
     private fun armTrim(play: YmixPlay) {
         val item = player.queue.value.currentItem as? PlayableItem.YtMedia ?: return
@@ -257,7 +261,7 @@ class YmixLive(
         if (segments.isEmpty()) player.clearSkipSegments() else player.setSkipSegments(item, segments)
         fadeOutJob?.cancel()
         fadeOutJob = scope.launch {
-            delay(play.endsAt - FADE_OUT_LEAD_MS - room.serverNow())
+            awaitOutro(play)
             val playing = (player.queue.value.currentItem as? PlayableItem.YtMedia)?.videoId
             if (!mutableFollowing.value || playing != play.videoId || alignJob?.isActive == true) return@launch
             silenced = true
@@ -266,6 +270,30 @@ class YmixLive(
                 delay(FADE_OUT_MS / FADE_STEPS)
             }
         }
+    }
+
+    /**
+     * Until the player's own copy of [play] plays [FADE_OUT_LEAD_MS] before its trimmed end, where its outro skip fires:
+     * a listener behind the room hears theirs out. Counted from each position reported while it plays.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private suspend fun awaitOutro(play: YmixPlay) {
+        combine(
+            player.status.map { status ->
+                val prepared = status.state as? PlaybackState.Prepared
+                prepared != null && prepared.playWhenReady && !prepared.buffering && !prepared.ended
+            }.distinctUntilChanged(),
+            // A position from before the call can still be the previous track's.
+            player.progress.map { it.positionMs }.distinctUntilChanged().drop(1),
+        ) { playing, positionMs ->
+            val current = (player.queue.value.currentItem as? PlayableItem.YtMedia)?.videoId
+            positionMs.takeIf { playing && current == play.videoId }
+        }.transformLatest { positionMs ->
+            if (positionMs != null) {
+                delay(play.mediaEndMs - FADE_OUT_LEAD_MS - positionMs)
+                emit(Unit)
+            }
+        }.first()
     }
 
     /**
