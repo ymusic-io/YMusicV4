@@ -481,10 +481,7 @@ impl YmusicAccountPages {
     ) -> Self {
         let graph = cx.global::<AppGraph>();
         let (log, tokio) = (graph.log.fork("ymusic-account"), graph.tokio.clone());
-        follow(accounts.subscribe(), cx, |pages: &mut Self, _, cx| {
-            pages.leave_signed_in_pages(cx);
-            cx.notify();
-        });
+        follow(accounts.subscribe(), cx, |_: &mut Self, _, cx| cx.notify());
         let tick = ymix.as_ref().map(|ymix| {
             follow(ymix.room.subscribe(), cx, |_: &mut Self, _, cx| cx.notify());
             cx.spawn(async move |this, cx| {
@@ -572,10 +569,11 @@ impl YmusicAccountPages {
         }
     }
 
-    /// Signed out (here or elsewhere) on a page of the account: back to the start page.
-    fn leave_signed_in_pages(&mut self, cx: &mut Context<Self>) {
+    /// Signed out (here or elsewhere) on a page of the account: the pages close.
+    fn leave_signed_in_pages(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.page.signed_in_only() && self.signed_in().is_none() {
             self.go(AccountPage::Start, cx);
+            cx.defer_in(window, |pages, window, cx| pages.dismiss(window, cx));
         }
     }
 
@@ -1084,7 +1082,7 @@ impl YmusicAccountPages {
         self.form.task = Some(cx.spawn_in(window, async move |this, cx| {
             let Some(result) = on_tokio(&tokio, async move { accounts.delete(&password).await }).await else { return };
             this.update_in(cx, |pages, window, cx| match result {
-                Ok(()) => pages.dismiss(window, cx),
+                Ok(()) => pages.leave_signed_in_pages(window, cx),
                 Err(error) => pages.failed("deleting the account", &error, cx),
             })
             .ok();
@@ -3221,7 +3219,7 @@ fn purchase_row(index: usize, entry: &YmixPurchaseEntry, tones: Tones) -> AnyEle
 
 impl Render for YmusicAccountPages {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        self.leave_signed_in_pages(cx);
+        self.leave_signed_in_pages(window, cx);
         self.ensure_fields(window, cx);
         if let Some(field) = self.form.focus_pending.take() {
             if let Some(input) = self.form.fields.get(field).cloned() {

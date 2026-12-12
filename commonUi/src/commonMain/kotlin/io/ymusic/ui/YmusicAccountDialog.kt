@@ -338,7 +338,7 @@ private val LocalAccountInScreen = staticCompositionLocalOf { false }
  * settings while signed in ([startOnEmail] opens on adding an email), hosted by [container] with what back does. Opened
  * signed out with [closeOnSignIn] (to sign in for what the opener does next: a vote, a purchase), they close once signed
  * in instead of going on to the account. A call the service guards with a captcha opens [YmusicCaptchaDialog] over it and
- * continues once solved.
+ * continues once solved. Signed out on a page of the account, they close.
  */
 @Composable
 private fun YmusicAccountPages(
@@ -363,7 +363,7 @@ private fun YmusicAccountPages(
     val log = remember(logger) { logger?.fork("ymusic-account") }
 
     LaunchedEffect(state) {
-        if (state is YmusicAccountState.SignedOut && page in SIGNED_IN_PAGES) page = AccountPage.START
+        if (state is YmusicAccountState.SignedOut && page in SIGNED_IN_PAGES) onDismiss()
     }
 
     suspend fun solveCaptcha(ticket: String): CaptchaOutcome {
