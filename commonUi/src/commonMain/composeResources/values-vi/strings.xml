@@ -1077,6 +1077,9 @@
     <plurals name="ymix_coffee_tickets">
         <item quantity="other">+%1$s vé</item>
     </plurals>
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="other">+%1$s vé mỗi tháng</item>
+    </plurals>
     <plurals name="ymix_coffee_buy">
         <item quantity="other">Mua %1$d ly cà phê · %2$s</item>
     </plurals>

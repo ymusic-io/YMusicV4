@@ -984,6 +984,10 @@
         <item quantity="one">+%1$s տոմս</item>
         <item quantity="other">+%1$s տոմս</item>
     </plurals>
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="one">+%1$s տոմս ամսական</item>
+        <item quantity="other">+%1$s տոմս ամսական</item>
+    </plurals>
     <plurals name="ymix_coffee_buy">
         <item quantity="one">Գնել %1$d սուրճ · %2$s</item>
         <item quantity="other">Գնել %1$d սուրճ · %2$s</item>

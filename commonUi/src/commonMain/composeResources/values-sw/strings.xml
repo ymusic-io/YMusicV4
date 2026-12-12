@@ -984,6 +984,10 @@
         <item quantity="one">Tiketi +%1$s</item>
         <item quantity="other">Tiketi +%1$s</item>
     </plurals>
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="one">Tiketi +%1$s kwa mwezi</item>
+        <item quantity="other">Tiketi +%1$s kwa mwezi</item>
+    </plurals>
     <plurals name="ymix_coffee_buy">
         <item quantity="one">Nunua kahawa %1$d · %2$s</item>
         <item quantity="other">Nunua kahawa %1$d · %2$s</item>

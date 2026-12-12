@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,6 +20,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
@@ -26,8 +28,10 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.ConfirmationNumber
 import androidx.compose.material.icons.outlined.LocalCafe
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +50,7 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -55,6 +60,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -70,6 +76,7 @@ import io.ymusic.ui.resources.ymix_coffee_one_time
 import io.ymusic.ui.resources.ymix_coffee_subscribe
 import io.ymusic.ui.resources.ymix_coffee_support_body
 import io.ymusic.ui.resources.ymix_coffee_tickets
+import io.ymusic.ui.resources.ymix_coffee_tickets_monthly
 import io.ymusic.ui.resources.ymix_coffee_title
 import io.ymusic.ui.resources.ymix_shop_small_print
 import io.ymusic.ui.resources.ymix_store_empty
@@ -96,11 +103,28 @@ import io.ymusic.ymusicaccount.YmusicAccountState
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Buy me a coffee's own browns (CF-coffee): the cup on its plate, a chosen card, the buy button. */
-private val CoffeeInk: Color @Composable get() = if (DesignColors.isDark) Color(0xFFF6C9A6) else Color(0xFF8A4A1F)
-private val OnCoffee: Color @Composable get() = if (DesignColors.isDark) Color(0xFF2A160B) else Color.White
-private val CoffeePlate: Color @Composable get() = if (DesignColors.isDark) Color(0xFF3D261A) else Color(0xFFFCEBDD)
-private val CoffeeChosen: Color @Composable get() = if (DesignColors.isDark) Color(0xFF2A1D14) else Color(0xFFFDF3EA)
+/**
+ * Buy me a coffee's shades of the theme accent (CF2): [plate] behind the cup, [chosen] a picked card's fill, and the accent
+ * moved only as far as contrast needs on every ground of the page: [line] (3:1) for borders and icons, [ink] (4.5:1) for text.
+ */
+@Immutable
+internal class CoffeeColors(val plate: Color, val chosen: Color, val line: Color, val ink: Color)
+
+@Composable
+internal fun rememberCoffeeColors(): CoffeeColors {
+    val palette = DesignColors
+    val plate = MaterialTheme.colorScheme.primaryContainer
+    val chosen = YmixAccentSoft
+    return remember(palette, plate, chosen) {
+        val grounds = listOf(palette.Surface, palette.SettingsCard, plate, chosen)
+        CoffeeColors(
+            plate = plate,
+            chosen = chosen,
+            line = readableOn(palette.Accent, grounds, ratio = 3f, dark = palette.isDark),
+            ink = readableOn(palette.Accent, grounds, ratio = 4.5f, dark = palette.isDark),
+        )
+    }
+}
 
 /** Sizes of the coffee page (CF-coffee) and a purchase's thank-you (PB-thanks-first, PB-thanks-badge). */
 private object CoffeeMetrics {
@@ -174,6 +198,7 @@ internal fun CoffeeScreen(graph: AppGraph, ymix: YmixServices) {
     var thanks by remember { mutableStateOf<PurchaseThanks?>(null) }
     var showAccount by remember { mutableStateOf(false) }
     var accountOnEmail by remember { mutableStateOf(false) }
+    val colors = rememberCoffeeColors()
 
     LaunchedEffect(session.outcome) {
         val granted = session.outcome as? StoreOutcome.Granted ?: return@LaunchedEffect
@@ -205,7 +230,7 @@ internal fun CoffeeScreen(graph: AppGraph, ymix: YmixServices) {
                     .padding(start = DesignSpacing.Space16 + DesignSpacing.Space4, end = DesignSpacing.Space16 + DesignSpacing.Space4, top = DesignSpacing.Space8, bottom = DesignSpacing.Space24),
                 verticalArrangement = Arrangement.spacedBy(CoffeeMetrics.BlockGap),
             ) {
-                CoffeeHeader()
+                CoffeeHeader(colors)
                 CoffeeTabs(monthly) { monthly = it }
                 when {
                     me?.purchaseBlocked == true -> PurchaseBlockedNotice()
@@ -219,7 +244,7 @@ internal fun CoffeeScreen(graph: AppGraph, ymix: YmixServices) {
                             Text(stringResource(Res.string.ymix_store_empty), style = TextStyle(fontSize = 14.sp, color = DesignColors.InkMuted))
                         } else {
                             val pick = coffees.firstOrNull { it.id == chosen } ?: coffees.first()
-                            CoffeeGrid(coffees, load.prices, pick.id, monthly) { chosen = it.id }
+                            CoffeeGrid(coffees, load.prices, pick.id, monthly, colors) { chosen = it.id }
                             val price = load.prices[pick.id]?.shown?.let { if (monthly) stringResource(Res.string.ymix_store_per_month, it) else it }
                             val cups = coffeeCount(pick.id) ?: 1
                             StoreButton(
@@ -228,8 +253,8 @@ internal fun CoffeeScreen(graph: AppGraph, ymix: YmixServices) {
                                     monthly -> pluralStringResource(Res.plurals.ymix_coffee_subscribe, cups, cups, price)
                                     else -> pluralStringResource(Res.plurals.ymix_coffee_buy, cups, cups, price)
                                 },
-                                color = CoffeeInk,
-                                ink = OnCoffee,
+                                color = DesignColors.Accent,
+                                ink = DesignColors.OnAccent,
                                 enabled = !session.launching && !confirming,
                                 modifier = Modifier.height(CoffeeMetrics.BuyHeight),
                             ) {
@@ -244,11 +269,11 @@ internal fun CoffeeScreen(graph: AppGraph, ymix: YmixServices) {
                 }
                 if (moveOffer != null) {
                     Column(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(CoffeeMetrics.CardCorner)).background(CoffeePlate).padding(DesignSpacing.Space16),
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(CoffeeMetrics.CardCorner)).background(colors.plate).padding(DesignSpacing.Space16),
                         verticalArrangement = Arrangement.spacedBy(DesignSpacing.Space8),
                     ) {
-                        Text(stringResource(Res.string.ymix_store_move_coffee_body), style = TextStyle(fontSize = 14.sp, color = CoffeeInk))
-                        StoreButton(stringResource(Res.string.ymix_store_move_coffee), CoffeeInk, OnCoffee, enabled = !confirming) { ymix.purchases?.moveHere() }
+                        Text(stringResource(Res.string.ymix_store_move_coffee_body), style = TextStyle(fontSize = 14.sp, color = colors.ink))
+                        StoreButton(stringResource(Res.string.ymix_store_move_coffee), DesignColors.Accent, DesignColors.OnAccent, enabled = !confirming) { ymix.purchases?.moveHere() }
                     }
                 }
                 StoreStatus(confirming, session.outcome)
@@ -279,10 +304,10 @@ internal fun CoffeeScreen(graph: AppGraph, ymix: YmixServices) {
 internal const val COFFEE_PREFIX = "coffee"
 
 @Composable
-internal fun CoffeeHeader() {
+internal fun CoffeeHeader(colors: CoffeeColors) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(DesignSpacing.Space8)) {
-        Box(Modifier.size(CoffeeMetrics.Plate).clip(CircleShape).background(CoffeePlate), contentAlignment = Alignment.Center) {
-            Icon(Icons.Outlined.LocalCafe, null, Modifier.size(CoffeeMetrics.PlateIcon), tint = CoffeeInk)
+        Box(Modifier.size(CoffeeMetrics.Plate).clip(CircleShape).background(colors.plate), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.LocalCafe, null, Modifier.size(CoffeeMetrics.PlateIcon), tint = colors.line)
         }
         Text(stringResource(Res.string.ymix_coffee_title), style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = DesignColors.InkStrong))
         Text(
@@ -321,43 +346,82 @@ internal fun CoffeeTabs(monthly: Boolean, onSelect: (Boolean) -> Unit) {
     }
 }
 
-/** The coffees two to a row, an odd first one across the row: the cups, Play's price, and the tickets each comes with. */
+/**
+ * The coffees two to a row, an odd first one across the row, every card as tall as the tallest (a monthly ticket line may
+ * wrap): the cups, Play's price, and the tickets each comes with.
+ */
 @Composable
-internal fun CoffeeGrid(coffees: List<YmixProduct>, prices: Map<String, StorePrice>, chosen: String?, monthly: Boolean, onChoose: (YmixProduct) -> Unit) {
-    val rows = if (coffees.size % 2 == 1) listOf(coffees.take(1)) + coffees.drop(1).chunked(2) else coffees.chunked(2)
-    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(CoffeeMetrics.CardGap)) {
-        rows.forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(CoffeeMetrics.CardGap)) {
-                row.forEach { coffee ->
-                    val price = prices[coffee.id]?.shown?.let { if (monthly) stringResource(Res.string.ymix_store_per_month, it) else it }
-                    CoffeeCard(coffee, price, selected = coffee.id == chosen, modifier = Modifier.weight(1f)) { onChoose(coffee) }
-                }
+internal fun CoffeeGrid(
+    coffees: List<YmixProduct>,
+    prices: Map<String, StorePrice>,
+    chosen: String?,
+    monthly: Boolean,
+    colors: CoffeeColors,
+    onChoose: (YmixProduct) -> Unit,
+) {
+    Layout(
+        content = {
+            coffees.forEach { coffee ->
+                val price = prices[coffee.id]?.shown?.let { if (monthly) stringResource(Res.string.ymix_store_per_month, it) else it }
+                CoffeeCard(coffee, price, monthly, selected = coffee.id == chosen, colors) { onChoose(coffee) }
+            }
+        },
+        modifier = Modifier.selectableGroup(),
+    ) { cards, constraints ->
+        val gap = CoffeeMetrics.CardGap.roundToPx()
+        val width = constraints.maxWidth
+        val halfWidth = (width - gap) / 2
+        val firstAcross = cards.size % 2 == 1
+        val widths = cards.indices.map { index -> if (firstAcross && index == 0) width else halfWidth }
+        val cardHeight = cards.indices.maxOfOrNull { index -> cards[index].minIntrinsicHeight(widths[index]) }
+            ?.coerceAtLeast(CoffeeMetrics.CardHeight.roundToPx()) ?: 0
+        val placed = cards.mapIndexed { index, card -> card.measure(Constraints.fixed(widths[index], cardHeight)) }
+        val rows = (cards.size + 1) / 2
+        layout(width, rows * cardHeight + (rows - 1).coerceAtLeast(0) * gap) {
+            placed.forEachIndexed { index, card ->
+                val slot = if (firstAcross) index + 1 else index
+                val column = if (firstAcross && index == 0) 0 else slot % 2
+                card.placeRelative(column * (halfWidth + gap), slot / 2 * (cardHeight + gap))
             }
         }
     }
 }
 
 @Composable
-private fun CoffeeCard(coffee: YmixProduct, price: String?, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun CoffeeCard(coffee: YmixProduct, price: String?, monthly: Boolean, selected: Boolean, colors: CoffeeColors, onClick: () -> Unit) {
     val shape = RoundedCornerShape(CoffeeMetrics.CardCorner)
     val cups = coffeeCount(coffee.id) ?: 1
+    val tickets = formatCount(coffee.tickets)
     Column(
-        modifier.height(CoffeeMetrics.CardHeight).clip(shape)
-            .background(if (selected) CoffeeChosen else DesignColors.SettingsCard)
-            .border(if (selected) 2.dp else 1.dp, if (selected) CoffeeInk else DesignColors.Divider, shape)
+        Modifier.clip(shape)
+            .background(if (selected) colors.chosen else DesignColors.SettingsCard)
+            .border(if (selected) 2.dp else 1.dp, if (selected) colors.line else DesignColors.Divider, shape)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = DesignSpacing.Space16 - DesignSpacing.Space2, vertical = DesignSpacing.Space8 + DesignSpacing.Space4),
-        verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space4 + DesignSpacing.Space2)) {
-            Icon(Icons.Outlined.LocalCafe, null, Modifier.size(CoffeeMetrics.CardIcon), tint = CoffeeInk)
-            Text(pluralStringResource(Res.plurals.ymix_coffee_count, cups, cups), style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = CoffeeInk), maxLines = 1)
+            Icon(Icons.Outlined.LocalCafe, null, Modifier.size(CoffeeMetrics.CardIcon), tint = colors.ink)
+            Text(
+                pluralStringResource(Res.plurals.ymix_coffee_count, cups, cups),
+                style = TextStyle(fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, color = colors.ink),
+                maxLines = 1,
+            )
         }
-        Text(price.orEmpty(), style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = DesignColors.InkStrong), maxLines = 1)
+        Spacer(Modifier.weight(1f).heightIn(min = DesignSpacing.Space4))
         Text(
-            pluralStringResource(Res.plurals.ymix_coffee_tickets, coffee.tickets, formatCount(coffee.tickets)),
-            style = TextStyle(fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = YmixAccent),
+            price.orEmpty(),
+            style = TextStyle(fontSize = 20.sp, lineHeight = 24.sp, fontWeight = FontWeight.ExtraBold, color = DesignColors.InkStrong),
             maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 20.sp),
+        )
+        Spacer(Modifier.weight(1f).heightIn(min = DesignSpacing.Space4))
+        Text(
+            if (monthly) {
+                pluralStringResource(Res.plurals.ymix_coffee_tickets_monthly, coffee.tickets, tickets)
+            } else {
+                pluralStringResource(Res.plurals.ymix_coffee_tickets, coffee.tickets, tickets)
+            },
+            style = TextStyle(fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, color = colors.ink),
         )
     }
 }
@@ -380,6 +444,7 @@ private fun CoffeeThanksPage(thanks: PurchaseThanks, nickname: String?, onSpend:
 @Composable
 internal fun PurchaseThanksBody(thanks: PurchaseThanks, nickname: String?, onSpend: (() -> Unit)?, onAddEmail: (() -> Unit)?, onDone: () -> Unit) {
     val coffees = thanks.coffees
+    val colors = rememberCoffeeColors()
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = LocalMiniPlayerInset.current),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -391,14 +456,14 @@ internal fun PurchaseThanksBody(thanks: PurchaseThanks, nickname: String?, onSpe
             verticalArrangement = Arrangement.spacedBy(DesignSpacing.Space16),
         ) {
             Box(
-                Modifier.size(CoffeeMetrics.ThanksPlate).clip(CircleShape).background(if (coffees != null) CoffeePlate else YmixAccentSoft),
+                Modifier.size(CoffeeMetrics.ThanksPlate).clip(CircleShape).background(if (coffees != null) colors.plate else YmixAccentSoft),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     if (coffees != null) Icons.Outlined.LocalCafe else Icons.Outlined.ConfirmationNumber,
                     null,
                     Modifier.size(CoffeeMetrics.ThanksPlateIcon),
-                    tint = if (coffees != null) CoffeeInk else YmixAccent,
+                    tint = if (coffees != null) colors.line else YmixAccent,
                 )
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(DesignSpacing.Space4 + DesignSpacing.Space2)) {

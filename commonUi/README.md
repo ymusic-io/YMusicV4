@@ -116,8 +116,11 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   and what a password manager is told); going back from a form cancels its autofill, so only one that went through is
   offered for saving. **Buy me a coffee** (`YmixCoffee.kt`, Android's drawer
   `AppSection.Coffee`, key `donate`, listed by `coffeeListed`: a ymix service and `AppGraph.storeBilling`) is the coffee page: One-time / Monthly, the service's `coffee` products (consumables `coffee_N`,
-  subscriptions `coffee_monthly_N`, N = coffees, read from the id) with Play's prices and their tickets, bought
-  through `YmixPurchases`; a credited coffee turns it into the thank-you (`PurchaseThanksBody`, PB-thanks-*: thanks by
+  subscriptions `coffee_monthly_N`, N = coffees, read from the id) with Play's prices and their tickets ("each month"
+  on a monthly card; two cards to a row, all as tall as the tallest), bought through `YmixPurchases`. It follows the theme
+  accent (CF2): the cup's plate is `primaryContainer`, a picked card `YmixAccentSoft`, the Buy button the accent, and
+  lines and text the accent moved toward black (light) or white (dark) only as far as 3:1 / 4.5:1 needs on those grounds
+  (`readableOn`, `Theme.kt`); a credited coffee turns it into the thank-you (`PurchaseThanksBody`, PB-thanks-*: thanks by
   nickname, the tickets, "You're Premium now" when it made the account Premium, the donor badge when it awarded one). Desktop and iOS don't list it. Its own app bar
   rides `ReplaceAppBar`. Brand ink is a darker accessible green (#13803B light, #4ADE80 dark) with #1DB954 only for
   the progress fill. `YmixLive` is the player's live mode: the queue `ymix:<room>` at the live position, drift

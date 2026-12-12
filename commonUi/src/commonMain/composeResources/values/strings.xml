@@ -1170,6 +1170,11 @@
         <item quantity="one">+%1$s ticket</item>
         <item quantity="other">+%1$s tickets</item>
     </plurals>
+    <!-- On a monthly coffee card: the ymix tickets that coffee gives back each month. -->
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="one">+%1$s ticket each month</item>
+        <item quantity="other">+%1$s tickets each month</item>
+    </plurals>
     <!-- The buy button for one-time coffees: %1$d = coffees, %2$s = the price from Google Play. -->
     <plurals name="ymix_coffee_buy">
         <item quantity="one">Buy %1$d coffee · %2$s</item>

@@ -984,6 +984,10 @@
         <item quantity="one">+%1$s билет</item>
         <item quantity="other">+%1$s билети</item>
     </plurals>
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="one">+%1$s билет месечно</item>
+        <item quantity="other">+%1$s билети месечно</item>
+    </plurals>
     <plurals name="ymix_coffee_buy">
         <item quantity="one">Купи %1$d кафе · %2$s</item>
         <item quantity="other">Купи %1$d кафиња · %2$s</item>

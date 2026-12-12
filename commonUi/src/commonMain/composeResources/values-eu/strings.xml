@@ -984,6 +984,10 @@
         <item quantity="one">+txartel %1$s</item>
         <item quantity="other">+%1$s txartel</item>
     </plurals>
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="one">+txartel %1$s hilean</item>
+        <item quantity="other">+%1$s txartel hilean</item>
+    </plurals>
     <plurals name="ymix_coffee_buy">
         <item quantity="one">Erosi kafe %1$d · %2$s</item>
         <item quantity="other">Erosi %1$d kafe · %2$s</item>

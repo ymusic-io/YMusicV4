@@ -984,6 +984,10 @@
         <item quantity="one">+%1$s εισιτήριο</item>
         <item quantity="other">+%1$s εισιτήρια</item>
     </plurals>
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="one">+%1$s εισιτήριο τον μήνα</item>
+        <item quantity="other">+%1$s εισιτήρια τον μήνα</item>
+    </plurals>
     <plurals name="ymix_coffee_buy">
         <item quantity="one">Αγορά %1$d καφέ · %2$s</item>
         <item quantity="other">Αγορά %1$d καφέδων · %2$s</item>

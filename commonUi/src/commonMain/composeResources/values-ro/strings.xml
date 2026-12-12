@@ -1012,6 +1012,11 @@
         <item quantity="few">+%1$s bilete</item>
         <item quantity="other">+%1$s de bilete</item>
     </plurals>
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="one">+%1$s bilet pe lună</item>
+        <item quantity="few">+%1$s bilete pe lună</item>
+        <item quantity="other">+%1$s de bilete pe lună</item>
+    </plurals>
     <plurals name="ymix_coffee_buy">
         <item quantity="one">Cumpără %1$d cafea · %2$s</item>
         <item quantity="few">Cumpără %1$d cafele · %2$s</item>

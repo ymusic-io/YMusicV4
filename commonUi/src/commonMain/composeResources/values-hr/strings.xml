@@ -1012,6 +1012,11 @@
         <item quantity="few">+%1$s ulaznice</item>
         <item quantity="other">+%1$s ulaznica</item>
     </plurals>
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="one">+%1$s ulaznica mjesečno</item>
+        <item quantity="few">+%1$s ulaznice mjesečno</item>
+        <item quantity="other">+%1$s ulaznica mjesečno</item>
+    </plurals>
     <plurals name="ymix_coffee_buy">
         <item quantity="one">Kupi %1$d kavu · %2$s</item>
         <item quantity="few">Kupi %1$d kave · %2$s</item>

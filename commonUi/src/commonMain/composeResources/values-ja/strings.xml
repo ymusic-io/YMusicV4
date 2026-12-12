@@ -956,6 +956,9 @@
     <plurals name="ymix_coffee_tickets">
         <item quantity="other">+%1$s枚</item>
     </plurals>
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="other">毎月+%1$s枚</item>
+    </plurals>
     <plurals name="ymix_coffee_buy">
         <item quantity="other">コーヒー%1$d杯を購入 · %2$s</item>
     </plurals>

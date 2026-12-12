@@ -984,6 +984,10 @@
         <item quantity="one">+%1$s ticket</item>
         <item quantity="other">+%1$s ticket</item>
     </plurals>
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="one">+%1$s ticket kada buwan</item>
+        <item quantity="other">+%1$s ticket kada buwan</item>
+    </plurals>
     <plurals name="ymix_coffee_buy">
         <item quantity="one">Bumili ng %1$d kape · %2$s</item>
         <item quantity="other">Bumili ng %1$d kape · %2$s</item>

@@ -1228,6 +1228,14 @@
         <item quantity="many">+%1$s تذكرة</item>
         <item quantity="other">+%1$s تذكرة</item>
     </plurals>
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="zero">+%1$s تذكرة شهريًا</item>
+        <item quantity="one">+تذكرة واحدة (%1$s) شهريًا</item>
+        <item quantity="two">+تذكرتان (%1$s) شهريًا</item>
+        <item quantity="few">+%1$s تذاكر شهريًا</item>
+        <item quantity="many">+%1$s تذكرة شهريًا</item>
+        <item quantity="other">+%1$s تذكرة شهريًا</item>
+    </plurals>
     <plurals name="ymix_coffee_buy">
         <item quantity="zero">اشترِ %1$d قهوة · %2$s</item>
         <item quantity="one">اشترِ قهوة (%1$d) · %2$s</item>

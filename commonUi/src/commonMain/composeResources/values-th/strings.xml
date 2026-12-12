@@ -956,6 +956,9 @@
     <plurals name="ymix_coffee_tickets">
         <item quantity="other">+%1$s ตั๋ว</item>
     </plurals>
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="other">+%1$s ตั๋วต่อเดือน</item>
+    </plurals>
     <plurals name="ymix_coffee_buy">
         <item quantity="other">ซื้อกาแฟ %1$d แก้ว · %2$s</item>
     </plurals>

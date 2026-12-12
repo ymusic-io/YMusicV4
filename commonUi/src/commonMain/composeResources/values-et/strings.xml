@@ -984,6 +984,10 @@
         <item quantity="one">+%1$s pilet</item>
         <item quantity="other">+%1$s piletit</item>
     </plurals>
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="one">+%1$s pilet kuus</item>
+        <item quantity="other">+%1$s piletit kuus</item>
+    </plurals>
     <plurals name="ymix_coffee_buy">
         <item quantity="one">Osta %1$d kohv · %2$s</item>
         <item quantity="other">Osta %1$d kohvi · %2$s</item>

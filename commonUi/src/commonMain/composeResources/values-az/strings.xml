@@ -984,6 +984,10 @@
         <item quantity="one">+%1$s bilet</item>
         <item quantity="other">+%1$s bilet</item>
     </plurals>
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="one">+%1$s bilet hər ay</item>
+        <item quantity="other">+%1$s bilet hər ay</item>
+    </plurals>
     <plurals name="ymix_coffee_buy">
         <item quantity="one">%1$d qəhvə al · %2$s</item>
         <item quantity="other">%1$d qəhvə al · %2$s</item>

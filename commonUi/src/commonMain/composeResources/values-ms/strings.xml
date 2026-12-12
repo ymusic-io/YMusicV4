@@ -956,6 +956,9 @@
     <plurals name="ymix_coffee_tickets">
         <item quantity="other">+%1$s tiket</item>
     </plurals>
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="other">+%1$s tiket sebulan</item>
+    </plurals>
     <plurals name="ymix_coffee_buy">
         <item quantity="other">Beli %1$d kopi · %2$s</item>
     </plurals>

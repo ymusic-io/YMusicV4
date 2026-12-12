@@ -1012,6 +1012,11 @@
         <item quantity="few">+%1$s карте</item>
         <item quantity="other">+%1$s карата</item>
     </plurals>
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="one">+%1$s карта месечно</item>
+        <item quantity="few">+%1$s карте месечно</item>
+        <item quantity="other">+%1$s карата месечно</item>
+    </plurals>
     <plurals name="ymix_coffee_buy">
         <item quantity="one">Купи %1$d кафу · %2$s</item>
         <item quantity="few">Купи %1$d кафе · %2$s</item>

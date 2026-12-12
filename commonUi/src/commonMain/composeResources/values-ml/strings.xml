@@ -984,6 +984,10 @@
         <item quantity="one">+%1$s ടിക്കറ്റ്</item>
         <item quantity="other">+%1$s ടിക്കറ്റുകൾ</item>
     </plurals>
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="one">മാസം +%1$s ടിക്കറ്റ്</item>
+        <item quantity="other">മാസം +%1$s ടിക്കറ്റുകൾ</item>
+    </plurals>
     <plurals name="ymix_coffee_buy">
         <item quantity="one">%1$d കാപ്പി വാങ്ങുക · %2$s</item>
         <item quantity="other">%1$d കാപ്പി വാങ്ങുക · %2$s</item>

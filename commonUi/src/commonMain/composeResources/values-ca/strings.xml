@@ -1012,6 +1012,11 @@
         <item quantity="many">+%1$s entrades</item>
         <item quantity="other">+%1$s entrades</item>
     </plurals>
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="one">+%1$s entrada al mes</item>
+        <item quantity="many">+%1$s entrades al mes</item>
+        <item quantity="other">+%1$s entrades al mes</item>
+    </plurals>
     <plurals name="ymix_coffee_buy">
         <item quantity="one">Compra %1$d cafè · %2$s</item>
         <item quantity="many">Compra %1$d cafès · %2$s</item>

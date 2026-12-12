@@ -1012,6 +1012,11 @@
         <item quantity="two">+%1$s כרטיסים</item>
         <item quantity="other">+%1$s כרטיסים</item>
     </plurals>
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="one">+%1$s כרטיס בחודש</item>
+        <item quantity="two">+%1$s כרטיסים בחודש</item>
+        <item quantity="other">+%1$s כרטיסים בחודש</item>
+    </plurals>
     <plurals name="ymix_coffee_buy">
         <item quantity="one">קנה כוס קפה %1$d · %2$s</item>
         <item quantity="two">קנה %1$d כוסות קפה · %2$s</item>

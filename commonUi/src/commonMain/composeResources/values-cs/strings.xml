@@ -1040,6 +1040,12 @@
         <item quantity="many">+%1$s lístku</item>
         <item quantity="other">+%1$s lístků</item>
     </plurals>
+    <plurals name="ymix_coffee_tickets_monthly">
+        <item quantity="one">+%1$s lístek měsíčně</item>
+        <item quantity="few">+%1$s lístky měsíčně</item>
+        <item quantity="many">+%1$s lístku měsíčně</item>
+        <item quantity="other">+%1$s lístků měsíčně</item>
+    </plurals>
     <plurals name="ymix_coffee_buy">
         <item quantity="one">Koupit %1$d kávu · %2$s</item>
         <item quantity="few">Koupit %1$d kávy · %2$s</item>
