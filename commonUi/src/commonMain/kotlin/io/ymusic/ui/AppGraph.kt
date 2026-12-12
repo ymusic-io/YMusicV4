@@ -414,8 +414,7 @@ class AppGraph(
         // Process-lifetime like the graph itself: every queue is recorded, whatever screen is up.
         playHistory?.takeUnless { guest }?.let {
             PlayAgainRecorder(player, it.playAgain, logger?.fork("play-again")) { item ->
-                item is PlayableItem.LocalMedia && item.uri in temporaryUris.value ||
-                    player.queue.value.queueId?.startsWith(YMIX_QUEUE_PREFIX) == true
+                item is PlayableItem.LocalMedia && item.uri in temporaryUris.value
             }
                 .start(CoroutineScope(SupervisorJob() + Dispatchers.Default))
         }

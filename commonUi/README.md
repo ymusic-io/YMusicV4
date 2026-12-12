@@ -140,6 +140,7 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   `QueueState.queueId`. `PlayAgainRecorder` (one per `AppGraph`, started when `playHistory` is set)
   writes it to `PlayAgainStore` (the `play_again` table in the play-history DB, newest 50) when it starts,
   when its items or current item change, on pause, every 30s while playing, and when it is replaced.
+  A ymix live queue (id `ymix:<room>`) is never recorded, judged by the recorded queue's own id.
   `PlayAgainScreen` shows each session as a card (current item, a strip of the queue around it, Resume). A tap calls `PlaybackCoordinator.playAgain`, which restores the queue
   under the same id. Like legacy, it resumes mid-item only when ≥5 min remain; otherwise the item restarts.
   A playlist queue's `QueueSource.resumeToken` (the `NextQueueSource` step: radio, playlist position or continuation) is saved with the
