@@ -1030,23 +1030,23 @@
     <string name="ymix_thanks_badge">Ai primit insigna %1$s</string>
     <string name="ymix_thanks_badge_first">Apare lângă numele tău în chat.</string>
     <string name="ymix_thanks_badge_next">Ia locul insignei tale %1$s de lângă nume.</string>
-    <string name="ymix_thanks_tickets_body">Sprijinul tău ține YMusic în viață. Iată ceva în schimb pentru cameră.</string>
+    <string name="ymix_thanks_tickets_body">Sprijinul tău ține YMusic în viață. Distrează-te cu biletele tale în ymix.</string>
     <string name="ymix_shop_support_title">Susține YMusic</string>
-    <string name="ymix_shop_intro">Fiecare achiziție susține dezvoltarea YMusic. Biletele sunt un mulțumesc: distrează-te cu ele în ymix.</string>
+    <string name="ymix_shop_intro">Fiecare achiziție susține dezvoltarea YMusic. Distrează-te cu biletele tale în ymix.</string>
     <string name="ymix_shop_small_print">Cumpărate prin Google Play. Achizițiile susțin dezvoltarea YMusic, iar biletele nu expiră niciodată.</string>
-    <string name="ymix_coffee_support_body">O cafea susține dezvoltarea YMusic. Fiecare vine cu bilete ymix drept mulțumire, ca să te distrezi.</string>
+    <string name="ymix_coffee_support_body">O cafea susține dezvoltarea YMusic. Fiecare vine cu bilete ymix, ca să te distrezi.</string>
     <string name="ymix_coffee_monthly_note">Cafelele lunare se reînnoiesc în fiecare lună și dau biletele de fiecare dată. Poți anula oricând în Google Play.</string>
     <plurals name="ymix_thanks_support_body">
-        <item quantity="one">Ai oferit %1$d cafea și susții dezvoltarea YMusic. Iată câteva bilete drept mulțumire: distrează-te în ymix.</item>
-        <item quantity="few">Ai oferit %1$d cafele și susții dezvoltarea YMusic. Iată câteva bilete drept mulțumire: distrează-te în ymix.</item>
-        <item quantity="other">Ai oferit %1$d de cafele și susții dezvoltarea YMusic. Iată câteva bilete drept mulțumire: distrează-te în ymix.</item>
+        <item quantity="one">Ai oferit %1$d cafea și susții dezvoltarea YMusic. Distrează-te cu biletele tale în ymix.</item>
+        <item quantity="few">Ai oferit %1$d cafele și susții dezvoltarea YMusic. Distrează-te cu biletele tale în ymix.</item>
+        <item quantity="other">Ai oferit %1$d de cafele și susții dezvoltarea YMusic. Distrează-te cu biletele tale în ymix.</item>
     </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">Mulțumim că susții YMusic! %1$d bilet adăugat.</item>
         <item quantity="few">Mulțumim că susții YMusic! %1$d bilete adăugate.</item>
         <item quantity="other">Mulțumim că susții YMusic! %1$d de bilete adăugate.</item>
     </plurals>
-    <string name="ymix_no_ticket_support">Cumpărând bilete susții dezvoltarea YMusic. Ele sunt un mulțumesc, ca să te distrezi în ymix.</string>
+    <string name="ymix_no_ticket_support">Cumpărând bilete susții dezvoltarea YMusic. Distrează-te cu ele în ymix.</string>
     <string name="ymix_store_purchase_blocked">Achizițiile sunt suspendate pentru acest cont.</string>
     <string name="ymix_error_refund_blocked">Votul este suspendat pentru acest cont după o achiziție rambursată.</string>
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->

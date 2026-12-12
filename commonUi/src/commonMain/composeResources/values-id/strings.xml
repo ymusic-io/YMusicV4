@@ -970,19 +970,19 @@
     <string name="ymix_thanks_badge">Anda mendapatkan lencana %1$s</string>
     <string name="ymix_thanks_badge_first">Lencana ini tampil di samping nama Anda di obrolan.</string>
     <string name="ymix_thanks_badge_next">Lencana ini menggantikan lencana %1$s di samping nama Anda.</string>
-    <string name="ymix_thanks_tickets_body">Dukungan Anda membuat YMusic terus berjalan. Ini sedikit balasan untuk ruangan.</string>
+    <string name="ymix_thanks_tickets_body">Dukungan Anda membuat YMusic terus berjalan. Bersenang-senanglah dengan tiket Anda di ymix.</string>
     <string name="ymix_shop_support_title">Dukung YMusic</string>
-    <string name="ymix_shop_intro">Setiap pembelian mendukung pengembangan YMusic. Tiketnya adalah ucapan terima kasih: bersenang-senanglah dengannya di ymix.</string>
+    <string name="ymix_shop_intro">Setiap pembelian mendukung pengembangan YMusic. Bersenang-senanglah dengan tiket Anda di ymix.</string>
     <string name="ymix_shop_small_print">Dibeli melalui Google Play. Pembelian mendukung pengembangan YMusic, dan tiket tidak pernah kedaluwarsa.</string>
-    <string name="ymix_coffee_support_body">Secangkir kopi mendukung pengembangan YMusic. Setiap kopi disertai tiket ymix sebagai ucapan terima kasih, untuk bersenang-senang.</string>
+    <string name="ymix_coffee_support_body">Secangkir kopi mendukung pengembangan YMusic. Setiap kopi disertai tiket ymix untuk bersenang-senang.</string>
     <string name="ymix_coffee_monthly_note">Kopi bulanan diperpanjang setiap bulan dan memberi tiketnya setiap kali. Batalkan kapan saja di Google Play.</string>
     <plurals name="ymix_thanks_support_body">
-        <item quantity="other">%1$d kopi Anda mendukung pengembangan YMusic. Ini beberapa tiket sebagai ucapan terima kasih: selamat bersenang-senang di ymix.</item>
+        <item quantity="other">%1$d kopi Anda mendukung pengembangan YMusic. Bersenang-senanglah dengan tiket Anda di ymix.</item>
     </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="other">Terima kasih telah mendukung YMusic! %1$d tiket ditambahkan.</item>
     </plurals>
-    <string name="ymix_no_ticket_support">Mendapatkan tiket mendukung pengembangan YMusic. Tiket adalah ucapan terima kasih untuk bersenang-senang di ymix.</string>
+    <string name="ymix_no_ticket_support">Mendapatkan tiket mendukung pengembangan YMusic. Bersenang-senanglah dengannya di ymix.</string>
     <string name="ymix_store_purchase_blocked">Pembelian dijeda untuk akun ini.</string>
     <string name="ymix_error_refund_blocked">Vote dijeda untuk akun ini setelah pembelian yang di-refund.</string>
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->

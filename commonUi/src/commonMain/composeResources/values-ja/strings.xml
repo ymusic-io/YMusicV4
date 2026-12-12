@@ -970,19 +970,19 @@
     <string name="ymix_thanks_badge">%1$sバッジを獲得しました</string>
     <string name="ymix_thanks_badge_first">チャットで名前の横に表示されます。</string>
     <string name="ymix_thanks_badge_next">名前の横の%1$sバッジと入れ替わります。</string>
-    <string name="ymix_thanks_tickets_body">ご支援のおかげでYMusicを続けられます。ルームで使えるお礼をどうぞ。</string>
+    <string name="ymix_thanks_tickets_body">ご支援のおかげでYMusicを続けられます。チケットはymixで楽しんでください。</string>
     <string name="ymix_shop_support_title">YMusicを応援</string>
-    <string name="ymix_shop_intro">ご購入はすべてYMusicの開発を支えます。チケットはそのお礼です。ymixで楽しんでください。</string>
+    <string name="ymix_shop_intro">ご購入はすべてYMusicの開発を支えます。チケットはymixで楽しんでください。</string>
     <string name="ymix_shop_small_print">Google Playでの購入です。購入はYMusicの開発を支え、チケットに有効期限はありません。</string>
-    <string name="ymix_coffee_support_body">コーヒー1杯がYMusicの開発を支えます。1杯ごとにお礼のymixチケットが付くので、楽しんでください。</string>
+    <string name="ymix_coffee_support_body">コーヒー1杯がYMusicの開発を支えます。1杯ごとにymixチケットが付くので、楽しんでください。</string>
     <string name="ymix_coffee_monthly_note">毎月のコーヒーは毎月更新され、そのたびにチケットが付与されます。Google Playでいつでも解約できます。</string>
     <plurals name="ymix_thanks_support_body">
-        <item quantity="other">%1$d杯のコーヒーがYMusicの開発を支えます。お礼のチケットをどうぞ。ymixで楽しんでください。</item>
+        <item quantity="other">%1$d杯のコーヒーがYMusicの開発を支えます。チケットはymixで楽しんでください。</item>
     </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="other">YMusicを応援していただきありがとうございます！チケットが%1$d枚追加されました。</item>
     </plurals>
-    <string name="ymix_no_ticket_support">チケットの入手はYMusicの開発を支えます。ymixで楽しんでいただくためのお礼です。</string>
+    <string name="ymix_no_ticket_support">チケットの入手はYMusicの開発を支えます。ymixで楽しんでください。</string>
     <string name="ymix_store_purchase_blocked">このアカウントでは購入が一時停止されています。</string>
     <string name="ymix_error_refund_blocked">返金された購入があるため、このアカウントでは投票が一時停止されています。</string>
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->

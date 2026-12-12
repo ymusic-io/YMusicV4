@@ -1030,23 +1030,23 @@
     <string name="ymix_thanks_badge">Нови беџ: %1$s</string>
     <string name="ymix_thanks_badge_first">Приказује се поред вашег имена у ћаскању.</string>
     <string name="ymix_thanks_badge_next">Заузима место вашег беџа „%1$s“ поред вашег имена.</string>
-    <string name="ymix_thanks_tickets_body">Ваша подршка одржава YMusic. Ево нечега заузврат за собу.</string>
+    <string name="ymix_thanks_tickets_body">Ваша подршка одржава YMusic. Забавите се са својим картама у ymix-у.</string>
     <string name="ymix_shop_support_title">Подржите YMusic</string>
-    <string name="ymix_shop_intro">Свака куповина подржава развој YMusic-а. Карте су захвалница: забавите се са њима у ymix-у.</string>
+    <string name="ymix_shop_intro">Свака куповина подржава развој YMusic-а. Забавите се са својим картама у ymix-у.</string>
     <string name="ymix_shop_small_print">Купљено преко Google Play-а. Куповине подржавају развој YMusic-а, а карте никада не истичу.</string>
-    <string name="ymix_coffee_support_body">Кафа подржава развој YMusic-а. Уз сваку у знак захвалности добијате ymix карте за забаву.</string>
+    <string name="ymix_coffee_support_body">Кафа подржава развој YMusic-а. Уз сваку добијате ymix карте за забаву.</string>
     <string name="ymix_coffee_monthly_note">Месечне кафе се обнављају сваког месеца и сваки пут дају своје карте. Откажите кад год у Google Play-у.</string>
     <plurals name="ymix_thanks_support_body">
-        <item quantity="one">Ваша %1$d кафа подржава развој YMusic-а. Ево неколико карата у знак захвалности: забавите се у ymix-у.</item>
-        <item quantity="few">Ваше %1$d кафе подржавају развој YMusic-а. Ево неколико карата у знак захвалности: забавите се у ymix-у.</item>
-        <item quantity="other">Ваших %1$d кафа подржава развој YMusic-а. Ево неколико карата у знак захвалности: забавите се у ymix-у.</item>
+        <item quantity="one">Ваша %1$d кафа подржава развој YMusic-а. Забавите се са својим картама у ymix-у.</item>
+        <item quantity="few">Ваше %1$d кафе подржавају развој YMusic-а. Забавите се са својим картама у ymix-у.</item>
+        <item quantity="other">Ваших %1$d кафа подржава развој YMusic-а. Забавите се са својим картама у ymix-у.</item>
     </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">Хвала што подржавате YMusic! Додата је %1$d карта.</item>
         <item quantity="few">Хвала што подржавате YMusic! Додате су %1$d карте.</item>
         <item quantity="other">Хвала што подржавате YMusic! Додато је %1$d карата.</item>
     </plurals>
-    <string name="ymix_no_ticket_support">Куповина карата подржава развој YMusic-а. Оне су захвалница за забаву у ymix-у.</string>
+    <string name="ymix_no_ticket_support">Куповина карата подржава развој YMusic-а. Забавите се са њима у ymix-у.</string>
     <string name="ymix_store_purchase_blocked">Куповине су паузиране за овај налог.</string>
     <string name="ymix_error_refund_blocked">Гласање је паузирано за овај налог након рефундиране куповине.</string>
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->

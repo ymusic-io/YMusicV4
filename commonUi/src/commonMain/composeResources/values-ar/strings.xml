@@ -1252,19 +1252,19 @@
     <string name="ymix_thanks_badge">حصلت على شارة %1$s</string>
     <string name="ymix_thanks_badge_first">تظهر بجانب اسمك في الدردشة.</string>
     <string name="ymix_thanks_badge_next">تحل محل شارتك «%1$s» بجانب اسمك.</string>
-    <string name="ymix_thanks_tickets_body">دعمك يُبقي YMusic مستمرًا. وهذا شيء بالمقابل لتستمتع به في الغرفة.</string>
+    <string name="ymix_thanks_tickets_body">دعمك يُبقي YMusic مستمرًا. استمتع بتذاكرك في ymix.</string>
     <string name="ymix_shop_support_title">ادعم YMusic</string>
-    <string name="ymix_shop_intro">كل عملية شراء تدعم تطوير YMusic. التذاكر هدية شكر: استمتع بها في ymix.</string>
+    <string name="ymix_shop_intro">كل عملية شراء تدعم تطوير YMusic. استمتع بتذاكرك في ymix.</string>
     <string name="ymix_shop_small_print">تتم عبر Google Play. المشتريات تدعم تطوير YMusic، والتذاكر لا تنتهي صلاحيتها.</string>
-    <string name="ymix_coffee_support_body">القهوة تدعم تطوير YMusic، وكل واحدة تأتي مع تذاكر ymix كهدية شكر لتستمتع بها.</string>
+    <string name="ymix_coffee_support_body">القهوة تدعم تطوير YMusic، وكل واحدة تأتي مع تذاكر ymix لتستمتع بها.</string>
     <string name="ymix_coffee_monthly_note">تتجدد القهوات الشهرية كل شهر وتمنح تذاكرها في كل مرة. يمكنك الإلغاء في أي وقت من Google Play.</string>
     <plurals name="ymix_thanks_support_body">
-        <item quantity="zero">قهواتك (%1$d) تدعم تطوير YMusic. إليك بعض التذاكر كهدية شكر: استمتع في ymix.</item>
-        <item quantity="one">قهوتك (%1$d) تدعم تطوير YMusic. إليك بعض التذاكر كهدية شكر: استمتع في ymix.</item>
-        <item quantity="two">قهوتاك (%1$d) تدعمان تطوير YMusic. إليك بعض التذاكر كهدية شكر: استمتع في ymix.</item>
-        <item quantity="few">قهواتك (%1$d) تدعم تطوير YMusic. إليك بعض التذاكر كهدية شكر: استمتع في ymix.</item>
-        <item quantity="many">قهواتك (%1$d) تدعم تطوير YMusic. إليك بعض التذاكر كهدية شكر: استمتع في ymix.</item>
-        <item quantity="other">قهواتك (%1$d) تدعم تطوير YMusic. إليك بعض التذاكر كهدية شكر: استمتع في ymix.</item>
+        <item quantity="zero">قهواتك (%1$d) تدعم تطوير YMusic. استمتع بتذاكرك في ymix.</item>
+        <item quantity="one">قهوتك (%1$d) تدعم تطوير YMusic. استمتع بتذاكرك في ymix.</item>
+        <item quantity="two">قهوتاك (%1$d) تدعمان تطوير YMusic. استمتع بتذاكرك في ymix.</item>
+        <item quantity="few">قهواتك (%1$d) تدعم تطوير YMusic. استمتع بتذاكرك في ymix.</item>
+        <item quantity="many">قهواتك (%1$d) تدعم تطوير YMusic. استمتع بتذاكرك في ymix.</item>
+        <item quantity="other">قهواتك (%1$d) تدعم تطوير YMusic. استمتع بتذاكرك في ymix.</item>
     </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="zero">شكرًا لدعمك YMusic! تمت إضافة %1$d تذكرة.</item>
@@ -1274,7 +1274,7 @@
         <item quantity="many">شكرًا لدعمك YMusic! تمت إضافة %1$d تذكرة.</item>
         <item quantity="other">شكرًا لدعمك YMusic! تمت إضافة %1$d تذكرة.</item>
     </plurals>
-    <string name="ymix_no_ticket_support">الحصول على التذاكر يدعم تطوير YMusic. إنها هدية شكر لتستمتع بها في ymix.</string>
+    <string name="ymix_no_ticket_support">الحصول على التذاكر يدعم تطوير YMusic. استمتع بها في ymix.</string>
     <string name="ymix_store_purchase_blocked">عمليات الشراء متوقفة مؤقتًا لهذا الحساب.</string>
     <string name="ymix_error_refund_blocked">التصويت متوقف مؤقتًا لهذا الحساب بعد استرداد مبلغ عملية شراء.</string>
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->

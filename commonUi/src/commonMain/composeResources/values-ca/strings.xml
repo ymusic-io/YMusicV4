@@ -1030,23 +1030,23 @@
     <string name="ymix_thanks_badge">Has rebut la insígnia %1$s</string>
     <string name="ymix_thanks_badge_first">Apareix al costat del teu nom al xat.</string>
     <string name="ymix_thanks_badge_next">Substitueix la teva insígnia %1$s al costat del teu nom.</string>
-    <string name="ymix_thanks_tickets_body">El teu suport fa que YMusic continuï. Aquí tens alguna cosa per a la sala.</string>
+    <string name="ymix_thanks_tickets_body">El teu suport fa que YMusic continuï. Diverteix-te amb les teves entrades a ymix.</string>
     <string name="ymix_shop_support_title">Dona suport a YMusic</string>
-    <string name="ymix_shop_intro">Cada compra dona suport al desenvolupament de YMusic. Les entrades són un agraïment: diverteix-te amb elles a ymix.</string>
+    <string name="ymix_shop_intro">Cada compra dona suport al desenvolupament de YMusic. Diverteix-te amb les teves entrades a ymix.</string>
     <string name="ymix_shop_small_print">Es fa a través de Google Play. Les compres donen suport al desenvolupament de YMusic, i les entrades no caduquen mai.</string>
-    <string name="ymix_coffee_support_body">Un cafè dona suport al desenvolupament de YMusic. Cadascun inclou entrades de ymix com a agraïment, per divertir-t'hi.</string>
+    <string name="ymix_coffee_support_body">Un cafè dona suport al desenvolupament de YMusic. Cadascun inclou entrades de ymix per divertir-t'hi.</string>
     <string name="ymix_coffee_monthly_note">Els cafès mensuals es renoven cada mes i donen les seves entrades cada vegada. Cancel·la'ls quan vulguis a Google Play.</string>
     <plurals name="ymix_thanks_support_body">
-        <item quantity="one">El teu %1$d cafè dona suport al desenvolupament de YMusic. Aquí tens unes entrades com a agraïment: diverteix-te a ymix.</item>
-        <item quantity="many">Els teus %1$d cafès donen suport al desenvolupament de YMusic. Aquí tens unes entrades com a agraïment: diverteix-te a ymix.</item>
-        <item quantity="other">Els teus %1$d cafès donen suport al desenvolupament de YMusic. Aquí tens unes entrades com a agraïment: diverteix-te a ymix.</item>
+        <item quantity="one">El teu %1$d cafè dona suport al desenvolupament de YMusic. Diverteix-te amb les teves entrades a ymix.</item>
+        <item quantity="many">Els teus %1$d cafès donen suport al desenvolupament de YMusic. Diverteix-te amb les teves entrades a ymix.</item>
+        <item quantity="other">Els teus %1$d cafès donen suport al desenvolupament de YMusic. Diverteix-te amb les teves entrades a ymix.</item>
     </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">Gràcies per donar suport a YMusic! S'ha afegit %1$d entrada.</item>
         <item quantity="many">Gràcies per donar suport a YMusic! S'han afegit %1$d d'entrades.</item>
         <item quantity="other">Gràcies per donar suport a YMusic! S'han afegit %1$d entrades.</item>
     </plurals>
-    <string name="ymix_no_ticket_support">Aconseguir entrades dona suport al desenvolupament de YMusic. Són un agraïment per divertir-te a ymix.</string>
+    <string name="ymix_no_ticket_support">Aconseguir entrades dona suport al desenvolupament de YMusic. Diverteix-te amb elles a ymix.</string>
     <string name="ymix_store_purchase_blocked">Les compres estan en pausa per a aquest compte.</string>
     <string name="ymix_error_refund_blocked">Les votacions estan en pausa per a aquest compte després d'una compra reemborsada.</string>
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->

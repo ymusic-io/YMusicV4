@@ -1000,21 +1000,21 @@
     <string name="ymix_thanks_badge">तपाईंलाई %1$s ब्याज प्रदान गरियो</string>
     <string name="ymix_thanks_badge_first">यो च्याटमा तपाईंको नामको छेउमा देखिन्छ।</string>
     <string name="ymix_thanks_badge_next">यसले तपाईंको नामको छेउमा रहेको %1$s ब्याजको ठाउँ लिन्छ।</string>
-    <string name="ymix_thanks_tickets_body">तपाईंको सहयोगले YMusic चलिरहन्छ। कोठाका लागि यो सानो उपहार।</string>
+    <string name="ymix_thanks_tickets_body">तपाईंको सहयोगले YMusic चलिरहन्छ। ymix मा आफ्ना टिकटहरूको रमाइलो लिनुहोस्।</string>
     <string name="ymix_shop_support_title">YMusic लाई सहयोग गर्नुहोस्</string>
-    <string name="ymix_shop_intro">हरेक खरिदले YMusic को विकासमा सहयोग गर्छ। टिकटहरू धन्यवादको उपहार हुन्: ymix मा तिनको रमाइलो लिनुहोस्।</string>
+    <string name="ymix_shop_intro">हरेक खरिदले YMusic को विकासमा सहयोग गर्छ। ymix मा आफ्ना टिकटहरूको रमाइलो लिनुहोस्।</string>
     <string name="ymix_shop_small_print">Google Play मार्फत किनिन्छ। खरिदले YMusic को विकासमा सहयोग गर्छ, र टिकटको म्याद कहिल्यै सकिँदैन।</string>
-    <string name="ymix_coffee_support_body">एक कप कफीले YMusic को विकासमा सहयोग गर्छ। हरेक कफीसँग धन्यवादस्वरूप ymix टिकट आउँछन्, रमाइलोका लागि।</string>
+    <string name="ymix_coffee_support_body">एक कप कफीले YMusic को विकासमा सहयोग गर्छ। हरेक कफीसँग रमाइलोका लागि ymix टिकट आउँछन्।</string>
     <string name="ymix_coffee_monthly_note">मासिक कफी हरेक महिना नवीकरण हुन्छ र हरेक पटक आफ्ना टिकट दिन्छ। Google Play मा जुनसुकै बेला रद्द गर्नुहोस्।</string>
     <plurals name="ymix_thanks_support_body">
-        <item quantity="one">तपाईंको %1$d कफीले YMusic को विकासमा सहयोग गर्छ। धन्यवादस्वरूप यी केही टिकट: ymix मा रमाइलो गर्नुहोस्।</item>
-        <item quantity="other">तपाईंका %1$d कफीले YMusic को विकासमा सहयोग गर्छन्। धन्यवादस्वरूप यी केही टिकट: ymix मा रमाइलो गर्नुहोस्।</item>
+        <item quantity="one">तपाईंको %1$d कफीले YMusic को विकासमा सहयोग गर्छ। ymix मा आफ्ना टिकटहरूको रमाइलो लिनुहोस्।</item>
+        <item quantity="other">तपाईंका %1$d कफीले YMusic को विकासमा सहयोग गर्छन्। ymix मा आफ्ना टिकटहरूको रमाइलो लिनुहोस्।</item>
     </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">YMusic लाई सहयोग गर्नुभएकोमा धन्यवाद! %1$d टिकट थपियो।</item>
         <item quantity="other">YMusic लाई सहयोग गर्नुभएकोमा धन्यवाद! %1$d टिकट थपिए।</item>
     </plurals>
-    <string name="ymix_no_ticket_support">टिकट लिँदा YMusic को विकासमा सहयोग पुग्छ। ती ymix मा रमाइलो गर्नका लागि धन्यवादको उपहार हुन्।</string>
+    <string name="ymix_no_ticket_support">टिकट लिँदा YMusic को विकासमा सहयोग पुग्छ। ymix मा तिनको रमाइलो लिनुहोस्।</string>
     <string name="ymix_store_purchase_blocked">यो खाताका लागि खरिद अस्थायी रूपमा रोकिएको छ।</string>
     <string name="ymix_error_refund_blocked">रकम फिर्ता भएको खरिदपछि यो खाताका लागि भोटिङ अस्थायी रूपमा रोकिएको छ।</string>
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->

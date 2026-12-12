@@ -1000,21 +1000,21 @@
     <string name="ymix_thanks_badge">Jy het die %1$s-kenteken gekry</string>
     <string name="ymix_thanks_badge_first">Dit verskyn langs jou naam in die klets.</string>
     <string name="ymix_thanks_badge_next">Dit vervang jou %1$s-kenteken langs jou naam.</string>
-    <string name="ymix_thanks_tickets_body">Jou ondersteuning hou YMusic aan die gang. Hier is iets terug vir die kamer.</string>
+    <string name="ymix_thanks_tickets_body">Jou ondersteuning hou YMusic aan die gang. Geniet jou kaartjies in ymix.</string>
     <string name="ymix_shop_support_title">Ondersteun YMusic</string>
-    <string name="ymix_shop_intro">Elke aankoop ondersteun YMusic se ontwikkeling. Die kaartjies is 'n dankie: geniet hulle in ymix.</string>
+    <string name="ymix_shop_intro">Elke aankoop ondersteun YMusic se ontwikkeling. Geniet jou kaartjies in ymix.</string>
     <string name="ymix_shop_small_print">Betaal via Google Play. Aankope ondersteun YMusic se ontwikkeling, en kaartjies verval nooit.</string>
-    <string name="ymix_coffee_support_body">'n Koffie ondersteun YMusic se ontwikkeling. Elkeen kom met ymix-kaartjies as 'n dankie, om mee pret te hê.</string>
+    <string name="ymix_coffee_support_body">'n Koffie ondersteun YMusic se ontwikkeling. Elkeen kom met ymix-kaartjies om mee pret te hê.</string>
     <string name="ymix_coffee_monthly_note">Maandelikse koffies hernu elke maand en gee elke keer hul kaartjies. Kanselleer enige tyd in Google Play.</string>
     <plurals name="ymix_thanks_support_body">
-        <item quantity="one">Jou %1$d koffie ondersteun YMusic se ontwikkeling. Hier is 'n paar kaartjies as 'n dankie: geniet ymix.</item>
-        <item quantity="other">Jou %1$d koffies ondersteun YMusic se ontwikkeling. Hier is 'n paar kaartjies as 'n dankie: geniet ymix.</item>
+        <item quantity="one">Jou %1$d koffie ondersteun YMusic se ontwikkeling. Geniet jou kaartjies in ymix.</item>
+        <item quantity="other">Jou %1$d koffies ondersteun YMusic se ontwikkeling. Geniet jou kaartjies in ymix.</item>
     </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">Dankie dat jy YMusic ondersteun! %1$d kaartjie bygevoeg.</item>
         <item quantity="other">Dankie dat jy YMusic ondersteun! %1$d kaartjies bygevoeg.</item>
     </plurals>
-    <string name="ymix_no_ticket_support">Kaartjies kry ondersteun YMusic se ontwikkeling. Hulle is 'n dankie om mee pret te hê in ymix.</string>
+    <string name="ymix_no_ticket_support">Kaartjies kry ondersteun YMusic se ontwikkeling. Geniet hulle in ymix.</string>
     <string name="ymix_store_purchase_blocked">Aankope is vir hierdie rekening onderbreek.</string>
     <string name="ymix_error_refund_blocked">Stem is vir hierdie rekening onderbreek ná 'n terugbetaalde aankoop.</string>
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->

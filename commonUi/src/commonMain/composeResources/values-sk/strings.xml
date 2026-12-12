@@ -1060,17 +1060,17 @@
     <string name="ymix_thanks_badge">Získali ste odznak %1$s</string>
     <string name="ymix_thanks_badge_first">Zobrazuje sa vedľa vášho mena v chate.</string>
     <string name="ymix_thanks_badge_next">Nahradí váš odznak „%1$s“ vedľa vášho mena.</string>
-    <string name="ymix_thanks_tickets_body">Vaša podpora udržiava YMusic pri živote. Tu je niečo na oplátku pre miestnosť.</string>
+    <string name="ymix_thanks_tickets_body">Vaša podpora udržiava YMusic pri živote. Zabavte sa so svojimi lístkami v ymix.</string>
     <string name="ymix_shop_support_title">Podporte YMusic</string>
-    <string name="ymix_shop_intro">Každý nákup podporuje vývoj YMusic. Lístky sú poďakovanie: zabavte sa s nimi v ymix.</string>
+    <string name="ymix_shop_intro">Každý nákup podporuje vývoj YMusic. Zabavte sa so svojimi lístkami v ymix.</string>
     <string name="ymix_shop_small_print">Kúpené cez Google Play. Nákupy podporujú vývoj YMusic a lístky nikdy neexpirujú.</string>
-    <string name="ymix_coffee_support_body">Káva podporuje vývoj YMusic. Ku každej dostanete ako poďakovanie lístky ymix na zábavu.</string>
+    <string name="ymix_coffee_support_body">Káva podporuje vývoj YMusic. Ku každej dostanete lístky ymix na zábavu.</string>
     <string name="ymix_coffee_monthly_note">Mesačné kávy sa obnovujú každý mesiac a zakaždým dajú svoje lístky. Zrušiť môžete kedykoľvek v Google Play.</string>
     <plurals name="ymix_thanks_support_body">
-        <item quantity="one">Vaša %1$d káva podporuje vývoj YMusic. Tu je pár lístkov ako poďakovanie: zabavte sa v ymix.</item>
-        <item quantity="few">Vaše %1$d kávy podporujú vývoj YMusic. Tu je pár lístkov ako poďakovanie: zabavte sa v ymix.</item>
-        <item quantity="many">Vašich %1$d kávy podporuje vývoj YMusic. Tu je pár lístkov ako poďakovanie: zabavte sa v ymix.</item>
-        <item quantity="other">Vašich %1$d káv podporuje vývoj YMusic. Tu je pár lístkov ako poďakovanie: zabavte sa v ymix.</item>
+        <item quantity="one">Vaša %1$d káva podporuje vývoj YMusic. Zabavte sa so svojimi lístkami v ymix.</item>
+        <item quantity="few">Vaše %1$d kávy podporujú vývoj YMusic. Zabavte sa so svojimi lístkami v ymix.</item>
+        <item quantity="many">Vašich %1$d kávy podporuje vývoj YMusic. Zabavte sa so svojimi lístkami v ymix.</item>
+        <item quantity="other">Vašich %1$d káv podporuje vývoj YMusic. Zabavte sa so svojimi lístkami v ymix.</item>
     </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">Ďakujeme, že podporujete YMusic! Pridaný %1$d lístok.</item>
@@ -1078,7 +1078,7 @@
         <item quantity="many">Ďakujeme, že podporujete YMusic! Pridané %1$d lístka.</item>
         <item quantity="other">Ďakujeme, že podporujete YMusic! Pridaných %1$d lístkov.</item>
     </plurals>
-    <string name="ymix_no_ticket_support">Kúpou lístkov podporujete vývoj YMusic. Sú poďakovaním na zábavu v ymix.</string>
+    <string name="ymix_no_ticket_support">Kúpou lístkov podporujete vývoj YMusic. Zabavte sa s nimi v ymix.</string>
     <string name="ymix_store_purchase_blocked">Nákupy sú pre tento účet pozastavené.</string>
     <string name="ymix_error_refund_blocked">Hlasovanie je pre tento účet pozastavené po vrátení peňazí za nákup.</string>
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->

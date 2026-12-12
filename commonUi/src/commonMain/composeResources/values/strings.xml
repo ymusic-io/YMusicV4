@@ -1194,21 +1194,21 @@
     <!-- %1$s = the earlier badge's short name, e.g. "Gold". -->
     <string name="ymix_thanks_badge_next">It takes your %1$s badge's place beside your name.</string>
     <!-- Thank-you after buying a ticket bundle. -->
-    <string name="ymix_thanks_tickets_body">Your support keeps YMusic going. Here is something back for the room.</string>
-    <!-- Title of the ticket shop: buying ymix tickets supports YMusic's development, and the tickets are a thank-you to have fun with. -->
+    <string name="ymix_thanks_tickets_body">Your support keeps YMusic going. Have fun with your tickets in ymix.</string>
+    <!-- Title of the ticket shop: buying ymix tickets supports YMusic's development, and the tickets are to have fun with in ymix. -->
     <string name="ymix_shop_support_title">Support YMusic</string>
     <!-- At the top of the ticket shop. -->
-    <string name="ymix_shop_intro">Every purchase supports YMusic's development. The tickets are a thank-you: have fun with them in ymix.</string>
+    <string name="ymix_shop_intro">Every purchase supports YMusic's development. Have fun with your tickets in ymix.</string>
     <!-- Small print at the bottom of the ticket shop and Buy me a coffee. -->
     <string name="ymix_shop_small_print">Made through Google Play. Purchases support YMusic's development, and tickets never expire.</string>
     <!-- Under the title of Buy me a coffee (the donation page). -->
-    <string name="ymix_coffee_support_body">A coffee supports YMusic's development. Each one comes with ymix tickets as a thank-you, to have fun with.</string>
+    <string name="ymix_coffee_support_body">A coffee supports YMusic's development. Each one comes with ymix tickets to have fun with.</string>
     <!-- On Buy me a coffee's Monthly tab, above the small print. -->
     <string name="ymix_coffee_monthly_note">Monthly coffees renew each month and give their tickets each time. Cancel any time in Google Play.</string>
     <!-- The thank-you after buying coffees; %1$d = how many coffees. -->
     <plurals name="ymix_thanks_support_body">
-        <item quantity="one">Your %1$d coffee supports YMusic's development. Here are some tickets as a thank-you: have fun in ymix.</item>
-        <item quantity="other">Your %1$d coffees support YMusic's development. Here are some tickets as a thank-you: have fun in ymix.</item>
+        <item quantity="one">Your %1$d coffee supports YMusic's development. Have fun with your tickets in ymix.</item>
+        <item quantity="other">Your %1$d coffees support YMusic's development. Have fun with your tickets in ymix.</item>
     </plurals>
     <!-- After a ticket purchase went through; %1$d = the tickets added. -->
     <plurals name="ymix_store_thanks_added">
@@ -1216,7 +1216,7 @@
         <item quantity="other">Thank you for supporting YMusic! %1$d tickets added.</item>
     </plurals>
     <!-- In the out-of-tickets dialog, next to its Get tickets button. -->
-    <string name="ymix_no_ticket_support">Getting tickets supports YMusic's development. They're a thank-you to have fun with in ymix.</string>
+    <string name="ymix_no_ticket_support">Getting tickets supports YMusic's development. Have fun with them in ymix.</string>
     <!-- In the ticket shop and Buy me a coffee, in place of the Buy buttons, for an account whose purchases are paused (shown only to that account). Neutral, not accusing. -->
     <string name="ymix_store_purchase_blocked">Purchases are paused for this account.</string>
     <!-- A vote refused because a refunded purchase left the account owing tickets. Neutral, not accusing. -->

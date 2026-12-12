@@ -1000,21 +1000,21 @@
     <string name="ymix_thanks_badge">Նոր կրծքանշան՝ %1$s</string>
     <string name="ymix_thanks_badge_first">Այն երևում է չատում ձեր անվան կողքին։</string>
     <string name="ymix_thanks_badge_next">Այն փոխարինում է ձեր անվան կողքի «%1$s» կրծքանշանը։</string>
-    <string name="ymix_thanks_tickets_body">Ձեր աջակցությունն օգնում է YMusic-ին շարունակել։ Ահա մի փոքր նվեր սենյակի համար։</string>
+    <string name="ymix_thanks_tickets_body">Ձեր աջակցությունն օգնում է YMusic-ին շարունակել։ Զվարճացեք ձեր տոմսերով ymix-ում։</string>
     <string name="ymix_shop_support_title">Աջակցել YMusic-ին</string>
-    <string name="ymix_shop_intro">Յուրաքանչյուր գնում աջակցում է YMusic-ի զարգացմանը։ Տոմսերը շնորհակալություն են․ զվարճացեք դրանցով ymix-ում։</string>
+    <string name="ymix_shop_intro">Յուրաքանչյուր գնում աջակցում է YMusic-ի զարգացմանը։ Զվարճացեք ձեր տոմսերով ymix-ում։</string>
     <string name="ymix_shop_small_print">Գնումները կատարվում են Google Play-ով։ Դրանք աջակցում են YMusic-ի զարգացմանը, և տոմսերը երբեք չեն սպառվում։</string>
-    <string name="ymix_coffee_support_body">Սուրճն աջակցում է YMusic-ի զարգացմանը։ Յուրաքանչյուրի հետ ստանում եք ymix տոմսեր՝ որպես շնորհակալություն, զվարճանալու համար։</string>
+    <string name="ymix_coffee_support_body">Սուրճն աջակցում է YMusic-ի զարգացմանը։ Յուրաքանչյուրի հետ ստանում եք ymix տոմսեր՝ զվարճանալու համար։</string>
     <string name="ymix_coffee_monthly_note">Ամսական սուրճերը թարմացվում են ամեն ամիս և ամեն անգամ տալիս են իրենց տոմսերը։ Չեղարկեք ցանկացած ժամանակ Google Play-ում։</string>
     <plurals name="ymix_thanks_support_body">
-        <item quantity="one">Ձեր %1$d սուրճն աջակցում է YMusic-ի զարգացմանը։ Ահա մի քանի տոմս՝ որպես շնորհակալություն․ զվարճացեք ymix-ում։</item>
-        <item quantity="other">Ձեր %1$d սուրճն աջակցում է YMusic-ի զարգացմանը։ Ահա մի քանի տոմս՝ որպես շնորհակալություն․ զվարճացեք ymix-ում։</item>
+        <item quantity="one">Ձեր %1$d սուրճն աջակցում է YMusic-ի զարգացմանը։ Զվարճացեք ձեր տոմսերով ymix-ում։</item>
+        <item quantity="other">Ձեր %1$d սուրճն աջակցում է YMusic-ի զարգացմանը։ Զվարճացեք ձեր տոմսերով ymix-ում։</item>
     </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">Շնորհակալ ենք YMusic-ին աջակցելու համար։ Ավելացվեց %1$d տոմս։</item>
         <item quantity="other">Շնորհակալ ենք YMusic-ին աջակցելու համար։ Ավելացվեց %1$d տոմս։</item>
     </plurals>
-    <string name="ymix_no_ticket_support">Տոմսեր ստանալով՝ աջակցում եք YMusic-ի զարգացմանը։ Դրանք շնորհակալություն են՝ ymix-ում զվարճանալու համար։</string>
+    <string name="ymix_no_ticket_support">Տոմսեր ստանալով՝ աջակցում եք YMusic-ի զարգացմանը։ Զվարճացեք դրանցով ymix-ում։</string>
     <string name="ymix_store_purchase_blocked">Այս հաշվի համար գնումները կասեցված են։</string>
     <string name="ymix_error_refund_blocked">Այս հաշվի համար քվեարկությունը կասեցված է գնման գումարի վերադարձից հետո։</string>
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->

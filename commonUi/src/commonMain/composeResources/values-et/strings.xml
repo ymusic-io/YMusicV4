@@ -1000,21 +1000,21 @@
     <string name="ymix_thanks_badge">Uus märk: %1$s</string>
     <string name="ymix_thanks_badge_first">See kuvatakse vestluses sinu nime kõrval.</string>
     <string name="ymix_thanks_badge_next">See asendab sinu nime kõrval märgi „%1$s“.</string>
-    <string name="ymix_thanks_tickets_body">Sinu toetus hoiab YMusicut käigus. Siin on midagi vastutasuks toa jaoks.</string>
+    <string name="ymix_thanks_tickets_body">Sinu toetus hoiab YMusicut käigus. Lõbutse oma piletitega ymixis.</string>
     <string name="ymix_shop_support_title">Toeta YMusicut</string>
-    <string name="ymix_shop_intro">Iga ost toetab YMusicu arendust. Piletid on tänutäheks: lõbutse nendega ymixis.</string>
+    <string name="ymix_shop_intro">Iga ost toetab YMusicu arendust. Lõbutse oma piletitega ymixis.</string>
     <string name="ymix_shop_small_print">Toimub Google Play kaudu. Ostud toetavad YMusicu arendust ja piletid ei aegu kunagi.</string>
-    <string name="ymix_coffee_support_body">Kohv toetab YMusicu arendust. Iga kohviga tulevad tänutäheks ymixi piletid, millega lõbutseda.</string>
+    <string name="ymix_coffee_support_body">Kohv toetab YMusicu arendust. Iga kohviga tulevad ymixi piletid, millega lõbutseda.</string>
     <string name="ymix_coffee_monthly_note">Igakuised kohvid uuenevad iga kuu ja annavad iga kord oma piletid. Tühista igal ajal Google Plays.</string>
     <plurals name="ymix_thanks_support_body">
-        <item quantity="one">Sinu %1$d kohv toetab YMusicu arendust. Siin on tänutäheks mõned piletid: lõbutse ymixis.</item>
-        <item quantity="other">Sinu %1$d kohvi toetavad YMusicu arendust. Siin on tänutäheks mõned piletid: lõbutse ymixis.</item>
+        <item quantity="one">Sinu %1$d kohv toetab YMusicu arendust. Lõbutse oma piletitega ymixis.</item>
+        <item quantity="other">Sinu %1$d kohvi toetavad YMusicu arendust. Lõbutse oma piletitega ymixis.</item>
     </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">Aitäh, et toetad YMusicut! Lisatud %1$d pilet.</item>
         <item quantity="other">Aitäh, et toetad YMusicut! Lisatud %1$d piletit.</item>
     </plurals>
-    <string name="ymix_no_ticket_support">Piletite hankimine toetab YMusicu arendust. Need on tänutäheks, et saaksid ymixis lõbutseda.</string>
+    <string name="ymix_no_ticket_support">Piletite hankimine toetab YMusicu arendust. Lõbutse nendega ymixis.</string>
     <string name="ymix_store_purchase_blocked">Ostud on selle konto jaoks peatatud.</string>
     <string name="ymix_error_refund_blocked">Hääletamine on selle konto jaoks pärast tagasimakstud ostu peatatud.</string>
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->

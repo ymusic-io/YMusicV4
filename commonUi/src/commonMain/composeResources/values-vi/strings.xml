@@ -1091,19 +1091,19 @@
     <string name="ymix_thanks_badge">Bạn nhận được huy hiệu %1$s</string>
     <string name="ymix_thanks_badge_first">Huy hiệu hiển thị cạnh tên bạn trong trò chuyện.</string>
     <string name="ymix_thanks_badge_next">Huy hiệu này thay cho huy hiệu %1$s cạnh tên bạn.</string>
-    <string name="ymix_thanks_tickets_body">Sự ủng hộ của bạn giúp YMusic tiếp tục. Đây là chút quà đáp lễ cho phòng.</string>
+    <string name="ymix_thanks_tickets_body">Sự ủng hộ của bạn giúp YMusic tiếp tục. Hãy vui cùng vé của bạn trong ymix.</string>
     <string name="ymix_shop_support_title">Ủng hộ YMusic</string>
-    <string name="ymix_shop_intro">Mỗi lần mua đều ủng hộ việc phát triển YMusic. Vé là lời cảm ơn: hãy vui cùng chúng trong ymix.</string>
+    <string name="ymix_shop_intro">Mỗi lần mua đều ủng hộ việc phát triển YMusic. Hãy vui cùng vé của bạn trong ymix.</string>
     <string name="ymix_shop_small_print">Thanh toán qua Google Play. Các giao dịch mua ủng hộ việc phát triển YMusic, và vé không bao giờ hết hạn.</string>
-    <string name="ymix_coffee_support_body">Một ly cà phê ủng hộ việc phát triển YMusic. Mỗi ly đi kèm vé ymix như lời cảm ơn, để bạn vui chơi.</string>
+    <string name="ymix_coffee_support_body">Một ly cà phê ủng hộ việc phát triển YMusic. Mỗi ly đi kèm vé ymix để bạn vui chơi.</string>
     <string name="ymix_coffee_monthly_note">Cà phê hằng tháng gia hạn mỗi tháng và tặng vé mỗi lần. Hủy bất cứ lúc nào trong Google Play.</string>
     <plurals name="ymix_thanks_support_body">
-        <item quantity="other">%1$d ly cà phê của bạn ủng hộ việc phát triển YMusic. Đây là ít vé như lời cảm ơn: chúc bạn vui trong ymix.</item>
+        <item quantity="other">%1$d ly cà phê của bạn ủng hộ việc phát triển YMusic. Hãy vui cùng vé của bạn trong ymix.</item>
     </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="other">Cảm ơn bạn đã ủng hộ YMusic! Đã thêm %1$d vé.</item>
     </plurals>
-    <string name="ymix_no_ticket_support">Mua vé là ủng hộ việc phát triển YMusic. Vé là lời cảm ơn để bạn vui chơi trong ymix.</string>
+    <string name="ymix_no_ticket_support">Mua vé là ủng hộ việc phát triển YMusic. Hãy vui cùng chúng trong ymix.</string>
     <string name="ymix_store_purchase_blocked">Tài khoản này đang tạm dừng mua hàng.</string>
     <string name="ymix_error_refund_blocked">Tài khoản này đang tạm dừng bầu chọn sau một giao dịch mua được hoàn tiền.</string>
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->

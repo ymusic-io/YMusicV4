@@ -970,19 +970,19 @@
     <string name="ymix_thanks_badge">คุณได้รับป้าย %1$s</string>
     <string name="ymix_thanks_badge_first">ป้ายนี้จะแสดงข้างชื่อของคุณในแชท</string>
     <string name="ymix_thanks_badge_next">ป้ายนี้จะแทนที่ป้าย %1$s ข้างชื่อของคุณ</string>
-    <string name="ymix_thanks_tickets_body">การสนับสนุนของคุณช่วยให้ YMusic ไปต่อได้ นี่คือของตอบแทนสำหรับห้อง</string>
+    <string name="ymix_thanks_tickets_body">การสนับสนุนของคุณช่วยให้ YMusic ไปต่อได้ สนุกกับตั๋วของคุณใน ymix ได้เลย</string>
     <string name="ymix_shop_support_title">สนับสนุน YMusic</string>
-    <string name="ymix_shop_intro">ทุกการซื้อช่วยสนับสนุนการพัฒนา YMusic ตั๋วคือคำขอบคุณ: สนุกกับมันใน ymix ได้เลย</string>
+    <string name="ymix_shop_intro">ทุกการซื้อช่วยสนับสนุนการพัฒนา YMusic สนุกกับตั๋วของคุณใน ymix ได้เลย</string>
     <string name="ymix_shop_small_print">ซื้อผ่าน Google Play การซื้อช่วยสนับสนุนการพัฒนา YMusic และตั๋วไม่มีวันหมดอายุ</string>
-    <string name="ymix_coffee_support_body">กาแฟหนึ่งแก้วช่วยสนับสนุนการพัฒนา YMusic ทุกแก้วมาพร้อมตั๋ว ymix เป็นคำขอบคุณ ไว้สนุกกัน</string>
+    <string name="ymix_coffee_support_body">กาแฟหนึ่งแก้วช่วยสนับสนุนการพัฒนา YMusic ทุกแก้วมาพร้อมตั๋ว ymix ไว้สนุกกัน</string>
     <string name="ymix_coffee_monthly_note">กาแฟรายเดือนจะต่ออายุทุกเดือนและให้ตั๋วทุกครั้ง ยกเลิกได้ทุกเมื่อใน Google Play</string>
     <plurals name="ymix_thanks_support_body">
-        <item quantity="other">กาแฟ %1$d แก้วของคุณช่วยสนับสนุนการพัฒนา YMusic นี่คือตั๋วเป็นคำขอบคุณ ขอให้สนุกใน ymix</item>
+        <item quantity="other">กาแฟ %1$d แก้วของคุณช่วยสนับสนุนการพัฒนา YMusic สนุกกับตั๋วของคุณใน ymix ได้เลย</item>
     </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="other">ขอบคุณที่สนับสนุน YMusic! เพิ่มตั๋ว %1$d ใบแล้ว</item>
     </plurals>
-    <string name="ymix_no_ticket_support">การรับตั๋วช่วยสนับสนุนการพัฒนา YMusic ตั๋วคือคำขอบคุณไว้สนุกใน ymix</string>
+    <string name="ymix_no_ticket_support">การรับตั๋วช่วยสนับสนุนการพัฒนา YMusic สนุกกับมันใน ymix ได้เลย</string>
     <string name="ymix_store_purchase_blocked">การซื้อถูกพักไว้สำหรับบัญชีนี้</string>
     <string name="ymix_error_refund_blocked">การโหวตถูกพักไว้สำหรับบัญชีนี้หลังจากมีการคืนเงินการซื้อ</string>
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->

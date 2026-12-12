@@ -1030,23 +1030,23 @@
     <string name="ymix_thanks_badge">Recibiste la insignia %1$s</string>
     <string name="ymix_thanks_badge_first">Aparece junto a tu nombre en el chat.</string>
     <string name="ymix_thanks_badge_next">Reemplaza tu insignia %1$s junto a tu nombre.</string>
-    <string name="ymix_thanks_tickets_body">Tu apoyo mantiene vivo YMusic. Aquí tienes algo a cambio para la sala.</string>
+    <string name="ymix_thanks_tickets_body">Tu apoyo mantiene vivo YMusic. Diviértete con tus tickets en ymix.</string>
     <string name="ymix_shop_support_title">Apoya a YMusic</string>
-    <string name="ymix_shop_intro">Cada compra apoya el desarrollo de YMusic. Los tickets son un agradecimiento: diviértete con ellos en ymix.</string>
+    <string name="ymix_shop_intro">Cada compra apoya el desarrollo de YMusic. Diviértete con tus tickets en ymix.</string>
     <string name="ymix_shop_small_print">Se realiza a través de Google Play. Las compras apoyan el desarrollo de YMusic, y los tickets nunca caducan.</string>
-    <string name="ymix_coffee_support_body">Un café apoya el desarrollo de YMusic. Cada uno incluye tickets de ymix como agradecimiento, para que te diviertas.</string>
+    <string name="ymix_coffee_support_body">Un café apoya el desarrollo de YMusic. Cada uno incluye tickets de ymix para que te diviertas.</string>
     <string name="ymix_coffee_monthly_note">Los cafés mensuales se renuevan cada mes y dan sus tickets cada vez. Cancela cuando quieras en Google Play.</string>
     <plurals name="ymix_thanks_support_body">
-        <item quantity="one">Tu %1$d café apoya el desarrollo de YMusic. Aquí tienes unos tickets como agradecimiento: diviértete en ymix.</item>
-        <item quantity="many">Tus %1$d cafés apoyan el desarrollo de YMusic. Aquí tienes unos tickets como agradecimiento: diviértete en ymix.</item>
-        <item quantity="other">Tus %1$d cafés apoyan el desarrollo de YMusic. Aquí tienes unos tickets como agradecimiento: diviértete en ymix.</item>
+        <item quantity="one">Tu %1$d café apoya el desarrollo de YMusic. Diviértete con tus tickets en ymix.</item>
+        <item quantity="many">Tus %1$d cafés apoyan el desarrollo de YMusic. Diviértete con tus tickets en ymix.</item>
+        <item quantity="other">Tus %1$d cafés apoyan el desarrollo de YMusic. Diviértete con tus tickets en ymix.</item>
     </plurals>
     <plurals name="ymix_store_thanks_added">
         <item quantity="one">¡Gracias por apoyar a YMusic! Se añadió %1$d ticket.</item>
         <item quantity="many">¡Gracias por apoyar a YMusic! Se añadieron %1$d de tickets.</item>
         <item quantity="other">¡Gracias por apoyar a YMusic! Se añadieron %1$d tickets.</item>
     </plurals>
-    <string name="ymix_no_ticket_support">Conseguir tickets apoya el desarrollo de YMusic. Son un agradecimiento para que te diviertas en ymix.</string>
+    <string name="ymix_no_ticket_support">Conseguir tickets apoya el desarrollo de YMusic. Diviértete con ellos en ymix.</string>
     <string name="ymix_store_purchase_blocked">Las compras están en pausa para esta cuenta.</string>
     <string name="ymix_error_refund_blocked">Las votaciones están en pausa para esta cuenta tras una compra reembolsada.</string>
     <!-- Title and button of the prompt to bind the Premium of YMusic's paid Google Play app, named Support Development (never translated), to the signed-in account. -->
