@@ -254,8 +254,9 @@ fun App(
             YMusicTheme(palette) {
                 val platformUriHandler = LocalUriHandler.current
                 val uriHandler = remember(platformUriHandler) { SafeUriHandler(platformUriHandler, graph.logger?.fork("uri-handler")) }
-                val liveLocked by remember(graph) { graph.ymixLive?.following ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
-                val livePlay by remember(graph) { graph.ymixLive?.livePlay ?: MutableStateFlow(null) }.collectAsStateWithLifecycle()
+                val liveLocked by graph.ymixFollowing.collectAsStateWithLifecycle()
+                val ymix by graph.ymix.collectAsStateWithLifecycle()
+                val livePlay by remember(ymix) { ymix?.live?.livePlay ?: MutableStateFlow(null) }.collectAsStateWithLifecycle()
                 CompositionLocalProvider(
                     LocalImageLoader provides graph.imageLoader,
                     LocalRefreshRequests provides graph.refreshRequests,
@@ -915,11 +916,13 @@ private fun AppRoot(
             },
         )
         val premium by graph.premium.collectAsStateWithLifecycle()
-        val ymixEnabled by remember(graph) { graph.ymixRoom?.enabled ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
-        val showYmix = graph.ymixRoom != null && ymixEnabled
-        if (!showYmix) {
-            LaunchedEffect(section) {
-                if (section == AppSection.Ymix) onSection(AppSection.Discover)
+        val ymix by graph.ymix.collectAsStateWithLifecycle()
+        val ymixEnabled by remember(ymix) { ymix?.room?.enabled ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
+        val showYmix = ymix != null && ymixEnabled
+        val showCoffee = coffeeListed(graph, ymix)
+        if (!showYmix || !showCoffee) {
+            LaunchedEffect(section, showYmix, showCoffee) {
+                if (section == AppSection.Ymix && !showYmix || section == AppSection.Coffee && !showCoffee) onSection(AppSection.Discover)
             }
         }
         var updateRecheck by remember { mutableStateOf(0) }
@@ -1036,7 +1039,7 @@ private fun AppRoot(
                             AppRail(
                                 rail = RailContent(
                                     section = section,
-                                    sections = listedSections(catalogue != null, graph.guest, coffeeListed(graph), showYmix),
+                                    sections = listedSections(catalogue != null, graph.guest, showCoffee, showYmix),
                                     appVersion = graph.appVersion,
                                     premium = premium,
                                     updateWaiting = graph.updates?.status?.collectAsStateWithLifecycle()?.value is AppUpdateStatus.Offered,
@@ -1073,7 +1076,7 @@ private fun AppRoot(
                                         showYmix = showYmix,
                                         onSelect = selectSection,
                                         premium = premium,
-                                        showCoffee = coffeeListed(graph),
+                                        showCoffee = showCoffee,
                                         websiteUrl = AppLinks(config).website,
                                         updates = graph.updates,
                                         onCheckUpdate = onCheckUpdate,
@@ -1326,7 +1329,7 @@ private fun AppRoot(
                                                     onDeeplink = openDeeplink,
                                                 )
                                                 AppSection.Library -> LibraryScreen(graph, coordinator)
-                                                AppSection.Ymix -> YmixScreen(graph)
+                                                AppSection.Ymix -> ymix?.let { services -> key(services) { YmixScreen(graph, services) } }
                                                 AppSection.PlayAgain -> PlayAgainScreen(graph, coordinator)
                                                 AppSection.Downloads -> DownloadsScreen(graph, coordinator)
                                                 AppSection.Settings -> SettingsScreen(
@@ -1335,7 +1338,7 @@ private fun AppRoot(
                                                     onLogin = openLogin,
                                                 )
                                                 AppSection.Feedback -> FeedbackScreen(graph, onDismiss = { onSection(AppSection.Discover) })
-                                                AppSection.Coffee -> CoffeeScreen(graph)
+                                                AppSection.Coffee -> ymix?.let { services -> key(services) { CoffeeScreen(graph, services) } }
                                                 AppSection.Catalogue ->
                                                     if (catalogue != null) catalogue() else ComingSoon(section)
                                                 else -> ComingSoon(section)
@@ -1396,7 +1399,7 @@ private fun AppRoot(
                 }
                 UpdateDialog(graph, recheck = updateRecheck)
                 UpgradeSnackbar(graph, snackbarHostState)
-                if (showYmix) SupporterClaimDialog(graph, onOpenYmix = { openSection(AppSection.Ymix) })
+                ymix?.takeIf { showYmix }?.let { services -> key(services) { SupporterClaimDialog(graph, services, onOpenYmix = { openSection(AppSection.Ymix) }) } }
                 if (checkingUpdate) {
                     CheckUpdateDialog(graph) { found ->
                         checkingUpdate = false

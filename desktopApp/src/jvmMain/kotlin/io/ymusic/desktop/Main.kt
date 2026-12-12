@@ -161,6 +161,7 @@ import io.ymusic.ui.IncomingLinks
 import io.ymusic.ui.ScanResult
 import io.ymusic.ui.VideoOverlayNative
 import io.ymusic.ui.YMusicTheme
+import io.ymusic.ui.YmixClients
 import io.ymusic.ui.YtEngineSabrSpecResolver
 import io.ymusic.ui.bundleConfig
 import io.ymusic.ui.designPaletteFor
@@ -508,13 +509,13 @@ fun main(args: Array<String>) {
             transparent = true,
             onPreviewKeyEvent = preview@{ event ->
                 if (event.type != KeyEventType.KeyDown) return@preview false
-                if (handleGlobalShortcut(event, graph?.player, graph?.ymixLive?.following?.value == true, graph?.pip?.nowPlayingOpen, frame)) return@preview true
+                if (handleGlobalShortcut(event, graph?.player, graph?.ymixFollowing?.value == true, graph?.pip?.nowPlayingOpen, frame)) return@preview true
                 val refresh = event.key == Key.F5 ||
                     ((event.isMetaPressed || event.isCtrlPressed) && event.key == Key.R)
                 if (refresh) graph?.requestRefresh()
                 refresh
             },
-            onKeyEvent = { event -> handleArrowShortcut(event, graph?.player, graph?.ymixLive?.following?.value == true, showVolume) },
+            onKeyEvent = { event -> handleArrowShortcut(event, graph?.player, graph?.ymixFollowing?.value == true, showVolume) },
         ) {
             if (isWindows) followRendererTransparency() else paintWindowGround(Color.Transparent)
             LaunchedEffect(window) { window.minimumSize = minimumWindowSize() }
@@ -888,12 +889,6 @@ private suspend fun buildGraph(
         playerFloor = maxOf(EMBEDDED_PLAYER_JS_VERSION.toInt(), settings.flow(AppSettings.lastLoadedPlayerJsVer).value),
     )
     val backgroundScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    val ymusicAccountApi = YMIX_URL.takeIf { it.isNotBlank() }?.let { baseUrl ->
-        HttpYmusicAccountApi(http.engine, baseUrl, desktopOsKey())
-    }
-    val ymixApi = YMIX_URL.takeIf { it.isNotBlank() }?.let { baseUrl ->
-        HttpYmixApi(http.engine, baseUrl, desktopOsKey())
-    }
     val api = REMOTE_CONFIG_URL.takeIf { it.isNotBlank() }?.let { baseUrl ->
         HttpApiService(
             client = http.engine.newBuilder().apply {
@@ -1255,11 +1250,11 @@ private suspend fun buildGraph(
         updates = desktopUpdates,
         stats = stats,
         api = api,
-        ymusicAccountApi = ymusicAccountApi,
-        ymixApi = ymixApi,
+        ymixClients = { baseUrl ->
+            YmixClients(HttpYmusicAccountApi(http.engine, baseUrl, desktopOsKey()), HttpYmixApi(http.engine, baseUrl, desktopOsKey()))
+        },
+        devYmixUrl = DEV_YMIX_URL.ifEmpty { null },
         remoteConfig = remoteConfig.config,
-        // -PuseLocalServerIp: the dev ymix server is its own only leaf, never the config's production ones.
-        ymixLeaves = LOCAL_IP.takeIf { it.isNotEmpty() }?.let { MutableStateFlow(listOf(YMIX_URL)) },
         captureFeedbackReport = captureFeedbackReportAction.takeIf { SENTRY_DSN.isNotEmpty() },
         platformInfo = "${System.getProperty("os.name")} ${System.getProperty("os.version")} · ${desktopArch()}",
         createDocument = { name, _ -> pickSaveFile(name)?.let { file -> withContext(Dispatchers.IO) { FileSystem.SYSTEM.sink(file.toOkioPath()) } } },
@@ -1276,7 +1271,7 @@ private suspend fun buildGraph(
         connectMediaSession(
             player,
             CoroutineScope(Dispatchers.Main),
-            liveLocked = graph.ymixLive?.following ?: MutableStateFlow(false),
+            liveLocked = graph.ymixFollowing,
             imageLoader = imageLoader,
             logger = rootLogger.fork("now-playing"),
         ) {

@@ -10,14 +10,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
  * Watches the current queue item and arms [io.ymusic.player.Player.setSkipSegments] from
  * [AppGraph.sponsorBlock], keyed by [io.ymusic.player.PlayableItem.videoId] so downloaded files skip too.
- * Reloads when the enable setting or per-video whitelist changes. While [AppGraph.ymixLive] follows a room it
+ * Reloads when the enable setting or per-video whitelist changes. While [AppGraph.ymixFollowing] (a room played live) it
  * arms nothing and clears nothing: the room's own intro/outro skips are armed by [io.ymusic.ui.YmixLive].
  */
 class SponsorBlockCoordinator(
@@ -33,7 +32,7 @@ class SponsorBlockCoordinator(
                 graph.player.queue.map { it.currentItem }.distinctUntilChanged(),
                 graph.sponsorBlock.changes,
                 graph.settings.flow(AppSettings.sponsorBlockEnabled),
-                graph.ymixLive?.following ?: flowOf(false),
+                graph.ymixFollowing,
             ) { item, _, _, following -> item to following }
                 .collect { (item, following) ->
                     fetchJob?.cancel()

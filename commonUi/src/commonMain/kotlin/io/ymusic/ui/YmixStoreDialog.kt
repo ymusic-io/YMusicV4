@@ -215,10 +215,10 @@ internal class StoreSession(
 }
 
 @Composable
-internal fun rememberStoreSession(graph: AppGraph, log: Logger?): StoreSession {
+internal fun rememberStoreSession(graph: AppGraph, ymix: YmixServices, log: Logger?): StoreSession {
     val scope = rememberCoroutineScope()
-    val session = remember(graph, log, scope) { StoreSession(graph.storeBilling, graph.ymixPurchases, log, scope) }
-    LaunchedEffect(session) { graph.ymixPurchases?.outcomes?.collect { session.outcome = it } }
+    val session = remember(graph, ymix, log, scope) { StoreSession(graph.storeBilling, ymix.purchases, log, scope) }
+    LaunchedEffect(session) { ymix.purchases?.outcomes?.collect { session.outcome = it } }
     return session
 }
 
@@ -230,8 +230,8 @@ internal fun rememberStoreSession(graph: AppGraph, log: Logger?): StoreSession {
  * email ([onAddEmail]) on an account without a verified one.
  */
 @Composable
-internal fun YmixStoreDialog(graph: AppGraph, me: YmixMe?, serverNow: Long, onAddEmail: () -> Unit, onDismiss: () -> Unit) {
-    val store = graph.ymixStore ?: return
+internal fun YmixStoreDialog(graph: AppGraph, ymix: YmixServices, me: YmixMe?, serverNow: Long, onAddEmail: () -> Unit, onDismiss: () -> Unit) {
+    val store = ymix.store
     val billing = graph.storeBilling
     if (billing == null) {
         BuyOnAndroidDialog(stringResource(Res.string.ymix_shop_support_title), onDismiss)
@@ -243,10 +243,10 @@ internal fun YmixStoreDialog(graph: AppGraph, me: YmixMe?, serverNow: Long, onAd
         return
     }
     val log = remember(graph) { graph.logger?.fork("ymix-store") }
-    val account = (graph.ymusicAccounts?.state?.collectAsStateWithLifecycle()?.value as? YmusicAccountState.SignedIn)?.account
+    val account = (ymix.accounts.state.collectAsStateWithLifecycle().value as? YmusicAccountState.SignedIn)?.account
     val (load, retry) = rememberStoreLoad(store, billing, log)
-    val session = rememberStoreSession(graph, log)
-    val confirming = graph.ymixPurchases?.confirming?.collectAsStateWithLifecycle()?.value == true
+    val session = rememberStoreSession(graph, ymix, log)
+    val confirming = ymix.purchases?.confirming?.collectAsStateWithLifecycle()?.value == true
     var thanks by remember { mutableStateOf<PurchaseThanks?>(null) }
     LaunchedEffect(session.outcome) {
         val granted = session.outcome as? StoreOutcome.Granted ?: return@LaunchedEffect

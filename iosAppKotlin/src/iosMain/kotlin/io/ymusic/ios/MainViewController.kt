@@ -46,6 +46,7 @@ import io.ymusic.ui.App
 import io.ymusic.ui.AppGraph
 import io.ymusic.ui.AppHttpClients
 import io.ymusic.ui.CatalogueScreen
+import io.ymusic.ui.YmixClients
 import io.ymusic.ui.bundleConfig
 import io.ymusic.ui.ensureAppLanguage
 import io.ymusic.ui.playhistory.PlayHistoryStore
@@ -71,7 +72,6 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
@@ -177,12 +177,6 @@ private suspend fun buildIosGraph(container: UIView): AppGraph {
     // from Info.plist, the same values the App Store sees.
     val now = { (NSDate().timeIntervalSince1970 * 1000).toLong() }
     val appVersionName = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: ""
-    val ymusicAccountApi = YMIX_URL.takeIf { it.isNotBlank() }?.let { baseUrl ->
-        HttpYmusicAccountApi(http.engine, baseUrl, "ios")
-    }
-    val ymixApi = YMIX_URL.takeIf { it.isNotBlank() }?.let { baseUrl ->
-        HttpYmixApi(http.engine, baseUrl, "ios")
-    }
     val api = REMOTE_CONFIG_URL.takeIf { it.isNotBlank() }?.let { baseUrl ->
         HttpApiService(
             client = http.engine.newBuilder().apply {
@@ -349,12 +343,10 @@ private suspend fun buildIosGraph(container: UIView): AppGraph {
         runningBundles = runningBundles,
         stats = stats,
         api = api,
-        ymusicAccountApi = ymusicAccountApi,
-        ymixApi = ymixApi,
+        ymixClients = { baseUrl -> YmixClients(HttpYmusicAccountApi(http.engine, baseUrl, "ios"), HttpYmixApi(http.engine, baseUrl, "ios")) },
+        devYmixUrl = DEV_YMIX_URL.ifEmpty { null },
         offersYmixShop = false,
         remoteConfig = remoteConfig.config,
-        // -PuseLocalServerIp: the dev ymix server is its own only leaf, never the config's production ones.
-        ymixLeaves = LOCAL_IP.takeIf { it.isNotEmpty() }?.let { MutableStateFlow(listOf(YMIX_URL)) },
         surfaceScalesDown = true,
         loginBrowser = { url, userAgent, state, onPageChanged, modifier ->
             IosLoginBrowser(url, userAgent, state, onPageChanged, modifier)

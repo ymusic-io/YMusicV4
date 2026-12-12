@@ -496,11 +496,10 @@ internal class YmixActions(
  * account, whose dialogs open from here.
  */
 @Composable
-internal fun YmixScreen(graph: AppGraph) {
-    val room = graph.ymixRoom ?: return
-    val live = graph.ymixLive ?: return
-    val roomVotes = graph.ymixVotes ?: return
-    val accounts = graph.ymusicAccounts
+internal fun YmixScreen(graph: AppGraph, ymix: YmixServices) {
+    val room = ymix.room
+    val live = ymix.live
+    val accounts = ymix.accounts
     val scope = rememberCoroutineScope()
     val log = remember(graph) { graph.logger?.fork("ymix-screen") }
     val say = LocalSnackbar.current
@@ -528,12 +527,12 @@ internal fun YmixScreen(graph: AppGraph) {
     val roomState = room.state.collectAsStateWithLifecycle()
     val following = live.following.collectAsStateWithLifecycle()
     val behind = live.behind.collectAsStateWithLifecycle()
-    val accountState = accounts?.state?.collectAsStateWithLifecycle()?.value ?: YmusicAccountState.SignedOut
+    val accountState = accounts.state.collectAsStateWithLifecycle().value
     val clock = remember(room) { YmixClock(room::serverNow) }
     LaunchedEffect(clock) {
         snapshotFlow { lifecycle.isAtLeast(Lifecycle.State.STARTED) }.collectLatest { started -> if (started) clock.run() }
     }
-    val voting = rememberYmixVoting(graph, roomVotes, log)
+    val voting = rememberYmixVoting(graph, ymix, log)
     val roomView = remember(roomState, clock, voting) { YmixRoomView(roomState, clock, voting::displayed) }
     val actions = voting.actions
     var showRooms by remember { mutableStateOf(false) }
@@ -544,8 +543,8 @@ internal fun YmixScreen(graph: AppGraph) {
     val account = (accountState as? YmusicAccountState.SignedIn)?.account
     val signedIn = account != null
     val onStore = voting.onStore
-    LaunchedEffect(graph.ymixPurchases) {
-        graph.ymixPurchases?.outcomes?.collect { outcome ->
+    LaunchedEffect(ymix) {
+        ymix.purchases?.outcomes?.collect { outcome ->
             if (!voting.showStore) say(loadStoreOutcomeText(outcome))
         }
     }
@@ -565,7 +564,7 @@ internal fun YmixScreen(graph: AppGraph) {
 
     var screenSize by remember { mutableStateOf(DpSize.Zero) }
     val layout = ymixLayout(screenSize)
-    val accountShown = voting.showAccount && accounts != null
+    val accountShown = voting.showAccount
     val ownBar = !nominating && !accountShown && layout == YmixLayout.Landscape
     // One claim per bar: claimed content follows the State it reads, not values captured here (like `layout`).
     ReplaceAppBar(enabled = ownBar) {}
@@ -586,7 +585,7 @@ internal fun YmixScreen(graph: AppGraph) {
             onAccount = { voting.showAccount = true },
         )
     }
-    if (accountShown && accounts != null) {
+    if (accountShown) {
         YmusicAccountInScreen(
             accounts,
             graph.logger,
@@ -679,7 +678,7 @@ internal fun YmixScreen(graph: AppGraph) {
 /**
  * The votes cast on [room] from every place that shows its ranking (the ymix screen, Now Playing): each song's run of
  * votes and the order the rankings hold while the "+N" of a vote cast from a ranking shows, so a vote shows the same
- * "+N" and freezes every ranking together. One per process ([AppGraph.ymixVotes]); its timers and the votes themselves run in [scope], a main one that
+ * "+N" and freezes every ranking together. One per ymix service ([YmixServices.votes]); its timers and the votes themselves run in [scope], a main one that
  * outlives screens: leaving a screen must not drop a vote already cast.
  */
 @Stable
@@ -765,18 +764,19 @@ internal class YmixVotes(val room: YmixRoom, private val scope: CoroutineScope) 
 }
 
 /**
- * Voting in the room of [roomVotes] from one place: the vote and what it may open (signing in, a captcha, no ticket, the
- * store), which that place draws with [YmixVotingDialogs]. The votes themselves go through [roomVotes], which every
- * place shares. Its handlers read the account and the room when called, so they stay one instance for rows to skip on.
+ * Voting in [ymix]'s room from one place: the vote and what it may open (signing in, a captcha, no ticket, the
+ * store), which that place draws with [YmixVotingDialogs]. The votes themselves go through [YmixServices.votes], which
+ * every place shares. Its handlers read the account and the room when called, so they stay one instance for rows to skip on.
  */
 @Stable
 internal class YmixVoting(
     val graph: AppGraph,
-    private val roomVotes: YmixVotes,
+    val ymix: YmixServices,
     log: Logger?,
     private val scope: CoroutineScope,
     private val say: (String) -> Unit,
 ) {
+    private val roomVotes: YmixVotes = ymix.votes
     val room: YmixRoom = roomVotes.room
 
     var showAccount by mutableStateOf(false)
@@ -793,7 +793,7 @@ internal class YmixVoting(
 
     val actions = YmixActions(
         room,
-        graph.ymusicAccounts,
+        ymix.accounts,
         log,
         solveCaptcha = { ticket ->
             val request = CaptchaRequest(ticket)
@@ -807,10 +807,10 @@ internal class YmixVoting(
         say = say,
     )
 
-    val signedIn: Boolean get() = graph.ymusicAccounts?.state?.value is YmusicAccountState.SignedIn
+    val signedIn: Boolean get() = ymix.accounts.state.value is YmusicAccountState.SignedIn
 
     val onStore: (() -> Unit)? =
-        if (graph.ymixStore == null || !graph.offersYmixShop) null else ({ if (signedIn) showStore = true else showAccount = true })
+        if (!graph.offersYmixShop) null else ({ if (signedIn) showStore = true else showAccount = true })
 
     /** How this place cast its last tickets on each song, with the run they went into. */
     private val sends = mutableMapOf<String, Pair<VoteRun, SendVote>>()
@@ -967,10 +967,10 @@ internal class NoTicketTarget(val videoId: String, val send: SendVote)
 internal class VoteSheetTarget(val videoId: String, val title: String, val submit: (Int) -> Unit)
 
 @Composable
-internal fun rememberYmixVoting(graph: AppGraph, roomVotes: YmixVotes, log: Logger?): YmixVoting {
+internal fun rememberYmixVoting(graph: AppGraph, ymix: YmixServices, log: Logger?): YmixVoting {
     val scope = rememberCoroutineScope()
     val say = LocalSnackbar.current
-    val voting = remember(graph, roomVotes, log, scope, say) { YmixVoting(graph, roomVotes, log, scope, say) }
+    val voting = remember(graph, ymix, log, scope, say) { YmixVoting(graph, ymix, log, scope, say) }
     DisposableEffect(voting) { onDispose { voting.close() } }
     return voting
 }
@@ -978,14 +978,13 @@ internal fun rememberYmixVoting(graph: AppGraph, roomVotes: YmixVotes, log: Logg
 /** What the account pages show of the room: [me]'s tickets and badge, the store and the history. */
 @Composable
 internal fun accountYmix(voting: YmixVoting, me: YmixMe?, clock: YmixClock): AccountYmix {
-    val graph = voting.graph
-    val claim = graph.supporterClaim
+    val claim = voting.ymix.supporterClaim
     val claimPutOff = claim?.putOff?.collectAsStateWithLifecycle()?.value == true
     return AccountYmix(
         me,
         clock,
         voting.onStore,
-        graph.ymixStore,
+        voting.ymix.store,
         if (claimPutOff) claim::prompt else null,
     )
 }
@@ -1030,6 +1029,7 @@ internal fun YmixVotingDialogs(voting: YmixVoting, me: YmixMe?, clock: YmixClock
     if (voting.showStore) {
         StoreDialog(
             voting.graph,
+            voting.ymix,
             me,
             clock,
             onAddEmail = {
@@ -1076,8 +1076,8 @@ private fun Countdown(
 }
 
 @Composable
-private fun StoreDialog(graph: AppGraph, me: YmixMe?, clock: YmixClock, onAddEmail: () -> Unit, onDismiss: () -> Unit) {
-    YmixStoreDialog(graph, me, clock.now, onAddEmail, onDismiss)
+private fun StoreDialog(graph: AppGraph, ymix: YmixServices, me: YmixMe?, clock: YmixClock, onAddEmail: () -> Unit, onDismiss: () -> Unit) {
+    YmixStoreDialog(graph, ymix, me, clock.now, onAddEmail, onDismiss)
 }
 
 @Composable
@@ -2106,9 +2106,9 @@ internal class LiveRoomView(private val state: State<YmixRoomState>, val clock: 
 /** The followed room while the player follows one, else null; it keeps the room's chart coming while started. */
 @Composable
 internal fun rememberLiveRoomView(graph: AppGraph): LiveRoomView? {
-    val room = graph.ymixRoom
-    val roomVotes = graph.ymixVotes
-    if (room == null || roomVotes == null || !LocalLiveLocked.current) return null
+    val ymix = graph.ymix.collectAsStateWithLifecycle().value
+    if (ymix == null || !LocalLiveLocked.current) return null
+    val room = ymix.room
     val state = room.state.collectAsStateWithLifecycle()
     val clock = remember(room) { YmixClock(room::serverNow) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -2121,7 +2121,7 @@ internal fun rememberLiveRoomView(graph: AppGraph): LiveRoomView? {
     }
     DisposableEffect(room) { onDispose { room.view(viewer, chart = false, chat = false) } }
     val log = remember(graph) { graph.logger?.fork("now-playing-ymix") }
-    val voting = rememberYmixVoting(graph, roomVotes, log)
+    val voting = rememberYmixVoting(graph, ymix, log)
     return remember(state, clock, voting) { LiveRoomView(state, clock, voting) }
 }
 

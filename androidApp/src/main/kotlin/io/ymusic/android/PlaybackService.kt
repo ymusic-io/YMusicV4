@@ -179,7 +179,7 @@ class PlaybackService : MediaLibraryService() {
         tree = MediaBrowseTree(this, graph)
         coordinator = graph.playback
         playAgain = graph.playHistory?.playAgain
-        liveLocked = graph.ymixLive?.following ?: MutableStateFlow(false)
+        liveLocked = graph.ymixFollowing
         val adapter = Media3PlayerAdapter(
             player,
             describe = { item -> item.toMediaMetadata(this) },

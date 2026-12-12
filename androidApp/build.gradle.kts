@@ -68,13 +68,13 @@ android {
         // Base url of the remote config service. Empty = no request, compiled-in defaults.
         val configUrl = remoteConfigUrl()
         buildConfigField("String", "REMOTE_CONFIG_URL", "\"$configUrl\"")
-        // Base url of the ymix service. Empty = a build without ymix.
-        val ymixServiceUrl = ymixUrl()
-        buildConfigField("String", "YMIX_URL", "\"$ymixServiceUrl\"")
+        // The ymix server on this machine with -PuseLocalServerIp, in place of remote config's ymixUrl ("" otherwise).
+        val devYmixUrl = localYmixServerUrl().orEmpty()
+        buildConfigField("String", "DEV_YMIX_URL", "\"$devYmixUrl\"")
         // local.server.ip with -PuseLocalServerIp ("" otherwise). A dev server is
         // plain http: cleartext is allowed only for a build whose service url is http.
         buildConfigField("String", "LOCAL_IP", "\"${localServerIp()}\"")
-        manifestPlaceholders["usesCleartextTraffic"] = (configUrl.startsWith("http://") || ymixServiceUrl.startsWith("http://")).toString()
+        manifestPlaceholders["usesCleartextTraffic"] = (configUrl.startsWith("http://") || devYmixUrl.startsWith("http://")).toString()
         // The key remote engine/player bundles must be signed with. Empty = shipped bundles only.
         buildConfigField("String", "BUNDLE_PUBLIC_KEY", "\"${bundleSigningPublicKey()}\"")
         // The shipped engine_ymusic.js asset's revision (Versions.engineJsVersion).

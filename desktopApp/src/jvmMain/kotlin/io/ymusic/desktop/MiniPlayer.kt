@@ -63,7 +63,6 @@ import io.ymusic.ui.resources.mini_player_nothing_playing
 import io.ymusic.ui.seekBarA11y
 import io.ymusic.ui.skipSegmentFractions
 import kmpcommon.log.Logger
-import kotlinx.coroutines.flow.MutableStateFlow
 import org.jetbrains.compose.resources.stringResource
 import java.awt.GraphicsEnvironment
 import java.awt.Point
@@ -178,7 +177,7 @@ private fun MiniPlayerContent(graph: AppGraph, onOpenApp: () -> Unit, onClose: (
     val queue by player.queue.collectAsStateWithLifecycle()
     val item = queue.currentItem
     val playing = status.state.isPlaying()
-    val liveLocked by remember(graph) { graph.ymixLive?.following ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
+    val liveLocked by graph.ymixFollowing.collectAsStateWithLifecycle()
 
     Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {

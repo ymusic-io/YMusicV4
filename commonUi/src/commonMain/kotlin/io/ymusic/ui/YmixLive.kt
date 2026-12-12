@@ -203,6 +203,11 @@ class YmixLive(
         }
     }
 
+    /** Ends live mode, the player keeping its track: the room is going away. */
+    fun stop() {
+        if (mutableFollowing.value) stopFollowing()
+    }
+
     private fun stopFollowing() {
         mutableFollowing.value = false
         mutableBehind.value = false

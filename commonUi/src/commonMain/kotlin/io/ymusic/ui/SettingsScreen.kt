@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -206,10 +207,10 @@ fun SettingsScreen(graph: AppGraph, signedIn: Boolean = false, onLogin: () -> Un
                 LinkDevicesRow(graph, signedIn = signedIn, onLogin = onLogin)
             }
         }
-        val ymixEnabled by remember(graph) { graph.ymixRoom?.enabled ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
-        val ymusicAccounts = graph.ymusicAccounts
-        if (ymusicAccounts != null && ymixEnabled) {
-            SettingsSection(Res.string.settings_section_ymix) { YmusicAccountRow(graph, ymusicAccounts) }
+        val ymix by graph.ymix.collectAsStateWithLifecycle()
+        val ymixEnabled by remember(ymix) { ymix?.room?.enabled ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
+        ymix?.takeIf { ymixEnabled }?.let { services ->
+            key(services) { SettingsSection(Res.string.settings_section_ymix) { YmusicAccountRow(graph, services.accounts) } }
         }
         // Both telemetry consents are LIVE: the shells mirror them into the send-gates, so nothing
         // leaves the app while a switch is off, and no restart is needed either way.

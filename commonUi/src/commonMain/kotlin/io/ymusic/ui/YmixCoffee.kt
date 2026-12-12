@@ -126,8 +126,8 @@ private object CoffeeMetrics {
     val CardGap = 10.dp
 }
 
-/** Where Buy me a coffee is listed: wherever ymix has a service and Play can sell (Android only). */
-internal fun coffeeListed(graph: AppGraph): Boolean = graph.offersYmixShop && graph.ymixStore != null && graph.storeBilling != null
+/** Where Buy me a coffee is listed: wherever ymix has a service ([ymix]) and Play can sell (Android only). */
+internal fun coffeeListed(graph: AppGraph, ymix: YmixServices?): Boolean = graph.offersYmixShop && ymix != null && graph.storeBilling != null
 
 /**
  * A purchase the service credited, for the thank-you: [coffees] for a coffee (null for a ticket bundle), the [tickets] it
@@ -157,18 +157,18 @@ internal class PurchaseThanks(
  * ([PurchaseThanksBody]). An account with [YmixMe.purchaseBlocked] sees a notice in place of the coffees.
  */
 @Composable
-internal fun CoffeeScreen(graph: AppGraph) {
-    val store = graph.ymixStore ?: return
+internal fun CoffeeScreen(graph: AppGraph, ymix: YmixServices) {
+    val store = ymix.store
     val billing = graph.storeBilling ?: return
     val log = remember(graph) { graph.logger?.fork("ymix-coffee") }
-    val accounts = graph.ymusicAccounts
-    val account = (accounts?.state?.collectAsStateWithLifecycle()?.value as? YmusicAccountState.SignedIn)?.account
-    val roomState = graph.ymixRoom?.state?.collectAsStateWithLifecycle()?.value
-    val me = roomState?.me
+    val accounts = ymix.accounts
+    val account = (accounts.state.collectAsStateWithLifecycle().value as? YmusicAccountState.SignedIn)?.account
+    val roomState = ymix.room.state.collectAsStateWithLifecycle().value
+    val me = roomState.me
     val (load, retry) = rememberStoreLoad(store, billing, log)
-    val session = rememberStoreSession(graph, log)
-    val confirming = graph.ymixPurchases?.confirming?.collectAsStateWithLifecycle()?.value == true
-    val moveOffer = graph.ymixPurchases?.moveOffer?.collectAsStateWithLifecycle()?.value
+    val session = rememberStoreSession(graph, ymix, log)
+    val confirming = ymix.purchases?.confirming?.collectAsStateWithLifecycle()?.value == true
+    val moveOffer = ymix.purchases?.moveOffer?.collectAsStateWithLifecycle()?.value
     var monthly by rememberSaveable { mutableStateOf(false) }
     var chosen by rememberSaveable { mutableStateOf<String?>(null) }
     var thanks by remember { mutableStateOf<PurchaseThanks?>(null) }
@@ -188,7 +188,7 @@ internal fun CoffeeScreen(graph: AppGraph) {
         CoffeeThanksPage(
             current,
             account?.nickname,
-            onSpend = if (graph.ymixRoom != null) ({ navigate(AppSection.Ymix) }) else null,
+            onSpend = { navigate(AppSection.Ymix) },
             onAddEmail = if (account != null && account.email == null) ({
                 accountOnEmail = true
                 showAccount = true
@@ -248,7 +248,7 @@ internal fun CoffeeScreen(graph: AppGraph) {
                         verticalArrangement = Arrangement.spacedBy(DesignSpacing.Space8),
                     ) {
                         Text(stringResource(Res.string.ymix_store_move_coffee_body), style = TextStyle(fontSize = 14.sp, color = CoffeeInk))
-                        StoreButton(stringResource(Res.string.ymix_store_move_coffee), CoffeeInk, OnCoffee, enabled = !confirming) { graph.ymixPurchases?.moveHere() }
+                        StoreButton(stringResource(Res.string.ymix_store_move_coffee), CoffeeInk, OnCoffee, enabled = !confirming) { ymix.purchases?.moveHere() }
                     }
                 }
                 StoreStatus(confirming, session.outcome)
@@ -268,7 +268,7 @@ internal fun CoffeeScreen(graph: AppGraph) {
         }
     }
     StoreAppDialog(session, billing)
-    if (showAccount && accounts != null) {
+    if (showAccount) {
         YmusicAccountDialog(accounts, graph.logger, closeOnSignIn = true, startOnEmail = accountOnEmail) {
             showAccount = false
             accountOnEmail = false

@@ -51,7 +51,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * "Claim Premium": this device has the Support Development app, and no ymusic account has claimed with its Play license.
- * One per process ([AppGraph.supporterClaim]).
+ * One per ymix service ([YmixServices.supporterClaim]).
  */
 class SupporterClaim(
     private val billing: StoreBilling,
@@ -144,9 +144,9 @@ class SupporterClaim(
  * gets.
  */
 @Composable
-internal fun SupporterClaimDialog(graph: AppGraph, onOpenYmix: () -> Unit) {
-    val claim = graph.supporterClaim ?: return
-    val accounts = graph.ymusicAccounts ?: return
+internal fun SupporterClaimDialog(graph: AppGraph, ymix: YmixServices, onOpenYmix: () -> Unit) {
+    val claim = ymix.supporterClaim ?: return
+    val accounts = ymix.accounts
     val billing = graph.storeBilling ?: return
     val app by billing.app.collectAsStateWithLifecycle()
     val prompting by claim.prompting.collectAsStateWithLifecycle()
@@ -169,7 +169,7 @@ internal fun SupporterClaimDialog(graph: AppGraph, onOpenYmix: () -> Unit) {
         error = null
         busy = true
         scope.launch {
-            val badgeBefore = graph.ymixRoom?.me?.value?.badge
+            val badgeBefore = ymix.room.me.value?.badge
             try {
                 val result = claim.claim()
                 if (result.granted > 0) {

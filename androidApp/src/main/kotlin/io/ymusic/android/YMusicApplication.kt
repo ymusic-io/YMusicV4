@@ -98,6 +98,7 @@ import io.ymusic.ui.AppHttpClients
 import io.ymusic.ui.CookieSignInScreen
 import io.ymusic.ui.FolderWriteProblem
 import io.ymusic.ui.ScanResult
+import io.ymusic.ui.YmixClients
 import io.ymusic.ui.YtEngineSabrSpecResolver
 import io.ymusic.ui.bundleConfig
 import io.ymusic.ui.downloadLocationFolder
@@ -193,14 +194,12 @@ class YMusicApplication : Application() {
     /** The Support Development app is installed ([SupportApp]); re-checked on every resume. */
     val premium: StateFlow<Boolean> = _premium
 
-    /** Play's billing through that app; null when this build has no ymix service. */
-    internal val supportStore: SupportStore? by lazy {
-        BuildConfig.YMIX_URL.takeIf { it.isNotBlank() }?.let { SupportStore(this, { resumedActivity?.get() as? MainActivity }, rootLogger) }
-    }
+    /** Play's billing through that app, for the ymix store. */
+    internal val supportStore: SupportStore by lazy { SupportStore(this, { resumedActivity?.get() as? MainActivity }, rootLogger) }
 
     fun refreshPremium() {
         _premium.value = SupportApp.installed(this)
-        supportStore?.refresh()
+        supportStore.refresh()
     }
 
     /** The resumed MainActivity, for launches that must stay in YMusic's task (Play's purchase sheet, share). */
@@ -745,16 +744,12 @@ class YMusicApplication : Application() {
             },
             fileRenaming = AndroidFileRenaming(contentResolver),
             api = shared.api,
-            ymusicAccountApi = BuildConfig.YMIX_URL.takeIf { it.isNotBlank() }?.let { baseUrl ->
-                HttpYmusicAccountApi(shared.http.engine, baseUrl, "android")
+            ymixClients = { baseUrl ->
+                YmixClients(HttpYmusicAccountApi(shared.http.engine, baseUrl, "android"), HttpYmixApi(shared.http.engine, baseUrl, "android"))
             },
-            ymixApi = BuildConfig.YMIX_URL.takeIf { it.isNotBlank() }?.let { baseUrl ->
-                HttpYmixApi(shared.http.engine, baseUrl, "android")
-            },
+            devYmixUrl = BuildConfig.DEV_YMIX_URL.ifEmpty { null },
             storeBilling = supportStore,
             remoteConfig = shared.remoteConfig.config,
-            // -PuseLocalServerIp: the dev ymix server is its own only leaf, never the config's production ones.
-            ymixLeaves = BuildConfig.LOCAL_IP.takeIf { it.isNotEmpty() }?.let { MutableStateFlow(listOf(BuildConfig.YMIX_URL)) },
             mediaStore = shared.mediaStore,
             playHistory = PlayHistoryStore(playHistoryAndroidDriver(this)),
             sponsorBlockStore = SqliteSponsorBlockStore(sponsorBlockAndroidDriver(this)),

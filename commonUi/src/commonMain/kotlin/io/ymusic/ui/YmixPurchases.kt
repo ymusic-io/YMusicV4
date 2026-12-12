@@ -59,7 +59,7 @@ sealed interface StoreOutcome {
 }
 
 /**
- * Play purchases → the service, one per process ([AppGraph.ymixPurchases]): every paid purchase Play
+ * Play purchases → the service, one per ymix service ([YmixServices.purchases]): every paid purchase Play
  * reports is handed to [YmixStore.verifyGooglePurchase], which credits, consumes and acknowledges it on
  * the server. Play refunds what is not acknowledged within 3 days, so [recheck] — on start, on sign-in,
  * and whenever the app is back on screen — hands over again whatever Play still holds unfinished. A

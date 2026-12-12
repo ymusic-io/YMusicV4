@@ -240,7 +240,7 @@ class MainActivity : FragmentActivity() {
 
     private val purchaseLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            (application as YMusicApplication).supportStore?.onPurchaseResult(result.resultCode, result.data)
+            (application as YMusicApplication).supportStore.onPurchaseResult(result.resultCode, result.data)
         }
 
     /** The Support Development app's purchase activity; its answer goes to [SupportStore.onPurchaseResult]. */
