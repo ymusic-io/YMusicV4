@@ -949,6 +949,10 @@
     <string name="ymix_buy_on_android">Erosi ezazu YMusic Android aplikazioan</string>
     <string name="ymix_store_move_coffee_body">Telefono honetako Google Play-k beste ymusic kontu batena den hileroko kafe bat du.</string>
     <string name="ymix_store_move_coffee">Eraman kontu honetara</string>
+    <plurals name="ymix_coffee_thanks_monthly">
+        <item quantity="one">Eskerrik asko hilean kafe %1$d emateagatik</item>
+        <item quantity="other">Eskerrik asko hilean %1$d kafe emateagatik</item>
+    </plurals>
     <string name="ymix_coffee_manage">Kudeatu Google Play-n</string>
     <string name="ymix_coffee_your_plan">Zure plana</string>
     <plurals name="ymix_coffee_change_title">

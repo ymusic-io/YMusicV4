@@ -927,6 +927,9 @@
     <string name="ymix_buy_on_android">請在 YMusic Android 應用程式中購買</string>
     <string name="ymix_store_move_coffee_body">這支手機上的 Google Play 有一份屬於其他 ymusic 帳號的每月咖啡訂閱。</string>
     <string name="ymix_store_move_coffee">轉移到這個帳號</string>
+    <plurals name="ymix_coffee_thanks_monthly">
+        <item quantity="other">感謝你每月送出 %1$d 杯咖啡</item>
+    </plurals>
     <string name="ymix_coffee_manage">在 Google Play 中管理</string>
     <string name="ymix_coffee_your_plan">你的方案</string>
     <plurals name="ymix_coffee_change_title">

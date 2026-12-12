@@ -949,6 +949,10 @@
     <string name="ymix_buy_on_android">Խնդրում ենք գնել YMusic Android հավելվածում</string>
     <string name="ymix_store_move_coffee_body">Այս հեռախոսի Google Play-ում կա ամսական սուրճ, որը պատկանում է մեկ այլ ymusic հաշվի։</string>
     <string name="ymix_store_move_coffee">Տեղափոխել այս հաշվին</string>
+    <plurals name="ymix_coffee_thanks_monthly">
+        <item quantity="one">Շնորհակալություն ամսական %1$d սուրճ նվիրելու համար</item>
+        <item quantity="other">Շնորհակալություն ամսական %1$d սուրճ նվիրելու համար</item>
+    </plurals>
     <string name="ymix_coffee_manage">Կառավարել Google Play-ում</string>
     <string name="ymix_coffee_your_plan">Ձեր պլանը</string>
     <plurals name="ymix_coffee_change_title">

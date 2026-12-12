@@ -591,6 +591,7 @@ internal fun YmixScreen(graph: AppGraph, ymix: YmixServices) {
             graph.logger,
             startOnEmail = voting.accountOnEmail,
             ymix = accountYmix(voting, roomView.me, clock),
+            purchases = voting.ymix.purchases,
             closeOnSignIn = true,
         ) {
             voting.showAccount = false
@@ -1003,6 +1004,7 @@ internal fun YmixVotingDialogs(voting: YmixVoting, me: YmixMe?, clock: YmixClock
             closeOnSignIn = true,
             startOnEmail = voting.accountOnEmail,
             ymix = accountYmix(voting, me, clock),
+            purchases = voting.ymix.purchases,
         ) {
             voting.showAccount = false
             voting.accountOnEmail = false

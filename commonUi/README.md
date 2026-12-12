@@ -125,7 +125,9 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   The Monthly tab shows the phone's monthly coffee (`YmixPurchases.monthly`, from Play's owned purchases) with "Manage in
   Google Play" (`StoreBilling.subscriptionPage`), tags its card "Your plan" and opens on it with Buy disabled; buying
   another plan confirms first and posts `replaces` (the old token, kept in `AppSettings.ymixCoffeeChanges` until the post
-  lands, then in `ymixReplacedCoffees` while Play still lists it). Its own app bar
+  lands, then in `ymixReplacedCoffees` while Play still lists it). With `purchases` (Android) the account page thanks
+  for that monthly coffee under the badge when it was bought for the signed-in account (its `obfuscatedAccountId`), and
+  an active monthly coffee's Purchases row leads to its Play page. Its own app bar
   rides `ReplaceAppBar`. Brand ink is a darker accessible green (#13803B light, #4ADE80 dark) with #1DB954 only for
   the progress fill. `YmixLive` is the player's live mode: the queue `ymix:<room>` at the live position, drift
   correction every 2 s while following, pause = "Back to live", any other queue leaves; `LocalLiveLocked` disables seek and skip (`YmixLive.following` also locks them in the

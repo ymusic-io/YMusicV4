@@ -949,6 +949,10 @@
     <string name="ymix_buy_on_android">Ka iibso barnaamijka YMusic ee Android</string>
     <string name="ymix_store_move_coffee_body">Google Play-ga taleefankan wuxuu leeyahay qaxwo bille ah oo ay leedahay akoon kale oo ymusic ah.</string>
     <string name="ymix_store_move_coffee">U wareeji akoonkan</string>
+    <plurals name="ymix_coffee_thanks_monthly">
+        <item quantity="one">Waad ku mahadsan tahay bixinta %1$d qaxwo bishii</item>
+        <item quantity="other">Waad ku mahadsan tahay bixinta %1$d qaxwo bishii</item>
+    </plurals>
     <string name="ymix_coffee_manage">Ku maamul Google Play</string>
     <string name="ymix_coffee_your_plan">Qorshahaaga</string>
     <plurals name="ymix_coffee_change_title">

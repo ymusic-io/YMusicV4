@@ -971,6 +971,11 @@
     <string name="ymix_buy_on_android">Купите у YMusic апликацији за Android</string>
     <string name="ymix_store_move_coffee_body">Google Play на овом телефону има месечну кафу која припада другом ymusic налогу.</string>
     <string name="ymix_store_move_coffee">Пребаци на овај налог</string>
+    <plurals name="ymix_coffee_thanks_monthly">
+        <item quantity="one">Хвала што поклањате %1$d кафу месечно</item>
+        <item quantity="few">Хвала што поклањате %1$d кафе месечно</item>
+        <item quantity="other">Хвала што поклањате %1$d кафа месечно</item>
+    </plurals>
     <string name="ymix_coffee_manage">Управљај на Google Play-у</string>
     <string name="ymix_coffee_your_plan">Ваш план</string>
     <plurals name="ymix_coffee_change_title">

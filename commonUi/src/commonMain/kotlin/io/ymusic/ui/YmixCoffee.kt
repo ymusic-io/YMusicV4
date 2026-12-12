@@ -321,7 +321,7 @@ internal fun CoffeeScreen(graph: AppGraph, ymix: YmixServices) {
     }
     StoreAppDialog(session, billing)
     if (showAccount) {
-        YmusicAccountDialog(accounts, graph.logger, closeOnSignIn = true, startOnEmail = accountOnEmail) {
+        YmusicAccountDialog(accounts, graph.logger, closeOnSignIn = true, startOnEmail = accountOnEmail, purchases = ymix.purchases) {
             showAccount = false
             accountOnEmail = false
         }

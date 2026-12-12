@@ -1121,6 +1121,11 @@
     <string name="ymix_buy_on_android">Please buy it on the YMusic Android app</string>
     <string name="ymix_store_move_coffee_body">Google Play on this phone has a monthly coffee that belongs to another ymusic account.</string>
     <string name="ymix_store_move_coffee">Move it to this account</string>
+    <!-- Account page, under the donor badge, while this phone's monthly coffee belongs to the signed-in account: %1$d = its coffees a month. -->
+    <plurals name="ymix_coffee_thanks_monthly">
+        <item quantity="one">Thank you for giving %1$d coffee a month</item>
+        <item quantity="other">Thank you for giving %1$d coffees a month</item>
+    </plurals>
     <!-- Button on the coffee page, the account page and a monthly coffee's purchase row: opens the monthly coffee's subscription page in Google Play (cancel, resume, payment method). -->
     <string name="ymix_coffee_manage">Manage in Google Play</string>
     <!-- Buy me a coffee's Monthly tab: a small tag on the card of the monthly coffee this phone's Google account has. -->

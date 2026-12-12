@@ -37,6 +37,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -87,6 +88,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalAutofillManager
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDataType
 import androidx.compose.ui.semantics.contentDescription
@@ -104,6 +106,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -115,7 +118,9 @@ import io.ymusic.ui.resources.dialog_save
 import io.ymusic.ui.resources.retry
 import io.ymusic.ui.resources.ymix_claim_title
 import io.ymusic.ui.resources.ymix_coffee_count
+import io.ymusic.ui.resources.ymix_coffee_manage
 import io.ymusic.ui.resources.ymix_coffee_monthly_count
+import io.ymusic.ui.resources.ymix_coffee_thanks_monthly
 import io.ymusic.ui.resources.ymix_free_ticket_ready
 import io.ymusic.ui.resources.ymix_free_ticket_refill
 import io.ymusic.ui.resources.ymix_history_bought
@@ -250,7 +255,7 @@ import kotlin.time.TimeSource
 
 /** Settings › ymix › ymusic account: who is signed in, and the account pages. */
 @Composable
-internal fun YmusicAccountRow(graph: AppGraph, accounts: YmusicAccounts) {
+internal fun YmusicAccountRow(graph: AppGraph, accounts: YmusicAccounts, purchases: YmixPurchases?) {
     var open by remember { mutableStateOf(false) }
     val state by accounts.state.collectAsStateWithLifecycle()
     Row(
@@ -275,7 +280,7 @@ internal fun YmusicAccountRow(graph: AppGraph, accounts: YmusicAccounts) {
             )
         }
     }
-    if (open) YmusicAccountDialog(accounts, graph.logger, closeOnSignIn = false, onDismiss = { open = false })
+    if (open) YmusicAccountDialog(accounts, graph.logger, closeOnSignIn = false, purchases = purchases, onDismiss = { open = false })
 }
 
 /** What the account page shows of ymix when opened from a room: the badge, the tickets, and the store. */
@@ -299,7 +304,10 @@ private val SIGNED_IN_PAGES = setOf(
     AccountPage.PURCHASES,
 )
 
-/** The account pages over the app: full screen on a phone, a panel on a wide window. */
+/**
+ * The account pages over the app: full screen on a phone, a panel on a wide window. With [purchases] (Android) they show
+ * the phone's monthly coffee where it is the account's, and Google Play's page of a monthly coffee in Purchases.
+ */
 @Composable
 internal fun YmusicAccountDialog(
     accounts: YmusicAccounts,
@@ -307,8 +315,9 @@ internal fun YmusicAccountDialog(
     closeOnSignIn: Boolean,
     startOnEmail: Boolean = false,
     ymix: AccountYmix? = null,
+    purchases: YmixPurchases? = null,
     onDismiss: () -> Unit,
-) = YmusicAccountPages(accounts, logger, startOnEmail, ymix, closeOnSignIn, onDismiss) { onBack, content -> AccountSheet(onBack, content) }
+) = YmusicAccountPages(accounts, logger, startOnEmail, ymix, purchases, closeOnSignIn, onDismiss) { onBack, content -> AccountSheet(onBack, content) }
 
 /**
  * The account pages in a screen's place, as Search opens in Discover: each page's back arrow and title take the app bar,
@@ -320,9 +329,10 @@ internal fun YmusicAccountInScreen(
     logger: Logger?,
     startOnEmail: Boolean,
     ymix: AccountYmix?,
+    purchases: YmixPurchases?,
     closeOnSignIn: Boolean,
     onClose: () -> Unit,
-) = YmusicAccountPages(accounts, logger, startOnEmail, ymix, closeOnSignIn, onClose) { onBack, content ->
+) = YmusicAccountPages(accounts, logger, startOnEmail, ymix, purchases, closeOnSignIn, onClose) { onBack, content ->
     PlatformBackHandler(enabled = true, onBack = onBack)
     CompositionLocalProvider(LocalAccountInScreen provides true) {
         Box(Modifier.fillMaxSize().background(DesignColors.Surface).padding(bottom = LocalMiniPlayerInset.current), contentAlignment = Alignment.TopCenter) {
@@ -353,6 +363,7 @@ private fun YmusicAccountPages(
     logger: Logger?,
     startOnEmail: Boolean,
     ymix: AccountYmix?,
+    purchases: YmixPurchases?,
     closeOnSignIn: Boolean,
     onDismiss: () -> Unit,
     container: @Composable (onBack: () -> Unit, content: @Composable () -> Unit) -> Unit,
@@ -439,11 +450,12 @@ private fun YmusicAccountPages(
             }
             page == AccountPage.DELETE -> DeletePage(context, back, onDeleted = onDismiss)
             page == AccountPage.TICKET_HISTORY && ymix?.store != null -> TicketHistoryPage(ymix, ymix.store, log, back)
-            page == AccountPage.PURCHASES && ymix?.store != null -> PurchasesPage(ymix.store, log, back)
+            page == AccountPage.PURCHASES && ymix?.store != null -> PurchasesPage(ymix.store, purchases, log, back)
             else -> AccountOverview(
                 context,
                 signedIn.account,
                 ymix,
+                purchases,
                 notice,
                 back,
                 toBindEmail = {
@@ -514,8 +526,13 @@ private object AccountMetrics {
     val PremiumPlate = 34.dp
     val PremiumIcon = 18.dp
     val HistoryArt = 40.dp
+    val HistoryArtIcon = 20.dp
     val HistoryAmount = 40.dp
     val PurchaseRowHeight = 64.dp
+    val CoffeeCorner = 16.dp
+    val CoffeePlate = 36.dp
+    val ManageHeight = 44.dp
+    val ManageIcon = 16.dp
 
     /** Delete account stands well apart from the rows above it, so it is not hit by mistake. */
     val DeleteGap = 100.dp
@@ -1278,6 +1295,7 @@ private fun AccountOverview(
     context: AccountContext,
     account: YmusicAccount,
     ymix: AccountYmix?,
+    purchases: YmixPurchases?,
     notice: UiText?,
     onBack: () -> Unit,
     toBindEmail: () -> Unit,
@@ -1310,6 +1328,7 @@ private fun AccountOverview(
         onBack = onBack,
     ) {
         AccountHeader(account, me) { editingNickname = true }
+        if (purchases != null) MonthlyCoffeeThanks(purchases, account)
         notice?.let {
             Text(it.resolve(), style = TextStyle(fontSize = 13.sp, color = DesignColors.Ink), modifier = Modifier.padding(horizontal = AccountMetrics.RowInset, vertical = DesignSpacing.Space4))
         }
@@ -1367,6 +1386,47 @@ private fun AccountOverview(
         )
     }
     if (editingNickname) NicknameDialog(context, account) { editingNickname = false }
+}
+
+/** The phone's monthly coffee, only while it was bought for [account]: the thanks, and Google Play's page of it. */
+@Composable
+private fun MonthlyCoffeeThanks(purchases: YmixPurchases, account: YmusicAccount) {
+    LaunchedEffect(purchases) { purchases.refreshMonthly() }
+    val plan = purchases.monthly.collectAsStateWithLifecycle().value ?: return
+    if (plan.purchase.obfuscatedAccountId != YmixStore.obfuscatedAccountId(account.id)) return
+    val colors = rememberCoffeeColors()
+    val uriHandler = LocalUriHandler.current
+    Row(
+        Modifier.padding(horizontal = AccountMetrics.RowInset).fillMaxWidth().clip(RoundedCornerShape(AccountMetrics.CoffeeCorner))
+            .background(colors.chosen)
+            .padding(start = DesignSpacing.Space16, end = DesignSpacing.Space16, top = DesignSpacing.Space8 + DesignSpacing.Space4, bottom = DesignSpacing.Space4),
+        horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space8 + DesignSpacing.Space4),
+    ) {
+        Box(Modifier.size(AccountMetrics.CoffeePlate).clip(CircleShape).background(colors.plate), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.LocalCafe, null, Modifier.size(AccountMetrics.HistoryArtIcon), tint = colors.line)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                pluralStringResource(Res.plurals.ymix_coffee_thanks_monthly, plan.coffees, plan.coffees),
+                style = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkStrong),
+                modifier = Modifier.padding(top = DesignSpacing.Space8),
+            )
+            ManageInPlayLink(colors.ink) { uriHandler.openUri(purchases.subscriptionPage(plan.productId)) }
+        }
+    }
+}
+
+/** "Manage in Google Play" as a link to Play's page of a monthly coffee. */
+@Composable
+private fun ManageInPlayLink(ink: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Row(
+        modifier.heightIn(min = AccountMetrics.ManageHeight).clickable(role = Role.Button, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space4 + DesignSpacing.Space2),
+    ) {
+        Text(stringResource(Res.string.ymix_coffee_manage), style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink), maxLines = 1)
+        Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, Modifier.size(AccountMetrics.ManageIcon), tint = ink)
+    }
 }
 
 /** The nickname and its pencil, then the private `@username` and the donor badge (PB-account). No Premium tag here. */
@@ -1995,9 +2055,12 @@ private fun Tag(text: String, fill: Color, ink: Color) {
     )
 }
 
+/** [purchases] (Android): an active monthly coffee's row leads to its page in Google Play. */
 @Composable
-private fun PurchasesPage(store: YmixStore, log: Logger?, onBack: () -> Unit) {
+private fun PurchasesPage(store: YmixStore, purchases: YmixPurchases?, log: Logger?, onBack: () -> Unit) {
     val pager = rememberHistoryPager(log, "purchases") { before -> store.purchases(before) }
+    val manageInk = rememberCoffeeColors().ink
+    val uriHandler = LocalUriHandler.current
     AccountPageFrame(
         title = stringResource(Res.string.ymix_history_purchases),
         onBack = onBack,
@@ -2010,7 +2073,12 @@ private fun PurchasesPage(store: YmixStore, log: Logger?, onBack: () -> Unit) {
         },
     ) {
         HistoryList(pager) { entries ->
-            entries.forEachIndexed { index, entry -> item(key = "p:$index") { PurchaseRow(entry) } }
+            entries.forEachIndexed { index, entry ->
+                val monthlyCoffee = entry.state == YmixPurchaseEntry.State.ACTIVE && entry.kind == YmixProductKind.SUBSCRIPTION &&
+                    entry.group == YmixProductGroup.COFFEE
+                val manage: (() -> Unit)? = purchases?.takeIf { monthlyCoffee }?.let { play -> { uriHandler.openUri(play.subscriptionPage(entry.productId)) } }
+                item(key = "p:$index") { PurchaseRow(entry, manage, manageInk) }
+            }
         }
     }
 }
@@ -2027,8 +2095,26 @@ private fun purchaseTitle(entry: YmixPurchaseEntry): String {
     }
 }
 
+/** [onManage]: the row's "Manage in Google Play" under its title, in [manageInk]. */
 @Composable
-private fun PurchaseRow(entry: YmixPurchaseEntry) {
+private fun PurchaseRow(entry: YmixPurchaseEntry, onManage: (() -> Unit)?, manageInk: Color) {
+    Column(Modifier.fillMaxWidth()) {
+        PurchaseLine(entry, bottom = if (onManage == null) DesignSpacing.Space8 else 0.dp)
+        if (onManage != null) {
+            ManageInPlayLink(
+                manageInk,
+                Modifier.padding(
+                    start = AccountMetrics.RowInset + AccountMetrics.HistoryArt + DesignSpacing.Space8 + DesignSpacing.Space4,
+                    bottom = DesignSpacing.Space4 + DesignSpacing.Space2,
+                ),
+                onClick = onManage,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PurchaseLine(entry: YmixPurchaseEntry, bottom: Dp) {
     val coffee = entry.group == YmixProductGroup.COFFEE
     val live = entry.state == YmixPurchaseEntry.State.CREDITED || entry.state == YmixPurchaseEntry.State.ACTIVE
     val (plate, ink) = when {
@@ -2037,12 +2123,13 @@ private fun PurchaseRow(entry: YmixPurchaseEntry) {
         else -> YmixAccentSoft to YmixAccent
     }
     Row(
-        Modifier.fillMaxWidth().heightIn(min = AccountMetrics.PurchaseRowHeight).padding(horizontal = AccountMetrics.RowInset, vertical = DesignSpacing.Space8),
+        Modifier.fillMaxWidth().heightIn(min = AccountMetrics.PurchaseRowHeight)
+            .padding(start = AccountMetrics.RowInset, end = AccountMetrics.RowInset, top = DesignSpacing.Space8, bottom = bottom),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space8 + DesignSpacing.Space4),
     ) {
         Box(Modifier.size(AccountMetrics.HistoryArt).clip(CircleShape).background(plate), contentAlignment = Alignment.Center) {
-            Icon(if (coffee) Icons.Outlined.LocalCafe else Icons.Outlined.ConfirmationNumber, null, Modifier.size(20.dp), tint = ink)
+            Icon(if (coffee) Icons.Outlined.LocalCafe else Icons.Outlined.ConfirmationNumber, null, Modifier.size(AccountMetrics.HistoryArtIcon), tint = ink)
         }
         Column(Modifier.weight(1f)) {
             Text(

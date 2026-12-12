@@ -1169,6 +1169,14 @@
     <string name="ymix_buy_on_android">يُرجى الشراء من تطبيق YMusic على Android</string>
     <string name="ymix_store_move_coffee_body">يوجد في Google Play على هذا الهاتف اشتراك قهوة شهري يخص حساب ymusic آخر.</string>
     <string name="ymix_store_move_coffee">انقله إلى هذا الحساب</string>
+    <plurals name="ymix_coffee_thanks_monthly">
+        <item quantity="zero">شكرًا لك على تقديم %1$d قهوة شهريًا</item>
+        <item quantity="one">شكرًا لك على تقديم قهوة واحدة شهريًا</item>
+        <item quantity="two">شكرًا لك على تقديم قهوتين شهريًا</item>
+        <item quantity="few">شكرًا لك على تقديم %1$d قهوات شهريًا</item>
+        <item quantity="many">شكرًا لك على تقديم %1$d قهوة شهريًا</item>
+        <item quantity="other">شكرًا لك على تقديم %1$d قهوة شهريًا</item>
+    </plurals>
     <string name="ymix_coffee_manage">الإدارة في Google Play</string>
     <string name="ymix_coffee_your_plan">خطتك</string>
     <plurals name="ymix_coffee_change_title">

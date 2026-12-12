@@ -949,6 +949,10 @@
     <string name="ymix_buy_on_android">Pakibili ito sa YMusic Android app</string>
     <string name="ymix_store_move_coffee_body">May buwanang kape ang Google Play sa phone na ito na pag-aari ng ibang ymusic account.</string>
     <string name="ymix_store_move_coffee">Ilipat ito sa account na ito</string>
+    <plurals name="ymix_coffee_thanks_monthly">
+        <item quantity="one">Salamat sa pagbibigay ng %1$d kape kada buwan</item>
+        <item quantity="other">Salamat sa pagbibigay ng %1$d kape kada buwan</item>
+    </plurals>
     <string name="ymix_coffee_manage">Pamahalaan sa Google Play</string>
     <string name="ymix_coffee_your_plan">Ang plan mo</string>
     <plurals name="ymix_coffee_change_title">

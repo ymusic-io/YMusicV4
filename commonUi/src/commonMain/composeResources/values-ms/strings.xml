@@ -927,6 +927,9 @@
     <string name="ymix_buy_on_android">Sila beli dalam aplikasi YMusic Android</string>
     <string name="ymix_store_move_coffee_body">Google Play pada telefon ini mempunyai kopi bulanan milik akaun ymusic lain.</string>
     <string name="ymix_store_move_coffee">Alihkan ke akaun ini</string>
+    <plurals name="ymix_coffee_thanks_monthly">
+        <item quantity="other">Terima kasih kerana memberi %1$d kopi sebulan</item>
+    </plurals>
     <string name="ymix_coffee_manage">Urus di Google Play</string>
     <string name="ymix_coffee_your_plan">Pelan anda</string>
     <plurals name="ymix_coffee_change_title">

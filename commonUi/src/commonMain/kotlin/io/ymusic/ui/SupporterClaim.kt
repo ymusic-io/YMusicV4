@@ -253,7 +253,7 @@ internal fun SupporterClaimDialog(graph: AppGraph, ymix: YmixServices, onOpenYmi
         }
     }
     if (addingEmail) {
-        YmusicAccountDialog(accounts, graph.logger, closeOnSignIn = true, startOnEmail = true) { addingEmail = false }
+        YmusicAccountDialog(accounts, graph.logger, closeOnSignIn = true, startOnEmail = true, purchases = ymix.purchases) { addingEmail = false }
     }
 }
 

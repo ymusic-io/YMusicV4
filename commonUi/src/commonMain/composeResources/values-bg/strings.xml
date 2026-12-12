@@ -949,6 +949,10 @@
     <string name="ymix_buy_on_android">Моля, купете го в приложението YMusic за Android</string>
     <string name="ymix_store_move_coffee_body">Google Play на този телефон има месечно кафе, което принадлежи на друг акаунт в ymusic.</string>
     <string name="ymix_store_move_coffee">Преместване в този акаунт</string>
+    <plurals name="ymix_coffee_thanks_monthly">
+        <item quantity="one">Благодарим ви, че давате %1$d кафе на месец</item>
+        <item quantity="other">Благодарим ви, че давате %1$d кафета на месец</item>
+    </plurals>
     <string name="ymix_coffee_manage">Управление в Google Play</string>
     <string name="ymix_coffee_your_plan">Вашият план</string>
     <plurals name="ymix_coffee_change_title">

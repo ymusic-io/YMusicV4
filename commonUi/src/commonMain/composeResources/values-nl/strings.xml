@@ -949,6 +949,10 @@
     <string name="ymix_buy_on_android">Koop dit in de YMusic-app voor Android</string>
     <string name="ymix_store_move_coffee_body">Google Play op deze telefoon heeft een maandelijkse koffie die bij een ander ymusic-account hoort.</string>
     <string name="ymix_store_move_coffee">Verplaats naar dit account</string>
+    <plurals name="ymix_coffee_thanks_monthly">
+        <item quantity="one">Bedankt voor %1$d koffie per maand</item>
+        <item quantity="other">Bedankt voor %1$d koffies per maand</item>
+    </plurals>
     <string name="ymix_coffee_manage">Beheren in Google Play</string>
     <string name="ymix_coffee_your_plan">Je abonnement</string>
     <plurals name="ymix_coffee_change_title">

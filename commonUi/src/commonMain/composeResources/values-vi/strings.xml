@@ -1048,6 +1048,9 @@
     <string name="ymix_buy_on_android">Vui lòng mua trong ứng dụng YMusic trên Android</string>
     <string name="ymix_store_move_coffee_body">Google Play trên điện thoại này có gói cà phê hằng tháng thuộc về một tài khoản ymusic khác.</string>
     <string name="ymix_store_move_coffee">Chuyển sang tài khoản này</string>
+    <plurals name="ymix_coffee_thanks_monthly">
+        <item quantity="other">Cảm ơn bạn đã tặng %1$d ly cà phê mỗi tháng</item>
+    </plurals>
     <string name="ymix_coffee_manage">Quản lý trong Google Play</string>
     <string name="ymix_coffee_your_plan">Gói của bạn</string>
     <plurals name="ymix_coffee_change_title">

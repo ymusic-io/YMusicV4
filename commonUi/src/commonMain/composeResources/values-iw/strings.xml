@@ -971,6 +971,11 @@
     <string name="ymix_buy_on_android">אפשר לקנות באפליקציית YMusic ל-Android</string>
     <string name="ymix_store_move_coffee_body">ב-Google Play בטלפון הזה יש קפה חודשי ששייך לחשבון ymusic אחר.</string>
     <string name="ymix_store_move_coffee">העבר לחשבון הזה</string>
+    <plurals name="ymix_coffee_thanks_monthly">
+        <item quantity="one">תודה על קפה אחד בחודש</item>
+        <item quantity="two">תודה על %1$d קפה בחודש</item>
+        <item quantity="other">תודה על %1$d קפה בחודש</item>
+    </plurals>
     <string name="ymix_coffee_manage">ניהול ב-Google Play</string>
     <string name="ymix_coffee_your_plan">התוכנית שלך</string>
     <plurals name="ymix_coffee_change_title">

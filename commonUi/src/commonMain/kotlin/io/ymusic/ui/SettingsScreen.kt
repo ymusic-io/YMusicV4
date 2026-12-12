@@ -210,7 +210,7 @@ fun SettingsScreen(graph: AppGraph, signedIn: Boolean = false, onLogin: () -> Un
         val ymix by graph.ymix.collectAsStateWithLifecycle()
         val ymixEnabled by remember(ymix) { ymix?.room?.enabled ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
         ymix?.takeIf { ymixEnabled }?.let { services ->
-            key(services) { SettingsSection(Res.string.settings_section_ymix) { YmusicAccountRow(graph, services.accounts) } }
+            key(services) { SettingsSection(Res.string.settings_section_ymix) { YmusicAccountRow(graph, services.accounts, services.purchases) } }
         }
         // Both telemetry consents are LIVE: the shells mirror them into the send-gates, so nothing
         // leaves the app while a switch is off, and no restart is needed either way.

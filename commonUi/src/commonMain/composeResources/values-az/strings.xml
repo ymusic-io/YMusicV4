@@ -949,6 +949,10 @@
     <string name="ymix_buy_on_android">Zəhmət olmasa YMusic Android tətbiqindən al</string>
     <string name="ymix_store_move_coffee_body">Bu telefondakı Google Play-də başqa ymusic hesabına aid aylıq qəhvə var.</string>
     <string name="ymix_store_move_coffee">Bu hesaba köçür</string>
+    <plurals name="ymix_coffee_thanks_monthly">
+        <item quantity="one">Ayda %1$d qəhvə verdiyiniz üçün təşəkkür edirik</item>
+        <item quantity="other">Ayda %1$d qəhvə verdiyiniz üçün təşəkkür edirik</item>
+    </plurals>
     <string name="ymix_coffee_manage">Google Play-də idarə edin</string>
     <string name="ymix_coffee_your_plan">Planınız</string>
     <plurals name="ymix_coffee_change_title">

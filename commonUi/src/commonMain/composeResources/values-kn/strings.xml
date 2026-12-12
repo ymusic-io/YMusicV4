@@ -949,6 +949,10 @@
     <string name="ymix_buy_on_android">ದಯವಿಟ್ಟು ಇದನ್ನು YMusic Android ಆ್ಯಪ್‌ನಲ್ಲಿ ಖರೀದಿಸಿ</string>
     <string name="ymix_store_move_coffee_body">ಈ ಫೋನ್‌ನ Google Play ನಲ್ಲಿ ಬೇರೊಂದು ymusic ಖಾತೆಗೆ ಸೇರಿದ ಮಾಸಿಕ ಕಾಫಿ ಇದೆ.</string>
     <string name="ymix_store_move_coffee">ಇದನ್ನು ಈ ಖಾತೆಗೆ ಸರಿಸಿ</string>
+    <plurals name="ymix_coffee_thanks_monthly">
+        <item quantity="one">ತಿಂಗಳಿಗೆ %1$d ಕಾಫಿ ನೀಡುತ್ತಿರುವುದಕ್ಕೆ ಧನ್ಯವಾದಗಳು</item>
+        <item quantity="other">ತಿಂಗಳಿಗೆ %1$d ಕಾಫಿಗಳನ್ನು ನೀಡುತ್ತಿರುವುದಕ್ಕೆ ಧನ್ಯವಾದಗಳು</item>
+    </plurals>
     <string name="ymix_coffee_manage">Google Play ನಲ್ಲಿ ನಿರ್ವಹಿಸಿ</string>
     <string name="ymix_coffee_your_plan">ನಿಮ್ಮ ಪ್ಲಾನ್</string>
     <plurals name="ymix_coffee_change_title">

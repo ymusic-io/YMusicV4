@@ -1149,6 +1149,12 @@
     <string name="ymix_buy_on_android">Придбайте в застосунку YMusic для Android</string>
     <string name="ymix_store_move_coffee_body">У Google Play на цьому телефоні є щомісячна кава, що належить іншому обліковому запису ymusic.</string>
     <string name="ymix_store_move_coffee">Перенести на цей обліковий запис</string>
+    <plurals name="ymix_coffee_thanks_monthly">
+        <item quantity="one">Дякуємо, що даруєте %1$d каву на місяць</item>
+        <item quantity="few">Дякуємо, що даруєте %1$d кави на місяць</item>
+        <item quantity="many">Дякуємо, що даруєте %1$d кав на місяць</item>
+        <item quantity="other">Дякуємо, що даруєте %1$d кави на місяць</item>
+    </plurals>
     <string name="ymix_coffee_manage">Керувати в Google Play</string>
     <string name="ymix_coffee_your_plan">Ваш план</string>
     <plurals name="ymix_coffee_change_title">

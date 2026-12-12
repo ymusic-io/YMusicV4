@@ -152,6 +152,9 @@ class YmixPurchases(
         scope.launch { readOwned()?.let { updateMonthly(it) } }
     }
 
+    /** [StoreBilling.subscriptionPage]. */
+    fun subscriptionPage(productId: String): String = billing.subscriptionPage(productId)
+
     private suspend fun readOwned(): List<StorePurchase>? = try {
         billing.ownedPurchases()
     } catch (e: CancellationException) {

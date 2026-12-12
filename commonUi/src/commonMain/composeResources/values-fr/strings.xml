@@ -971,6 +971,11 @@
     <string name="ymix_buy_on_android">Achetez-le dans l'application YMusic pour Android</string>
     <string name="ymix_store_move_coffee_body">Google Play sur ce téléphone a un café mensuel qui appartient à un autre compte ymusic.</string>
     <string name="ymix_store_move_coffee">Le transférer vers ce compte</string>
+    <plurals name="ymix_coffee_thanks_monthly">
+        <item quantity="one">Merci d’offrir %1$d café par mois</item>
+        <item quantity="many">Merci d’offrir %1$d cafés par mois</item>
+        <item quantity="other">Merci d’offrir %1$d cafés par mois</item>
+    </plurals>
     <string name="ymix_coffee_manage">Gérer dans Google Play</string>
     <string name="ymix_coffee_your_plan">Votre formule</string>
     <plurals name="ymix_coffee_change_title">
