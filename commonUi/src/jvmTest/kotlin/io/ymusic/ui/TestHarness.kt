@@ -120,6 +120,7 @@ internal class StubPlayer : Player {
     override val skipSegments: StateFlow<List<io.ymusic.player.SkipSegment>> = MutableStateFlow(emptyList())
     override val rateLocked: StateFlow<Boolean> = MutableStateFlow(false)
     override val orderLocked: StateFlow<Boolean> = MutableStateFlow(false)
+    override val queueLocked: StateFlow<Boolean> = MutableStateFlow(false)
 
     var lastQueue: List<PlayableItem>? = null
         private set
@@ -144,7 +145,7 @@ internal class StubPlayer : Player {
 
     override fun loadMore() {}
 
-    override fun add(items: List<PlayableItem>, at: Int?) {}
+    override fun add(items: List<PlayableItem>, at: Int?, owner: Boolean) {}
     override fun preloadNext() {}
 
     override fun addToPlayNext(items: List<PlayableItem>) {}
@@ -210,6 +211,8 @@ internal class StubPlayer : Player {
     override fun setRateLocked(locked: Boolean) {}
 
     override fun setOrderLocked(locked: Boolean) {}
+
+    override fun setQueueLocked(locked: Boolean) {}
 
     override fun setFadeGain(gain: Float) {}
 

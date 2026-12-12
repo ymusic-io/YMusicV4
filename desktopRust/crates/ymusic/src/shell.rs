@@ -1265,7 +1265,7 @@ impl Shell {
         let queue = cx.subscribe(&view, |shell, _, event: &QueueLocal, cx| {
             let (items, next) = (event.items.clone(), event.next);
             shell.playback.update(cx, |playback, cx| {
-                if next { playback.queue_next(items, cx) } else { playback.queue_last(items, cx) }
+                if next { playback.queue_next(items, cx) } else { playback.queue_last(items, false, cx) }
             });
         });
         self._subscriptions.extend([play, queue]);
@@ -1533,9 +1533,9 @@ impl Shell {
                 FeedAction::QueueNext => {
                     shell.playback.update(cx, |playback, cx| playback.queue_next(vec![QueueItem::from_feed(&item)], cx))
                 }
-                FeedAction::QueueLast => {
-                    shell.playback.update(cx, |playback, cx| playback.queue_last(vec![QueueItem::from_feed(&item)], cx))
-                }
+                FeedAction::QueueLast => shell
+                    .playback
+                    .update(cx, |playback, cx| playback.queue_last(vec![QueueItem::from_feed(&item)], false, cx)),
                 FeedAction::Radio => shell.playback.update(cx, |playback, cx| playback.play_feed(item, None, cx)),
                 FeedAction::Download => {
                     shell.pending_download = Some(DownloadTarget {
@@ -1792,7 +1792,7 @@ impl Shell {
         let queue = cx.subscribe(&view, |shell, _, event: &QueueLocal, cx| {
             let (items, next) = (event.items.clone(), event.next);
             shell.playback.update(cx, |playback, cx| {
-                if next { playback.queue_next(items, cx) } else { playback.queue_last(items, cx) }
+                if next { playback.queue_next(items, cx) } else { playback.queue_last(items, false, cx) }
             });
         });
         self._subscriptions.extend([events, play, queue]);
@@ -1904,13 +1904,15 @@ impl Shell {
         });
         let votes = cx.new(|_| YmixVotes::new(room.clone()));
         let live = cx.new(|cx| YmixLive::new(playback.clone(), room, cx));
-        // A room plays as published; the saved speed, pitch, repeat and shuffle stay the user's own.
+        // A room plays as published and only the room queues; the saved speed, pitch, repeat and shuffle stay
+        // the user's own.
         let target = playback.clone();
         let live_lock = cx.observe(&live, move |_, live, cx| {
             let following = live.read(cx).following();
             target.update(cx, |playback, cx| {
                 playback.set_rate_locked(following, cx);
                 playback.set_order_locked(following, cx);
+                playback.set_queue_locked(following);
             });
         });
         cx.set_global(YmixServicesHandle(ymix.clone()));
@@ -1936,6 +1938,7 @@ impl Shell {
         self.playback.update(cx, |playback, cx| {
             playback.set_rate_locked(false, cx);
             playback.set_order_locked(false, cx);
+            playback.set_queue_locked(false);
         });
         self.premium = ymix.as_ref().and_then(|ymix| ymix.room.me()).is_some_and(|me| me.premium);
         self.ymix_services = ymix.clone();

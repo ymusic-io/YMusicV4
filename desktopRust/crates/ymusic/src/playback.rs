@@ -508,6 +508,8 @@ pub struct Playback {
     pub effects: AudioEffects,
     /// Speed and pitch 1 for both engines, `effects` untouched (the JVM `Player.rateLocked`).
     pub rate_locked: bool,
+    /// Nothing is queued but by the queue's owner (the JVM `Player.queueLocked`).
+    pub queue_locked: bool,
     pub nav: QueueNav,
     /// The loaded video's channel, once the player reports it.
     details: Option<MediaDetails>,
@@ -620,6 +622,7 @@ impl Playback {
             fade_gain: 1.0,
             effects: AudioEffects::load(cx.global::<AppGraph>().settings.as_ref()),
             rate_locked: false,
+            queue_locked: false,
             nav: {
                 let settings = &cx.global::<AppGraph>().settings;
                 let saved = |key: &str| settings.get_raw(key).ok().flatten().unwrap_or_default();
@@ -959,9 +962,10 @@ impl Playback {
         });
     }
 
-    /// Plays `items`, in order, right after the current one; starts them when nothing is queued.
+    /// Plays `items`, in order, right after the current one; starts them when nothing is queued. Dropped
+    /// while `queue_locked`.
     pub fn queue_next(&mut self, items: Vec<QueueItem>, cx: &mut Context<Self>) {
-        if items.is_empty() {
+        if items.is_empty() || self.queue_locked {
             return;
         }
         if self.queue.is_empty() {
@@ -978,8 +982,9 @@ impl Playback {
     }
 
     /// Play next for a queued item: behind the songs already queued with Play next (the JVM moveNext).
+    /// Dropped while `queue_locked`.
     pub fn move_next(&mut self, from: usize, cx: &mut Context<Self>) {
-        if from >= self.queue.len() {
+        if from >= self.queue.len() || self.queue_locked {
             return;
         }
         let Some(to) = self.nav.move_next(from, self.index) else { return };
@@ -993,9 +998,10 @@ impl Playback {
         cx.notify();
     }
 
-    /// Adds `items`, in order, at the end of the queue; starts them when nothing is queued.
-    pub fn queue_last(&mut self, items: Vec<QueueItem>, cx: &mut Context<Self>) {
-        if items.is_empty() {
+    /// Adds `items`, in order, at the end of the queue; starts them when nothing is queued. Dropped while
+    /// `queue_locked`, unless by the lock's `owner`: a followed room extending its own queue.
+    pub fn queue_last(&mut self, items: Vec<QueueItem>, owner: bool, cx: &mut Context<Self>) {
+        if items.is_empty() || (self.queue_locked && !owner) {
             return;
         }
         if self.queue.is_empty() {
@@ -1484,6 +1490,12 @@ impl Playback {
         self.nav.order_locked = locked;
         self.publish_queue(true, cx);
         cx.notify();
+    }
+
+    /// While `locked`, the queue is its owner's (a followed room): `queue_last` but the owner's, `queue_next`
+    /// and `move_next` are dropped; a new queue still replaces it (the JVM `Player.setQueueLocked`).
+    pub fn set_queue_locked(&mut self, locked: bool) {
+        self.queue_locked = locked;
     }
 
     /// Pauses after `duration`; none disarms. Disarms the end-of-track sleep.

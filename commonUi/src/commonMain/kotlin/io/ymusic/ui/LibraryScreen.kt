@@ -1998,6 +1998,7 @@ private fun SelectionPlayMenu(selection: MultiSelection<Long>, selected: List<Me
     val play = stringResource(Res.string.menu_play)
     val next = stringResource(Res.string.queue_next)
     val last = stringResource(Res.string.queue_last)
+    val liveLocked = LocalLiveLocked.current
     MoreMenu(
         ItemActions(
             listOf(
@@ -2014,6 +2015,7 @@ private fun SelectionPlayMenu(selection: MultiSelection<Long>, selected: List<Me
                     selection.end()
                 },
             ),
+            disabled = if (liveLocked) setOf(next, last) else emptySet(),
         ),
         inFocusableItem = false,
     )
@@ -2042,6 +2044,7 @@ private fun songActions(song: MediaStoreItem, coordinator: PlaybackCoordinator, 
     val goToArtist = stringResource(Res.string.menu_go_to_artist)
     val goToAlbum = stringResource(Res.string.menu_go_to_album)
     val selectLabel = stringResource(Res.string.downloads_action_select)
+    val liveLocked = LocalLiveLocked.current
     return ItemActions(
         buildList {
             add(play to { coordinator.playLocalSingle(song) })
@@ -2061,6 +2064,7 @@ private fun songActions(song: MediaStoreItem, coordinator: PlaybackCoordinator, 
             if (requestDelete != null) add(removeFromDisk to { requestDelete(song) })
             if (onSelect != null) add(selectLabel to onSelect)
         },
+        disabled = if (liveLocked) setOf(next, last) else emptySet(),
     )
 }
 

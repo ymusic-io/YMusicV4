@@ -1266,6 +1266,7 @@ impl FeedView {
             .filter(|id| !id.is_empty());
         ItemMenu::new(move |mut menu, _, cx| {
             let video = target.kind == "video";
+            let live_locked = crate::ymix_live::live_locked(cx);
             let mut actions: Vec<(Str, MenuAction)> = Vec::new();
             if video {
                 actions.push((Str::MenuPlaySingle, MenuAction::PlaySingle));
@@ -1292,10 +1293,13 @@ impl FeedView {
             }
             for (label, action) in actions {
                 let (view, item) = (view.clone(), target.clone());
-                menu = menu.item(PopupMenuItem::new(t(label)).on_click(move |_, window, cx| {
-                    let item = item.clone();
-                    view.update(cx, |view, cx| view.menu_action(item, action, window, cx)).ok();
-                }));
+                let queues = matches!(action, MenuAction::Feed(FeedAction::QueueNext | FeedAction::QueueLast));
+                menu = menu.item(PopupMenuItem::new(t(label)).disabled(queues && live_locked).on_click(
+                    move |_, window, cx| {
+                        let item = item.clone();
+                        view.update(cx, |view, cx| view.menu_action(item, action, window, cx)).ok();
+                    },
+                ));
             }
             // Kept last: quickest to reach with a screen reader (#340).
             if video && !target.live {

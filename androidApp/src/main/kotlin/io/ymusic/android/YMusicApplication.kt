@@ -282,11 +282,14 @@ class YMusicApplication : Application() {
     fun graphAsync(): Deferred<AppGraph> =
         builtGraph ?: appScope.async { buildGraph() }.also { builtGraph = it }
 
+    /** The graph [graphAsync] has built, without starting a build; null before (nothing plays yet). */
     @OptIn(ExperimentalCoroutinesApi::class)
+    fun graphIfBuilt(): AppGraph? = builtGraph?.takeIf { it.isCompleted && !it.isCancelled }?.getCompleted()
+
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         // A system language change resets the default locale before the Activity is recreated.
-        builtGraph?.takeIf { it.isCompleted && !it.isCancelled }?.getCompleted()?.reapplyUiLanguage()
+        graphIfBuilt()?.reapplyUiLanguage()
     }
 
     /** Device facts every engine sees in `versions`: the real display for YouTube's quality cap, the

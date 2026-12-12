@@ -386,7 +386,7 @@ class YmixLive(
         if (!currentIsLive()) return
         val queue = player.queue.value
         if (queue.items.drop(queue.currentIndex + 1).none { (it as? PlayableItem.YtMedia)?.videoId == next.videoId }) {
-            player.add(listOf(next.toItem()))
+            player.add(listOf(next.toItem()), owner = true)
         }
         player.preloadNext()
     }

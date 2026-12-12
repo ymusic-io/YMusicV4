@@ -364,11 +364,13 @@ class AppGraph(
         bindings.launch { AppSettings.retiredKeys.forEach { settings.remove(it) } }
         bindYmix(bindings, ymixClients, devYmixUrl)
         bindPlayerConfig(bindings)
-        // A room plays as published; the saved speed, pitch, repeat and shuffle stay the user's own.
+        // A room plays as published and only the room queues; the saved speed, pitch, repeat and shuffle stay
+        // the user's own.
         bindings.launch {
             ymixFollowing.collect {
                 player.setRateLocked(it)
                 player.setOrderLocked(it)
+                player.setQueueLocked(it)
             }
         }
         bindings.launch { pip.pictureHidden.collect { player.setVideoHidden(it) } }

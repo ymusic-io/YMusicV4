@@ -2678,6 +2678,7 @@ private fun queueItemActions(coordinator: PlaybackCoordinator, index: Int, item:
     val downloadLauncher = LocalDownloadLauncher.current
     val startRadio = stringResource(Res.string.menu_start_radio)
     val download = stringResource(Res.string.cd_download)
+    val liveLocked = LocalLiveLocked.current
     return ItemActions(
         buildList {
             val video = coordinator.downloadable(item)
@@ -2703,6 +2704,7 @@ private fun queueItemActions(coordinator: PlaybackCoordinator, index: Int, item:
             }
             add(removeFromQueue to { player.removeAt(index) })
         },
+        disabled = if (liveLocked) setOf(playNext) else emptySet(),
     )
 }
 

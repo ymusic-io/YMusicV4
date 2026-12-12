@@ -116,6 +116,9 @@ internal class PlayerImpl(
     private val _orderLocked = MutableStateFlow(false)
     override val orderLocked: StateFlow<Boolean> = _orderLocked.asStateFlow()
 
+    private val _queueLocked = MutableStateFlow(false)
+    override val queueLocked: StateFlow<Boolean> = _queueLocked.asStateFlow()
+
     /** [PlayableItem.loudnessScale] of the item last handed to an engine. */
     private var loudnessScale = 1f
 
@@ -179,8 +182,8 @@ internal class PlayerImpl(
         }
     }
 
-    override fun add(items: List<PlayableItem>, at: Int?) {
-        if (released) return
+    override fun add(items: List<PlayableItem>, at: Int?, owner: Boolean) {
+        if (released || (_queueLocked.value && !owner)) return
         controller.add(items, at)
         publishQueue()
     }
@@ -192,13 +195,13 @@ internal class PlayerImpl(
     }
 
     override fun addToPlayNext(items: List<PlayableItem>) {
-        if (released) return
+        if (released || _queueLocked.value) return
         controller.addNext(items)
         publishQueue()
     }
 
     override fun moveToPlayNext(index: Int) {
-        if (released) return
+        if (released || _queueLocked.value) return
         controller.moveNext(index)
         publishQueue()
     }
@@ -383,6 +386,10 @@ internal class PlayerImpl(
         controller.orderLocked = locked
         syncEngineLoop()
         publishQueue()
+    }
+
+    override fun setQueueLocked(locked: Boolean) {
+        _queueLocked.value = locked
     }
 
     override var volume: Float

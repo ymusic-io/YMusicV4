@@ -721,7 +721,7 @@ impl YmixLive {
         let item = (!queued).then(|| play_item(next));
         self.playback.update(cx, |playback, cx| {
             if let Some(item) = item {
-                playback.queue_last(vec![item], cx);
+                playback.queue_last(vec![item], true, cx);
             }
             playback.preload_next(cx);
         });

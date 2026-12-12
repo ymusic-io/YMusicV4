@@ -1772,7 +1772,7 @@ impl NowPlaying {
     fn queue_item_menu(&self, position: usize, active: bool, item: &QueueItem, cx: &mut Context<Self>) -> ItemMenu {
         let (playback, view, item) = (self.playback.clone(), cx.entity().downgrade(), item.clone());
         let live_row = item.media_id.is_some_and(|media_id| self.live_row(media_id, cx));
-        ItemMenu::new(move |mut menu, _, _| {
+        ItemMenu::new(move |mut menu, _, cx| {
             let video_id = item.video_id().map(str::to_owned);
             let downloadable = item.downloadable().is_some();
             if downloadable {
@@ -1786,6 +1786,7 @@ impl NowPlaying {
                 let next = playback.clone();
                 menu = menu.item(
                     PopupMenuItem::new(t(Str::QueueNext))
+                        .disabled(crate::ymix_live::live_locked(cx))
                         .on_click(move |_, _, cx| next.update(cx, |playback, cx| playback.move_next(position, cx))),
                 );
             }

@@ -120,6 +120,8 @@ class ItemActions(
     val entries: List<Pair<String, () -> Unit>>,
     /** Labels drawn with a trailing check — toggle-state items (e.g. "Download location"). */
     val checked: Set<String> = emptySet(),
+    /** Labels shown greyed and not tappable (Queue next / last under [LocalLiveLocked]). */
+    val disabled: Set<String> = emptySet(),
 )
 
 /**
@@ -570,6 +572,7 @@ internal fun MoreMenu(
         }
         DropdownMenu(expanded = open, onDismissRequest = dismiss) {
             val firstEntry = remember { FocusRequester() }
+            val firstEnabled = actions.entries.indexOfFirst { (label, _) -> label !in actions.disabled }
             actions.entries.forEachIndexed { index, (label, action) ->
                 DropdownMenuItem(
                     text = { Text(label) },
@@ -579,10 +582,11 @@ internal fun MoreMenu(
                         null
                     },
                     onClick = { action(); dismiss() },
-                    modifier = if (index == 0) Modifier.focusRequester(firstEntry) else Modifier,
+                    enabled = label !in actions.disabled,
+                    modifier = if (index == firstEnabled) Modifier.focusRequester(firstEntry) else Modifier,
                 )
             }
-            if (openedByKey && actions.entries.isNotEmpty()) {
+            if (openedByKey && firstEnabled >= 0) {
                 LaunchedEffect(Unit) { firstEntry.requestFocus() }
             }
         }

@@ -809,6 +809,7 @@ private fun AppRoot(
                                     startPositionMs = target.startMs ?: 0L,
                                     origin = io.ymusic.player.QueueOrigin.Link,
                                 )
+                            action in QueueActions && coordinator.player.queueLocked.value -> Unit
                             action == LinkAction.QUEUE_NEXT -> {
                                 coordinator.playNext(video)
                                 showSnackbar(linkQueuedNext)

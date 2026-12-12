@@ -62,6 +62,9 @@ interface Player {
      *  [QueueState.shuffle] hold. */
     val orderLocked: StateFlow<Boolean>
 
+    /** [setQueueLocked]: nothing is queued but by the queue's owner. */
+    val queueLocked: StateFlow<Boolean>
+
     /** Replace the queue and load [playIndex]. An empty [items] clears and stops. [queueId] becomes
      *  [QueueState.queueId] — pass a saved queue's id to resume it as the same queue; null mints one.
      *  [source] grows the queue past [items] (see [QueueSource]). [origin] labels it in the log. */
@@ -78,17 +81,19 @@ interface Player {
     /** Fetch the queue source's next page now (the queue's "Load more" / retry). No-op without one. */
     fun loadMore()
 
-    /** Append (or insert at [at]) without interrupting playback. */
-    fun add(items: List<PlayableItem>, at: Int? = null)
+    /** Append (or insert at [at]) without interrupting playback. Dropped while [queueLocked], unless by the
+     *  lock's [owner]: a followed room extending its own queue. */
+    fun add(items: List<PlayableItem>, at: Int? = null, owner: Boolean = false)
 
     /** Prepares the item an auto-advance plays now, not only near the current item's end: for a next
      *  item known well ahead. Holds until the current item changes, the next item changing included. */
     fun preloadNext()
 
-    /** Insert right after the current item. */
+    /** Insert right after the current item. Dropped while [queueLocked]. */
     fun addToPlayNext(items: List<PlayableItem>)
 
-    /** Move the queued item at [index] to play next, after anything already queued to play next. */
+    /** Move the queued item at [index] to play next, after anything already queued to play next. Dropped while
+     *  [queueLocked]. */
     fun moveToPlayNext(index: Int)
 
     fun move(from: Int, to: Int)
@@ -144,6 +149,10 @@ interface Player {
     /** While [locked], the queue plays in order and once through without touching [QueueState]: its
      *  [QueueState.loopMode] and [QueueState.shuffle] apply again once unlocked. */
     fun setOrderLocked(locked: Boolean)
+
+    /** While [locked], the queue is its owner's (a followed room): [add] but the owner's, [addToPlayNext] and
+     *  [moveToPlayNext] are dropped. [setQueue] still replaces it. */
+    fun setQueueLocked(locked: Boolean)
 
     /** Last applied volume. Write pushes [PlaybackConfig]; not a flow. */
     var volume: Float

@@ -1484,17 +1484,20 @@ impl LibraryView {
         let view = cx.entity().downgrade();
         action_icon("selection-more", MaterialIcon::MoreVert, t(Str::CdMore))
             .track_focus(&self.selection_focus.handle(focus_index, cx))
-            .dropdown_menu_with_anchor(Anchor::TopRight, move |menu, _, _| {
+            .dropdown_menu_with_anchor(Anchor::TopRight, move |menu, _, cx| {
                 let (play, next, last) = (view.clone(), view.clone(), view.clone());
+                let live_locked = crate::ymix_live::live_locked(cx);
                 menu.item(PopupMenuItem::new(t(Str::MenuPlay)).on_click(move |_, _, cx| {
                     play.update(cx, |view, cx| view.play_selected(cx)).ok();
                 }))
-                .item(PopupMenuItem::new(t(Str::QueueNext)).on_click(move |_, _, cx| {
+                .item(PopupMenuItem::new(t(Str::QueueNext)).disabled(live_locked).on_click(move |_, _, cx| {
                     next.update(cx, |view, cx| view.queue_selected(true, cx)).ok();
                 }))
-                .item(PopupMenuItem::new(t(Str::QueueLast)).on_click(move |_, _, cx| {
-                    last.update(cx, |view, cx| view.queue_selected(false, cx)).ok();
-                }))
+                .item(PopupMenuItem::new(t(Str::QueueLast)).disabled(live_locked).on_click(
+                    move |_, _, cx| {
+                        last.update(cx, |view, cx| view.queue_selected(false, cx)).ok();
+                    },
+                ))
             })
     }
 
@@ -1845,7 +1848,8 @@ pub fn song_cell<V: SongMenuHost>(
     let view = cx.entity().downgrade();
     let song = item.clone();
     let more = action_icon(("song-more", index), MaterialIcon::MoreVert, t(Str::CdMore));
-    let menu = ItemMenu::new(move |menu_list, _, _| {
+    let menu = ItemMenu::new(move |menu_list, _, cx| {
+        let live_locked = crate::ymix_live::live_locked(cx);
         let local = QueueItem::from_local(&song);
         let path = PathBuf::from(&song.uri);
         let act = {
@@ -1875,10 +1879,10 @@ pub fn song_cell<V: SongMenuHost>(
                 let item = single.clone();
                 play_view.update(cx, |_, cx| cx.emit(PlayLocal { items: vec![item], index: 0, shuffle: None })).ok();
             }))
-            .item(PopupMenuItem::new(t(Str::QueueNext)).on_click(move |_, _, cx| {
+            .item(PopupMenuItem::new(t(Str::QueueNext)).disabled(live_locked).on_click(move |_, _, cx| {
                 next.update(cx, |_, cx| cx.emit(QueueLocal { items: vec![next_item.clone()], next: true })).ok();
             }))
-            .item(PopupMenuItem::new(t(Str::QueueLast)).on_click(move |_, _, cx| {
+            .item(PopupMenuItem::new(t(Str::QueueLast)).disabled(live_locked).on_click(move |_, _, cx| {
                 last.update(cx, |_, cx| cx.emit(QueueLocal { items: vec![last_item.clone()], next: false })).ok();
             }))
             .item(PopupMenuItem::new(t(Str::CdAddToPlaylist)).on_click(move |_, window, cx| {
