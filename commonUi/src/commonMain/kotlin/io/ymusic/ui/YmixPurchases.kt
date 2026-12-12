@@ -83,6 +83,9 @@ class YmixPurchases(
     /** (account id, token) the service refused for good in this process: a replay would only fail again. */
     private val refused = mutableSetOf<Pair<Long, String>>()
 
+    /** (account id, token) → the error codes of its failures shown to the user in this process: a recheck repeats none. */
+    private val failuresShown = mutableMapOf<Pair<Long, String>, MutableSet<String?>>()
+
     private val mutableOutcomes = MutableSharedFlow<StoreOutcome>(extraBufferCapacity = 8)
     val outcomes: SharedFlow<StoreOutcome> = mutableOutcomes.asSharedFlow()
 
@@ -106,8 +109,10 @@ class YmixPurchases(
         }
     }
 
-    /** Hands over what Play still holds unfinished. */
-    fun recheck() {
+    /** Hands over what Play still holds unfinished, unasked: a failure already shown for a purchase isn't said again. */
+    fun recheck() = handOverUnfinished(userStarted = false)
+
+    private fun handOverUnfinished(userStarted: Boolean) {
         scope.launch {
             val accountId = signedInId() ?: return@launch
             val owned = try {
@@ -122,7 +127,7 @@ class YmixPurchases(
             for (purchase in owned) {
                 if (!purchase.purchased) continue
                 when {
-                    !purchase.subscription || !purchase.acknowledged -> verify(purchase, reattach = false)
+                    !purchase.subscription || !purchase.acknowledged -> verify(purchase, reattach = false, userStarted)
                     purchase.obfuscatedAccountId != null &&
                         purchase.obfuscatedAccountId != mine &&
                         handOver.withLock { (accountId to purchase.purchaseToken) !in verified } ->
@@ -141,19 +146,19 @@ class YmixPurchases(
     /** Moves [moveOffer]'s subscription to the signed-in account. */
     fun moveHere() {
         val purchase = moveOffer.value ?: return
-        scope.launch { verify(purchase, reattach = true) }
+        scope.launch { verify(purchase, reattach = true, userStarted = true) }
     }
 
     private fun onUpdate(update: StoreUpdate) {
         when (update) {
             is StoreUpdate.Purchases -> update.purchases.forEach { purchase ->
                 if (purchase.purchased) {
-                    scope.launch { verify(purchase, reattach = false) }
+                    scope.launch { verify(purchase, reattach = false, userStarted = true) }
                 } else {
                     mutableOutcomes.tryEmit(StoreOutcome.Pending)
                 }
             }
-            StoreUpdate.AlreadyOwned, StoreUpdate.Unknown -> recheck()
+            StoreUpdate.AlreadyOwned, StoreUpdate.Unknown -> handOverUnfinished(userStarted = true)
             StoreUpdate.Canceled -> Unit
             is StoreUpdate.Failed -> {
                 log?.captureStoreFailure(update.error, "ymix: Play purchase failed")
@@ -162,7 +167,7 @@ class YmixPurchases(
         }
     }
 
-    private suspend fun verify(purchase: StorePurchase, reattach: Boolean) = handOver.withLock {
+    private suspend fun verify(purchase: StorePurchase, reattach: Boolean, userStarted: Boolean) = handOver.withLock {
         val accountId = signedInId() ?: return@withLock
         val key = accountId to purchase.purchaseToken
         if (!reattach && (key in verified || key in refused)) return@withLock
@@ -173,6 +178,7 @@ class YmixPurchases(
             val result = store.verifyGooglePurchase(purchase.purchaseToken, productId, reattach)
             verified += key
             refused -= key
+            failuresShown -= key
             if (purchase.subscription) mutableMoveOffer.value = null
             mutableOutcomes.tryEmit(StoreOutcome.Granted(productId, result.granted, result.me, result.premiumAwarded, result.badgeAwarded, badgeBefore))
         } catch (e: CancellationException) {
@@ -180,19 +186,27 @@ class YmixPurchases(
         } catch (refusal: YmixRefusal) {
             log?.log(Logger.Level.WARN, "ymix: the service refused a Play purchase of $productId", refusal)
             // Final for this account: the token is not a paid purchase of it, or a consumable another account holds.
-            if (refusal.reason == "invalid_purchase" || (refusal.reason == "purchase_other_account" && !purchase.subscription)) {
-                refused += key
-            }
+            val refusedForGood = refusal.reason == "invalid_purchase" || (refusal.reason == "purchase_other_account" && !purchase.subscription)
+            if (refusedForGood) refused += key
             if (refusal.reason == "purchase_other_account" && purchase.subscription && !reattach) {
                 mutableMoveOffer.value = purchase
             }
-            mutableOutcomes.tryEmit(StoreOutcome.Failed(refusal))
+            reportFailure(key, refusal, always = userStarted || refusedForGood)
         } catch (e: Exception) {
             log?.captureUnlessEnvironmental(e, "ymix: handing a Play purchase of $productId to the service failed")
-            mutableOutcomes.tryEmit(StoreOutcome.Failed(e))
+            reportFailure(key, e, always = userStarted)
         } finally {
             mutableConfirming.value = false
         }
+    }
+
+    /** Says [error]; unless [always], only when the user wasn't shown this failure of [key]'s purchase yet. */
+    private fun reportFailure(key: Pair<Long, String>, error: Throwable, always: Boolean) {
+        val code = error.errorCode()
+        if (!always && failuresShown[key]?.contains(code) == true) return
+        mutableOutcomes.tryEmit(StoreOutcome.Failed(error))
+        // Without a collector the outcome is dropped unseen: the next recheck says it.
+        if (mutableOutcomes.subscriptionCount.value > 0) failuresShown.getOrPut(key) { mutableSetOf() } += code
     }
 
     private fun signedInId(): Long? = (accounts.state.value as? YmusicAccountState.SignedIn)?.account?.id
