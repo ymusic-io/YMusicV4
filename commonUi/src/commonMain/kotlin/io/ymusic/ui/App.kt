@@ -854,10 +854,30 @@ private fun AppRoot(
         // Feedback sends the app logs on arrival, so with anonymous reports off it stays closed
         // until the user agrees in this dialog.
         var askFeedbackConsent by remember { mutableStateOf(false) }
+        // Buy me a coffee opens once the Support Development app can sell; until then, the dialog to get it.
+        var coffeeNeedsApp by remember { mutableStateOf(false) }
         fun openSection(target: AppSection) {
             val needsConsent = target == AppSection.Feedback && graph.captureFeedbackReport != null &&
                 !graph.settings.flow(AppSettings.crashReports).value
-            if (needsConsent) askFeedbackConsent = true else onSection(target)
+            val needsApp = target == AppSection.Coffee && graph.storeBilling?.app?.value != StoreApp.READY
+            when {
+                needsConsent -> askFeedbackConsent = true
+                needsApp -> coffeeNeedsApp = true
+                else -> onSection(target)
+            }
+        }
+        if (coffeeNeedsApp) {
+            graph.storeBilling?.let { billing ->
+                val app by billing.app.collectAsStateWithLifecycle()
+                if (app == StoreApp.READY) {
+                    LaunchedEffect(Unit) {
+                        coffeeNeedsApp = false
+                        onSection(AppSection.Coffee)
+                    }
+                } else {
+                    SupportAppDialog(billing) { coffeeNeedsApp = false }
+                }
+            }
         }
         if (askFeedbackConsent) {
             ReportsOffDialog(
