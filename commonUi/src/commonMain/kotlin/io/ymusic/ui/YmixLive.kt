@@ -358,7 +358,7 @@ class YmixLive(
         if (alignJob?.isActive == true) return
         if (playing != now.videoId) {
             // Up to MAX_DRIFT_MS ahead, the player reaches the locked-in next a moment before its `now` comes.
-            if (playing == room.state.value.next?.videoId) return
+            if (playing == room.state.value.next?.videoId && now.endsAt - room.serverNow() <= MAX_DRIFT_MS) return
             if (loadedAt.elapsedNow().inWholeMilliseconds < TRACK_SETTLE_MS) return
             log?.log(Logger.Level.INFO, "ymix: playing $playing while the room plays ${now.videoId}, loading it")
             load(now, force = true)

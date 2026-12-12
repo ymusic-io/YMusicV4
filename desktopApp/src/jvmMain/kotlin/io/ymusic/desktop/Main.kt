@@ -508,13 +508,13 @@ fun main(args: Array<String>) {
             transparent = true,
             onPreviewKeyEvent = preview@{ event ->
                 if (event.type != KeyEventType.KeyDown) return@preview false
-                if (handleGlobalShortcut(event, graph?.player, graph?.pip?.nowPlayingOpen, frame)) return@preview true
+                if (handleGlobalShortcut(event, graph?.player, graph?.ymixLive?.following?.value == true, graph?.pip?.nowPlayingOpen, frame)) return@preview true
                 val refresh = event.key == Key.F5 ||
                     ((event.isMetaPressed || event.isCtrlPressed) && event.key == Key.R)
                 if (refresh) graph?.requestRefresh()
                 refresh
             },
-            onKeyEvent = { event -> handleArrowShortcut(event, graph?.player, showVolume) },
+            onKeyEvent = { event -> handleArrowShortcut(event, graph?.player, graph?.ymixLive?.following?.value == true, showVolume) },
         ) {
             if (isWindows) followRendererTransparency() else paintWindowGround(Color.Transparent)
             LaunchedEffect(window) { window.minimumSize = minimumWindowSize() }
@@ -1101,17 +1101,6 @@ private suspend fun buildGraph(
         )
     }
 
-    // OS media surface + media keys (macOS Now Playing, Linux MPRIS, Windows SMTC). Commands come
-    // back on the Main dispatcher, where the player is driven. A dev workspace's run leaves the media
-    // keys to the other apps unless YMUSIC_DEV_MEDIA_SESSION=1.
-    if (DevInstance.usesMediaSession) {
-        connectMediaSession(player, CoroutineScope(Dispatchers.Main), imageLoader, rootLogger.fork("now-playing")) {
-            showWindowRequests.tryEmit(Unit)
-        }
-    } else {
-        rootLogger.fork("now-playing").log(Logger.Level.INFO, "dev workspace: no OS media session (YMUSIC_DEV_MEDIA_SESSION=1 opens one)")
-    }
-
     // Offline downloads: SABR stack over ffmpeg. Spec comes from the MSE engine's cached
     // /player + decoded googlevideo URL (preload if that video is not already cached).
     val downloadService = withContext(Dispatchers.IO) {
@@ -1203,7 +1192,7 @@ private suspend fun buildGraph(
     }
 
     val windowResizing = MutableStateFlow(false)
-    return AppGraph(
+    val graph = AppGraph(
         engines,
         player,
         logger = rootLogger,
@@ -1279,6 +1268,24 @@ private suspend fun buildGraph(
     ) { modifier ->
         DesktopPlayerSurface(windowResizing, player.status, modifier)
     }
+
+    // OS media surface + media keys (macOS Now Playing, Linux MPRIS, Windows SMTC). Commands come
+    // back on the Main dispatcher, where the player is driven. A dev workspace's run leaves the media
+    // keys to the other apps unless YMUSIC_DEV_MEDIA_SESSION=1.
+    if (DevInstance.usesMediaSession) {
+        connectMediaSession(
+            player,
+            CoroutineScope(Dispatchers.Main),
+            liveLocked = graph.ymixLive?.following ?: MutableStateFlow(false),
+            imageLoader = imageLoader,
+            logger = rootLogger.fork("now-playing"),
+        ) {
+            showWindowRequests.tryEmit(Unit)
+        }
+    } else {
+        rootLogger.fork("now-playing").log(Logger.Level.INFO, "dev workspace: no OS media session (YMUSIC_DEV_MEDIA_SESSION=1 opens one)")
+    }
+    return graph
 }
 
 /**

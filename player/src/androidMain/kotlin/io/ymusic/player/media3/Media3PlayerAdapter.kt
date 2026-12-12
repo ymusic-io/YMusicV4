@@ -24,6 +24,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.merge
@@ -71,6 +73,8 @@ class Media3PlayerAdapter(
     /** The user-facing message controllers (Android Auto) show for a playback failure; null = the
      *  raw code + message. Re-read on every [extraInvalidations] emission. */
     private val errorMessage: (PlayerError) -> String? = { null },
+    /** The owner's transport lock (a followed live room): no seek, skip or queue jump is offered or applied. */
+    private val liveLocked: StateFlow<Boolean> = MutableStateFlow(false),
 ) : SimpleBasePlayer(Looper.getMainLooper()) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
@@ -84,6 +88,7 @@ class Media3PlayerAdapter(
                 player.queue,
                 player.config,
                 player.rateLocked,
+                liveLocked,
                 // The play-head is read live via PositionSupplier — a tick needs no invalidation.
                 // A seek re-anchors the snapshot, judged against the WALL CLOCK, not the previous
                 // tick: while playing, position is expected to advance by elapsed×speed, so slow
@@ -231,6 +236,7 @@ class Media3PlayerAdapter(
     override fun handleRelease(): ListenableFuture<*> = done { scope.cancel() }
 
     override fun handleSeek(mediaItemIndex: Int, positionMs: Long, seekCommand: Int): ListenableFuture<*> = done {
+        if (liveLocked.value) return@done
         when (seekCommand) {
             Media3Player.COMMAND_SEEK_TO_NEXT, Media3Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM -> player.skipNext()
             Media3Player.COMMAND_SEEK_TO_PREVIOUS, Media3Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM ->
@@ -274,8 +280,15 @@ class Media3PlayerAdapter(
     private val engineSpeed: Float
         get() = if (player.rateLocked.value) 1f else player.speed
 
-    private fun availableCommands(): Media3Player.Commands =
-        if (player.rateLocked.value) COMMANDS.buildUpon().remove(Media3Player.COMMAND_SET_SPEED_AND_PITCH).build() else COMMANDS
+    private fun availableCommands(): Media3Player.Commands {
+        val seekLocked = liveLocked.value
+        val rateLocked = player.rateLocked.value
+        if (!seekLocked && !rateLocked) return COMMANDS
+        return COMMANDS.buildUpon().apply {
+            if (seekLocked) removeAll(*SEEK_COMMANDS)
+            if (rateLocked) remove(Media3Player.COMMAND_SET_SPEED_AND_PITCH)
+        }.build()
+    }
 
     // getState runs only on the main looper (as do the invalidation collectors), so the memo
     // needs no locking. Rebuilding one MediaItemData per queue item on EVERY snapshot is the
@@ -350,22 +363,27 @@ class Media3PlayerAdapter(
         fun meaningfulDurationChange(durationMs: Long, prevMs: Long): Boolean =
             (durationMs > 0) != (prevMs > 0) || (durationMs > 0 && abs(durationMs - prevMs) > DURATION_EPSILON_MS)
 
+        /** Every command [handleSeek] serves. */
+        val SEEK_COMMANDS = intArrayOf(
+            Media3Player.COMMAND_SEEK_TO_DEFAULT_POSITION,
+            Media3Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM,
+            Media3Player.COMMAND_SEEK_TO_PREVIOUS,
+            Media3Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
+            Media3Player.COMMAND_SEEK_TO_NEXT,
+            Media3Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
+            Media3Player.COMMAND_SEEK_TO_MEDIA_ITEM,
+            Media3Player.COMMAND_SEEK_BACK,
+            Media3Player.COMMAND_SEEK_FORWARD,
+        )
+
         val COMMANDS: Media3Player.Commands = Media3Player.Commands.Builder()
+            .addAll(*SEEK_COMMANDS)
             .addAll(
                 Media3Player.COMMAND_PLAY_PAUSE,
                 Media3Player.COMMAND_PREPARE,
                 Media3Player.COMMAND_STOP,
                 Media3Player.COMMAND_SET_MEDIA_ITEM,
                 Media3Player.COMMAND_CHANGE_MEDIA_ITEMS,
-                Media3Player.COMMAND_SEEK_TO_DEFAULT_POSITION,
-                Media3Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM,
-                Media3Player.COMMAND_SEEK_TO_PREVIOUS,
-                Media3Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
-                Media3Player.COMMAND_SEEK_TO_NEXT,
-                Media3Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
-                Media3Player.COMMAND_SEEK_TO_MEDIA_ITEM,
-                Media3Player.COMMAND_SEEK_BACK,
-                Media3Player.COMMAND_SEEK_FORWARD,
                 Media3Player.COMMAND_SET_SPEED_AND_PITCH,
                 Media3Player.COMMAND_SET_SHUFFLE_MODE,
                 Media3Player.COMMAND_SET_REPEAT_MODE,

@@ -2556,13 +2556,25 @@ impl Shell {
                 }
             }))
             .on_action(cx.listener(|shell, _: &SeekBackward, _, cx| {
-                shell.playback.update(cx, |p, cx| p.seek_by(-SEEK_STEP_MS, cx))
+                if !crate::ymix_live::live_locked(cx) {
+                    shell.playback.update(cx, |p, cx| p.seek_by(-SEEK_STEP_MS, cx))
+                }
             }))
             .on_action(cx.listener(|shell, _: &SeekForward, _, cx| {
-                shell.playback.update(cx, |p, cx| p.seek_by(SEEK_STEP_MS, cx))
+                if !crate::ymix_live::live_locked(cx) {
+                    shell.playback.update(cx, |p, cx| p.seek_by(SEEK_STEP_MS, cx))
+                }
             }))
-            .on_action(cx.listener(|shell, _: &PreviousTrack, _, cx| shell.playback.update(cx, |p, cx| p.previous(cx))))
-            .on_action(cx.listener(|shell, _: &NextTrack, _, cx| shell.playback.update(cx, |p, cx| p.next(cx))))
+            .on_action(cx.listener(|shell, _: &PreviousTrack, _, cx| {
+                if !crate::ymix_live::live_locked(cx) {
+                    shell.playback.update(cx, |p, cx| p.previous(cx))
+                }
+            }))
+            .on_action(cx.listener(|shell, _: &NextTrack, _, cx| {
+                if !crate::ymix_live::live_locked(cx) {
+                    shell.playback.update(cx, |p, cx| p.next(cx))
+                }
+            }))
             .on_action(cx.listener(|shell, _: &VolumeUp, window, cx| shell.step_volume(1., window, cx)))
             .on_action(cx.listener(|shell, _: &VolumeDown, window, cx| shell.step_volume(-1., window, cx)))
             .on_action(cx.listener(|shell, _: &ToggleNowPlaying, _, cx| {

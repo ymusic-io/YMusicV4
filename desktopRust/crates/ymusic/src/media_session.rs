@@ -129,6 +129,7 @@ impl MediaSession {
                     Command::Toggle => playback.toggle(cx),
                     Command::Play => playback.play(cx),
                     Command::Pause => playback.pause(cx),
+                    Command::Next | Command::Previous | Command::SeekTo(_) if crate::ymix_live::live_locked(cx) => {}
                     Command::Next => playback.next(cx),
                     Command::Previous => playback.previous(cx),
                     Command::SeekTo(position_ms) => playback.seek(position_ms.max(0), cx),

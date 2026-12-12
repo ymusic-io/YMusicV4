@@ -116,7 +116,8 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   nickname, the tickets, "You're Premium now" when it made the account Premium, the donor badge when it awarded one). Desktop and iOS don't list it. Its own app bar
   rides `ReplaceAppBar`. Brand ink is a darker accessible green (#13803B light, #4ADE80 dark) with #1DB954 only for
   the progress fill. `YmixLive` is the player's live mode: the queue `ymix:<room>` at the live position, drift
-  correction every 2 s while following, pause = "Back to live", any other queue leaves; `LocalLiveLocked` disables seek and skip, and every seek bar
+  correction every 2 s while following, pause = "Back to live", any other queue leaves; `LocalLiveLocked` disables seek and skip (`YmixLive.following` also locks them in the
+  media sessions, the Android widget and headset clicks, and the desktop shortcuts), and every seek bar
   (Now Playing, the video overlay, the desktop bar, the mini player's line) shows the track in ymix green with no
   thumb and `YmixLiveTag` (the dot and the mark) in the duration's place; the mini player's artist line starts with it. The drawer and rail draw the section's label as
   the mark (`YmixMark`), as the screen's app bar does.

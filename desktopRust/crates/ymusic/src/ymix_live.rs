@@ -648,7 +648,10 @@ impl YmixLive {
         }
         if playing.as_deref() != Some(now.video_id.as_str()) {
             // Up to MAX_DRIFT_MS ahead, the player reaches the locked-in next a moment before its `now` comes.
-            if playing.is_some() && playing.as_deref() == state.next.as_ref().map(|next| next.video_id.as_str()) {
+            if playing.is_some()
+                && playing.as_deref() == state.next.as_ref().map(|next| next.video_id.as_str())
+                && now.ends_at() - self.room.server_now() <= MAX_DRIFT_MS
+            {
                 return;
             }
             if (self.loaded_at.elapsed().as_millis() as i64) < TRACK_SETTLE_MS {
