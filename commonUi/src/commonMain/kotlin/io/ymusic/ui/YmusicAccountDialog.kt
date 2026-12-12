@@ -335,6 +335,12 @@ internal fun YmusicAccountInScreen(
 /** Set by [YmusicAccountInScreen]: a page puts its back arrow and title in the app bar instead of its own row. */
 private val LocalAccountInScreen = staticCompositionLocalOf { false }
 
+/** In a screen, the app bar lifts while the page is scrolled, as on every screen. */
+@Composable
+private fun TrackPageScroll(scrolled: () -> Boolean) {
+    if (LocalAccountInScreen.current) TrackScroll(scrolled)
+}
+
 /**
  * The ymusic account as pages: the start page leading to create / sign in / recover while signed out, the account and its
  * settings while signed in ([startOnEmail] opens on adding an email), hosted by [container] with what back does. Opened
@@ -589,9 +595,11 @@ private fun AccountPageFrame(
         }
         if (scroll) {
             // The footer scrolls with the page, held at its foot while there is room: pinned, the keyboard would push it over the fields.
+            val scrollState = rememberScrollState()
+            TrackPageScroll { scrollState.canScrollBackward }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val viewport = maxHeight
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                Column(Modifier.fillMaxSize().verticalScroll(scrollState)) {
                     Column(Modifier.fillMaxWidth().heightIn(min = viewport), verticalArrangement = Arrangement.SpaceBetween) {
                         Column(Modifier.fillMaxWidth(), content = content)
                         footerBlock?.invoke()
@@ -859,9 +867,11 @@ private fun refusalText(reason: String): StringResource? = when (reason) {
 @Composable
 private fun StartPage(onBack: () -> Unit, toSignUp: () -> Unit, toSignIn: () -> Unit) {
     AccountPageFrame(title = null, onBack = onBack, scroll = false) {
+        val scrollState = rememberScrollState()
+        TrackPageScroll { scrollState.canScrollBackward }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             val height = minOf(maxHeight, AccountMetrics.StartMaxHeight)
-            Column(Modifier.fillMaxWidth().height(height).verticalScroll(rememberScrollState()).heightIn(min = height)) {
+            Column(Modifier.fillMaxWidth().height(height).verticalScroll(scrollState).heightIn(min = height)) {
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                     if (maxHeight >= AccountMetrics.PictureMin) RankingPicture()
                 }
@@ -1850,6 +1860,7 @@ private fun <T> rememberHistoryPager(log: Logger?, what: String, fetch: suspend 
 @Composable
 private fun <T> HistoryList(pager: HistoryPager<T>, rows: LazyListScope.(List<T>) -> Unit) {
     val list = rememberLazyListState()
+    TrackPageScroll { list.canScrollBackward }
     LaunchedEffect(list, pager) {
         snapshotFlow { list.layoutInfo.let { (it.visibleItemsInfo.lastOrNull()?.index ?: 0) >= it.totalItemsCount - HISTORY_PREFETCH } }
             .collect { near -> if (near) pager.loadMore() }

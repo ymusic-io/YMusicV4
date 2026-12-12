@@ -3027,19 +3027,24 @@ impl YmusicAccountPages {
         };
         let bar = self.bar(title, trailing, tones, cx);
         match self.host {
-            Host::Screen => v_flex()
-                .size_full()
-                .bg(tones.surface)
-                .child(bar)
-                .child(
-                    h_flex()
-                        .flex_1()
-                        .min_h_0()
-                        .w_full()
-                        .justify_center()
-                        .child(v_flex().h_full().w_full().max_w(px(metrics::SCREEN_MAX_WIDTH)).child(body)),
-                )
-                .into_any_element(),
+            Host::Screen => {
+                crate::shell::track_scroll(&self.scroll, cx);
+                v_flex()
+                    .size_full()
+                    .bg(tones.surface)
+                    .child(bar)
+                    .child(
+                        h_flex()
+                            .relative()
+                            .flex_1()
+                            .min_h_0()
+                            .w_full()
+                            .justify_center()
+                            .child(v_flex().h_full().w_full().max_w(px(metrics::SCREEN_MAX_WIDTH)).child(body))
+                            .children(crate::shell::bar_shadow(cx)),
+                    )
+                    .into_any_element()
+            }
             Host::Dialog => {
                 let compact = f32::from(window.viewport_size().width) < metrics::PANEL_FROM;
                 v_flex()

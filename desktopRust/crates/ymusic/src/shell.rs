@@ -80,6 +80,12 @@ pub fn track_scroll(scroll: &ScrollHandle, cx: &App) {
     *cx.global::<ScrollHost>().active.borrow_mut() = Some(scroll.clone());
 }
 
+/// A page tracked with [`track_scroll`] that closes without the section's page changing (the account pages
+/// over the ymix room) lets go of it, so the bar settles.
+pub fn untrack_scroll(cx: &App) {
+    cx.global::<ScrollHost>().active.borrow_mut().take();
+}
+
 /// The bars' ground: the elevated tone while the page under them is scrolled.
 pub fn chrome_tone(cx: &App) -> Hsla {
     let tones = cx.global::<crate::settings_view::ChromeTones>();

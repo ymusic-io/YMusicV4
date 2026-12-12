@@ -2310,6 +2310,7 @@ impl YmixView {
         let pages = cx.new(|cx| YmusicAccountPages::in_screen(accounts, false, Some(ymix), true, cx));
         let dismissed = cx.subscribe(&pages, |view, _, AccountPagesEvent::Dismiss, cx| {
             view.account = None;
+            crate::shell::untrack_scroll(cx);
             cx.notify();
         });
         self.account = Some((pages, dismissed));
