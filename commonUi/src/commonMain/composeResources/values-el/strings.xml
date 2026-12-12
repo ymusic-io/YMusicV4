@@ -1025,9 +1025,7 @@
     <string name="ymix_claim_taken">Το Premium έχει ήδη αποκτηθεί με αυτόν τον λογαριασμό Google.</string>
     <string name="ymix_claim_not_bought">Αυτός ο λογαριασμός Google δεν έχει αγοράσει το Support Development.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
-    <string name="ymix_store_app_install">Εγκατάσταση του Support Development</string>
-    <string name="ymix_store_app_install_body">Οι αγορές γίνονται μέσω της εφαρμογής μας Support Development στο Google Play. Είναι επί πληρωμή: αγοράζοντάς την, ο λογαριασμός σας παίρνει και Premium και εισιτήρια ymix.</string>
-    <string name="ymix_store_app_update">Ενημέρωση του Support Development</string>
-    <string name="ymix_store_app_update_body">Η έκδοση του Support Development που έχετε είναι πολύ παλιά για αγορές. Ενημερώστε την στο Google Play.</string>
+    <string name="ymix_store_app_title">Support Development</string>
+    <string name="ymix_store_app_body">Οι αγορές γίνονται μέσω της εφαρμογής μας Support Development στο Google Play. Είναι επί πληρωμή: αγοράζοντάς την, ο λογαριασμός σας παίρνει και Premium και εισιτήρια ymix. Αν την έχετε ήδη, ενημερώστε την.</string>
     <string name="ymix_store_app_open">Άνοιγμα Google Play</string>
 </resources>

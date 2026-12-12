@@ -1025,9 +1025,7 @@
     <string name="ymix_claim_taken">Premium wurde mit diesem Google-Konto schon eingelöst.</string>
     <string name="ymix_claim_not_bought">Dieses Google-Konto hat Support Development nicht gekauft.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
-    <string name="ymix_store_app_install">Support Development installieren</string>
-    <string name="ymix_store_app_install_body">Käufe laufen über unsere App Support Development bei Google Play. Die App kostet etwas: Mit dem Kauf bekommt dein Konto auch Premium und ymix-Tickets.</string>
-    <string name="ymix_store_app_update">Support Development aktualisieren</string>
-    <string name="ymix_store_app_update_body">Deine Version von Support Development ist zu alt für Käufe. Aktualisiere sie bei Google Play.</string>
+    <string name="ymix_store_app_title">Support Development</string>
+    <string name="ymix_store_app_body">Käufe laufen über unsere App Support Development bei Google Play. Die App kostet etwas: Mit dem Kauf bekommt dein Konto auch Premium und ymix-Tickets. Wenn du sie schon hast, aktualisiere sie.</string>
     <string name="ymix_store_app_open">Google Play öffnen</string>
 </resources>

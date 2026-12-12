@@ -1025,9 +1025,7 @@
     <string name="ymix_claim_taken">پریمیوم قبلاً با این حساب Google دریافت شده است.</string>
     <string name="ymix_claim_not_bought">این حساب Google برنامه Support Development را نخریده است.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
-    <string name="ymix_store_app_install">نصب Support Development</string>
-    <string name="ymix_store_app_install_body">خریدها از طریق برنامه ما، Support Development، در Google Play انجام می‌شود. این برنامه پولی است و با خرید آن حساب شما پریمیوم و بلیت‌های ymix هم می‌گیرد.</string>
-    <string name="ymix_store_app_update">به‌روزرسانی Support Development</string>
-    <string name="ymix_store_app_update_body">نسخه Support Development شما برای خرید قدیمی است. آن را در Google Play به‌روز کنید.</string>
+    <string name="ymix_store_app_title">Support Development</string>
+    <string name="ymix_store_app_body">خریدها از طریق برنامه ما، Support Development، در Google Play انجام می‌شود. این برنامه پولی است و با خرید آن حساب شما پریمیوم و بلیت‌های ymix هم می‌گیرد. اگر آن را دارید، به‌روزش کنید.</string>
     <string name="ymix_store_app_open">باز کردن Google Play</string>
 </resources>

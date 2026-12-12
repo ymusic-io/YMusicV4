@@ -126,8 +126,9 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   outcomes (pending / a worded refusal), and a credited purchase turns it into the same thank-you, with the "add an
   email" nudge on an account without a verified email; without (desktop, iOS) it lists them unpriced and says to buy in
   the Android app signed in as the same account. Purchases finishing while the store is closed are said in the snackbar.
-  Purchases go through the Support Development app: until it is installed (or while it is too old) the shop and the
-  coffee page show the catalog's own dollar prices and a buy opens `StoreAppDialog`, which leads to its Play page.
+  Purchases go through the Support Development app: until it answers (missing, too old or turned off, all one state)
+  the shop and the coffee page show the catalog's own dollar prices and a buy opens `StoreAppDialog`, which says to
+  install or update it and leads to its Play page.
   **Claim Premium** (`SupporterClaim.kt`, hosted by `App`): with that app installed, its Play license unclaimed at the
   service (`POST /v1/legacy/check`), a prompt offers to claim Premium for the ymusic account, once one is signed in
   (`/v1/legacy/claim`, then the same thank-you). "Not now" moves the offer to the account page; the answer is kept in

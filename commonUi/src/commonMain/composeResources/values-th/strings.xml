@@ -993,9 +993,7 @@
     <string name="ymix_claim_taken">บัญชี Google นี้รับพรีเมียมไปแล้ว</string>
     <string name="ymix_claim_not_bought">บัญชี Google นี้ไม่ได้ซื้อ Support Development</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
-    <string name="ymix_store_app_install">ติดตั้ง Support Development</string>
-    <string name="ymix_store_app_install_body">การซื้อทำผ่านแอป Support Development ของเราใน Google Play ซึ่งเป็นแอปแบบชำระเงิน เมื่อซื้อแล้ว บัญชีของคุณจะได้รับพรีเมียมและตั๋ว ymix ด้วย</string>
-    <string name="ymix_store_app_update">อัปเดต Support Development</string>
-    <string name="ymix_store_app_update_body">Support Development เวอร์ชันของคุณเก่าเกินไปสำหรับการซื้อ โปรดอัปเดตใน Google Play</string>
+    <string name="ymix_store_app_title">Support Development</string>
+    <string name="ymix_store_app_body">การซื้อทำผ่านแอป Support Development ของเราใน Google Play ซึ่งเป็นแอปแบบชำระเงิน เมื่อซื้อแล้ว บัญชีของคุณจะได้รับพรีเมียมและตั๋ว ymix ด้วย หากมีอยู่แล้ว โปรดอัปเดต</string>
     <string name="ymix_store_app_open">เปิด Google Play</string>
 </resources>

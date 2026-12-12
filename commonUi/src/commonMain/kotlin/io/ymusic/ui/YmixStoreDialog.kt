@@ -81,11 +81,9 @@ import io.ymusic.ui.resources.ymix_shop_intro
 import io.ymusic.ui.resources.ymix_shop_small_print
 import io.ymusic.ui.resources.ymix_shop_support_title
 import io.ymusic.ui.resources.ymix_shop_you_have
-import io.ymusic.ui.resources.ymix_store_app_install
-import io.ymusic.ui.resources.ymix_store_app_install_body
+import io.ymusic.ui.resources.ymix_store_app_body
 import io.ymusic.ui.resources.ymix_store_app_open
-import io.ymusic.ui.resources.ymix_store_app_update
-import io.ymusic.ui.resources.ymix_store_app_update_body
+import io.ymusic.ui.resources.ymix_store_app_title
 import io.ymusic.ui.resources.ymix_store_confirming
 import io.ymusic.ui.resources.ymix_store_email_nudge
 import io.ymusic.ui.resources.ymix_store_empty
@@ -163,7 +161,7 @@ internal fun rememberStoreLoad(store: YmixStore, billing: StoreBilling?, log: Lo
             val prices = when (app) {
                 null -> emptyMap()
                 StoreApp.READY -> billing?.prices(products).orEmpty()
-                StoreApp.OUTDATED, StoreApp.MISSING -> products.associate { it.id to StorePrice(it.valueCents) }
+                StoreApp.MISSING -> products.associate { it.id to StorePrice(it.valueCents) }
             }
             StoreLoad.Ready(products.filter { billing == null || it.id in prices }, prices)
         } catch (e: CancellationException) {
@@ -310,9 +308,8 @@ internal fun StoreAppDialog(session: StoreSession, billing: StoreBilling) {
         LaunchedEffect(session) { session.appNeeded = false }
         return
     }
-    val outdated = app == StoreApp.OUTDATED
     ElevatedBarDialog(
-        title = stringResource(if (outdated) Res.string.ymix_store_app_update else Res.string.ymix_store_app_install),
+        title = stringResource(Res.string.ymix_store_app_title),
         onDismiss = { session.appNeeded = false },
         canScrollBackward = false,
         canScrollForward = false,
@@ -323,7 +320,7 @@ internal fun StoreAppDialog(session: StoreSession, billing: StoreBilling) {
         },
     ) {
         Text(
-            stringResource(if (outdated) Res.string.ymix_store_app_update_body else Res.string.ymix_store_app_install_body),
+            stringResource(Res.string.ymix_store_app_body),
             style = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, color = DesignColors.Ink),
             modifier = Modifier.fillMaxWidth().padding(horizontal = DesignSpacing.DialogRowHorizontal, vertical = DesignSpacing.Space16),
         )

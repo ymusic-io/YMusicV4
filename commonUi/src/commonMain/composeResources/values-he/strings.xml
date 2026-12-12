@@ -1057,9 +1057,7 @@
     <string name="ymix_claim_taken">כבר התקבל פרימיום עם חשבון Google הזה.</string>
     <string name="ymix_claim_not_bought">חשבון Google הזה לא קנה את Support Development.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
-    <string name="ymix_store_app_install">התקנת Support Development</string>
-    <string name="ymix_store_app_install_body">הרכישות נעשות דרך האפליקציה שלנו Support Development ב-Google Play. זו אפליקציה בתשלום: קנייה שלה נותנת לחשבון גם פרימיום וכרטיסי ymix.</string>
-    <string name="ymix_store_app_update">עדכון Support Development</string>
-    <string name="ymix_store_app_update_body">גרסת Support Development שלכם ישנה מדי לרכישות. עדכנו אותה ב-Google Play.</string>
+    <string name="ymix_store_app_title">Support Development</string>
+    <string name="ymix_store_app_body">הרכישות נעשות דרך האפליקציה שלנו Support Development ב-Google Play. זו אפליקציה בתשלום: קנייה שלה נותנת לחשבון גם פרימיום וכרטיסי ymix. אם היא כבר אצלכם, עדכנו אותה.</string>
     <string name="ymix_store_app_open">פתיחת Google Play</string>
 </resources>

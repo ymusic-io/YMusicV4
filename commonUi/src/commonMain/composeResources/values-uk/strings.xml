@@ -1245,9 +1245,7 @@
     <string name="ymix_claim_taken">Преміум уже отримано з цим обліковим записом Google.</string>
     <string name="ymix_claim_not_bought">Цей обліковий запис Google не купував Support Development.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
-    <string name="ymix_store_app_install">Установіть Support Development</string>
-    <string name="ymix_store_app_install_body">Покупки здійснюються через наш застосунок Support Development у Google Play. Він платний: разом із ним ваш обліковий запис отримує Преміум і квитки ymix.</string>
-    <string name="ymix_store_app_update">Оновіть Support Development</string>
-    <string name="ymix_store_app_update_body">Ваша версія Support Development застара для покупок. Оновіть її в Google Play.</string>
+    <string name="ymix_store_app_title">Support Development</string>
+    <string name="ymix_store_app_body">Покупки здійснюються через наш застосунок Support Development у Google Play. Він платний: разом із ним ваш обліковий запис отримує Преміум і квитки ymix. Якщо він уже є, оновіть його.</string>
     <string name="ymix_store_app_open">Відкрити Google Play</string>
 </resources>

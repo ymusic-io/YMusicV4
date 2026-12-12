@@ -1057,9 +1057,7 @@
     <string name="ymix_claim_taken">Premium a fost deja obținut cu acest cont Google.</string>
     <string name="ymix_claim_not_bought">Acest cont Google nu a cumpărat Support Development.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
-    <string name="ymix_store_app_install">Instalează Support Development</string>
-    <string name="ymix_store_app_install_body">Achizițiile se fac prin aplicația noastră Support Development din Google Play. Este contra cost: cumpărând-o, contul tău primește și Premium și bilete ymix.</string>
-    <string name="ymix_store_app_update">Actualizează Support Development</string>
-    <string name="ymix_store_app_update_body">Versiunea ta de Support Development este prea veche pentru achiziții. Actualizeaz-o în Google Play.</string>
+    <string name="ymix_store_app_title">Support Development</string>
+    <string name="ymix_store_app_body">Achizițiile se fac prin aplicația noastră Support Development din Google Play. Este contra cost: cumpărând-o, contul tău primește și Premium și bilete ymix. Dacă o ai deja, actualizeaz-o.</string>
     <string name="ymix_store_app_open">Deschide Google Play</string>
 </resources>

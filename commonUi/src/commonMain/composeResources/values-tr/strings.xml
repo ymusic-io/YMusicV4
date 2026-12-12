@@ -1025,9 +1025,7 @@
     <string name="ymix_claim_taken">Premium bu Google hesabıyla zaten alınmış.</string>
     <string name="ymix_claim_not_bought">Bu Google hesabı Support Development'ı satın almamış.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
-    <string name="ymix_store_app_install">Support Development'ı yükle</string>
-    <string name="ymix_store_app_install_body">Satın alımlar Google Play'deki Support Development uygulamamız üzerinden yapılır. Ücretli bir uygulamadır: satın alırsan hesabın Premium ve ymix biletleri de kazanır.</string>
-    <string name="ymix_store_app_update">Support Development'ı güncelle</string>
-    <string name="ymix_store_app_update_body">Support Development sürümün satın alma için çok eski. Google Play'de güncelle.</string>
+    <string name="ymix_store_app_title">Support Development</string>
+    <string name="ymix_store_app_body">Satın alımlar Google Play'deki Support Development uygulamamız üzerinden yapılır. Ücretli bir uygulamadır: satın alırsan hesabın Premium ve ymix biletleri de kazanır. Zaten varsa güncelle.</string>
     <string name="ymix_store_app_open">Google Play'i aç</string>
 </resources>

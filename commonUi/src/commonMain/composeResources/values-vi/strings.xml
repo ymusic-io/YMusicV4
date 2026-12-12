@@ -1114,9 +1114,7 @@
     <string name="ymix_claim_taken">Tài khoản Google này đã nhận Premium rồi.</string>
     <string name="ymix_claim_not_bought">Tài khoản Google này chưa mua Support Development.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
-    <string name="ymix_store_app_install">Cài Support Development</string>
-    <string name="ymix_store_app_install_body">Việc mua được thực hiện qua ứng dụng Support Development của chúng tôi trên Google Play. Đây là ứng dụng trả phí: khi mua, tài khoản của bạn cũng được Premium và vé ymix.</string>
-    <string name="ymix_store_app_update">Cập nhật Support Development</string>
-    <string name="ymix_store_app_update_body">Phiên bản Support Development của bạn quá cũ để mua hàng. Hãy cập nhật trên Google Play.</string>
+    <string name="ymix_store_app_title">Support Development</string>
+    <string name="ymix_store_app_body">Việc mua được thực hiện qua ứng dụng Support Development của chúng tôi trên Google Play. Đây là ứng dụng trả phí: khi mua, tài khoản của bạn cũng được Premium và vé ymix. Nếu bạn đã có, hãy cập nhật.</string>
     <string name="ymix_store_app_open">Mở Google Play</string>
 </resources>

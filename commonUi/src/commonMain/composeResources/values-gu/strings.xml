@@ -1025,9 +1025,7 @@
     <string name="ymix_claim_taken">આ Google એકાઉન્ટથી પ્રીમિયમ પહેલેથી મેળવાયું છે.</string>
     <string name="ymix_claim_not_bought">આ Google એકાઉન્ટે Support Development ખરીદ્યું નથી.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
-    <string name="ymix_store_app_install">Support Development ઇન્સ્ટોલ કરો</string>
-    <string name="ymix_store_app_install_body">ખરીદીઓ Google Play પરની અમારી Support Development ઍપ દ્વારા થાય છે. આ પેઇડ ઍપ છે: તેને ખરીદવાથી તમારા એકાઉન્ટને પ્રીમિયમ અને ymix ટિકિટો પણ મળે છે.</string>
-    <string name="ymix_store_app_update">Support Development અપડેટ કરો</string>
-    <string name="ymix_store_app_update_body">તમારું Support Development વર્ઝન ખરીદીઓ માટે ઘણું જૂનું છે. તેને Google Play પર અપડેટ કરો.</string>
+    <string name="ymix_store_app_title">Support Development</string>
+    <string name="ymix_store_app_body">ખરીદીઓ Google Play પરની અમારી Support Development ઍપ દ્વારા થાય છે. આ પેઇડ ઍપ છે: તેને ખરીદવાથી તમારા એકાઉન્ટને પ્રીમિયમ અને ymix ટિકિટો પણ મળે છે. જો તમારી પાસે પહેલેથી છે, તો તેને અપડેટ કરો.</string>
     <string name="ymix_store_app_open">Google Play ખોલો</string>
 </resources>

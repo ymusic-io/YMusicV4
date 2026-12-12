@@ -9,8 +9,7 @@ import projectcommon.error.CodedError
 enum class StoreApp {
     READY,
 
-    /** Installed, but too old to sell for YMusic. */
-    OUTDATED,
+    /** Not installed, or too old (or turned off) to answer: Google Play installs or updates it. */
     MISSING,
 }
 

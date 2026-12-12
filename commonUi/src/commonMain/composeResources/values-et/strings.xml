@@ -1025,9 +1025,7 @@
     <string name="ymix_claim_taken">Premium on selle Google'i kontoga juba võetud.</string>
     <string name="ymix_claim_not_bought">See Google'i konto pole Support Developmenti ostnud.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
-    <string name="ymix_store_app_install">Installi Support Development</string>
-    <string name="ymix_store_app_install_body">Ostud käivad meie rakenduse Support Development kaudu Google Plays. See on tasuline: ostes saab sinu konto ka Premiumi ja ymixi piletid.</string>
-    <string name="ymix_store_app_update">Uuenda Support Development</string>
-    <string name="ymix_store_app_update_body">Sinu Support Developmenti versioon on ostmiseks liiga vana. Uuenda seda Google Plays.</string>
+    <string name="ymix_store_app_title">Support Development</string>
+    <string name="ymix_store_app_body">Ostud käivad meie rakenduse Support Development kaudu Google Plays. See on tasuline: ostes saab sinu konto ka Premiumi ja ymixi piletid. Kui see sul juba on, uuenda seda.</string>
     <string name="ymix_store_app_open">Ava Google Play</string>
 </resources>

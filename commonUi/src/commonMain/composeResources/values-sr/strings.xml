@@ -1057,9 +1057,7 @@
     <string name="ymix_claim_taken">Премијум је већ преузет овим Google налогом.</string>
     <string name="ymix_claim_not_bought">Овај Google налог није купио Support Development.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
-    <string name="ymix_store_app_install">Инсталирајте Support Development</string>
-    <string name="ymix_store_app_install_body">Куповине иду преко наше апликације Support Development на Google Play-у. Она се плаћа: њеном куповином ваш налог добија и Премијум и карте за ymix.</string>
-    <string name="ymix_store_app_update">Ажурирајте Support Development</string>
-    <string name="ymix_store_app_update_body">Ваша верзија апликације Support Development је престара за куповину. Ажурирајте је на Google Play-у.</string>
+    <string name="ymix_store_app_title">Support Development</string>
+    <string name="ymix_store_app_body">Куповине иду преко наше апликације Support Development на Google Play-у. Она се плаћа: њеном куповином ваш налог добија и Премијум и карте за ymix. Ако је већ имате, ажурирајте је.</string>
     <string name="ymix_store_app_open">Отвори Google Play</string>
 </resources>

@@ -993,9 +993,7 @@
     <string name="ymix_claim_taken">Premium sudah dituntut dengan akaun Google ini.</string>
     <string name="ymix_claim_not_bought">Akaun Google ini belum membeli Support Development.</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
-    <string name="ymix_store_app_install">Pasang Support Development</string>
-    <string name="ymix_store_app_install_body">Pembelian dibuat melalui aplikasi kami, Support Development, di Google Play. Ia aplikasi berbayar: dengan membelinya, akaun anda turut mendapat Premium dan tiket ymix.</string>
-    <string name="ymix_store_app_update">Kemas kini Support Development</string>
-    <string name="ymix_store_app_update_body">Versi Support Development anda terlalu lama untuk pembelian. Kemas kininya di Google Play.</string>
+    <string name="ymix_store_app_title">Support Development</string>
+    <string name="ymix_store_app_body">Pembelian dibuat melalui aplikasi kami, Support Development, di Google Play. Ia aplikasi berbayar: dengan membelinya, akaun anda turut mendapat Premium dan tiket ymix. Jika anda sudah memilikinya, kemas kininya.</string>
     <string name="ymix_store_app_open">Buka Google Play</string>
 </resources>

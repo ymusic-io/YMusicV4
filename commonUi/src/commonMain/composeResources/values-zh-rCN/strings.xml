@@ -993,9 +993,7 @@
     <string name="ymix_claim_taken">此 Google 账号已领取过高级会员。</string>
     <string name="ymix_claim_not_bought">此 Google 账号未购买 Support Development。</string>
     <!-- Asked before a purchase: they are made in YMusic's paid Google Play app, named Support Development (never translated). -->
-    <string name="ymix_store_app_install">安装 Support Development</string>
-    <string name="ymix_store_app_install_body">购买通过我们在 Google Play 上的 Support Development 应用进行。这是付费应用：购买后，您的账号还会获得高级会员和 ymix 票。</string>
-    <string name="ymix_store_app_update">更新 Support Development</string>
-    <string name="ymix_store_app_update_body">您的 Support Development 版本太旧，无法购买。请在 Google Play 更新。</string>
+    <string name="ymix_store_app_title">Support Development</string>
+    <string name="ymix_store_app_body">购买通过我们在 Google Play 上的 Support Development 应用进行。这是付费应用：购买后，您的账号还会获得高级会员和 ymix 票。如果已安装，请更新。</string>
     <string name="ymix_store_app_open">打开 Google Play</string>
 </resources>

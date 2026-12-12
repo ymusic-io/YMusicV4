@@ -20,8 +20,8 @@ Module detail for the one-line summary in the root [`AGENTS.md`](../AGENTS.md) â
     (`YmixStore.obfuscatedAccountId`). A cancelled result says nothing, so `YmixPurchases` rechecks.
 
   Both answer only `io.ymusic.android` signed with YMusic's release key; a debug YMusic needs a debug build of that app.
-  `StoreBilling.app` is READY when the provider is there, OUTDATED when the app is installed without it, MISSING
-  otherwise, looked up again on every resume. Nothing is ever consumed or acknowledged here: commonUi's `YmixPurchases`
+  `StoreBilling.app` is READY when the provider is there and MISSING otherwise (not installed, too old or turned off),
+  looked up again on every resume. Nothing is ever consumed or acknowledged here: commonUi's `YmixPurchases`
   hands every paid purchase to `POST /v1/billing/google` and the server consumes / acknowledges it.
   `YmixPurchases.recheck()` runs on sign-in and in `AppGraph.onReturnedToForeground` (MainActivity.onStart), re-posting
   unconsumed packs and unacknowledged subscriptions (Play refunds them after 3 days); a PENDING purchase is picked up by a
