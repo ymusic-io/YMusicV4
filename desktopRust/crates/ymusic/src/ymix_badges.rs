@@ -27,7 +27,6 @@ pub(crate) struct BadgeColors {
 pub(crate) fn badge_colors(badge: YmixBadge, cx: &App) -> BadgeColors {
     let (plate, ink) = if cx.theme().mode.is_dark() {
         match badge {
-            YmixBadge::Silver => (0x2A2F38, 0xC9D1DC),
             YmixBadge::Gold => (0x3A2F12, 0xF5C451),
             YmixBadge::Platinum => (0x13302F, 0x8FE3DD),
             YmixBadge::Diamond => (0x132A3D, 0x7CC4FF),
@@ -35,7 +34,6 @@ pub(crate) fn badge_colors(badge: YmixBadge, cx: &App) -> BadgeColors {
         }
     } else {
         match badge {
-            YmixBadge::Silver => (0xE6EAF0, 0x4F5968),
             YmixBadge::Gold => (0xFBEFD0, 0x8A5F00),
             YmixBadge::Platinum => (0xDDF3F1, 0x136B66),
             YmixBadge::Diamond => (0xDDEDFB, 0x1C5E9E),
@@ -48,7 +46,6 @@ pub(crate) fn badge_colors(badge: YmixBadge, cx: &App) -> BadgeColors {
 /// The badge's short name, "Gold": the chat chip (in capitals).
 pub(crate) fn badge_name(badge: YmixBadge) -> &'static str {
     t(match badge {
-        YmixBadge::Silver => Str::YmixTierSilver,
         YmixBadge::Gold => Str::YmixTierGold,
         YmixBadge::Platinum => Str::YmixTierPlatinum,
         YmixBadge::Diamond => Str::YmixTierDiamond,
@@ -59,7 +56,6 @@ pub(crate) fn badge_name(badge: YmixBadge) -> &'static str {
 /// The badge's full name, "Gold donor": the account page.
 pub(crate) fn badge_donor_name(badge: YmixBadge) -> &'static str {
     t(match badge {
-        YmixBadge::Silver => Str::YmixBadgeSilverDonor,
         YmixBadge::Gold => Str::YmixBadgeGoldDonor,
         YmixBadge::Platinum => Str::YmixBadgePlatinumDonor,
         YmixBadge::Diamond => Str::YmixBadgeDiamondDonor,
@@ -67,10 +63,9 @@ pub(crate) fn badge_donor_name(badge: YmixBadge) -> &'static str {
     })
 }
 
-/// The boards' badge marks (24-unit outline paths): shield, star, hexagon, gem, crown.
+/// The boards' badge marks (24-unit outline paths): star, hexagon, gem, crown.
 fn badge_path(badge: YmixBadge) -> &'static str {
     match badge {
-        YmixBadge::Silver => "M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z",
         YmixBadge::Gold => "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
         YmixBadge::Platinum => "M12 2l8.5 5v10L12 22l-8.5-5V7z",
         YmixBadge::Diamond => "M6 3h12l3 6-9 12L3 9zM3 9h18M9 3l3 6 3-6M12 9v12",

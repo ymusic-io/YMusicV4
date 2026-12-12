@@ -927,7 +927,6 @@
     <string name="ymix_store_get_tickets">Bilet al</string>
     <string name="ymix_store_email_nudge">Satın aldıklarınızı korumak için bir e-posta ekleyin. E-posta yoksa şifrenizi unuttuğunuzda bu hesabı ve biletlerini kaybedersiniz.</string>
     <string name="ymix_store_empty">Şu anda satışta bir şey yok. Daha sonra tekrar deneyin.</string>
-    <string name="ymix_tier_silver">Gümüş</string>
     <string name="ymix_tier_gold">Altın</string>
     <string name="ymix_tier_platinum">Platin</string>
     <string name="ymix_tier_diamond">Elmas</string>
@@ -936,7 +935,6 @@
     <string name="ymix_premium_pitch">Herhangi bir bilet ya da kahveyle %1$s edinin ve sohbete katılın.</string>
     <string name="ymix_chat_join_title">Sohbete katılın</string>
     <string name="ymix_chat_join_body">Herhangi bir bilet ya da kahve sohbeti açar ve YMusic'in yoluna devam etmesine yardımcı olur.</string>
-    <string name="ymix_badge_silver_donor">Gümüş bağışçı</string>
     <string name="ymix_badge_gold_donor">Altın bağışçı</string>
     <string name="ymix_badge_platinum_donor">Platin bağışçı</string>
     <string name="ymix_badge_diamond_donor">Elmas bağışçı</string>

@@ -907,7 +907,6 @@
     <string name="ymix_store_get_tickets">Dapatkan tiket</string>
     <string name="ymix_store_email_nudge">Tambah e-mel untuk melindungi pembelian anda. Tanpanya, jika terlupa kata laluan, anda akan kehilangan akaun ini dan tiketnya.</string>
     <string name="ymix_store_empty">Tiada apa-apa untuk dijual sekarang. Cuba lagi nanti.</string>
-    <string name="ymix_tier_silver">Perak</string>
     <string name="ymix_tier_gold">Emas</string>
     <string name="ymix_tier_platinum">Platinum</string>
     <string name="ymix_tier_diamond">Berlian</string>
@@ -916,7 +915,6 @@
     <string name="ymix_premium_pitch">Dapatkan %1$s dengan sebarang tiket atau secawan kopi, dan sertai sembang.</string>
     <string name="ymix_chat_join_title">Sertai sembang</string>
     <string name="ymix_chat_join_body">Sebarang tiket atau secawan kopi membuka sembang dan membantu YMusic terus berjalan.</string>
-    <string name="ymix_badge_silver_donor">Penderma Perak</string>
     <string name="ymix_badge_gold_donor">Penderma Emas</string>
     <string name="ymix_badge_platinum_donor">Penderma Platinum</string>
     <string name="ymix_badge_diamond_donor">Penderma Berlian</string>

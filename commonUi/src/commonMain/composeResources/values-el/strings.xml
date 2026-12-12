@@ -927,7 +927,6 @@
     <string name="ymix_store_get_tickets">Αποκτήστε εισιτήρια</string>
     <string name="ymix_store_email_nudge">Προσθέστε ένα email για να προστατέψετε τις αγορές σας. Χωρίς αυτό, αν ξεχάσετε τον κωδικό, χάνετε αυτόν τον λογαριασμό και τα εισιτήριά του.</string>
     <string name="ymix_store_empty">Δεν υπάρχει τίποτα προς πώληση αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα.</string>
-    <string name="ymix_tier_silver">Ασημένιο</string>
     <string name="ymix_tier_gold">Χρυσό</string>
     <string name="ymix_tier_platinum">Πλατίνα</string>
     <string name="ymix_tier_diamond">Διαμάντι</string>
@@ -936,7 +935,6 @@
     <string name="ymix_premium_pitch">Αποκτήστε %1$s με οποιαδήποτε εισιτήρια ή έναν καφέ και μπείτε στη συνομιλία.</string>
     <string name="ymix_chat_join_title">Μπείτε στη συνομιλία</string>
     <string name="ymix_chat_join_body">Οποιαδήποτε εισιτήρια ή ένας καφές ξεκλειδώνουν τη συνομιλία και βοηθούν το YMusic να συνεχίσει.</string>
-    <string name="ymix_badge_silver_donor">Ασημένιος δωρητής</string>
     <string name="ymix_badge_gold_donor">Χρυσός δωρητής</string>
     <string name="ymix_badge_platinum_donor">Πλατινένιος δωρητής</string>
     <string name="ymix_badge_diamond_donor">Διαμαντένιος δωρητής</string>

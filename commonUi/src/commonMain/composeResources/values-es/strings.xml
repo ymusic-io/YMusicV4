@@ -947,7 +947,6 @@
     <string name="ymix_store_get_tickets">Conseguir boletos</string>
     <string name="ymix_store_email_nudge">Añade un correo para proteger tus compras. Sin él, si olvidas la contraseña perderás esta cuenta y sus boletos.</string>
     <string name="ymix_store_empty">No hay nada a la venta ahora mismo. Inténtalo más tarde.</string>
-    <string name="ymix_tier_silver">Plata</string>
     <string name="ymix_tier_gold">Oro</string>
     <string name="ymix_tier_platinum">Platino</string>
     <string name="ymix_tier_diamond">Diamante</string>
@@ -956,7 +955,6 @@
     <string name="ymix_premium_pitch">Obtén %1$s con cualquier boleto o un café y únete al chat.</string>
     <string name="ymix_chat_join_title">Únete al chat</string>
     <string name="ymix_chat_join_body">Cualquier boleto o un café desbloquea el chat y ayuda a mantener YMusic en marcha.</string>
-    <string name="ymix_badge_silver_donor">Donante Plata</string>
     <string name="ymix_badge_gold_donor">Donante Oro</string>
     <string name="ymix_badge_platinum_donor">Donante Platino</string>
     <string name="ymix_badge_diamond_donor">Donante Diamante</string>

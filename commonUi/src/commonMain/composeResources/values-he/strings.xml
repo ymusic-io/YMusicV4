@@ -947,7 +947,6 @@
     <string name="ymix_store_get_tickets">קבל כרטיסים</string>
     <string name="ymix_store_email_nudge">הוסף אימייל כדי להגן על הרכישות שלך. בלי אימייל, אם תשכח את הסיסמה תאבד את החשבון הזה ואת הכרטיסים שבו.</string>
     <string name="ymix_store_empty">אין כרגע שום דבר למכירה. נסה שוב מאוחר יותר.</string>
-    <string name="ymix_tier_silver">כסף</string>
     <string name="ymix_tier_gold">זהב</string>
     <string name="ymix_tier_platinum">פלטינה</string>
     <string name="ymix_tier_diamond">יהלום</string>
@@ -956,7 +955,6 @@
     <string name="ymix_premium_pitch">קבלו %1$s עם כל כרטיס או קפה והצטרפו לצ'אט.</string>
     <string name="ymix_chat_join_title">הצטרפות לצ'אט</string>
     <string name="ymix_chat_join_body">כרטיסים או קפה פותחים את הצ'אט ועוזרים ל-YMusic להמשיך לפעול.</string>
-    <string name="ymix_badge_silver_donor">תורם בדרגת כסף</string>
     <string name="ymix_badge_gold_donor">תורם בדרגת זהב</string>
     <string name="ymix_badge_platinum_donor">תורם בדרגת פלטינה</string>
     <string name="ymix_badge_diamond_donor">תורם בדרגת יהלום</string>

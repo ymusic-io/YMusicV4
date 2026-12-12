@@ -927,7 +927,6 @@
     <string name="ymix_store_get_tickets">Tickets kopen</string>
     <string name="ymix_store_email_nudge">Voeg een e-mailadres toe om je aankopen te beschermen. Zonder e-mailadres raak je bij een vergeten wachtwoord dit account en de tickets kwijt.</string>
     <string name="ymix_store_empty">Er is nu niets te koop. Probeer het later opnieuw.</string>
-    <string name="ymix_tier_silver">Zilver</string>
     <string name="ymix_tier_gold">Goud</string>
     <string name="ymix_tier_platinum">Platina</string>
     <string name="ymix_tier_diamond">Diamant</string>
@@ -936,7 +935,6 @@
     <string name="ymix_premium_pitch">Krijg %1$s met tickets of een koffie en doe mee in de chat.</string>
     <string name="ymix_chat_join_title">Doe mee in de chat</string>
     <string name="ymix_chat_join_body">Tickets of een koffie ontgrendelen de chat en helpen YMusic draaiende te houden.</string>
-    <string name="ymix_badge_silver_donor">Zilveren donateur</string>
     <string name="ymix_badge_gold_donor">Gouden donateur</string>
     <string name="ymix_badge_platinum_donor">Platina donateur</string>
     <string name="ymix_badge_diamond_donor">Diamanten donateur</string>

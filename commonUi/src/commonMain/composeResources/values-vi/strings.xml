@@ -1028,7 +1028,6 @@
     <string name="ymix_store_get_tickets">Mua vé</string>
     <string name="ymix_store_email_nudge">Hãy thêm email để bảo vệ các giao dịch của bạn. Nếu không có email, quên mật khẩu đồng nghĩa với mất tài khoản này cùng số vé trong đó.</string>
     <string name="ymix_store_empty">Hiện chưa có gì để bán. Hãy thử lại sau.</string>
-    <string name="ymix_tier_silver">Bạc</string>
     <string name="ymix_tier_gold">Vàng</string>
     <string name="ymix_tier_platinum">Bạch kim</string>
     <string name="ymix_tier_diamond">Kim cương</string>
@@ -1037,7 +1036,6 @@
     <string name="ymix_premium_pitch">Mua vé hoặc một ly cà phê bất kỳ để có %1$s và tham gia trò chuyện.</string>
     <string name="ymix_chat_join_title">Tham gia trò chuyện</string>
     <string name="ymix_chat_join_body">Mua vé hoặc một ly cà phê bất kỳ để mở khóa trò chuyện và giúp duy trì YMusic.</string>
-    <string name="ymix_badge_silver_donor">Nhà tài trợ Bạc</string>
     <string name="ymix_badge_gold_donor">Nhà tài trợ Vàng</string>
     <string name="ymix_badge_platinum_donor">Nhà tài trợ Bạch kim</string>
     <string name="ymix_badge_diamond_donor">Nhà tài trợ Kim cương</string>

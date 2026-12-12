@@ -61,7 +61,6 @@ data class YmixWatched(val score: Int, val ver: Long, val cooldownUntil: Long?, 
  * build doesn't know reads as none.
  */
 enum class YmixBadge(val wire: String) {
-    SILVER("silver"),
     GOLD("gold"),
     PLATINUM("platinum"),
     DIAMOND("diamond"),

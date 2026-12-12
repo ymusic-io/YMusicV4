@@ -927,7 +927,6 @@
     <string name="ymix_store_get_tickets">ടിക്കറ്റുകൾ നേടുക</string>
     <string name="ymix_store_email_nudge">നിങ്ങളുടെ വാങ്ങലുകൾ സംരക്ഷിക്കാൻ ഒരു ഇമെയിൽ ചേർക്കുക. ഇമെയിൽ ഇല്ലെങ്കിൽ, പാസ്‌വേഡ് മറന്നാൽ ഈ അക്കൗണ്ടും അതിലെ ടിക്കറ്റുകളും നഷ്ടപ്പെടും.</string>
     <string name="ymix_store_empty">ഇപ്പോൾ വിൽപ്പനയ്ക്ക് ഒന്നുമില്ല. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.</string>
-    <string name="ymix_tier_silver">സിൽവർ</string>
     <string name="ymix_tier_gold">ഗോൾഡ്</string>
     <string name="ymix_tier_platinum">പ്ലാറ്റിനം</string>
     <string name="ymix_tier_diamond">ഡയമണ്ട്</string>
@@ -936,7 +935,6 @@
     <string name="ymix_premium_pitch">ഏതെങ്കിലും ടിക്കറ്റോ കാപ്പിയോ വാങ്ങി %1$s നേടൂ, ചാറ്റിൽ ചേരൂ.</string>
     <string name="ymix_chat_join_title">ചാറ്റിൽ ചേരൂ</string>
     <string name="ymix_chat_join_body">ഏതെങ്കിലും ടിക്കറ്റോ കാപ്പിയോ ചാറ്റ് തുറന്നുതരും, YMusic തുടരാൻ സഹായിക്കുകയും ചെയ്യും.</string>
-    <string name="ymix_badge_silver_donor">സിൽവർ ദാതാവ്</string>
     <string name="ymix_badge_gold_donor">ഗോൾഡ് ദാതാവ്</string>
     <string name="ymix_badge_platinum_donor">പ്ലാറ്റിനം ദാതാവ്</string>
     <string name="ymix_badge_diamond_donor">ഡയമണ്ട് ദാതാവ്</string>

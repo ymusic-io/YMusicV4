@@ -1139,7 +1139,6 @@
     <string name="ymix_store_get_tickets">احصل على تذاكر</string>
     <string name="ymix_store_email_nudge">أضف بريدًا إلكترونيًا لحماية مشترياتك. بدونه، نسيان كلمة المرور يعني فقدان هذا الحساب وتذاكره.</string>
     <string name="ymix_store_empty">لا يوجد شيء للبيع حاليًا. حاول لاحقًا.</string>
-    <string name="ymix_tier_silver">فضي</string>
     <string name="ymix_tier_gold">ذهبي</string>
     <string name="ymix_tier_platinum">بلاتيني</string>
     <string name="ymix_tier_diamond">ألماسي</string>
@@ -1148,7 +1147,6 @@
     <string name="ymix_premium_pitch">احصل على %1$s مع أي تذاكر أو قهوة، وانضم إلى الدردشة.</string>
     <string name="ymix_chat_join_title">انضم إلى الدردشة</string>
     <string name="ymix_chat_join_body">أي تذاكر أو قهوة تفتح لك الدردشة وتساعد على استمرار YMusic.</string>
-    <string name="ymix_badge_silver_donor">متبرع فضي</string>
     <string name="ymix_badge_gold_donor">متبرع ذهبي</string>
     <string name="ymix_badge_platinum_donor">متبرع بلاتيني</string>
     <string name="ymix_badge_diamond_donor">متبرع ألماسي</string>

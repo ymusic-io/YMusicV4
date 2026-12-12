@@ -947,7 +947,6 @@
     <string name="ymix_store_get_tickets">Obține bilete</string>
     <string name="ymix_store_email_nudge">Adaugă un e-mail ca să-ți protejezi achizițiile. Fără el, dacă uiți parola, pierzi acest cont și biletele lui.</string>
     <string name="ymix_store_empty">Momentan nu e nimic de vânzare. Încearcă mai târziu.</string>
-    <string name="ymix_tier_silver">Argint</string>
     <string name="ymix_tier_gold">Aur</string>
     <string name="ymix_tier_platinum">Platină</string>
     <string name="ymix_tier_diamond">Diamant</string>
@@ -956,7 +955,6 @@
     <string name="ymix_premium_pitch">Obține %1$s cu orice bilete sau o cafea și intră în chat.</string>
     <string name="ymix_chat_join_title">Intră în chat</string>
     <string name="ymix_chat_join_body">Orice bilete sau o cafea deblochează chatul și ajută YMusic să meargă mai departe.</string>
-    <string name="ymix_badge_silver_donor">Donator Argint</string>
     <string name="ymix_badge_gold_donor">Donator Aur</string>
     <string name="ymix_badge_platinum_donor">Donator Platină</string>
     <string name="ymix_badge_diamond_donor">Donator Diamant</string>

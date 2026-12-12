@@ -967,7 +967,6 @@
     <string name="ymix_store_get_tickets">Získať tikety</string>
     <string name="ymix_store_email_nudge">Pridajte e-mail na ochranu svojich nákupov. Bez neho zabudnuté heslo znamená stratu tohto účtu aj jeho tiketov.</string>
     <string name="ymix_store_empty">Momentálne nie je nič na predaj. Skúste to neskôr.</string>
-    <string name="ymix_tier_silver">Strieborná</string>
     <string name="ymix_tier_gold">Zlatá</string>
     <string name="ymix_tier_platinum">Platinová</string>
     <string name="ymix_tier_diamond">Diamantová</string>
@@ -976,7 +975,6 @@
     <string name="ymix_premium_pitch">Získajte %1$s s akýmikoľvek lístkami alebo kávou a zapojte sa do chatu.</string>
     <string name="ymix_chat_join_title">Zapojte sa do chatu</string>
     <string name="ymix_chat_join_body">Akékoľvek lístky alebo káva odomknú chat a pomôžu udržať YMusic v chode.</string>
-    <string name="ymix_badge_silver_donor">Strieborný darca</string>
     <string name="ymix_badge_gold_donor">Zlatý darca</string>
     <string name="ymix_badge_platinum_donor">Platinový darca</string>
     <string name="ymix_badge_diamond_donor">Diamantový darca</string>

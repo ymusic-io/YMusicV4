@@ -927,7 +927,6 @@
     <string name="ymix_store_get_tickets">Kry kaartjies</string>
     <string name="ymix_store_email_nudge">Voeg 'n e-pos by om jou aankope te beskerm. Daarsonder beteken 'n vergete wagwoord dat jy hierdie rekening en sy kaartjies verloor.</string>
     <string name="ymix_store_empty">Niks is tans te koop nie. Probeer later weer.</string>
-    <string name="ymix_tier_silver">Silwer</string>
     <string name="ymix_tier_gold">Goud</string>
     <string name="ymix_tier_platinum">Platinum</string>
     <string name="ymix_tier_diamond">Diamant</string>
@@ -936,7 +935,6 @@
     <string name="ymix_premium_pitch">Kry %1$s met enige kaartjies of 'n koffie, en sluit aan by die klets.</string>
     <string name="ymix_chat_join_title">Sluit aan by die klets</string>
     <string name="ymix_chat_join_body">Enige kaartjies of 'n koffie ontsluit die klets en help om YMusic aan die gang te hou.</string>
-    <string name="ymix_badge_silver_donor">Silwerskenker</string>
     <string name="ymix_badge_gold_donor">Goudskenker</string>
     <string name="ymix_badge_platinum_donor">Platinumskenker</string>
     <string name="ymix_badge_diamond_donor">Diamantskenker</string>

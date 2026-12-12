@@ -927,7 +927,6 @@
     <string name="ymix_store_get_tickets">Lortu txartelak</string>
     <string name="ymix_store_email_nudge">Gehitu posta bat zure erosketak babesteko. Hura gabe, pasahitza ahazten baduzu, kontu hau eta bere txartelak galduko dituzu.</string>
     <string name="ymix_store_empty">Ez dago ezer salgai orain. Saiatu berriro geroago.</string>
-    <string name="ymix_tier_silver">Zilarra</string>
     <string name="ymix_tier_gold">Urrea</string>
     <string name="ymix_tier_platinum">Platinoa</string>
     <string name="ymix_tier_diamond">Diamantea</string>
@@ -936,7 +935,6 @@
     <string name="ymix_premium_pitch">Lortu %1$s edozein txartel edo kafe batekin, eta sartu txatean.</string>
     <string name="ymix_chat_join_title">Sartu txatean</string>
     <string name="ymix_chat_join_body">Edozein txartelek edo kafe batek txata desblokeatzen du eta YMusic martxan mantentzen laguntzen du.</string>
-    <string name="ymix_badge_silver_donor">Zilarrezko laguntzailea</string>
     <string name="ymix_badge_gold_donor">Urrezko laguntzailea</string>
     <string name="ymix_badge_platinum_donor">Platinozko laguntzailea</string>
     <string name="ymix_badge_diamond_donor">Diamantezko laguntzailea</string>

@@ -927,7 +927,6 @@
     <string name="ymix_store_get_tickets">Tickets holen</string>
     <string name="ymix_store_email_nudge">Füge eine E-Mail hinzu, um deine Käufe zu schützen. Ohne sie verlierst du bei einem vergessenen Passwort dieses Konto und seine Tickets.</string>
     <string name="ymix_store_empty">Gerade gibt es nichts zu kaufen. Versuch es später noch mal.</string>
-    <string name="ymix_tier_silver">Silber</string>
     <string name="ymix_tier_gold">Gold</string>
     <string name="ymix_tier_platinum">Platin</string>
     <string name="ymix_tier_diamond">Diamant</string>
@@ -936,7 +935,6 @@
     <string name="ymix_premium_pitch">Hol dir %1$s mit Tickets oder einem Kaffee und mach mit im Chat.</string>
     <string name="ymix_chat_join_title">Mach mit im Chat</string>
     <string name="ymix_chat_join_body">Tickets oder ein Kaffee schalten den Chat frei und helfen, YMusic am Laufen zu halten.</string>
-    <string name="ymix_badge_silver_donor">Silber-Spender</string>
     <string name="ymix_badge_gold_donor">Gold-Spender</string>
     <string name="ymix_badge_platinum_donor">Platin-Spender</string>
     <string name="ymix_badge_diamond_donor">Diamant-Spender</string>

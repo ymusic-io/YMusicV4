@@ -907,7 +907,6 @@
     <string name="ymix_store_get_tickets">取得票券</string>
     <string name="ymix_store_email_nudge">新增電子郵件以保護你的購買。沒有電子郵件的話，一旦忘記密碼，這個帳號和其中的票券都會遺失。</string>
     <string name="ymix_store_empty">目前沒有可購買的項目，請稍後再試。</string>
-    <string name="ymix_tier_silver">白銀</string>
     <string name="ymix_tier_gold">黃金</string>
     <string name="ymix_tier_platinum">鉑金</string>
     <string name="ymix_tier_diamond">鑽石</string>
@@ -916,7 +915,6 @@
     <string name="ymix_premium_pitch">購買任何票券或一杯咖啡，即可成為%1$s並加入聊天。</string>
     <string name="ymix_chat_join_title">加入聊天</string>
     <string name="ymix_chat_join_body">購買任何票券或一杯咖啡即可解鎖聊天，也能幫助 YMusic 持續營運。</string>
-    <string name="ymix_badge_silver_donor">白銀贊助者</string>
     <string name="ymix_badge_gold_donor">黃金贊助者</string>
     <string name="ymix_badge_platinum_donor">鉑金贊助者</string>
     <string name="ymix_badge_diamond_donor">鑽石贊助者</string>

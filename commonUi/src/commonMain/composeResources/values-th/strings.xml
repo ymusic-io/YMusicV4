@@ -907,7 +907,6 @@
     <string name="ymix_store_get_tickets">รับตั๋ว</string>
     <string name="ymix_store_email_nudge">เพิ่มอีเมลเพื่อปกป้องสิ่งที่คุณซื้อ หากไม่มีอีเมล การลืมรหัสผ่านหมายถึงการเสียบัญชีนี้และตั๋วทั้งหมดในบัญชี</string>
     <string name="ymix_store_empty">ตอนนี้ยังไม่มีสินค้าวางขาย ลองใหม่ภายหลัง</string>
-    <string name="ymix_tier_silver">เงิน</string>
     <string name="ymix_tier_gold">ทอง</string>
     <string name="ymix_tier_platinum">แพลตินัม</string>
     <string name="ymix_tier_diamond">เพชร</string>
@@ -916,7 +915,6 @@
     <string name="ymix_premium_pitch">รับ %1$s ด้วยตั๋วหรือกาแฟใดๆ แล้วมาร่วมแชทกัน</string>
     <string name="ymix_chat_join_title">ร่วมแชท</string>
     <string name="ymix_chat_join_body">ตั๋วหรือกาแฟใดๆ จะปลดล็อกแชทและช่วยให้ YMusic ดำเนินต่อไปได้</string>
-    <string name="ymix_badge_silver_donor">ผู้บริจาคระดับเงิน</string>
     <string name="ymix_badge_gold_donor">ผู้บริจาคระดับทอง</string>
     <string name="ymix_badge_platinum_donor">ผู้บริจาคระดับแพลตินัม</string>
     <string name="ymix_badge_diamond_donor">ผู้บริจาคระดับเพชร</string>

@@ -36,12 +36,10 @@ import io.ymusic.ui.resources.ymix_badge_crown_donor
 import io.ymusic.ui.resources.ymix_badge_diamond_donor
 import io.ymusic.ui.resources.ymix_badge_gold_donor
 import io.ymusic.ui.resources.ymix_badge_platinum_donor
-import io.ymusic.ui.resources.ymix_badge_silver_donor
 import io.ymusic.ui.resources.ymix_tier_crown
 import io.ymusic.ui.resources.ymix_tier_diamond
 import io.ymusic.ui.resources.ymix_tier_gold
 import io.ymusic.ui.resources.ymix_tier_platinum
-import io.ymusic.ui.resources.ymix_tier_silver
 import io.ymusic.ymix.YmixBadge
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -63,7 +61,6 @@ internal class BadgeColors(val plate: Color, val ink: Color)
 @Composable
 internal fun badgeColors(badge: YmixBadge): BadgeColors = if (DesignColors.isDark) {
     when (badge) {
-        YmixBadge.SILVER -> BadgeColors(Color(0xFF2A2F38), Color(0xFFC9D1DC))
         YmixBadge.GOLD -> BadgeColors(Color(0xFF3A2F12), Color(0xFFF5C451))
         YmixBadge.PLATINUM -> BadgeColors(Color(0xFF13302F), Color(0xFF8FE3DD))
         YmixBadge.DIAMOND -> BadgeColors(Color(0xFF132A3D), Color(0xFF7CC4FF))
@@ -71,7 +68,6 @@ internal fun badgeColors(badge: YmixBadge): BadgeColors = if (DesignColors.isDar
     }
 } else {
     when (badge) {
-        YmixBadge.SILVER -> BadgeColors(Color(0xFFE6EAF0), Color(0xFF4F5968))
         YmixBadge.GOLD -> BadgeColors(Color(0xFFFBEFD0), Color(0xFF8A5F00))
         YmixBadge.PLATINUM -> BadgeColors(Color(0xFFDDF3F1), Color(0xFF136B66))
         YmixBadge.DIAMOND -> BadgeColors(Color(0xFFDDEDFB), Color(0xFF1C5E9E))
@@ -81,7 +77,6 @@ internal fun badgeColors(badge: YmixBadge): BadgeColors = if (DesignColors.isDar
 
 /** The badge's short name, "Gold": the chat chip (in capitals). */
 internal fun badgeNameResource(badge: YmixBadge): StringResource = when (badge) {
-    YmixBadge.SILVER -> Res.string.ymix_tier_silver
     YmixBadge.GOLD -> Res.string.ymix_tier_gold
     YmixBadge.PLATINUM -> Res.string.ymix_tier_platinum
     YmixBadge.DIAMOND -> Res.string.ymix_tier_diamond
@@ -95,7 +90,6 @@ internal fun badgeName(badge: YmixBadge): String = stringResource(badgeNameResou
 @Composable
 internal fun badgeDonorName(badge: YmixBadge): String = stringResource(
     when (badge) {
-        YmixBadge.SILVER -> Res.string.ymix_badge_silver_donor
         YmixBadge.GOLD -> Res.string.ymix_badge_gold_donor
         YmixBadge.PLATINUM -> Res.string.ymix_badge_platinum_donor
         YmixBadge.DIAMOND -> Res.string.ymix_badge_diamond_donor
@@ -103,9 +97,8 @@ internal fun badgeDonorName(badge: YmixBadge): String = stringResource(
     },
 )
 
-/** The boards' badge marks (24-unit outline paths): shield, star, hexagon, gem, crown. */
+/** The boards' badge marks (24-unit outline paths): star, hexagon, gem, crown. */
 private fun badgePath(badge: YmixBadge): String = when (badge) {
-    YmixBadge.SILVER -> "M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"
     YmixBadge.GOLD -> "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"
     YmixBadge.PLATINUM -> "M12 2l8.5 5v10L12 22l-8.5-5V7z"
     YmixBadge.DIAMOND -> "M6 3h12l3 6-9 12L3 9zM3 9h18M9 3l3 6 3-6M12 9v12"

@@ -927,7 +927,6 @@
     <string name="ymix_store_get_tickets">டிக்கெட்டுகளைப் பெறு</string>
     <string name="ymix_store_email_nudge">உங்கள் வாங்குதல்களைப் பாதுகாக்க மின்னஞ்சலைச் சேர்க்கவும். அது இல்லையென்றால், கடவுச்சொல்லை மறந்தால் இந்தக் கணக்கும் அதன் டிக்கெட்டுகளும் இழக்கப்படும்.</string>
     <string name="ymix_store_empty">இப்போது விற்பனைக்கு எதுவும் இல்லை. பிறகு மீண்டும் முயற்சிக்கவும்.</string>
-    <string name="ymix_tier_silver">வெள்ளி</string>
     <string name="ymix_tier_gold">தங்கம்</string>
     <string name="ymix_tier_platinum">பிளாட்டினம்</string>
     <string name="ymix_tier_diamond">வைரம்</string>
@@ -936,7 +935,6 @@
     <string name="ymix_premium_pitch">ஏதேனும் டிக்கெட் அல்லது ஒரு காபி வாங்கி %1$s பெற்று, அரட்டையில் சேருங்கள்.</string>
     <string name="ymix_chat_join_title">அரட்டையில் சேருங்கள்</string>
     <string name="ymix_chat_join_body">ஏதேனும் டிக்கெட் அல்லது ஒரு காபி அரட்டையைத் திறக்கும், YMusic தொடர்ந்து இயங்கவும் உதவும்.</string>
-    <string name="ymix_badge_silver_donor">வெள்ளி நன்கொடையாளர்</string>
     <string name="ymix_badge_gold_donor">தங்க நன்கொடையாளர்</string>
     <string name="ymix_badge_platinum_donor">பிளாட்டினம் நன்கொடையாளர்</string>
     <string name="ymix_badge_diamond_donor">வைர நன்கொடையாளர்</string>

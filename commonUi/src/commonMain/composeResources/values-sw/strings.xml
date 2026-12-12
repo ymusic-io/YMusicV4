@@ -927,7 +927,6 @@
     <string name="ymix_store_get_tickets">Pata tiketi</string>
     <string name="ymix_store_email_nudge">Ongeza barua pepe ili kulinda ununuzi wako. Bila hiyo, ukisahau nenosiri utapoteza akaunti hii na tiketi zake.</string>
     <string name="ymix_store_empty">Hakuna kinachouzwa kwa sasa. Jaribu tena baadaye.</string>
-    <string name="ymix_tier_silver">Fedha</string>
     <string name="ymix_tier_gold">Dhahabu</string>
     <string name="ymix_tier_platinum">Platinamu</string>
     <string name="ymix_tier_diamond">Almasi</string>
@@ -936,7 +935,6 @@
     <string name="ymix_premium_pitch">Pata %1$s kwa tiketi zozote au kahawa, na ujiunge na gumzo.</string>
     <string name="ymix_chat_join_title">Jiunge na gumzo</string>
     <string name="ymix_chat_join_body">Tiketi zozote au kahawa hufungua gumzo na kusaidia YMusic iendelee.</string>
-    <string name="ymix_badge_silver_donor">Mfadhili wa Fedha</string>
     <string name="ymix_badge_gold_donor">Mfadhili wa Dhahabu</string>
     <string name="ymix_badge_platinum_donor">Mfadhili wa Platinamu</string>
     <string name="ymix_badge_diamond_donor">Mfadhili wa Almasi</string>

@@ -927,7 +927,6 @@
     <string name="ymix_store_get_tickets">ටිකට්පත් ලබා ගන්න</string>
     <string name="ymix_store_email_nudge">ඔබගේ මිලදී ගැනීම් ආරක්ෂා කිරීමට ඊමේල් එකක් එක් කරන්න. එය නොමැතිව, මුරපදය අමතක වුවහොත් මෙම ගිණුම සහ එහි ටිකට්පත් අහිමි වේ.</string>
     <string name="ymix_store_empty">දැනට කිසිවක් විකිණීමට නැත. පසුව නැවත උත්සාහ කරන්න.</string>
-    <string name="ymix_tier_silver">රිදී</string>
     <string name="ymix_tier_gold">රන්</string>
     <string name="ymix_tier_platinum">ප්ලැටිනම්</string>
     <string name="ymix_tier_diamond">දියමන්ති</string>
@@ -936,7 +935,6 @@
     <string name="ymix_premium_pitch">ඕනෑම ටිකට්පතක් හෝ කෝපි එකක් සමඟ %1$s ලබාගෙන කතාබසට එක් වන්න.</string>
     <string name="ymix_chat_join_title">කතාබසට එක් වන්න</string>
     <string name="ymix_chat_join_body">ඕනෑම ටිකට්පතක් හෝ කෝපි එකක් කතාබස විවෘත කරන අතර YMusic පවත්වාගෙන යාමට උදව් වේ.</string>
-    <string name="ymix_badge_silver_donor">රිදී පරිත්‍යාගශීලී</string>
     <string name="ymix_badge_gold_donor">රන් පරිත්‍යාගශීලී</string>
     <string name="ymix_badge_platinum_donor">ප්ලැටිනම් පරිත්‍යාගශීලී</string>
     <string name="ymix_badge_diamond_donor">දියමන්ති පරිත්‍යාගශීලී</string>

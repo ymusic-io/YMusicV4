@@ -947,7 +947,6 @@
     <string name="ymix_store_get_tickets">Obter ingressos</string>
     <string name="ymix_store_email_nudge">Adicione um e-mail para proteger suas compras. Sem ele, esquecer a senha significa perder esta conta e seus ingressos.</string>
     <string name="ymix_store_empty">Nada à venda no momento. Tente novamente mais tarde.</string>
-    <string name="ymix_tier_silver">Prata</string>
     <string name="ymix_tier_gold">Ouro</string>
     <string name="ymix_tier_platinum">Platina</string>
     <string name="ymix_tier_diamond">Diamante</string>
@@ -956,7 +955,6 @@
     <string name="ymix_premium_pitch">Obtenha %1$s com qualquer ingresso ou um café e participe do chat.</string>
     <string name="ymix_chat_join_title">Participe do chat</string>
     <string name="ymix_chat_join_body">Qualquer ingresso ou um café libera o chat e ajuda a manter o YMusic funcionando.</string>
-    <string name="ymix_badge_silver_donor">Doador Prata</string>
     <string name="ymix_badge_gold_donor">Doador Ouro</string>
     <string name="ymix_badge_platinum_donor">Doador Platina</string>
     <string name="ymix_badge_diamond_donor">Doador Diamante</string>

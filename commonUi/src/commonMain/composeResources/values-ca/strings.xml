@@ -947,7 +947,6 @@
     <string name="ymix_store_get_tickets">Aconsegueix bitllets</string>
     <string name="ymix_store_email_nudge">Afegeix un correu per protegir les compres. Sense correu, si oblides la contrasenya perdràs aquest compte i els seus bitllets.</string>
     <string name="ymix_store_empty">Ara no hi ha res a la venda. Torna-ho a provar més tard.</string>
-    <string name="ymix_tier_silver">Plata</string>
     <string name="ymix_tier_gold">Or</string>
     <string name="ymix_tier_platinum">Platí</string>
     <string name="ymix_tier_diamond">Diamant</string>
@@ -956,7 +955,6 @@
     <string name="ymix_premium_pitch">Aconsegueix %1$s amb qualsevol entrada o un cafè i uneix-te al xat.</string>
     <string name="ymix_chat_join_title">Uneix-te al xat</string>
     <string name="ymix_chat_join_body">Qualsevol entrada o un cafè desbloqueja el xat i ajuda a mantenir YMusic en marxa.</string>
-    <string name="ymix_badge_silver_donor">Donant Plata</string>
     <string name="ymix_badge_gold_donor">Donant Or</string>
     <string name="ymix_badge_platinum_donor">Donant Platí</string>
     <string name="ymix_badge_diamond_donor">Donant Diamant</string>

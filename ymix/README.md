@@ -71,9 +71,9 @@ ymusic account (`:ymusic-account`). Listening needs nothing. Wire contract of re
   length range, region: every country in the room's `regions`) and answers the service's reasons, so a refusal is
   worded like the service's.
 - **Premium and donor badges** — `Me.premium`: the account made a purchase (tickets or a coffee); only Premium accounts
-  chat, and a chat refusal for the rest is `not_premium`. `Me.badge` (`YmixBadge`: silver, gold, platinum, diamond,
-  crown; null for none or a name this build doesn't know) is the account's donor badge; chat messages carry their
-  author's `badge`. What each badge takes is the service's own: no client holds or shows it, nor the account's
+  chat, and a chat refusal for the rest is `not_premium`. `Me.badge` (`YmixBadge`: gold, platinum, diamond, crown;
+  null for none or a name this build doesn't know) is the account's donor badge; chat messages carry their author's
+  `badge`. What each badge takes is the service's own: no client holds or shows it, nor the account's
   spending. `canChat` is the service's verdict (Premium, not muted).
 - **Nicknames** — a chat message names its author by `nickname` (with `userId` for blocking); another account's
   username never leaves the service. `Me.nickname` is the account's own (the thank-you, the composer), and a `me`

@@ -79,7 +79,6 @@ pub struct YmixWatched {
 /// app; a name this build doesn't know reads as none.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum YmixBadge {
-    Silver,
     Gold,
     Platinum,
     Diamond,
@@ -87,12 +86,10 @@ pub enum YmixBadge {
 }
 
 impl YmixBadge {
-    pub const ALL: [YmixBadge; 5] =
-        [YmixBadge::Silver, YmixBadge::Gold, YmixBadge::Platinum, YmixBadge::Diamond, YmixBadge::Crown];
+    pub const ALL: [YmixBadge; 4] = [YmixBadge::Gold, YmixBadge::Platinum, YmixBadge::Diamond, YmixBadge::Crown];
 
     pub fn wire(self) -> &'static str {
         match self {
-            YmixBadge::Silver => "silver",
             YmixBadge::Gold => "gold",
             YmixBadge::Platinum => "platinum",
             YmixBadge::Diamond => "diamond",

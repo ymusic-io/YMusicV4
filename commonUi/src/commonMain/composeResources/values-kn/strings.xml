@@ -927,7 +927,6 @@
     <string name="ymix_store_get_tickets">ಟಿಕೆಟ್‌ಗಳನ್ನು ಪಡೆಯಿರಿ</string>
     <string name="ymix_store_email_nudge">ನಿಮ್ಮ ಖರೀದಿಗಳನ್ನು ರಕ್ಷಿಸಲು ಇಮೇಲ್ ಸೇರಿಸಿ. ಇಮೇಲ್ ಇಲ್ಲದೆ ಪಾಸ್‌ವರ್ಡ್ ಮರೆತರೆ ಈ ಖಾತೆ ಮತ್ತು ಅದರ ಟಿಕೆಟ್‌ಗಳನ್ನು ಕಳೆದುಕೊಳ್ಳುತ್ತೀರಿ.</string>
     <string name="ymix_store_empty">ಸದ್ಯ ಮಾರಾಟಕ್ಕೆ ಏನೂ ಇಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
-    <string name="ymix_tier_silver">ಸಿಲ್ವರ್</string>
     <string name="ymix_tier_gold">ಗೋಲ್ಡ್</string>
     <string name="ymix_tier_platinum">ಪ್ಲಾಟಿನಂ</string>
     <string name="ymix_tier_diamond">ಡೈಮಂಡ್</string>
@@ -936,7 +935,6 @@
     <string name="ymix_premium_pitch">ಯಾವುದೇ ಟಿಕೆಟ್ ಅಥವಾ ಕಾಫಿಯೊಂದಿಗೆ %1$s ಪಡೆಯಿರಿ ಮತ್ತು ಚಾಟ್‌ಗೆ ಸೇರಿ.</string>
     <string name="ymix_chat_join_title">ಚಾಟ್‌ಗೆ ಸೇರಿ</string>
     <string name="ymix_chat_join_body">ಯಾವುದೇ ಟಿಕೆಟ್ ಅಥವಾ ಕಾಫಿ ಚಾಟ್ ಅನ್ನು ತೆರೆಯುತ್ತದೆ ಮತ್ತು YMusic ಮುಂದುವರಿಯಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.</string>
-    <string name="ymix_badge_silver_donor">ಸಿಲ್ವರ್ ದಾನಿ</string>
     <string name="ymix_badge_gold_donor">ಗೋಲ್ಡ್ ದಾನಿ</string>
     <string name="ymix_badge_platinum_donor">ಪ್ಲಾಟಿನಂ ದಾನಿ</string>
     <string name="ymix_badge_diamond_donor">ಡೈಮಂಡ್ ದಾನಿ</string>

@@ -1123,7 +1123,6 @@
     <string name="ymix_store_get_tickets">Отримати квитки</string>
     <string name="ymix_store_email_nudge">Додайте email, щоб захистити свої покупки. Без нього забутий пароль означає втрату цього облікового запису та його квитків.</string>
     <string name="ymix_store_empty">Зараз нічого не продається. Спробуйте пізніше.</string>
-    <string name="ymix_tier_silver">Срібло</string>
     <string name="ymix_tier_gold">Золото</string>
     <string name="ymix_tier_platinum">Платина</string>
     <string name="ymix_tier_diamond">Діамант</string>
@@ -1132,7 +1131,6 @@
     <string name="ymix_premium_pitch">Отримайте %1$s за будь-які квитки чи каву та приєднуйтеся до чату.</string>
     <string name="ymix_chat_join_title">Приєднуйтеся до чату</string>
     <string name="ymix_chat_join_body">Будь-які квитки чи кава відкривають чат і допомагають YMusic працювати.</string>
-    <string name="ymix_badge_silver_donor">Срібний донатор</string>
     <string name="ymix_badge_gold_donor">Золотий донатор</string>
     <string name="ymix_badge_platinum_donor">Платиновий донатор</string>
     <string name="ymix_badge_diamond_donor">Діамантовий донатор</string>

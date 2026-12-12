@@ -907,7 +907,6 @@
     <string name="ymix_store_get_tickets">Dapatkan tiket</string>
     <string name="ymix_store_email_nudge">Tambahkan email untuk melindungi pembelian Anda. Tanpa email, lupa kata sandi berarti kehilangan akun ini beserta tiketnya.</string>
     <string name="ymix_store_empty">Belum ada yang dijual saat ini. Coba lagi nanti.</string>
-    <string name="ymix_tier_silver">Silver</string>
     <string name="ymix_tier_gold">Emas</string>
     <string name="ymix_tier_platinum">Platinum</string>
     <string name="ymix_tier_diamond">Berlian</string>
@@ -916,7 +915,6 @@
     <string name="ymix_premium_pitch">Dapatkan %1$s dengan tiket apa pun atau secangkir kopi, lalu ikut mengobrol.</string>
     <string name="ymix_chat_join_title">Ikut mengobrol</string>
     <string name="ymix_chat_join_body">Tiket apa pun atau secangkir kopi membuka obrolan dan membantu YMusic tetap berjalan.</string>
-    <string name="ymix_badge_silver_donor">Donatur Silver</string>
     <string name="ymix_badge_gold_donor">Donatur Emas</string>
     <string name="ymix_badge_platinum_donor">Donatur Platinum</string>
     <string name="ymix_badge_diamond_donor">Donatur Berlian</string>

@@ -907,7 +907,6 @@
     <string name="ymix_store_get_tickets">チケットを入手</string>
     <string name="ymix_store_email_nudge">購入を守るためにメールアドレスを追加してください。未登録のままパスワードを忘れると、このアカウントとチケットを失います。</string>
     <string name="ymix_store_empty">現在販売中のものはありません。しばらくしてからもう一度お試しください。</string>
-    <string name="ymix_tier_silver">シルバー</string>
     <string name="ymix_tier_gold">ゴールド</string>
     <string name="ymix_tier_platinum">プラチナ</string>
     <string name="ymix_tier_diamond">ダイヤモンド</string>
@@ -916,7 +915,6 @@
     <string name="ymix_premium_pitch">チケットやコーヒーの購入で%1$sになって、チャットに参加しましょう。</string>
     <string name="ymix_chat_join_title">チャットに参加</string>
     <string name="ymix_chat_join_body">チケットやコーヒーの購入でチャットが使えるようになり、YMusicの運営の支えにもなります。</string>
-    <string name="ymix_badge_silver_donor">シルバーサポーター</string>
     <string name="ymix_badge_gold_donor">ゴールドサポーター</string>
     <string name="ymix_badge_platinum_donor">プラチナサポーター</string>
     <string name="ymix_badge_diamond_donor">ダイヤモンドサポーター</string>

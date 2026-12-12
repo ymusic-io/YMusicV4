@@ -927,7 +927,6 @@
     <string name="ymix_store_get_tickets">Ստանալ տոմսեր</string>
     <string name="ymix_store_email_nudge">Ավելացրեք էլ. փոստ՝ ձեր գնումները պաշտպանելու համար։ Առանց դրա մոռացված գաղտնաբառը նշանակում է այս հաշվի և դրա տոմսերի կորուստ։</string>
     <string name="ymix_store_empty">Այս պահին վաճառքում ոչինչ չկա։ Փորձեք ավելի ուշ։</string>
-    <string name="ymix_tier_silver">Արծաթ</string>
     <string name="ymix_tier_gold">Ոսկի</string>
     <string name="ymix_tier_platinum">Պլատին</string>
     <string name="ymix_tier_diamond">Ադամանդ</string>
@@ -936,7 +935,6 @@
     <string name="ymix_premium_pitch">Ստացեք %1$s ցանկացած տոմսով կամ սուրճով և միացեք չատին։</string>
     <string name="ymix_chat_join_title">Միացեք չատին</string>
     <string name="ymix_chat_join_body">Ցանկացած տոմս կամ սուրճ բացում է չատը և օգնում YMusic-ին շարունակել աշխատել։</string>
-    <string name="ymix_badge_silver_donor">Արծաթ մակարդակի նվիրատու</string>
     <string name="ymix_badge_gold_donor">Ոսկի մակարդակի նվիրատու</string>
     <string name="ymix_badge_platinum_donor">Պլատին մակարդակի նվիրատու</string>
     <string name="ymix_badge_diamond_donor">Ադամանդ մակարդակի նվիրատու</string>

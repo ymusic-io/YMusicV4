@@ -927,7 +927,6 @@
     <string name="ymix_store_get_tickets">دریافت بلیت</string>
     <string name="ymix_store_email_nudge">برای محافظت از خریدهایتان یک ایمیل اضافه کنید. بدون ایمیل، فراموش کردن گذرواژه یعنی از دست دادن این حساب و بلیت‌هایش.</string>
     <string name="ymix_store_empty">فعلاً چیزی برای فروش نیست. بعداً دوباره امتحان کنید.</string>
-    <string name="ymix_tier_silver">نقره‌ای</string>
     <string name="ymix_tier_gold">طلایی</string>
     <string name="ymix_tier_platinum">پلاتینیوم</string>
     <string name="ymix_tier_diamond">الماس</string>
@@ -936,7 +935,6 @@
     <string name="ymix_premium_pitch">با خرید هر بلیت یا یک قهوه %1$s بگیرید و به گفتگو بپیوندید.</string>
     <string name="ymix_chat_join_title">به گفتگو بپیوندید</string>
     <string name="ymix_chat_join_body">خرید هر بلیت یا یک قهوه گفتگو را برایتان باز می‌کند و به ادامهٔ کار YMusic کمک می‌کند.</string>
-    <string name="ymix_badge_silver_donor">حامی نقره‌ای</string>
     <string name="ymix_badge_gold_donor">حامی طلایی</string>
     <string name="ymix_badge_platinum_donor">حامی پلاتینیوم</string>
     <string name="ymix_badge_diamond_donor">حامی الماس</string>

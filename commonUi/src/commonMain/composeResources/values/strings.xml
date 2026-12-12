@@ -1092,7 +1092,6 @@
     <string name="ymix_store_email_nudge">Add an email to protect your purchases. Without one, a forgotten password means losing this account and its tickets.</string>
     <string name="ymix_store_empty">Nothing is for sale right now. Try again later.</string>
     <!-- ymix donor badges, shown beside names in the chat (in capitals) and on the account page. -->
-    <string name="ymix_tier_silver">Silver</string>
     <string name="ymix_tier_gold">Gold</string>
     <string name="ymix_tier_platinum">Platinum</string>
     <string name="ymix_tier_diamond">Diamond</string>
@@ -1105,7 +1104,6 @@
     <string name="ymix_chat_join_title">Join the chat</string>
     <string name="ymix_chat_join_body">Any tickets or a coffee unlock chat, and help keep YMusic running.</string>
     <!-- Donor badges' full names: the account page and the thank-you. -->
-    <string name="ymix_badge_silver_donor">Silver donor</string>
     <string name="ymix_badge_gold_donor">Gold donor</string>
     <string name="ymix_badge_platinum_donor">Platinum donor</string>
     <string name="ymix_badge_diamond_donor">Diamond donor</string>
@@ -1193,7 +1191,7 @@
     <!-- %1$s = a badge's full name, e.g. "Gold donor". -->
     <string name="ymix_thanks_badge">You're awarded the %1$s badge</string>
     <string name="ymix_thanks_badge_first">It shows beside your name in chat.</string>
-    <!-- %1$s = the earlier badge's short name, e.g. "Silver". -->
+    <!-- %1$s = the earlier badge's short name, e.g. "Gold". -->
     <string name="ymix_thanks_badge_next">It takes your %1$s badge's place beside your name.</string>
     <!-- Thank-you after buying a ticket bundle. -->
     <string name="ymix_thanks_tickets_body">Your support keeps YMusic going. Here is something back for the room.</string>

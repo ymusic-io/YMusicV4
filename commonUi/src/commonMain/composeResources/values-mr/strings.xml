@@ -927,7 +927,6 @@
     <string name="ymix_store_get_tickets">तिकिटे मिळवा</string>
     <string name="ymix_store_email_nudge">तुमच्या खरेदी सुरक्षित ठेवण्यासाठी ईमेल जोडा. ईमेलशिवाय पासवर्ड विसरल्यास हे खाते आणि त्यातील तिकिटे गमावली जातील.</string>
     <string name="ymix_store_empty">सध्या विक्रीसाठी काहीही नाही. नंतर पुन्हा प्रयत्न करा.</string>
-    <string name="ymix_tier_silver">सिल्व्हर</string>
     <string name="ymix_tier_gold">गोल्ड</string>
     <string name="ymix_tier_platinum">प्लॅटिनम</string>
     <string name="ymix_tier_diamond">डायमंड</string>
@@ -936,7 +935,6 @@
     <string name="ymix_premium_pitch">कोणतीही तिकिटे किंवा कॉफी घेऊन %1$s मिळवा आणि चॅटमध्ये सामील व्हा.</string>
     <string name="ymix_chat_join_title">चॅटमध्ये सामील व्हा</string>
     <string name="ymix_chat_join_body">कोणतीही तिकिटे किंवा कॉफी चॅट खुले करते आणि YMusic चालू ठेवण्यास मदत करते.</string>
-    <string name="ymix_badge_silver_donor">सिल्व्हर देणगीदार</string>
     <string name="ymix_badge_gold_donor">गोल्ड देणगीदार</string>
     <string name="ymix_badge_platinum_donor">प्लॅटिनम देणगीदार</string>
     <string name="ymix_badge_diamond_donor">डायमंड देणगीदार</string>

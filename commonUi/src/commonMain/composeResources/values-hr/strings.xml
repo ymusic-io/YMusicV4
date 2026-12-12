@@ -947,7 +947,6 @@
     <string name="ymix_store_get_tickets">Nabavi ulaznice</string>
     <string name="ymix_store_email_nudge">Dodajte e-poštu da zaštitite svoje kupnje. Bez nje zaboravljena lozinka znači gubitak ovog računa i njegovih ulaznica.</string>
     <string name="ymix_store_empty">Trenutačno ništa nije na prodaju. Pokušajte ponovno kasnije.</string>
-    <string name="ymix_tier_silver">Srebro</string>
     <string name="ymix_tier_gold">Zlato</string>
     <string name="ymix_tier_platinum">Platina</string>
     <string name="ymix_tier_diamond">Dijamant</string>
@@ -956,7 +955,6 @@
     <string name="ymix_premium_pitch">Nabavite %1$s uz bilo koje ulaznice ili kavu i pridružite se chatu.</string>
     <string name="ymix_chat_join_title">Pridružite se chatu</string>
     <string name="ymix_chat_join_body">Bilo koje ulaznice ili kava otključavaju chat i pomažu da YMusic nastavi s radom.</string>
-    <string name="ymix_badge_silver_donor">Srebrni donator</string>
     <string name="ymix_badge_gold_donor">Zlatni donator</string>
     <string name="ymix_badge_platinum_donor">Platinasti donator</string>
     <string name="ymix_badge_diamond_donor">Dijamantni donator</string>

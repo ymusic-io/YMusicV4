@@ -927,7 +927,6 @@
     <string name="ymix_store_get_tickets">Kumuha ng ticket</string>
     <string name="ymix_store_email_nudge">Magdagdag ng email para protektahan ang mga binili mo. Kung wala nito, kapag nakalimutan mo ang password, mawawala ang account na ito at ang mga ticket nito.</string>
     <string name="ymix_store_empty">Walang mabibili sa ngayon. Subukan ulit mamaya.</string>
-    <string name="ymix_tier_silver">Silver</string>
     <string name="ymix_tier_gold">Gold</string>
     <string name="ymix_tier_platinum">Platinum</string>
     <string name="ymix_tier_diamond">Diamond</string>
@@ -936,7 +935,6 @@
     <string name="ymix_premium_pitch">Kumuha ng %1$s sa kahit anong ticket o kape, at sumali sa chat.</string>
     <string name="ymix_chat_join_title">Sumali sa chat</string>
     <string name="ymix_chat_join_body">Binubuksan ng kahit anong ticket o kape ang chat, at nakakatulong itong mapanatili ang YMusic.</string>
-    <string name="ymix_badge_silver_donor">Silver donor</string>
     <string name="ymix_badge_gold_donor">Gold donor</string>
     <string name="ymix_badge_platinum_donor">Platinum donor</string>
     <string name="ymix_badge_diamond_donor">Diamond donor</string>

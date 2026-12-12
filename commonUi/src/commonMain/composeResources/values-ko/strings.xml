@@ -907,7 +907,6 @@
     <string name="ymix_store_get_tickets">티켓 받기</string>
     <string name="ymix_store_email_nudge">구매 내역을 보호하려면 이메일을 추가하세요. 이메일이 없으면 비밀번호를 잊었을 때 이 계정과 티켓을 잃게 돼요.</string>
     <string name="ymix_store_empty">지금은 판매 중인 상품이 없어요. 나중에 다시 시도하세요.</string>
-    <string name="ymix_tier_silver">실버</string>
     <string name="ymix_tier_gold">골드</string>
     <string name="ymix_tier_platinum">플래티넘</string>
     <string name="ymix_tier_diamond">다이아몬드</string>
@@ -916,7 +915,6 @@
     <string name="ymix_premium_pitch">티켓이나 커피를 구매하고 %1$s 회원이 되어 채팅에 참여하세요.</string>
     <string name="ymix_chat_join_title">채팅에 참여하세요</string>
     <string name="ymix_chat_join_body">티켓이나 커피를 구매하면 채팅이 열리고 YMusic 운영에도 큰 힘이 돼요.</string>
-    <string name="ymix_badge_silver_donor">실버 후원자</string>
     <string name="ymix_badge_gold_donor">골드 후원자</string>
     <string name="ymix_badge_platinum_donor">플래티넘 후원자</string>
     <string name="ymix_badge_diamond_donor">다이아몬드 후원자</string>

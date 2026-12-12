@@ -927,7 +927,6 @@
     <string name="ymix_store_get_tickets">Hel tigidh</string>
     <string name="ymix_store_email_nudge">Ku dar iimayl si aad u ilaaliso iibsashooyinkaaga. La'aantiis, haddii aad illowdo furahaaga sirta ah waxaad lumin doontaa akoonkan iyo tigidhadiisa.</string>
     <string name="ymix_store_empty">Hadda waxba lama iibinayo. Isku day mar dambe.</string>
-    <string name="ymix_tier_silver">Lacag</string>
     <string name="ymix_tier_gold">Dahab</string>
     <string name="ymix_tier_platinum">Platinum</string>
     <string name="ymix_tier_diamond">Dheeman</string>
@@ -936,7 +935,6 @@
     <string name="ymix_premium_pitch">Ku hel %1$s tigidh kasta ama qaxwo, kuna biir sheekada.</string>
     <string name="ymix_chat_join_title">Ku biir sheekada</string>
     <string name="ymix_chat_join_body">Tigidh kasta ama qaxwo ayaa kuu furaysa sheekada, waxayna ka caawisaa YMusic inuu sii shaqeeyo.</string>
-    <string name="ymix_badge_silver_donor">Deeq-bixiye Lacag</string>
     <string name="ymix_badge_gold_donor">Deeq-bixiye Dahab</string>
     <string name="ymix_badge_platinum_donor">Deeq-bixiye Platinum</string>
     <string name="ymix_badge_diamond_donor">Deeq-bixiye Dheeman</string>

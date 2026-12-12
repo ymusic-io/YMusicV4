@@ -927,7 +927,6 @@
     <string name="ymix_store_get_tickets">Вземете билети</string>
     <string name="ymix_store_email_nudge">Добавете имейл, за да защитите покупките си. Без него забравена парола означава загуба на този акаунт и билетите му.</string>
     <string name="ymix_store_empty">В момента няма нищо за продажба. Опитайте пак по-късно.</string>
-    <string name="ymix_tier_silver">Сребро</string>
     <string name="ymix_tier_gold">Злато</string>
     <string name="ymix_tier_platinum">Платина</string>
     <string name="ymix_tier_diamond">Диамант</string>
@@ -936,7 +935,6 @@
     <string name="ymix_premium_pitch">Вземете %1$s с всякакви билети или кафе и се включете в чата.</string>
     <string name="ymix_chat_join_title">Включете се в чата</string>
     <string name="ymix_chat_join_body">Всякакви билети или кафе отключват чата и помагат на YMusic да продължи.</string>
-    <string name="ymix_badge_silver_donor">Сребърен дарител</string>
     <string name="ymix_badge_gold_donor">Златен дарител</string>
     <string name="ymix_badge_platinum_donor">Платинен дарител</string>
     <string name="ymix_badge_diamond_donor">Диамантен дарител</string>
