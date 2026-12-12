@@ -7,13 +7,9 @@
 - ymusic account: sign up with a username and recover it by email ([cca1ec52c](https://github.com/ymusic-io/YMusicV4/commit/cca1ec52c9498a645d6bc46ac05f5819b2a290a4))
 - Buy me a coffee: support YMusic once or every month and get ymix tickets ([cca1ec52c](https://github.com/ymusic-io/YMusicV4/commit/cca1ec52c9498a645d6bc46ac05f5819b2a290a4))
 - Support Development owners can claim Premium and ymix tickets ([cca1ec52c](https://github.com/ymusic-io/YMusicV4/commit/cca1ec52c9498a645d6bc46ac05f5819b2a290a4))
-- iOS: install and update through AltStore ([a5855e673](https://github.com/ymusic-io/YMusicV4/commit/a5855e67315665daa0f7189ff854a17a4e2aeb8a), [ba1fa0003](https://github.com/ymusic-io/YMusicV4/commit/ba1fa00035db7a26adbb86ace0d04f6636972470))
 
 ### FIXED
 - Fewer network errors after the app sat idle ([d7c488d2f](https://github.com/ymusic-io/YMusicV4/commit/d7c488d2fc794af1ff636a96174efbfe6c9e93b1))
-
-### IMPROVED
-- iOS: gets YouTube fixes without an app update, like Android and desktop ([25e8547e6](https://github.com/ymusic-io/YMusicV4/commit/25e8547e6c50e6d89a568682dddeb6db9249b66f))
 
 ## 4.0.28
 
