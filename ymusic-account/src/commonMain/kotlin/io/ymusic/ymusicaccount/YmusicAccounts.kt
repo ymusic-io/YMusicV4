@@ -41,12 +41,24 @@ class YmusicAccounts(
 ) {
     private val log = logger?.fork("ymusic-account")
     private val sessionLock = Mutex()
-    private val mutableState = MutableStateFlow(cachedState())
-    val state: StateFlow<YmusicAccountState> = mutableState.asStateFlow()
+
+    /** Stored beside a cached account that can't be read: signed out, and sent once more only to end its session. */
+    private val unreadableToken: String?
+    private val mutableState: MutableStateFlow<YmusicAccountState>
+    val state: StateFlow<YmusicAccountState>
 
     init {
-        if (token() != null) {
-            scope.launch {
+        val stored = storedToken()
+        val cached = stored?.let { cachedAccount() }
+        unreadableToken = stored.takeIf { cached == null }
+        mutableState = MutableStateFlow(cached?.let { YmusicAccountState.SignedIn(it) } ?: YmusicAccountState.SignedOut)
+        state = mutableState.asStateFlow()
+        when {
+            unreadableToken != null -> scope.launch {
+                ifCurrent(null) { forget() }
+                endOnService(unreadableToken)
+            }
+            stored != null -> scope.launch {
                 try {
                     refresh()
                 } catch (e: CancellationException) {
@@ -74,13 +86,7 @@ class YmusicAccounts(
     suspend fun logOut() {
         val token = token() ?: return
         ifCurrent(token) { forget() }
-        try {
-            api.logOut(token)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            log?.log(Logger.Level.WARN, "ymusic account: ending the session on the service failed", e)
-        }
+        endOnService(token)
     }
 
     suspend fun setNickname(nickname: String) {
@@ -143,16 +149,35 @@ class YmusicAccounts(
         sessionLock.withLock { if (token() == token) block() }
     }
 
-    private fun token(): String? = settings.flow(AppSettings.ymusicAccountToken).value.ifEmpty { null }
+    private fun token(): String? = storedToken()?.takeIf { it != unreadableToken }
+
+    private fun storedToken(): String? = settings.flow(AppSettings.ymusicAccountToken).value.ifEmpty { null }
+
+    private suspend fun endOnService(token: String) {
+        try {
+            api.logOut(token)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log?.log(Logger.Level.WARN, "ymusic account: ending the session on the service failed", e)
+        }
+    }
 
     private suspend fun signIn(session: SignedInSession) {
         sessionLock.withLock {
+            // The account before the token: a sign-in cut off between the two leaves no token without its account.
+            cache(session.account)
             settings.put(AppSettings.ymusicAccountToken, session.token)
-            remember(session.account)
+            mutableState.value = YmusicAccountState.SignedIn(session.account)
         }
     }
 
     private suspend fun remember(account: YmusicAccount) {
+        cache(account)
+        mutableState.value = YmusicAccountState.SignedIn(account)
+    }
+
+    private suspend fun cache(account: YmusicAccount) {
         val json = buildJsonObject {
             put("id", JsonPrimitive(account.id))
             put("username", JsonPrimitive(account.username))
@@ -163,7 +188,6 @@ class YmusicAccounts(
             put("pendingEmail", JsonPrimitive(account.pendingEmail))
         }
         settings.put(AppSettings.ymusicAccountCache, json.toString())
-        mutableState.value = YmusicAccountState.SignedIn(account)
     }
 
     private suspend fun forget() {
@@ -179,18 +203,16 @@ class YmusicAccounts(
         return Uuid.random().toString().also { settings.put(AppSettings.ymusicAccountInstallId, it) }
     }
 
-    /** Signed in with the cached account when there is a token, so the UI needn't wait for the network. */
-    private fun cachedState(): YmusicAccountState {
-        if (token() == null) return YmusicAccountState.SignedOut
-        val cached = settings.flow(AppSettings.ymusicAccountCache).value
-        val account = try {
-            Json.parseToJsonElement(cached).jsonObject.account()
+    /** The account the stored token is shown signed in as until refresh() answers, so the UI needn't wait for the network. */
+    private fun cachedAccount(): YmusicAccount? {
+        val failure = try {
+            return Json.parseToJsonElement(settings.flow(AppSettings.ymusicAccountCache).value).jsonObject.account()
         } catch (e: IllegalArgumentException) {
-            null
+            e
         } catch (e: IllegalStateException) {
-            null
+            e
         }
-        // A token without a readable cache: shown signed in by name only after refresh() answers.
-        return account?.let { YmusicAccountState.SignedIn(it) } ?: YmusicAccountState.SignedOut
+        log?.captureError(failure, "ymusic account: the cached account is unreadable, signing out")
+        return null
     }
 }

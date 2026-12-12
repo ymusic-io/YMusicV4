@@ -8,7 +8,7 @@ use serde_json::{Map, Value, json};
 
 use crate::password_hash::password_hash;
 
-type BoxError = Box<dyn Error + Send + Sync>;
+pub(crate) type BoxError = Box<dyn Error + Send + Sync>;
 type JsonObject = Map<String, Value>;
 
 /// A ymusic account as the service describes it.

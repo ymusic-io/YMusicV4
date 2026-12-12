@@ -7,8 +7,8 @@ use ym_common::log::Logger;
 use ym_settings::SettingsStore;
 
 use crate::api::{
-    CaptchaAnswer, CaptchaChallenge, HttpYmusicAccountApi, SignUpResult, SignedInSession, TrackPoint, YmusicAccount,
-    YmusicAccountApi, YmusicAccountError, YmusicAccountRefusal, YmusicAccountResult,
+    BoxError, CaptchaAnswer, CaptchaChallenge, HttpYmusicAccountApi, SignUpResult, SignedInSession, TrackPoint,
+    YmusicAccount, YmusicAccountApi, YmusicAccountError, YmusicAccountRefusal, YmusicAccountResult,
 };
 
 /// The ymusic account's bearer token; empty = signed out.
@@ -45,23 +45,40 @@ pub struct YmusicAccounts<Api = HttpYmusicAccountApi> {
     log: Logger,
     /// Held while a call's answer acts on the session, and while signing in.
     session_lock: Mutex<()>,
+    /// Stored beside a cached account that can't be read: signed out, and sent once more only to end its session.
+    unreadable_token: Option<String>,
     state: watch::Sender<YmusicAccountState>,
 }
 
 impl<Api: YmusicAccountApi + 'static> YmusicAccounts<Api> {
     /// Starts signed in with the cached account when there is a token (and re-reads it from the
-    /// service), so the UI needn't wait for the network.
+    /// service), so the UI needn't wait for the network; signed out when that account can't be read.
     pub fn new(api: Api, settings: Arc<dyn SettingsStore>, tokio: &Handle, logger: &Logger) -> Arc<Self> {
         let log = logger.fork("ymusic-account");
-        let accounts = Arc::new(Self {
+        let mut accounts = Self {
             api,
             settings,
             log,
             session_lock: Mutex::new(()),
+            unreadable_token: None,
             state: watch::Sender::new(YmusicAccountState::SignedOut),
-        });
-        accounts.state.send_replace(accounts.cached_state());
-        if accounts.token().is_some() {
+        };
+        let stored = accounts.stored_token();
+        let cached = stored.as_ref().and_then(|_| accounts.cached_account());
+        match cached {
+            Some(account) => {
+                accounts.state.send_replace(YmusicAccountState::SignedIn(account));
+            }
+            None => accounts.unreadable_token = stored.clone(),
+        }
+        let accounts = Arc::new(accounts);
+        if let Some(token) = accounts.unreadable_token.clone() {
+            let ending = accounts.clone();
+            tokio.spawn(async move {
+                ending.if_current(None, async || ending.forget().await).await;
+                ending.end_on_service(&token).await;
+            });
+        } else if stored.is_some() {
             let refreshing = accounts.clone();
             tokio.spawn(async move {
                 if let Err(error) = refreshing.refresh().await {
@@ -112,9 +129,7 @@ impl<Api: YmusicAccountApi + 'static> YmusicAccounts<Api> {
     pub async fn log_out(&self) {
         let Some(token) = self.token() else { return };
         self.if_current(Some(&token), async || self.forget().await).await;
-        if let Err(error) = self.api.log_out(&token).await {
-            self.log.warn("ymusic account: ending the session on the service failed", Some(&error));
-        }
+        self.end_on_service(&token).await;
     }
 
     pub async fn set_nickname(&self, nickname: &str) -> YmusicAccountResult<()> {
@@ -239,16 +254,33 @@ impl<Api: YmusicAccountApi + 'static> YmusicAccounts<Api> {
     }
 
     fn token(&self) -> Option<String> {
+        self.stored_token().filter(|token| Some(token) != self.unreadable_token.as_ref())
+    }
+
+    fn stored_token(&self) -> Option<String> {
         Some(self.setting(TOKEN_KEY)).filter(|token| !token.is_empty())
+    }
+
+    async fn end_on_service(&self, token: &str) {
+        if let Err(error) = self.api.log_out(token).await {
+            self.log.warn("ymusic account: ending the session on the service failed", Some(&error));
+        }
     }
 
     async fn sign_in(&self, session: &SignedInSession) {
         let _session = self.session_lock.lock().await;
+        // The account before the token: a sign-in cut off between the two leaves no token without its account.
+        self.cache(&session.account).await;
         self.put(TOKEN_KEY, session.token.clone()).await;
-        self.remember(&session.account).await;
+        self.state.send_replace(YmusicAccountState::SignedIn(session.account.clone()));
     }
 
     async fn remember(&self, account: &YmusicAccount) {
+        self.cache(account).await;
+        self.state.send_replace(YmusicAccountState::SignedIn(account.clone()));
+    }
+
+    async fn cache(&self, account: &YmusicAccount) {
         let text = |value: &Option<String>| serde_json::to_string(value).unwrap_or_else(|_| "null".to_owned());
         // kotlinx's JsonObject.toString, key order included: the JVM app reads the same setting.
         let json = format!(
@@ -262,7 +294,6 @@ impl<Api: YmusicAccountApi + 'static> YmusicAccounts<Api> {
             text(&account.pending_email),
         );
         self.put(ACCOUNT_KEY, json).await;
-        self.state.send_replace(YmusicAccountState::SignedIn(account.clone()));
     }
 
     async fn forget(&self) {
@@ -281,15 +312,22 @@ impl<Api: YmusicAccountApi + 'static> YmusicAccounts<Api> {
         install_id
     }
 
-    fn cached_state(&self) -> YmusicAccountState {
-        if self.token().is_none() {
-            return YmusicAccountState::SignedOut;
+    /// The account the stored token is shown signed in as until `refresh` answers, so the UI needn't
+    /// wait for the network.
+    fn cached_account(&self) -> Option<YmusicAccount> {
+        let read =
+            serde_json::from_str::<Value>(&self.setting(ACCOUNT_KEY)).map_err(BoxError::from).and_then(|value| {
+                match value.as_object() {
+                    Some(object) => crate::api::account(object).map_err(BoxError::from),
+                    None => Err(BoxError::from("not a JSON object")),
+                }
+            });
+        match read {
+            Ok(account) => Some(account),
+            Err(error) => {
+                self.log.capture_error("ymusic account: the cached account is unreadable, signing out", error.as_ref());
+                None
+            }
         }
-        let cached = self.setting(ACCOUNT_KEY);
-        // A token without a readable cache: shown signed in by name only after refresh() answers.
-        serde_json::from_str::<Value>(&cached)
-            .ok()
-            .and_then(|value| value.as_object().and_then(|object| crate::api::account(object).ok()))
-            .map_or(YmusicAccountState::SignedOut, YmusicAccountState::SignedIn)
     }
 }
