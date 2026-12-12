@@ -120,7 +120,7 @@ private fun IosAppRoot() {
         g == null -> Center { CircularProgressIndicator() }
         else -> {
             LaunchedEffect(g) {
-                connectIosMediaSession(g.player, this, g.logger?.fork("now-playing"), g.imageLoader)
+                connectIosMediaSession(g.player, this, g.ymixFollowing, g.logger?.fork("now-playing"), g.imageLoader)
             }
             LaunchedEffect(g) {
                 combine(
