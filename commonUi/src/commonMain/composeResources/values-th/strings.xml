@@ -835,6 +835,7 @@
     <string name="ymix_next_free_ticket">ตั๋วฟรีใบถัดไปใน</string>
     <string name="ymix_no_ticket_wait">ฉันจะรอ</string>
     <string name="ymix_chat_empty">ยังไม่มีข้อความ</string>
+    <string name="ymix_chat_played_songs">+ เล่นแล้ว %1$s เพลง</string>
     <string name="ymix_chat_input">พูดอะไรสักอย่างกับห้อง</string>
     <string name="ymix_chat_send">ส่ง</string>
     <string name="ymix_chat_links">ลิงก์จะถูกลบ</string>

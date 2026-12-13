@@ -848,6 +848,7 @@
     <string name="ymix_next_free_ticket">TIGIDHKA BILAASHKA AH EE XIGA</string>
     <string name="ymix_no_ticket_wait">Waan sugayaa</string>
     <string name="ymix_chat_empty">Fariin ma jirto wali.</string>
+    <string name="ymix_chat_played_songs">+ %1$s hees ayaa la shiday</string>
     <string name="ymix_chat_input">Qolka wax u sheeg</string>
     <string name="ymix_chat_send">Dir</string>
     <string name="ymix_chat_links">Xiriiriyeyaasha waa la saaraa</string>

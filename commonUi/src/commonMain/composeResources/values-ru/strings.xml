@@ -874,6 +874,7 @@
     <string name="ymix_next_free_ticket">СЛЕДУЮЩИЙ БЕСПЛАТНЫЙ БИЛЕТ ЧЕРЕЗ</string>
     <string name="ymix_no_ticket_wait">Подожду</string>
     <string name="ymix_chat_empty">Сообщений пока нет.</string>
+    <string name="ymix_chat_played_songs">+ Сыграно песен: %1$s</string>
     <string name="ymix_chat_input">Напишите что-нибудь в комнату</string>
     <string name="ymix_chat_send">Отправить</string>
     <string name="ymix_chat_links">Ссылки удаляются</string>

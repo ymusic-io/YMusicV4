@@ -861,6 +861,7 @@
     <string name="ymix_next_free_ticket">PROCHAIN TICKET GRATUIT DANS</string>
     <string name="ymix_no_ticket_wait">J'attends</string>
     <string name="ymix_chat_empty">Aucun message pour l'instant.</string>
+    <string name="ymix_chat_played_songs">+ %1$s titres joués</string>
     <string name="ymix_chat_input">Dites quelque chose au salon</string>
     <string name="ymix_chat_send">Envoyer</string>
     <string name="ymix_chat_links">Les liens sont supprimés</string>

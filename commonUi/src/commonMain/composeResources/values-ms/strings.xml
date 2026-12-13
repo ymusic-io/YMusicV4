@@ -835,6 +835,7 @@
     <string name="ymix_next_free_ticket">TIKET PERCUMA SETERUSNYA DALAM</string>
     <string name="ymix_no_ticket_wait">Saya akan tunggu</string>
     <string name="ymix_chat_empty">Belum ada mesej.</string>
+    <string name="ymix_chat_played_songs">+ %1$s lagu dimainkan</string>
     <string name="ymix_chat_input">Katakan sesuatu kepada bilik</string>
     <string name="ymix_chat_send">Hantar</string>
     <string name="ymix_chat_links">Pautan dialih keluar</string>

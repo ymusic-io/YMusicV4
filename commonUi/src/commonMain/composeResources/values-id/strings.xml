@@ -835,6 +835,7 @@
     <string name="ymix_next_free_ticket">TIKET GRATIS BERIKUTNYA DALAM</string>
     <string name="ymix_no_ticket_wait">Saya tunggu</string>
     <string name="ymix_chat_empty">Belum ada pesan.</string>
+    <string name="ymix_chat_played_songs">+ %1$s lagu diputar</string>
     <string name="ymix_chat_input">Katakan sesuatu ke ruangan</string>
     <string name="ymix_chat_send">Kirim</string>
     <string name="ymix_chat_links">Tautan dihapus</string>

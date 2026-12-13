@@ -835,6 +835,7 @@
     <string name="ymix_next_free_ticket">下一张免费票将在以下时间后到来</string>
     <string name="ymix_no_ticket_wait">我再等等</string>
     <string name="ymix_chat_empty">还没有消息。</string>
+    <string name="ymix_chat_played_songs">+ 已播放 %1$s 首歌</string>
     <string name="ymix_chat_input">对房间说点什么吧</string>
     <string name="ymix_chat_send">发送</string>
     <string name="ymix_chat_links">链接会被移除</string>

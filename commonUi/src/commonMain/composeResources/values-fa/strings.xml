@@ -848,6 +848,7 @@
     <string name="ymix_next_free_ticket">بلیت رایگان بعدی تا</string>
     <string name="ymix_no_ticket_wait">صبر می‌کنم</string>
     <string name="ymix_chat_empty">هنوز پیامی نیست.</string>
+    <string name="ymix_chat_played_songs">+ %1$s آهنگ پخش شد</string>
     <string name="ymix_chat_input">چیزی به اتاق بگویید</string>
     <string name="ymix_chat_send">ارسال</string>
     <string name="ymix_chat_links">پیوندها حذف می‌شوند</string>

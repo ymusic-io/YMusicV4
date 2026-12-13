@@ -1032,6 +1032,7 @@
     <string name="ymix_next_free_ticket">التذكرة المجانية التالية خلال</string>
     <string name="ymix_no_ticket_wait">سأنتظر</string>
     <string name="ymix_chat_empty">لا توجد رسائل بعد.</string>
+    <string name="ymix_chat_played_songs">+ الأغاني المشغّلة: %1$s</string>
     <string name="ymix_chat_input">قل شيئًا للغرفة</string>
     <string name="ymix_chat_send">إرسال</string>
     <string name="ymix_chat_links">تتم إزالة الروابط</string>

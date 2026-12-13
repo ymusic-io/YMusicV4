@@ -861,6 +861,7 @@
     <string name="ymix_next_free_ticket">СЛЕДЕЋА БЕСПЛАТНА УЛАЗНИЦА ЗА</string>
     <string name="ymix_no_ticket_wait">Сачекаћу</string>
     <string name="ymix_chat_empty">Још нема порука.</string>
+    <string name="ymix_chat_played_songs">+ Пуштене песме: %1$s</string>
     <string name="ymix_chat_input">Реците нешто соби</string>
     <string name="ymix_chat_send">Пошаљи</string>
     <string name="ymix_chat_links">Везе се уклањају</string>

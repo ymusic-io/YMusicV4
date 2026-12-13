@@ -848,6 +848,7 @@
     <string name="ymix_next_free_ticket">TIKETI YA BURE INAYOFUATA BAADA YA</string>
     <string name="ymix_no_ticket_wait">Nitasubiri</string>
     <string name="ymix_chat_empty">Bado hakuna ujumbe.</string>
+    <string name="ymix_chat_played_songs">+ Nyimbo %1$s zimechezwa</string>
     <string name="ymix_chat_input">Sema kitu kwa chumba</string>
     <string name="ymix_chat_send">Tuma</string>
     <string name="ymix_chat_links">Viungo huondolewa</string>

@@ -956,6 +956,7 @@
     <string name="ymix_next_free_ticket">VÉ MIỄN PHÍ TIẾP THEO SAU</string>
     <string name="ymix_no_ticket_wait">Tôi sẽ đợi</string>
     <string name="ymix_chat_empty">Chưa có tin nhắn nào.</string>
+    <string name="ymix_chat_played_songs">+ Đã phát %1$s bài</string>
     <string name="ymix_chat_input">Nói gì đó với cả phòng</string>
     <string name="ymix_chat_send">Gửi</string>
     <string name="ymix_chat_links">Liên kết bị xóa</string>

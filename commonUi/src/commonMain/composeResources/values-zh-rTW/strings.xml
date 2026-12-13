@@ -835,6 +835,7 @@
     <string name="ymix_next_free_ticket">下一張免費票券將在以下時間後到來</string>
     <string name="ymix_no_ticket_wait">我再等等</string>
     <string name="ymix_chat_empty">目前還沒有訊息。</string>
+    <string name="ymix_chat_played_songs">+ 已播放 %1$s 首歌曲</string>
     <string name="ymix_chat_input">對房間說點什麼吧</string>
     <string name="ymix_chat_send">傳送</string>
     <string name="ymix_chat_links">連結會被移除</string>

@@ -848,6 +848,7 @@
     <string name="ymix_next_free_ticket">આગળની મફત ટિકિટ</string>
     <string name="ymix_no_ticket_wait">હું રાહ જોઈશ</string>
     <string name="ymix_chat_empty">હજી કોઈ સંદેશ નથી.</string>
+    <string name="ymix_chat_played_songs">+ %1$s ગીતો વગાડ્યાં</string>
     <string name="ymix_chat_input">રૂમને કંઈક કહો</string>
     <string name="ymix_chat_send">મોકલો</string>
     <string name="ymix_chat_links">લિંક દૂર કરવામાં આવે છે</string>

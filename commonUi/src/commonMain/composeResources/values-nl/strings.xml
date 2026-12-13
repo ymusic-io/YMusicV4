@@ -848,6 +848,7 @@
     <string name="ymix_next_free_ticket">VOLGEND GRATIS TICKET OVER</string>
     <string name="ymix_no_ticket_wait">Ik wacht</string>
     <string name="ymix_chat_empty">Nog geen berichten.</string>
+    <string name="ymix_chat_played_songs">+ %1$s nummers afgespeeld</string>
     <string name="ymix_chat_input">Zeg iets tegen de kamer</string>
     <string name="ymix_chat_send">Verstuur</string>
     <string name="ymix_chat_links">Links worden verwijderd</string>

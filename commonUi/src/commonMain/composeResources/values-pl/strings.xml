@@ -874,6 +874,7 @@
     <string name="ymix_next_free_ticket">NASTĘPNY DARMOWY BILET ZA</string>
     <string name="ymix_no_ticket_wait">Poczekam</string>
     <string name="ymix_chat_empty">Brak wiadomości.</string>
+    <string name="ymix_chat_played_songs">+ Odtworzone utwory: %1$s</string>
     <string name="ymix_chat_input">Napisz coś do pokoju</string>
     <string name="ymix_chat_send">Wyślij</string>
     <string name="ymix_chat_links">Linki są usuwane</string>

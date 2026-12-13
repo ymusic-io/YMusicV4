@@ -861,6 +861,7 @@
     <string name="ymix_next_free_ticket">URMĂTORUL BILET GRATUIT ÎN</string>
     <string name="ymix_no_ticket_wait">Aștept</string>
     <string name="ymix_chat_empty">Încă nu sunt mesaje.</string>
+    <string name="ymix_chat_played_songs">+ Melodii redate: %1$s</string>
     <string name="ymix_chat_input">Spune ceva camerei</string>
     <string name="ymix_chat_send">Trimite</string>
     <string name="ymix_chat_links">Linkurile sunt eliminate</string>

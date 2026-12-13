@@ -835,6 +835,7 @@
     <string name="ymix_next_free_ticket">次の無料チケットまで</string>
     <string name="ymix_no_ticket_wait">待つ</string>
     <string name="ymix_chat_empty">まだメッセージがありません。</string>
+    <string name="ymix_chat_played_songs">+ %1$s曲を再生済み</string>
     <string name="ymix_chat_input">ルームに一言どうぞ</string>
     <string name="ymix_chat_send">送信</string>
     <string name="ymix_chat_links">リンクは削除されます</string>

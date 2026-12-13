@@ -848,6 +848,7 @@
     <string name="ymix_next_free_ticket">ΕΠΟΜΕΝΟ ΔΩΡΕΑΝ ΕΙΣΙΤΗΡΙΟ ΣΕ</string>
     <string name="ymix_no_ticket_wait">Θα περιμένω</string>
     <string name="ymix_chat_empty">Δεν υπάρχουν μηνύματα ακόμη.</string>
+    <string name="ymix_chat_played_songs">+ %1$s τραγούδια παίχτηκαν</string>
     <string name="ymix_chat_input">Πείτε κάτι στο δωμάτιο</string>
     <string name="ymix_chat_send">Αποστολή</string>
     <string name="ymix_chat_links">Οι σύνδεσμοι αφαιρούνται</string>
