@@ -433,11 +433,11 @@ fn chat_age(age_ms: i64) -> String {
     }
 }
 
-/// One line of the chat: a message, or a play that began between messages (`current`: the one playing).
+/// One line of the chat: a message, or an ended play that began between messages.
 #[derive(Clone)]
 enum ChatEntry {
     Message(Arc<YmixChatMessage>),
-    Played(YmixPlay, bool),
+    Played(YmixPlay),
     /// Ended plays in a row, shown as one line until the reader opens it.
     FoldedPlays(Vec<YmixPlay>),
 }
@@ -446,28 +446,28 @@ impl ChatEntry {
     fn at(&self) -> i64 {
         match self {
             Self::Message(message) => message.at,
-            Self::Played(play, _) => play.starts_at,
+            Self::Played(play) => play.starts_at,
             Self::FoldedPlays(plays) => plays[0].starts_at,
         }
     }
 }
 
-/// The room's messages with the plays this screen saw start, in time order (a play before messages of its own
-/// time); a play older than the oldest message is left out unless it is the current one.
+/// The room's messages with the ended plays this screen saw start, in time order (a play before messages of its own
+/// time); the current play is not a line.
 fn chat_entries(chat: &[Arc<YmixChatMessage>], now_seq: Option<i64>, seen: &[YmixPlay]) -> Vec<ChatEntry> {
     let oldest = chat.first().map_or(i64::MIN, |message| message.at);
     let mut entries: Vec<ChatEntry> = seen
         .iter()
-        .filter(|play| play.starts_at >= oldest || Some(play.seq) == now_seq)
-        .map(|play| ChatEntry::Played(play.clone(), Some(play.seq) == now_seq))
+        .filter(|play| play.starts_at >= oldest && Some(play.seq) != now_seq)
+        .map(|play| ChatEntry::Played(play.clone()))
         .chain(chat.iter().cloned().map(ChatEntry::Message))
         .collect();
     entries.sort_by_key(|entry| (entry.at(), matches!(entry, ChatEntry::Message(_))));
     entries
 }
 
-/// `entries` with each run of `MIN_FOLDED_PLAYS` or more ended plays, no message between them, as one
-/// [`ChatEntry::FoldedPlays`], unless `opened` holds the run's first seq. The current play never folds.
+/// `entries` with each run of `MIN_FOLDED_PLAYS` or more plays, no message between them, as one
+/// [`ChatEntry::FoldedPlays`], unless `opened` holds the run's first seq.
 fn fold_plays(entries: Vec<ChatEntry>, opened: &HashSet<i64>) -> Vec<ChatEntry> {
     let mut lines = Vec::with_capacity(entries.len());
     let mut run: Vec<YmixPlay> = Vec::new();
@@ -475,12 +475,12 @@ fn fold_plays(entries: Vec<ChatEntry>, opened: &HashSet<i64>) -> Vec<ChatEntry> 
         if run.len() >= MIN_FOLDED_PLAYS && !opened.contains(&run[0].seq) {
             lines.push(ChatEntry::FoldedPlays(std::mem::take(run)));
         } else {
-            lines.extend(run.drain(..).map(|play| ChatEntry::Played(play, false)));
+            lines.extend(run.drain(..).map(ChatEntry::Played));
         }
     };
     for entry in entries {
         match entry {
-            ChatEntry::Played(play, false) => run.push(play),
+            ChatEntry::Played(play) => run.push(play),
             entry => {
                 end_run(&mut run, &mut lines);
                 lines.push(entry);
@@ -3252,8 +3252,8 @@ impl YmixView {
         let rows = self.chat_rows.render(entries.len(), 0., kept, window, |index| {
             let message = match &entries[index] {
                 ChatEntry::Message(message) => message,
-                ChatEntry::Played(play, current) => {
-                    let line = played_line(play, *current);
+                ChatEntry::Played(play) => {
+                    let line = played_line(play);
                     let row = list_item(div().id(("ymix-chat-played", index)), index + 1).aria_label(line.clone());
                     return self
                         .chat_focus
@@ -3861,10 +3861,9 @@ fn nominate_header(state: &YmixRoomState, room_name: &str, server_now: i64, tone
         .child(StyledText::new(text).with_highlights(bold.map(|range| (range, highlight))))
 }
 
-/// A play in the chat: "Playing now · title · won with N votes" for the current one, the title and votes before.
-fn played_line(play: &YmixPlay, current: bool) -> String {
+/// An ended play in the chat: "title · won with N votes".
+fn played_line(play: &YmixPlay) -> String {
     [
-        current.then(|| t(Str::YmixPlayingNow).to_owned()),
         Some(play.title.clone()),
         play.score.map(|score| plural(Plural::YmixWonWith, i64::from(score), &[&format_count(score)])),
     ]
