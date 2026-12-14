@@ -848,6 +848,7 @@
     <string name="ymix_next_free_ticket">KÖVETKEZŐ INGYENES JEGY</string>
     <string name="ymix_no_ticket_wait">Várok</string>
     <string name="ymix_chat_empty">Még nincs üzenet.</string>
+    <string name="ymix_chat_played_songs">+ %1$s lejátszott dal</string>
     <string name="ymix_chat_input">Írj valamit a szobának</string>
     <string name="ymix_chat_send">Küldés</string>
     <string name="ymix_chat_links">A linkeket eltávolítjuk</string>

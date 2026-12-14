@@ -861,6 +861,7 @@
     <string name="ymix_next_free_ticket">PROPER BITLLET GRATUÏT D'AQUÍ A</string>
     <string name="ymix_no_ticket_wait">Esperaré</string>
     <string name="ymix_chat_empty">Encara no hi ha missatges.</string>
+    <string name="ymix_chat_played_songs">+ %1$s cançons reproduïdes</string>
     <string name="ymix_chat_input">Digues alguna cosa a la sala</string>
     <string name="ymix_chat_send">Envia</string>
     <string name="ymix_chat_links">Els enllaços s'eliminen</string>

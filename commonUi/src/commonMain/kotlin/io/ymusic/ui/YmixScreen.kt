@@ -105,6 +105,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -202,6 +203,7 @@ import io.ymusic.ui.resources.ymix_chat_minutes_ago
 import io.ymusic.ui.resources.ymix_chat_muted
 import io.ymusic.ui.resources.ymix_chat_now
 import io.ymusic.ui.resources.ymix_chat_options
+import io.ymusic.ui.resources.ymix_chat_played_songs
 import io.ymusic.ui.resources.ymix_chat_report
 import io.ymusic.ui.resources.ymix_chat_reported
 import io.ymusic.ui.resources.ymix_chat_send
@@ -613,6 +615,7 @@ internal fun YmixScreen(graph: AppGraph, ymix: YmixServices) {
         val roomId = roomView.roomId
         val now = roomView.now
         val plays = remember(roomId) { mutableStateListOf<YmixPlay>() }
+        val openedPlays = remember(roomId) { mutableStateSetOf<Long>() }
         LaunchedEffect(roomId, now?.seq) {
             now ?: return@LaunchedEffect
             if (plays.none { it.seq == now.seq }) {
@@ -620,8 +623,8 @@ internal fun YmixScreen(graph: AppGraph, ymix: YmixServices) {
                 if (plays.size > MAX_CHAT_PLAYS) plays.removeAt(0)
             }
         }
-        val chatEntries = remember(plays, roomView) { derivedStateOf { chatEntries(roomView.chat, roomView.now?.seq, plays) } }
-        val ui = remember(graph, live, clock, roomView, following, behind, actions, votes, onStore, plays, views) {
+        val chatEntries = remember(plays, openedPlays, roomView) { derivedStateOf { foldPlays(chatEntries(roomView.chat, roomView.now?.seq, plays), openedPlays) } }
+        val ui = remember(graph, live, clock, roomView, following, behind, actions, votes, onStore, plays, openedPlays, views) {
             YmixRoomUi(
                 clock,
                 roomView,
@@ -643,6 +646,7 @@ internal fun YmixScreen(graph: AppGraph, ymix: YmixServices) {
                 onBackToLive = live::backToLive,
                 onRetry = room::retryNow,
                 plays = plays,
+                openedPlays = openedPlays,
                 views = views,
             )
         }
@@ -1166,6 +1170,8 @@ private class YmixRoomUi(
     val onRetry: () -> Unit,
     /** The plays this screen saw start, oldest first: the chat shows each where it began. */
     val plays: List<YmixPlay>,
+    /** The folded runs of plays the reader opened, by their first play's seq. */
+    val openedPlays: MutableSet<Long>,
     val views: YmixViews,
 )
 
@@ -1231,6 +1237,9 @@ private fun ChatOnScreen(views: YmixViews) {
 
 /** How many of the plays seen the chat keeps among its messages. */
 private const val MAX_CHAT_PLAYS = 20
+
+/** The shortest run of plays, with no message between them, that the chat folds into one line. */
+private const val MIN_FOLDED_PLAYS = 3
 
 /** The vote ticker: each slide, and the whole run (slide, hold, slide). */
 private const val VOTE_SLIDE_MS = 220
@@ -1323,7 +1332,7 @@ private fun PortraitRoom(ui: YmixRoomUi, account: YmusicAccount?, chatEntries: S
             when {
                 !room.loaded -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { RoomStatusMark(room.connection) }
                 chatTab -> LazyColumn(Modifier.fillMaxSize(), state = chatLines, reverseLayout = true) {
-                    chatItems(chatEntries, room.chat.isEmpty(), room.reported, account?.id, ui.clock, ui.actions)
+                    chatItems(chatEntries, room.chat.isEmpty(), room.reported, account?.id, ui.clock, ui.actions, ui.openedPlays)
                 }
                 else -> LazyColumn(
                     Modifier.fillMaxSize().leaderCard(rankingList, room.leader, lead, DesignSpacing.Space16 - YmixMetrics.LeaderOutset),
@@ -2639,7 +2648,7 @@ private fun ColumnScope.ChatPanel(ui: YmixRoomUi, account: YmusicAccount?, chatE
         return
     }
     LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState, reverseLayout = true) {
-        chatItems(chatEntries, room.chat.isEmpty(), room.reported, account?.id, ui.clock, ui.actions)
+        chatItems(chatEntries, room.chat.isEmpty(), room.reported, account?.id, ui.clock, ui.actions, ui.openedPlays)
     }
     ChatFooter(room.me, account != null, ui)
 }
@@ -2674,16 +2683,47 @@ private sealed interface ChatEntry {
         override val at: Long get() = message.at
     }
 
-    class Played(val play: YmixPlay, val current: Boolean) : ChatEntry {
+    class Played(val play: YmixPlay) : ChatEntry {
         override val at: Long get() = play.startsAt
+    }
+
+    /** Ended plays in a row, shown as one line until the reader opens it. */
+    class FoldedPlays(val plays: List<YmixPlay>) : ChatEntry {
+        override val at: Long get() = plays.first().startsAt
     }
 }
 
-/** The room's messages with the plays this screen saw start, in time order (a play before messages of its own time). */
+/**
+ * The room's messages with the ended plays this screen saw start, in time order (a play before messages of its own
+ * time); the current play is not a line.
+ */
 private fun chatEntries(chat: List<YmixChatMessage>, nowSeq: Long?, seen: List<YmixPlay>): List<ChatEntry> {
     val oldest = chat.firstOrNull()?.at ?: Long.MIN_VALUE
-    val plays = seen.filter { it.startsAt >= oldest || it.seq == nowSeq }.map { ChatEntry.Played(it, current = it.seq == nowSeq) }
+    val plays = seen.filter { it.startsAt >= oldest && it.seq != nowSeq }.map { ChatEntry.Played(it) }
     return (plays + chat.map { ChatEntry.Message(it) }).sortedWith(compareBy<ChatEntry> { it.at }.thenBy { if (it is ChatEntry.Played) 0 else 1 })
+}
+
+/**
+ * [entries] with each run of [MIN_FOLDED_PLAYS] or more plays, no message between them, as one
+ * [ChatEntry.FoldedPlays], unless [opened] holds the run's first seq.
+ */
+private fun foldPlays(entries: List<ChatEntry>, opened: Set<Long>): List<ChatEntry> {
+    val lines = ArrayList<ChatEntry>(entries.size)
+    val run = ArrayList<ChatEntry.Played>()
+    fun endRun() {
+        if (run.size >= MIN_FOLDED_PLAYS && run.first().play.seq !in opened) lines += ChatEntry.FoldedPlays(run.map { it.play }) else lines += run
+        run.clear()
+    }
+    for (entry in entries) {
+        if (entry is ChatEntry.Played) {
+            run += entry
+        } else {
+            endRun()
+            lines += entry
+        }
+    }
+    endRun()
+    return lines
 }
 
 /**
@@ -2697,6 +2737,7 @@ private fun LazyListScope.chatItems(
     accountId: Long?,
     clock: YmixClock,
     actions: YmixActions,
+    openedPlays: MutableSet<Long>,
 ) {
     if (empty) {
         item(key = "chat-empty") {
@@ -2707,9 +2748,10 @@ private fun LazyListScope.chatItems(
             )
         }
     }
-    items(entries.value.asReversed(), key = { entry -> if (entry is ChatEntry.Message) "chat:" + entry.message.id else "play:" + (entry as ChatEntry.Played).play.seq }) { entry ->
+    items(entries.value.asReversed(), key = ::chatKey) { entry ->
         when (entry) {
-            is ChatEntry.Played -> PlayedLine(entry.play, entry.current)
+            is ChatEntry.Played -> PlayedLine(entry.play)
+            is ChatEntry.FoldedPlays -> FoldedPlaysLine(entry.plays.size) { openedPlays += entry.plays.first().seq }
             is ChatEntry.Message -> ChatRow(
                 entry.message,
                 clock,
@@ -2722,12 +2764,17 @@ private fun LazyListScope.chatItems(
     }
 }
 
-/** A play in the chat: "Playing now · title · won with N votes" for the current one, the title and votes before. */
+private fun chatKey(entry: ChatEntry): String = when (entry) {
+    is ChatEntry.Message -> "chat:" + entry.message.id
+    is ChatEntry.Played -> "play:" + entry.play.seq
+    is ChatEntry.FoldedPlays -> "plays:" + entry.plays.first().seq
+}
+
+/** An ended play in the chat: "title · won with N votes". */
 @Composable
-private fun PlayedLine(play: YmixPlay, current: Boolean) {
+private fun PlayedLine(play: YmixPlay) {
     Text(
         listOfNotNull(
-            stringResource(Res.string.ymix_playing_now).takeIf { current },
             play.title,
             play.score?.let { pluralStringResource(Res.plurals.ymix_won_with, it, formatCount(it)) },
         ).joinToString(" · "),
@@ -2737,6 +2784,21 @@ private fun PlayedLine(play: YmixPlay, current: Boolean) {
         modifier = Modifier.fillMaxWidth().padding(horizontal = DesignSpacing.Space16, vertical = DesignSpacing.Space4)
             .clip(RoundedCornerShape(8.dp)).background(YmixAccentSoft).padding(DesignSpacing.Space8),
     )
+}
+
+/** A folded run of plays, in [PlayedLine]'s pill: "+ Played N songs", opened in place by a tap. */
+@Composable
+private fun FoldedPlaysLine(count: Int, onOpen: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = DesignSpacing.Space16, vertical = DesignSpacing.Space4)
+            .clip(RoundedCornerShape(8.dp)).background(YmixAccentSoft).clickable(role = Role.Button, onClick = onOpen)
+            .padding(DesignSpacing.Space8),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(Res.string.ymix_chat_played_songs, formatCount(count)), style = TextStyle(fontSize = 12.sp, color = YmixAccent))
+        Icon(Icons.Default.ExpandMore, null, Modifier.size(16.dp), tint = YmixAccent)
+    }
 }
 
 /** Under the chat: the composer, the muted line for a Premium account, or for the rest the bar inviting them in. */

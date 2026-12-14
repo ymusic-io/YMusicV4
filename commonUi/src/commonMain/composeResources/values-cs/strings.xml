@@ -874,6 +874,7 @@
     <string name="ymix_next_free_ticket">DALŠÍ BEZPLATNÝ TIKET ZA</string>
     <string name="ymix_no_ticket_wait">Počkám si</string>
     <string name="ymix_chat_empty">Zatím žádné zprávy.</string>
+    <string name="ymix_chat_played_songs">+ Přehrané skladby: %1$s</string>
     <string name="ymix_chat_input">Napište něco do místnosti</string>
     <string name="ymix_chat_send">Odeslat</string>
     <string name="ymix_chat_links">Odkazy se odstraňují</string>

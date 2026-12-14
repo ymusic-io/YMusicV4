@@ -1030,6 +1030,7 @@
     <string name="ymix_next_free_ticket">НАСТУПНИЙ БЕЗКОШТОВНИЙ КВИТОК ЧЕРЕЗ</string>
     <string name="ymix_no_ticket_wait">Зачекаю</string>
     <string name="ymix_chat_empty">Повідомлень поки немає.</string>
+    <string name="ymix_chat_played_songs">+ Відтворено пісень: %1$s</string>
     <string name="ymix_chat_input">Напишіть щось у кімнату</string>
     <string name="ymix_chat_send">Надіслати</string>
     <string name="ymix_chat_links">Посилання видаляються</string>

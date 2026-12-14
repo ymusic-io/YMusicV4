@@ -76,6 +76,8 @@ static CHAT_LINK: LazyLock<Regex> = LazyLock::new(|| {
 });
 /// How many of the plays seen the chat keeps among its messages.
 const MAX_CHAT_PLAYS: usize = 20;
+/// The shortest run of plays, with no message between them, that the chat folds into one line.
+const MIN_FOLDED_PLAYS: usize = 3;
 
 const ROW_THUMB: (f32, f32) = (56., 32.);
 const COMPACT_THUMB: (f32, f32) = (48., 28.);
@@ -431,38 +433,66 @@ fn chat_age(age_ms: i64) -> String {
     }
 }
 
-/// One line of the chat: a message, or a play that began between messages (`current`: the one playing).
+/// One line of the chat: a message, or an ended play that began between messages.
 #[derive(Clone)]
 enum ChatEntry {
     Message(Arc<YmixChatMessage>),
-    Played(YmixPlay, bool),
+    Played(YmixPlay),
+    /// Ended plays in a row, shown as one line until the reader opens it.
+    FoldedPlays(Vec<YmixPlay>),
 }
 
 impl ChatEntry {
     fn at(&self) -> i64 {
         match self {
             Self::Message(message) => message.at,
-            Self::Played(play, _) => play.starts_at,
+            Self::Played(play) => play.starts_at,
+            Self::FoldedPlays(plays) => plays[0].starts_at,
         }
     }
 }
 
-/// The room's messages with the plays this screen saw start, in time order (a play before messages of its own
-/// time); a play older than the oldest message is left out unless it is the current one.
+/// The room's messages with the ended plays this screen saw start, in time order (a play before messages of its own
+/// time); the current play is not a line.
 fn chat_entries(chat: &[Arc<YmixChatMessage>], now_seq: Option<i64>, seen: &[YmixPlay]) -> Vec<ChatEntry> {
     let oldest = chat.first().map_or(i64::MIN, |message| message.at);
     let mut entries: Vec<ChatEntry> = seen
         .iter()
-        .filter(|play| play.starts_at >= oldest || Some(play.seq) == now_seq)
-        .map(|play| ChatEntry::Played(play.clone(), Some(play.seq) == now_seq))
+        .filter(|play| play.starts_at >= oldest && Some(play.seq) != now_seq)
+        .map(|play| ChatEntry::Played(play.clone()))
         .chain(chat.iter().cloned().map(ChatEntry::Message))
         .collect();
     entries.sort_by_key(|entry| (entry.at(), matches!(entry, ChatEntry::Message(_))));
     entries
 }
 
+/// `entries` with each run of `MIN_FOLDED_PLAYS` or more plays, no message between them, as one
+/// [`ChatEntry::FoldedPlays`], unless `opened` holds the run's first seq.
+fn fold_plays(entries: Vec<ChatEntry>, opened: &HashSet<i64>) -> Vec<ChatEntry> {
+    let mut lines = Vec::with_capacity(entries.len());
+    let mut run: Vec<YmixPlay> = Vec::new();
+    let end_run = |run: &mut Vec<YmixPlay>, lines: &mut Vec<ChatEntry>| {
+        if run.len() >= MIN_FOLDED_PLAYS && !opened.contains(&run[0].seq) {
+            lines.push(ChatEntry::FoldedPlays(std::mem::take(run)));
+        } else {
+            lines.extend(run.drain(..).map(ChatEntry::Played));
+        }
+    };
+    for entry in entries {
+        match entry {
+            ChatEntry::Played(play) => run.push(play),
+            entry => {
+                end_run(&mut run, &mut lines);
+                lines.push(entry);
+            }
+        }
+    }
+    end_run(&mut run, &mut lines);
+    lines
+}
+
 /// What the chat's lines are built from: they are rebuilt only when it changes.
-type ChatKey = (usize, Option<i64>, Option<i64>, Option<i64>, usize, Option<i64>);
+type ChatKey = (usize, Option<i64>, Option<i64>, Option<i64>, usize, Option<i64>, usize);
 
 fn duration_tag(text: String, tones: Tones) -> Div {
     div()
@@ -1994,6 +2024,8 @@ pub struct YmixView {
     /// The plays this screen saw start in `plays_room`, oldest first: the chat shows each where it began.
     plays: Vec<YmixPlay>,
     plays_room: Option<String>,
+    /// The folded runs of plays the reader opened, by their first play's seq.
+    opened_plays: HashSet<i64>,
     chat_entries: RefCell<Option<(ChatKey, Rc<Vec<ChatEntry>>)>>,
     /// A chat list was drawn in the last frame: one drawn anew opens at its newest line.
     chat_was_drawn: Cell<bool>,
@@ -2092,6 +2124,7 @@ impl YmixView {
             chat_following: Cell::new(true),
             plays: Vec::new(),
             plays_room: None,
+            opened_plays: HashSet::new(),
             chat_entries: RefCell::default(),
             chat_was_drawn: Cell::new(false),
             voting,
@@ -2171,6 +2204,7 @@ impl YmixView {
         self.sync_hold(cx);
         self.sync_tick(cx);
         self.plays.clear();
+        self.opened_plays.clear();
         self.tell_view(false, false);
     }
 
@@ -2252,6 +2286,7 @@ impl YmixView {
         if self.plays_room != state.room_id {
             self.plays_room = state.room_id.clone();
             self.plays.clear();
+            self.opened_plays.clear();
         }
         let Some(now) = &state.now else { return };
         if self.shown && !self.plays.iter().any(|play| play.seq == now.seq) {
@@ -2262,7 +2297,8 @@ impl YmixView {
         }
     }
 
-    /// The chat's lines, built again only when the chat, the current play or the plays seen changed.
+    /// The chat's lines, built again only when the chat, the current play, the plays seen or the runs opened
+    /// changed.
     fn chat_lines(&self, state: &YmixRoomState) -> Rc<Vec<ChatEntry>> {
         let now_seq = state.now.as_ref().map(|now| now.seq);
         let key: ChatKey = (
@@ -2272,6 +2308,7 @@ impl YmixView {
             now_seq,
             self.plays.len(),
             self.plays.last().map(|play| play.seq),
+            self.opened_plays.len(),
         );
         let mut cached = self.chat_entries.borrow_mut();
         if let Some((cached_key, entries)) = cached.as_ref()
@@ -2279,9 +2316,16 @@ impl YmixView {
         {
             return entries.clone();
         }
-        let entries = Rc::new(chat_entries(&state.chat, now_seq, &self.plays));
+        let entries = Rc::new(fold_plays(chat_entries(&state.chat, now_seq, &self.plays), &self.opened_plays));
         *cached = Some((key, entries.clone()));
         entries
+    }
+
+    /// Opens the folded run of plays that starts at `seq`, for as long as the plays seen are kept.
+    fn open_plays(&mut self, seq: i64, cx: &mut Context<Self>) {
+        if self.opened_plays.insert(seq) {
+            cx.notify();
+        }
     }
 
     /// Ranking | Chat. In phone portrait the chat opening on a short screen collapses the card.
@@ -3208,8 +3252,8 @@ impl YmixView {
         let rows = self.chat_rows.render(entries.len(), 0., kept, window, |index| {
             let message = match &entries[index] {
                 ChatEntry::Message(message) => message,
-                ChatEntry::Played(play, current) => {
-                    let line = played_line(play, *current);
+                ChatEntry::Played(play) => {
+                    let line = played_line(play);
                     let row = list_item(div().id(("ymix-chat-played", index)), index + 1).aria_label(line.clone());
                     return self
                         .chat_focus
@@ -3229,6 +3273,41 @@ impl YmixView {
                                 .text_color(tones.accent)
                                 .child(line),
                         )
+                        .into_any_element();
+                }
+                ChatEntry::FoldedPlays(plays) => {
+                    let line =
+                        tf(Str::YmixChatPlayedSongs, &[&format_count(i32::try_from(plays.len()).unwrap_or(i32::MAX))]);
+                    let seq = plays[0].seq;
+                    let open = {
+                        let view = view.clone();
+                        Rc::new(move |cx: &mut App| {
+                            view.update(cx, |view, cx| view.open_plays(seq, cx)).ok();
+                        })
+                    };
+                    let on_enter = open.clone();
+                    let row = div().id(("ymix-chat-plays", index)).role(Role::Button).aria_label(line.clone());
+                    return self
+                        .chat_focus
+                        .item(index, row, cx)
+                        .w_full()
+                        .px_4()
+                        .py_1()
+                        .child(
+                            h_flex()
+                                .w_full()
+                                .justify_center()
+                                .rounded(px(8.))
+                                .bg(tones.accent_soft)
+                                .p_2()
+                                .cursor_pointer()
+                                .text_size(px(12.))
+                                .text_color(tones.accent)
+                                .child(line)
+                                .child(Icon::new(MaterialIcon::ExpandMore).size(px(16.)).text_color(tones.accent)),
+                        )
+                        .on_click(move |_, _, cx| open(cx))
+                        .on_action(move |_: &Confirm, _, cx| on_enter(cx))
                         .into_any_element();
                 }
             };
@@ -3782,10 +3861,9 @@ fn nominate_header(state: &YmixRoomState, room_name: &str, server_now: i64, tone
         .child(StyledText::new(text).with_highlights(bold.map(|range| (range, highlight))))
 }
 
-/// A play in the chat: "Playing now · title · won with N votes" for the current one, the title and votes before.
-fn played_line(play: &YmixPlay, current: bool) -> String {
+/// An ended play in the chat: "title · won with N votes".
+fn played_line(play: &YmixPlay) -> String {
     [
-        current.then(|| t(Str::YmixPlayingNow).to_owned()),
         Some(play.title.clone()),
         play.score.map(|score| plural(Plural::YmixWonWith, i64::from(score), &[&format_count(score)])),
     ]

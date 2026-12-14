@@ -861,6 +861,7 @@
     <string name="ymix_next_free_ticket">כרטיס החינם הבא בעוד</string>
     <string name="ymix_no_ticket_wait">אחכה</string>
     <string name="ymix_chat_empty">אין עדיין הודעות.</string>
+    <string name="ymix_chat_played_songs">+ הושמעו %1$s שירים</string>
     <string name="ymix_chat_input">כתוב משהו לחדר</string>
     <string name="ymix_chat_send">שליחה</string>
     <string name="ymix_chat_links">קישורים מוסרים</string>

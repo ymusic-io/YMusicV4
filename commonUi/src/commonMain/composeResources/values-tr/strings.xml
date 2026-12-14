@@ -848,6 +848,7 @@
     <string name="ymix_next_free_ticket">SIRADAKİ ÜCRETSİZ BİLET</string>
     <string name="ymix_no_ticket_wait">Beklerim</string>
     <string name="ymix_chat_empty">Henüz mesaj yok.</string>
+    <string name="ymix_chat_played_songs">+ %1$s şarkı çalındı</string>
     <string name="ymix_chat_input">Odaya bir şey söyleyin</string>
     <string name="ymix_chat_send">Gönder</string>
     <string name="ymix_chat_links">Bağlantılar kaldırılır</string>

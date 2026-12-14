@@ -848,6 +848,7 @@
     <string name="ymix_next_free_ticket">पुढील मोफत तिकीट</string>
     <string name="ymix_no_ticket_wait">मी वाट पाहीन</string>
     <string name="ymix_chat_empty">अजून संदेश नाहीत.</string>
+    <string name="ymix_chat_played_songs">+ %1$s गाणी वाजवली</string>
     <string name="ymix_chat_input">रूमला काहीतरी सांगा</string>
     <string name="ymix_chat_send">पाठवा</string>
     <string name="ymix_chat_links">लिंक काढल्या जातात</string>

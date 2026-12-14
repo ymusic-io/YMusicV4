@@ -1011,6 +1011,7 @@
     <string name="ymix_next_free_ticket">NEXT FREE TICKET IN</string>
     <string name="ymix_no_ticket_wait">I'll wait</string>
     <string name="ymix_chat_empty">No messages yet.</string>
+    <string name="ymix_chat_played_songs">+ Played %1$s songs</string>
     <string name="ymix_chat_input">Say something to the room</string>
     <string name="ymix_chat_send">Send</string>
     <string name="ymix_chat_links">Links are removed</string>

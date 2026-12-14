@@ -848,6 +848,7 @@
     <string name="ymix_next_free_ticket">ՀԱՋՈՐԴ ԱՆՎՃԱՐ ՏՈՄՍԸ</string>
     <string name="ymix_no_ticket_wait">Կսպասեմ</string>
     <string name="ymix_chat_empty">Հաղորդագրություններ դեռ չկան։</string>
+    <string name="ymix_chat_played_songs">+ %1$s նվագված երգ</string>
     <string name="ymix_chat_input">Ասեք ինչ-որ բան սենյակին</string>
     <string name="ymix_chat_send">Ուղարկել</string>
     <string name="ymix_chat_links">Հղումները հեռացվում են</string>

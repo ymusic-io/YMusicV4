@@ -848,6 +848,7 @@
     <string name="ymix_next_free_ticket">അടുത്ത സൗജന്യ ടിക്കറ്റ്</string>
     <string name="ymix_no_ticket_wait">ഞാൻ കാത്തിരിക്കാം</string>
     <string name="ymix_chat_empty">ഇതുവരെ സന്ദേശങ്ങളില്ല.</string>
+    <string name="ymix_chat_played_songs">+ %1$s പാട്ടുകൾ പ്ലേ ചെയ്തു</string>
     <string name="ymix_chat_input">റൂമിനോട് എന്തെങ്കിലും പറയൂ</string>
     <string name="ymix_chat_send">അയയ്ക്കുക</string>
     <string name="ymix_chat_links">ലിങ്കുകൾ നീക്കം ചെയ്യും</string>
