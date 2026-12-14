@@ -2683,7 +2683,7 @@ private sealed interface ChatEntry {
         override val at: Long get() = message.at
     }
 
-    class Played(val play: YmixPlay, val current: Boolean) : ChatEntry {
+    class Played(val play: YmixPlay) : ChatEntry {
         override val at: Long get() = play.startsAt
     }
 
@@ -2693,16 +2693,19 @@ private sealed interface ChatEntry {
     }
 }
 
-/** The room's messages with the plays this screen saw start, in time order (a play before messages of its own time). */
+/**
+ * The room's messages with the ended plays this screen saw start, in time order (a play before messages of its own
+ * time); the current play is not a line.
+ */
 private fun chatEntries(chat: List<YmixChatMessage>, nowSeq: Long?, seen: List<YmixPlay>): List<ChatEntry> {
     val oldest = chat.firstOrNull()?.at ?: Long.MIN_VALUE
-    val plays = seen.filter { it.startsAt >= oldest || it.seq == nowSeq }.map { ChatEntry.Played(it, current = it.seq == nowSeq) }
+    val plays = seen.filter { it.startsAt >= oldest && it.seq != nowSeq }.map { ChatEntry.Played(it) }
     return (plays + chat.map { ChatEntry.Message(it) }).sortedWith(compareBy<ChatEntry> { it.at }.thenBy { if (it is ChatEntry.Played) 0 else 1 })
 }
 
 /**
- * [entries] with each run of [MIN_FOLDED_PLAYS] or more ended plays, no message between them, as one
- * [ChatEntry.FoldedPlays], unless [opened] holds the run's first seq. The current play never folds.
+ * [entries] with each run of [MIN_FOLDED_PLAYS] or more plays, no message between them, as one
+ * [ChatEntry.FoldedPlays], unless [opened] holds the run's first seq.
  */
 private fun foldPlays(entries: List<ChatEntry>, opened: Set<Long>): List<ChatEntry> {
     val lines = ArrayList<ChatEntry>(entries.size)
@@ -2712,7 +2715,7 @@ private fun foldPlays(entries: List<ChatEntry>, opened: Set<Long>): List<ChatEnt
         run.clear()
     }
     for (entry in entries) {
-        if (entry is ChatEntry.Played && !entry.current) {
+        if (entry is ChatEntry.Played) {
             run += entry
         } else {
             endRun()
@@ -2747,7 +2750,7 @@ private fun LazyListScope.chatItems(
     }
     items(entries.value.asReversed(), key = ::chatKey) { entry ->
         when (entry) {
-            is ChatEntry.Played -> PlayedLine(entry.play, entry.current)
+            is ChatEntry.Played -> PlayedLine(entry.play)
             is ChatEntry.FoldedPlays -> FoldedPlaysLine(entry.plays.size) { openedPlays += entry.plays.first().seq }
             is ChatEntry.Message -> ChatRow(
                 entry.message,
@@ -2767,12 +2770,11 @@ private fun chatKey(entry: ChatEntry): String = when (entry) {
     is ChatEntry.FoldedPlays -> "plays:" + entry.plays.first().seq
 }
 
-/** A play in the chat: "Playing now · title · won with N votes" for the current one, the title and votes before. */
+/** An ended play in the chat: "title · won with N votes". */
 @Composable
-private fun PlayedLine(play: YmixPlay, current: Boolean) {
+private fun PlayedLine(play: YmixPlay) {
     Text(
         listOfNotNull(
-            stringResource(Res.string.ymix_playing_now).takeIf { current },
             play.title,
             play.score?.let { pluralStringResource(Res.plurals.ymix_won_with, it, formatCount(it)) },
         ).joinToString(" · "),
