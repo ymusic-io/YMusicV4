@@ -94,6 +94,7 @@ mod ymix_ambience;
 mod ymix_badges;
 mod ymix_brand;
 mod ymix_live;
+mod ymix_live_sync;
 mod ymix_services;
 mod ymix_view;
 mod ymusic_account_dialog;
