@@ -216,6 +216,8 @@ internal class StubPlayer : Player {
 
     override fun setFadeGain(gain: Float) {}
 
+    override fun setRateNudge(rate: Float) {}
+
     override fun setEqBands(bands: List<Float>) {}
 
     override fun setBassBoost(db: Float) {}

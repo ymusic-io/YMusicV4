@@ -129,8 +129,8 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   for that monthly coffee under the badge when it was bought for the signed-in account (its `obfuscatedAccountId`), and
   an active monthly coffee's Purchases row leads to its Play page. Its own app bar
   rides `ReplaceAppBar`. Brand ink is a darker accessible green (#13803B light, #4ADE80 dark) with #1DB954 only for
-  the progress fill. `YmixLive` is the player's live mode: the queue `ymix:<room>` at the live position, drift
-  correction every 2 s while following, pause = "Back to live", any other queue leaves; `LocalLiveLocked` disables seek and skip (`YmixLive.following` also locks them in the
+  the progress fill. `YmixLive` is the player's live mode: the queue `ymix:<room>` at the live position, kept
+  there by `YmixLiveSync` (below), pause = "Back to live", any other queue leaves; `LocalLiveLocked` disables seek and skip (`YmixLive.following` also locks them in the
   media sessions, the Android widget and headset clicks, and the desktop shortcuts; it also sets the player's
   `rateLocked` (speed 1), `orderLocked` (no repeat or shuffle, the saved modes kept; the Android session stops
   offering them) and `queueLocked` (only the room queues: Queue next / last show disabled in every item menu, the
@@ -139,6 +139,19 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   (Now Playing, the video overlay, the desktop bar, the mini player's line) shows the track in ymix green with no
   thumb and `YmixLiveTag` (the dot and the mark) in the duration's place; the mini player's artist line starts with it. The drawer and rail draw the section's label as
   the mark (`YmixMark`), as the screen's app bar does.
+  `YmixLiveSync` is the live sync without the player: the drift, read from the position reports (the furthest of the
+  last 8, counted once the position moves), how long this device's loads and seeks take (the median of the last 5 of
+  each kind; every jump aims that far ahead of live), and what a drift is worth. "Worth a seek" is a drift past 1 s
+  (0.5 s while silent), past the seek's own latency and past how much that latency varies, 5 s at most:
+  - up to 0.1 s: nothing. Not worth a seek, or waiting for one: 3 % faster or slower until back (5 % past 1 s;
+    `Player.setRateNudge`, the pitch kept, nothing cut), faster only with 3 s buffered ahead.
+  - worth a seek, up to 5 s: a seek when live is buffered with 2 s to spare; until then it plays on, nudged.
+  - past 5 s: a seek even when live is not buffered, muted until it plays, then faded in; also out of a stall.
+  - seeks into a playing track keep 8 s apart, then 16, 32, up to 120 s as they repeat; a calm minute resets that.
+  - silent moments (a load, the start of a track, back from a pause): up to two muted seeks, then the fade in.
+  - the last 10 s of a track (3 s past 5 s of drift): no seek. A `now` that comes while the player plays its own last
+    5 s is followed by the queued next when they end.
+  Every load, seek, landing, speed change and wait is one `ymix sync:` line in the app log.
   The store (`YmixStoreDialog.kt`, Store.dc.html) opens from the tickets line's "Get more", the out-of-tickets
   dialog's "Get tickets" and the chat's "Get tickets" (signed out: the account dialog). With
   `AppGraph.storeBilling` (Android) it lists the service's ticket packs that Play prices, with a buy button,
