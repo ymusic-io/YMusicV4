@@ -246,7 +246,7 @@ class YmixLive(
         }
         silence()
         val live = livePositionMs(play)
-        val target = (live + sync.loadLatency.ms).coerceIn(play.skipStartMs, play.mediaEndMs)
+        val target = (live + sync.loadLatency.ms).coerceAtMost(play.mediaEndMs).coerceAtLeast(play.skipStartMs)
         log?.log(Logger.Level.INFO, "ymix sync: seq=${play.seq} load at ${target}ms, live $live + ${target - live}")
         track(play.videoId)
         player.setQueue(
@@ -361,7 +361,7 @@ class YmixLive(
     /** Seeks [play] to where live will be once the seek is done. */
     private fun seek(play: YmixPlay, seek: LiveCorrection.Seek, fromMs: Long?) {
         val live = livePositionMs(play)
-        val target = (live + seek.latency.ms).coerceIn(play.skipStartMs, play.mediaEndMs)
+        val target = (live + seek.latency.ms).coerceAtMost(play.mediaEndMs).coerceAtLeast(play.skipStartMs)
         val aheadMs = player.progress.value.let { it.bufferedPositionMs - it.positionMs }
         nudge(1f)
         player.seekTo(target)

@@ -448,7 +448,7 @@ impl YmixLive {
         }
         self.silence(cx);
         let live = self.live_position_ms(play);
-        let target = (live + self.sync.latency(JumpKind::Load).ms()).max(play.skip_start_ms).min(play.media_end_ms());
+        let target = (live + self.sync.latency(JumpKind::Load).ms()).min(play.media_end_ms()).max(play.skip_start_ms);
         self.log.info(&format!("ymix sync: seq={} load at {target}ms, live {live} + {}", play.seq, target - live));
         self.track(Some(&play.video_id), cx);
         let queue_id = format!("{YMIX_QUEUE_PREFIX}{room_id}");
@@ -681,7 +681,7 @@ impl YmixLive {
     /// Seeks `play` to where live will be once the seek is done.
     fn seek(&mut self, play: &YmixPlay, seek: LiveSeek, from_ms: Option<i64>, cx: &mut Context<Self>) {
         let live = self.live_position_ms(play);
-        let target = (live + self.sync.latency(seek.kind).ms()).max(play.skip_start_ms).min(play.media_end_ms());
+        let target = (live + self.sync.latency(seek.kind).ms()).min(play.media_end_ms()).max(play.skip_start_ms);
         let ahead_ms = self.buffered_ahead_ms(cx);
         self.nudge(1.0, cx);
         self.playback.update(cx, |playback, cx| playback.seek(target, cx));
