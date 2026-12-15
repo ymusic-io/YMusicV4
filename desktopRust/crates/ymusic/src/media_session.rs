@@ -232,7 +232,7 @@ fn snapshot(playback: &Playback, local_artwork: Option<&(String, Option<String>)
         playing: playback.state.is_playing(),
         position_ms: playback.position_ms.max(0),
         duration_ms: (playback.duration_ms > 0).then_some(playback.duration_ms),
-        speed: playback.engine_effects().speed,
+        speed: playback.speed(),
         has_item: item.is_some(),
     }
 }

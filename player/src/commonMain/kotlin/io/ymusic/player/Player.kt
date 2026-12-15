@@ -179,6 +179,10 @@ interface Player {
     /** A multiplier on the engines' volume, 0..1, for fades: apart from [config]'s volume and ducking, and not saved. */
     fun setFadeGain(gain: Float)
 
+    /** A multiplier on the engines' speed, 0.9..1.1, pitch kept, for small corrections: apart from [config]'s speed
+     *  and [setRateLocked], and not saved. */
+    fun setRateNudge(rate: Float)
+
     fun setPitch(pitch: Float)
 
     fun setEqBands(bands: List<Float>)

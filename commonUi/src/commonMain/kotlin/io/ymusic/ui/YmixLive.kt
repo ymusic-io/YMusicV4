@@ -27,7 +27,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.math.abs
 import kotlin.time.TimeSource
 
 /** Every queue live mode makes is `ymix:<roomId>`; any other queue means the user left live. */
@@ -37,14 +36,15 @@ internal const val YMIX_QUEUE_PREFIX = "ymix:"
  * The player's live mode for the watched [room]: while [following], the queue is the room's track at
  * the live position (`serverNow - startsAt`, then its prefetched next).
  *
- * Getting to the live position is an alignment ([align]), aiming within [ALIGN_TOLERANCE_MS] of it: a load
- * starts muted, aimed ahead by how far live moves while a track loads; once it plays, a track still off is
- * seeked ahead by how far such seeks land behind. A target already buffered is seeked at once, audibly (a
- * near-free jump); one beyond the buffer is seeked muted, then the volume fades in. The leads are learned
- * from where each load and seek actually landed, and the position is the last reported one moved on by the
- * time since ([positionNowMs]). While following, every [DRIFT_CHECK_MS] (not in a track's first
- * [TRACK_SETTLE_MS]) a drift past the tolerance is aligned when the live position is buffered, else past
- * [MAX_DRIFT_MS]; and a track other than the room's `now` (a `now` that came mid-transition) is replaced by it.
+ * [YmixLiveSync] reads how far off live the player is and decides what that is worth; a steady song a little off
+ * beats one that keeps cutting out. Every jump is aimed ahead of live by how long such jumps take this device.
+ *  - While the player is silent anyway (a load, the start of a track, back from a pause) a seek costs little: the
+ *    track is seeked to live ([align], at most [MAX_ALIGN_SEEKS] times), then the volume fades in.
+ *  - While it plays ([correctDrift]), a small drift is played out at a slightly different speed. A larger one is
+ *    seeked, once live is buffered, or past [YmixLiveSync.FAR_MS] even when it is not, muted until it plays again.
+ *    Each such seek makes the next one wait longer, so a device that cannot keep up settles for being a bit off.
+ *  - Close to its end a track is left alone: the next one starts at live. When the room moves on while the player
+ *    plays its own last [YmixLiveSync.FAR_MS], it plays them out.
  *
  * A play's skipped intro and outro ([YmixPlay.skipStartMs], [YmixPlay.skipEndMs], decided by the server) are the
  * player's skip segments for everybody, whatever their own SponsorBlock setting; the live position starts past the
@@ -84,25 +84,18 @@ class YmixLive(
     val livePlay: StateFlow<YmixPlay?> = mutableLivePlay.asStateFlow()
     private var fadeOutJob: Job? = null
 
+    private val startedAt = TimeSource.Monotonic.markNow()
+    private val sync = YmixLiveSync()
     private var loadedSeq: Long? = null
-    private var loadedAt = TimeSource.Monotonic.markNow()
+    private var loadedAtMs = 0L
     private var reportedSeq: Long? = null
     private var alignJob: Job? = null
 
     /** The volume is faded out for an alignment; whichever alignment runs next fades it back in. */
     private var silenced = false
 
-    /** How far live moves while a track loads (ms), learned from where each load landed. */
-    private var loadLeadMs = INITIAL_LOAD_LEAD_MS
-
-    /** How far a seek beyond the buffer lands behind its target (ms), learned from each such seek. */
-    private var seekLeadMs = INITIAL_SEEK_LEAD_MS
-
-    /** How far a seek within the buffer lands behind its target (ms), learned from each such seek. */
-    private var bufferedSeekLeadMs = INITIAL_BUFFERED_SEEK_LEAD_MS
-
-    /** When the player last reported a new position: [positionNowMs] moves it on from there. */
-    private var progressAt = TimeSource.Monotonic.markNow()
+    /** The last reason a drift was left as it is, logged once. */
+    private var waiting: Wait? = null
 
     init {
         scope.launch {
@@ -127,10 +120,12 @@ class YmixLive(
                 if (!mutableFollowing.value || !currentIsLive() || videoId == null) return@collect
                 val state = room.state.value
                 val play = listOfNotNull(state.now, state.next).firstOrNull { it.videoId == videoId } ?: return@collect
+                track(videoId)
                 armTrim(play)
+                if (play.seq == state.now?.seq) loadedSeq = play.seq
                 // Down from the outro's fade: its `now` aligns it, else this, once `now` is late.
                 if (silenced && alignJob?.isActive != true) {
-                    align(play, muted = false, afterLoad = false, notBefore = play.startsAt + NOW_GRACE_MS)
+                    align(play, notBefore = if (play.seq == state.now?.seq) null else play.startsAt + NOW_GRACE_MS)
                 }
             }
         }
@@ -146,7 +141,12 @@ class YmixLive(
             player.status.collect { status ->
                 if (!mutableFollowing.value) return@collect
                 val prepared = status.state as? PlaybackState.Prepared
-                if (prepared != null && !prepared.ended && !prepared.buffering) mutableBehind.value = !prepared.playWhenReady
+                if (prepared == null || prepared.buffering || prepared.ended || !prepared.playWhenReady) sync.interrupted()
+                if (prepared != null && !prepared.ended && !prepared.buffering) {
+                    val resumed = mutableBehind.value && prepared.playWhenReady
+                    mutableBehind.value = !prepared.playWhenReady
+                    if (resumed) resumeLive()
+                }
                 val error = status.error ?: return@collect
                 if (!currentIsLive()) return@collect
                 // The prefetched next can fail before its `now` comes: the seq is the failing item's own.
@@ -161,14 +161,11 @@ class YmixLive(
             }
         }
         scope.launch {
-            player.progress.map { it.positionMs }.distinctUntilChanged().collect { progressAt = TimeSource.Monotonic.markNow() }
+            player.progress.map { it.positionMs }.distinctUntilChanged().collect(::reported)
         }
         scope.launch {
             mutableFollowing.collectLatest { following ->
-                while (following) {
-                    delay(DRIFT_CHECK_MS)
-                    correctDrift()
-                }
+                while (following) delay(correctDrift())
             }
         }
     }
@@ -194,13 +191,18 @@ class YmixLive(
     fun backToLive() {
         if (!mutableFollowing.value) return start()
         mutableBehind.value = false
+        if (currentIsLive() && loadedSeq == room.state.value.now?.seq) player.play()
+        resumeLive()
+    }
+
+    /** From a paused position, which is known exactly: a seek need not wait for the track to play. */
+    private fun resumeLive() {
         val now = room.state.value.now ?: return
-        if (currentIsLive() && loadedSeq == now.seq) {
-            player.play()
-            align(now, muted = true, afterLoad = false)
-        } else {
-            load(now, force = true)
-        }
+        if (!currentIsLive() || loadedSeq != now.seq) return load(now, force = true)
+        if (alignJob?.isActive == true) return
+        silence()
+        sync.silentSeek(player.progress.value.positionMs, livePoint(now))?.let { seek(now, it, player.progress.value.positionMs) }
+        align(now)
     }
 
     /** Ends live mode, the player keeping its track: the room is going away. */
@@ -218,37 +220,54 @@ class YmixLive(
         fadeOutJob = null
         mutableLivePlay.value = null
         silenced = false
+        track(null)
         player.setFadeGain(1f)
         player.clearSkipSegments()
     }
 
     private fun load(play: YmixPlay, force: Boolean) {
-        val current = player.queue.value.currentItem as? PlayableItem.YtMedia
-        // The prefetched next became current on its own: aligned only if it is off.
-        if (!force && current?.videoId == play.videoId && currentIsLive()) {
-            loadedSeq = play.seq
-            loadedAt = TimeSource.Monotonic.markNow()
-            armTrim(play)
-            align(play, muted = false, afterLoad = false)
-            return
+        if (!force && currentIsLive()) {
+            // The prefetched next became current on its own: aligned while it is still silent, else by [correctDrift].
+            if (currentVideoId() == play.videoId) {
+                loadedSeq = play.seq
+                loadedAtMs = nowMs()
+                armTrim(play)
+                if (silenced) align(play)
+                return
+            }
+            if (playingOut(play)) return
         }
         val roomId = room.state.value.roomId ?: return
         loadedSeq = play.seq
-        loadedAt = TimeSource.Monotonic.markNow()
+        loadedAtMs = nowMs()
         val items = buildList {
             add(play.toItem())
             room.state.value.next?.takeIf { it.seq > play.seq }?.let { add(it.toItem()) }
         }
         silence()
+        val live = livePositionMs(play)
+        val target = (live + sync.loadLatency.ms).coerceAtMost(play.mediaEndMs).coerceAtLeast(play.skipStartMs)
+        log?.log(Logger.Level.INFO, "ymix sync: seq=${play.seq} load at ${target}ms, live $live + ${target - live}")
+        track(play.videoId)
         player.setQueue(
             items,
-            startPositionMs = (livePositionMs(play) + loadLeadMs).coerceAtMost(play.mediaEndMs),
+            startPositionMs = target,
             queueId = "$YMIX_QUEUE_PREFIX$roomId",
             origin = QueueOrigin.Single,
         )
+        sync.jumped(nowMs(), fromMs = null, toMs = target, leadMs = target - live, latency = sync.loadLatency)
         if (items.size > 1) player.preloadNext()
         armTrim(play)
-        align(play, muted = true, afterLoad = true)
+        align(play)
+    }
+
+    /** The room is on [play] and the player, a little late, on the last seconds before it, with [play] queued next. */
+    private fun playingOut(play: YmixPlay): Boolean {
+        val queue = player.queue.value
+        val next = queue.items.getOrNull(queue.currentIndex + 1) as? PlayableItem.YtMedia
+        val endMs = mutableLivePlay.value?.takeIf { it.videoId == currentVideoId() }?.mediaEndMs ?: return false
+        val leftMs = endMs - (sync.positionMs(nowMs()) ?: return false)
+        return next?.videoId == play.videoId && leftMs <= YmixLiveSync.FAR_MS && room.serverNow() - play.startsAt <= 2 * YmixLiveSync.FAR_MS
     }
 
     /**
@@ -302,70 +321,101 @@ class YmixLive(
     }
 
     /**
-     * Brings [play] to the live position: waits until it plays, seeks it (muted) when more than
-     * [ALIGN_TOLERANCE_MS] off, learning the leads from where it lands, then fades the volume in. [muted]:
-     * the volume is already down (a load); [afterLoad]: the first landing teaches [loadLeadMs]; [notBefore]: the
-     * server time it waits for first.
+     * Brings a silent [play] to the live position, then fades the volume in: waits until it plays and its position is
+     * known, and seeks it while that is worth a little more silence. [notBefore]: the server time it waits for first.
      */
-    private fun align(play: YmixPlay, muted: Boolean, afterLoad: Boolean, notBefore: Long? = null) {
+    private fun align(play: YmixPlay, notBefore: Long? = null) {
         alignJob?.cancel()
-        if (muted) silence()
         alignJob = scope.launch {
             try {
                 notBefore?.let { delay(it - room.serverNow()) }
-                if (!awaitPlaying(play)) return@launch
-                var landed = offLive(play)
-                if (afterLoad) loadLeadMs = learn(loadLeadMs, landed)
-                var seeks = 0
-                while (abs(landed) > ALIGN_TOLERANCE_MS && seeks < MAX_ALIGN_SEEKS) {
-                    val buffered = buffered(livePositionMs(play) + bufferedSeekLeadMs)
-                    val lead = if (buffered) bufferedSeekLeadMs else seekLeadMs
-                    if (!buffered) silence()
-                    log?.log(Logger.Level.INFO, "ymix: ${landed}ms off live, seeking ahead by ${lead}ms (buffered=$buffered)")
-                    player.seekTo((livePositionMs(play) + lead).coerceAtMost(play.mediaEndMs))
-                    seeks++
-                    delay(if (buffered) BUFFERED_SEEK_SETTLE_MS else SEEK_SETTLE_MS)
-                    if (!awaitPlaying(play)) return@launch
-                    landed = offLive(play)
-                    if (buffered) bufferedSeekLeadMs = learn(bufferedSeekLeadMs, landed) else seekLeadMs = learn(seekLeadMs, landed)
+                repeat(MAX_ALIGN_SEEKS) {
+                    silentSeek(play) ?: return@launch
+                    // Read again: one reading can be off, and the latency of the last jump is known once two agree.
+                    withTimeoutOrNull(CONFIRM_TIMEOUT_MS) { while (!sync.confirmed) delay(POLL_MS) }
+                    val seek = silentSeek(play) ?: return@launch
+                    silence()
+                    val early = play.skipStartMs - livePositionMs(play) - seek.latency.ms
+                    if (early > 0) delay(early)
+                    seek(play, seek, sync.positionMs(nowMs()))
                 }
+                awaitReading(play)
             } finally {
                 if (silenced && isActive) fadeIn()
             }
         }
     }
 
-    /** Until [play] is the current track, playing and not buffering, with a fresh position; false on timeout. */
-    private suspend fun awaitPlaying(play: YmixPlay): Boolean = withTimeoutOrNull(ALIGN_TIMEOUT_MS) {
-        player.status.first { status ->
-            val prepared = status.state as? PlaybackState.Prepared
-            prepared != null && prepared.playWhenReady && !prepared.buffering && !prepared.ended &&
-                (player.queue.value.currentItem as? PlayableItem.YtMedia)?.videoId == play.videoId
-        }
-        val before = player.progress.value.positionMs
-        withTimeoutOrNull(PROGRESS_WAIT_MS) { player.progress.first { it.positionMs != before } }
+    /** The seek a silent [play] is worth once its position is known; null also when it does not play in time. */
+    private suspend fun silentSeek(play: YmixPlay): LiveCorrection.Seek? {
+        if (!awaitReading(play)) return null
+        return sync.silentSeek(sync.positionMs(nowMs()) ?: return null, livePoint(play))
+    }
+
+    /** Until [play] is the current track, playing, and [sync] knows its position; false on timeout. */
+    private suspend fun awaitReading(play: YmixPlay): Boolean = withTimeoutOrNull(ALIGN_TIMEOUT_MS) {
+        while (!sync.reading || !playing() || currentVideoId() != play.videoId) delay(POLL_MS)
         true
     } ?: false
 
-    /** The player's position less the live one: negative behind, positive ahead. */
-    private fun offLive(play: YmixPlay): Long = positionNowMs() - livePositionMs(play)
-
-    /** The last reported position, moved on by the time since while playing: reports come only so often. */
-    private fun positionNowMs(): Long {
-        val reported = player.progress.value.positionMs
-        val prepared = player.status.value.state as? PlaybackState.Prepared
-        val playing = prepared != null && prepared.playWhenReady && !prepared.buffering && !prepared.ended
-        return if (playing) reported + progressAt.elapsedNow().inWholeMilliseconds.coerceAtMost(MAX_REPORT_GAP_MS) else reported
+    /** Seeks [play] to where live will be once the seek is done. */
+    private fun seek(play: YmixPlay, seek: LiveCorrection.Seek, fromMs: Long?) {
+        val live = livePositionMs(play)
+        val target = (live + seek.latency.ms).coerceAtMost(play.mediaEndMs).coerceAtLeast(play.skipStartMs)
+        val aheadMs = player.progress.value.let { it.bufferedPositionMs - it.positionMs }
+        nudge(1f)
+        player.seekTo(target)
+        sync.jumped(nowMs(), fromMs, target, target - live, seek.latency)
+        log?.log(
+            Logger.Level.INFO,
+            "ymix sync: seq=${play.seq} ${seek.driftMs}ms off, seek to live + ${target - live} " +
+                "(live buffered=${seek.buffered}, ahead=$aheadMs, silent=$silenced, next seek in ${sync.seekGap})",
+        )
     }
 
-    /** [positionMs] is ahead of the playhead and within what is buffered: a seek there needs no fetch. */
-    private fun buffered(positionMs: Long): Boolean {
+    private fun nudge(rate: Float) {
+        if (sync.rate == rate) return
+        sync.nudged(nowMs(), rate)
+        player.setRateNudge(rate)
+    }
+
+    /** [videoId] is what the player is on from now; what was read about another track is dropped. */
+    private fun track(videoId: String?) {
+        sync.track(videoId)
+        waiting = null
+        player.setRateNudge(sync.rate)
+    }
+
+    private fun reported(positionMs: Long) {
+        val play = mutableLivePlay.value ?: return
+        // Before the intro's skip is done the position says nothing.
+        if (!playing() || currentVideoId() != play.videoId || positionMs < play.skipStartMs) return
+        val landing = sync.reported(nowMs(), positionMs) ?: return
+        val kind = when {
+            landing.latency === sync.loadLatency -> "load"
+            landing.latency === sync.seekLatency -> "seek"
+            else -> "buffered seek"
+        }
+        log?.log(
+            Logger.Level.INFO,
+            "ymix sync: seq=${play.seq} $kind took ${landing.tookMs}ms, ${landing.errorMs}ms off its aim " +
+                "(now expects ${landing.latency.ms}, spread ${landing.latency.spreadMs})",
+        )
+    }
+
+    private fun playing(): Boolean {
+        val prepared = player.status.value.state as? PlaybackState.Prepared ?: return false
+        return prepared.playWhenReady && !prepared.buffering && !prepared.ended
+    }
+
+    private fun currentVideoId(): String? = (player.queue.value.currentItem as? PlayableItem.YtMedia)?.videoId
+
+    private fun nowMs(): Long = startedAt.elapsedNow().inWholeMilliseconds
+
+    private fun livePoint(play: YmixPlay): LivePoint {
         val progress = player.progress.value
-        return positionMs >= progress.positionMs && positionMs < progress.bufferedPositionMs
+        return LivePoint(livePositionMs(play), play.mediaEndMs, progress.bufferedPositionMs, progress.durationMs)
     }
-
-    /** A lead moved halfway toward the one that would have landed on live. */
-    private fun learn(lead: Long, landed: Long): Long = (lead - landed / 2).coerceIn(0L, MAX_LEAD_MS)
 
     private fun silence() {
         silenced = true
@@ -391,52 +441,75 @@ class YmixLive(
         player.preloadNext()
     }
 
-    private fun correctDrift() {
-        if (!mutableFollowing.value || mutableBehind.value) return
-        val now = room.state.value.now ?: return
-        if (!currentIsLive()) return
-        val playing = (player.queue.value.currentItem as? PlayableItem.YtMedia)?.videoId
-        if (alignJob?.isActive == true) return
-        if (playing != now.videoId) {
-            // Up to MAX_DRIFT_MS ahead, the player reaches the locked-in next a moment before its `now` comes.
-            if (playing == room.state.value.next?.videoId && now.endsAt - room.serverNow() <= MAX_DRIFT_MS) return
-            if (loadedAt.elapsedNow().inWholeMilliseconds < TRACK_SETTLE_MS) return
-            log?.log(Logger.Level.INFO, "ymix: playing $playing while the room plays ${now.videoId}, loading it")
+    /** Brings a playing track back to live with what [sync] finds it worth; returns when to look again. */
+    private fun correctDrift(): Long {
+        if (!mutableFollowing.value || mutableBehind.value || !currentIsLive() || alignJob?.isActive == true) return DRIFT_CHECK_MS
+        val state = room.state.value
+        val now = state.now ?: return DRIFT_CHECK_MS
+        val current = currentVideoId()
+        if (current != now.videoId) {
+            // A player ahead of the room reaches the locked-in next before its `now` comes; one behind it ends the last track.
+            val early = current == state.next?.videoId && now.endsAt - room.serverNow() <= YmixLiveSync.FAR_MS
+            if (early || playingOut(now) || nowMs() - loadedAtMs < TRACK_SETTLE_MS) return DRIFT_CHECK_MS
+            log?.log(Logger.Level.INFO, "ymix sync: seq=${now.seq} playing $current while the room plays ${now.videoId}, loading it")
             load(now, force = true)
-            return
+            return DRIFT_CHECK_MS
         }
-        val prepared = player.status.value.state as? PlaybackState.Prepared ?: return
-        if (!prepared.playWhenReady || prepared.buffering || prepared.ended) return
-        val live = livePositionMs(now)
-        if (live < TRACK_SETTLE_MS || loadedAt.elapsedNow().inWholeMilliseconds < TRACK_SETTLE_MS) return
-        val drift = positionNowMs() - live
-        if (abs(drift) > MAX_DRIFT_MS || (abs(drift) > ALIGN_TOLERANCE_MS && buffered(live + bufferedSeekLeadMs))) {
-            log?.log(Logger.Level.INFO, "ymix: drift ${drift}ms, back to live")
-            align(now, muted = false, afterLoad = false)
+        val prepared = player.status.value.state as? PlaybackState.Prepared
+        if (prepared == null || !prepared.playWhenReady || prepared.ended) return DRIFT_CHECK_MS
+        if (prepared.buffering) {
+            val positionMs = player.progress.value.positionMs
+            sync.stalledSeek(nowMs(), positionMs, livePoint(now))?.let { cutTo(now, it, positionMs) }
+            return DRIFT_CHECK_MS
         }
+        when (val correction = sync.correction(nowMs(), livePoint(now))) {
+            is LiveCorrection.Hold -> {
+                if (sync.rate != 1f) log?.log(Logger.Level.INFO, "ymix sync: seq=${now.seq} ${correction.driftMs}ms off, normal speed")
+                nudge(1f)
+                held(now, correction.driftMs, correction.why)
+            }
+            is LiveCorrection.Nudge -> {
+                if (sync.rate != correction.rate) {
+                    log?.log(Logger.Level.INFO, "ymix sync: seq=${now.seq} ${correction.driftMs}ms off, speed ${correction.rate} for ${correction.forMs}ms")
+                }
+                nudge(correction.rate)
+                held(now, correction.driftMs, correction.why)
+                return correction.forMs.coerceAtMost(DRIFT_CHECK_MS)
+            }
+            is LiveCorrection.Seek -> cutTo(now, correction, sync.positionMs(nowMs()))
+        }
+        return DRIFT_CHECK_MS
+    }
+
+    /** A seek into a playing track: within the buffer it is a short gap, beyond it the track is down until it plays. */
+    private fun cutTo(play: YmixPlay, seek: LiveCorrection.Seek, fromMs: Long?) {
+        sync.cut(nowMs())
+        waiting = null
+        if (!seek.buffered) silence()
+        seek(play, seek, fromMs)
+        if (!seek.buffered) align(play)
+    }
+
+    private fun held(play: YmixPlay, driftMs: Long, why: Wait?) {
+        if (why != null && why != waiting) {
+            val aheadMs = player.progress.value.let { it.bufferedPositionMs - it.positionMs }
+            log?.log(Logger.Level.INFO, "ymix sync: seq=${play.seq} ${driftMs}ms off, waiting: ${why.text} (ahead=$aheadMs, seek gap ${sync.seekGap})")
+        }
+        waiting = why
     }
 
     private fun currentIsLive(): Boolean = player.queue.value.queueId?.startsWith(YMIX_QUEUE_PREFIX) == true
 
-    /** The media position the room is at: its time on the trimmed track, past the skipped intro. */
-    private fun livePositionMs(play: YmixPlay): Long =
-        (room.serverNow() - play.startsAt + play.skipStartMs).coerceIn(play.skipStartMs, play.mediaEndMs.coerceAtLeast(play.skipStartMs))
+    /** The media position the room is at, past the skipped intro; before it while [play] has not started. */
+    private fun livePositionMs(play: YmixPlay): Long = room.serverNow() - play.startsAt + play.skipStartMs
 
     private companion object {
         const val DRIFT_CHECK_MS = 2_000L
-        const val MAX_DRIFT_MS = 1_000L
         const val TRACK_SETTLE_MS = 3_000L
-        const val ALIGN_TOLERANCE_MS = 100L
-        const val MAX_ALIGN_SEEKS = 3
+        const val MAX_ALIGN_SEEKS = 2
         const val ALIGN_TIMEOUT_MS = 15_000L
-        const val SEEK_SETTLE_MS = 300L
-        const val BUFFERED_SEEK_SETTLE_MS = 100L
-        const val MAX_REPORT_GAP_MS = 1_500L
-        const val INITIAL_BUFFERED_SEEK_LEAD_MS = 50L
-        const val PROGRESS_WAIT_MS = 1_000L
-        const val INITIAL_LOAD_LEAD_MS = 1_500L
-        const val INITIAL_SEEK_LEAD_MS = 300L
-        const val MAX_LEAD_MS = 6_000L
+        const val CONFIRM_TIMEOUT_MS = 1_500L
+        const val POLL_MS = 50L
         const val FADE_MS = 600L
         const val FADE_OUT_MS = 800L
         const val FADE_OUT_LEAD_MS = 1_000L

@@ -107,6 +107,7 @@ internal class PlayerImpl(
 
     private var ducked = false
     private var fadeGain = 1f
+    private var rateNudge = 1f
     private var voiceDucked = false
     private var videoHidden = false
 
@@ -123,8 +124,9 @@ internal class PlayerImpl(
     private var loudnessScale = 1f
 
     /** What the engines apply: [currentConfig] with the audio effects flattened while they are off,
-     *  speed and pitch 1 while [rateLocked], and the volume lowered while [ducked] or [voiceDucked], times
-     *  [fadeGain], and scaled by [loudnessScale] under [PlaybackConfig.stableVolume], plus [videoHidden]. */
+     *  speed and pitch 1 while [rateLocked], the speed times [rateNudge], and the volume lowered while
+     *  [ducked] or [voiceDucked], times [fadeGain], and scaled by [loudnessScale] under
+     *  [PlaybackConfig.stableVolume], plus [videoHidden]. */
     private val engineConfig: PlaybackConfig
         get() = currentConfig.let {
             if (it.inAppAudioFx) {
@@ -134,6 +136,8 @@ internal class PlayerImpl(
             }
         }.let {
             if (_rateLocked.value) it.copy(speed = 1f, pitchFactor = 1f) else it
+        }.let {
+            it.copy(speed = it.speed * rateNudge)
         }.let {
             val duck = minOf(if (ducked) DUCK_VOLUME else 1f, if (voiceDucked) VOICE_DUCK_VOLUME else 1f)
             it.copy(volume = it.volume * duck * fadeGain)
@@ -424,6 +428,13 @@ internal class PlayerImpl(
         val clamped = gain.coerceIn(0f, 1f)
         if (fadeGain == clamped) return
         fadeGain = clamped
+        _currentEngine.value?.setConfig(engineConfig)
+    }
+
+    override fun setRateNudge(rate: Float) {
+        val clamped = rate.coerceIn(0.9f, 1.1f)
+        if (rateNudge == clamped) return
+        rateNudge = clamped
         _currentEngine.value?.setConfig(engineConfig)
     }
 

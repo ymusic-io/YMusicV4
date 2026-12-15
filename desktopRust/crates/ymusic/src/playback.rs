@@ -504,6 +504,8 @@ pub struct Playback {
     pub volume: f32,
     /// A multiplier on `volume` for fades, 0..=1, never saved (the JVM PlayerImpl.fadeGain).
     fade_gain: f32,
+    /// A multiplier on the engines' speed, never saved (the JVM PlayerImpl.rateNudge).
+    rate_nudge: f32,
     /// The user's own speed, pitch and tone, as saved.
     pub effects: AudioEffects,
     /// Speed and pitch 1 for both engines, `effects` untouched (the JVM `Player.rateLocked`).
@@ -620,6 +622,7 @@ impl Playback {
                 .is_none_or(|value| value != "false"),
             volume: if muted { 0.0 } else { saved_volume.unwrap_or(1.0).clamp(0.0, 1.0) },
             fade_gain: 1.0,
+            rate_nudge: 1.0,
             effects: AudioEffects::load(cx.global::<AppGraph>().settings.as_ref()),
             rate_locked: false,
             queue_locked: false,
@@ -1712,6 +1715,18 @@ impl Playback {
         self.apply_volume();
     }
 
+    /// A multiplier on the engines' speed, 0.9..=1.1, pitch kept, for small corrections: apart from
+    /// `effects` and `rate_locked`, and not saved (the JVM `Player.setRateNudge`).
+    pub fn set_rate_nudge(&mut self, rate: f32, cx: &mut Context<Self>) {
+        let clamped = rate.clamp(0.9, 1.1);
+        if self.rate_nudge == clamped {
+            return;
+        }
+        let before = self.engine_effects();
+        self.rate_nudge = clamped;
+        self.apply_effects(before, cx);
+    }
+
     /// Applies and saves speed, pitch and tone for both engines.
     pub fn set_effects(&mut self, effects: AudioEffects, cx: &mut Context<Self>) {
         if self.effects == effects {
@@ -1751,10 +1766,16 @@ impl Playback {
         cx.notify();
     }
 
-    /// What the engines play: `effects` with speed and pitch 1 while `rate_locked` (the JVM
-    /// engineConfig).
-    pub fn engine_effects(&self) -> AudioEffects {
-        if self.rate_locked { AudioEffects { speed: 1.0, pitch: 1.0, ..self.effects } } else { self.effects }
+    /// What the engines play: `effects` with speed and pitch 1 while `rate_locked`, the speed times
+    /// `rate_nudge` (the JVM engineConfig).
+    fn engine_effects(&self) -> AudioEffects {
+        let pitch = if self.rate_locked { 1.0 } else { self.effects.pitch };
+        AudioEffects { speed: self.speed() * self.rate_nudge, pitch, ..self.effects }
+    }
+
+    /// The speed the engines play at but for `rate_nudge`, which is too small and brief to tell the OS.
+    pub fn speed(&self) -> f32 {
+        if self.rate_locked { 1.0 } else { self.effects.speed }
     }
 
     /// Hands the engines `engine_effects`, the YouTube one only when its speed or pitch moved from `before`.
