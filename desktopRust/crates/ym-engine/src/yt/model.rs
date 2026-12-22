@@ -66,7 +66,49 @@ wire! {
         pub title: String,
         pub token: Option<String>,
         pub selected: bool,
+        /// Home's "+ Custom feed": `token` loads the page carrying [`YtFeedPage::custom_feed_form`].
+        pub creates_feed: bool,
+        /// A saved custom feed the viewer may delete: `delete_custom_feed`'s token.
+        pub delete_token: Option<String>,
     }
+}
+
+/// Home's create-a-custom-feed form, in YouTube's own localized words.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct YtCustomFeedForm {
+    /// `create_custom_feed`'s token.
+    pub submit_token: String,
+    pub title: Option<String>,
+    pub placeholder: Option<String>,
+    pub disclaimer: Option<String>,
+    /// Shown while a submitted prompt builds the feed.
+    pub pending_message: Option<String>,
+    /// Example prompts; a picked one appends its text to the prompt.
+    pub suggestions: Vec<String>,
+}
+
+wire! {
+    struct WireCustomFeedForm {
+        submit_token: Option<String>,
+        title: Option<String>,
+        placeholder: Option<String>,
+        disclaimer: Option<String>,
+        pending_message: Option<String>,
+        suggestions: Vec<Option<String>>,
+    }
+}
+
+/// `None` without a submit token: a form that can't submit is no form.
+fn submittable_form<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<YtCustomFeedForm>, D::Error> {
+    let Some(form) = Option::<WireCustomFeedForm>::deserialize(deserializer)? else { return Ok(None) };
+    Ok(form.submit_token.map(|submit_token| YtCustomFeedForm {
+        submit_token,
+        title: form.title,
+        placeholder: form.placeholder,
+        disclaimer: form.disclaimer,
+        pending_message: form.pending_message,
+        suggestions: form.suggestions.into_iter().flatten().collect(),
+    }))
 }
 
 wire! {
@@ -162,23 +204,44 @@ impl Default for YtSection {
     }
 }
 
-wire! {
-    /// One page of any feed surface; `continuation` fetches the next.
-    pub struct YtFeedPage {
-        pub sections: Vec<YtSection>,
-        pub continuation: Option<String>,
-        pub chips: Vec<YtChip>,
-        pub sort: Vec<YtChip>,
-        pub chips_wrap: bool,
-        pub empty_title: Option<String>,
-        pub empty_message: Option<String>,
-        pub filter_groups: Vec<YtFilterGroup>,
-        pub page_header: Option<YtPageHeader>,
-        pub page_tabs: Vec<YtPageTab>,
-        pub autoplay_video_id: Option<String>,
-        /// Part of the page failed: the code to show as a transient message.
-        pub partial_error_code: Option<String>,
-    }
+/// One page of any feed surface; `continuation` fetches the next.
+#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct YtFeedPage {
+    #[serde(deserialize_with = "null_default")]
+    pub sections: Vec<YtSection>,
+    #[serde(deserialize_with = "null_default")]
+    pub continuation: Option<String>,
+    #[serde(deserialize_with = "null_default")]
+    pub chips: Vec<YtChip>,
+    #[serde(deserialize_with = "null_default")]
+    pub sort: Vec<YtChip>,
+    #[serde(deserialize_with = "null_default")]
+    pub chips_wrap: bool,
+    #[serde(deserialize_with = "null_default")]
+    pub empty_title: Option<String>,
+    #[serde(deserialize_with = "null_default")]
+    pub empty_message: Option<String>,
+    #[serde(deserialize_with = "null_default")]
+    pub filter_groups: Vec<YtFilterGroup>,
+    #[serde(deserialize_with = "null_default")]
+    pub page_header: Option<YtPageHeader>,
+    #[serde(deserialize_with = "null_default")]
+    pub page_tabs: Vec<YtPageTab>,
+    #[serde(deserialize_with = "null_default")]
+    pub autoplay_video_id: Option<String>,
+    /// Part of the page failed: the code to show as a transient message.
+    #[serde(deserialize_with = "null_default")]
+    pub partial_error_code: Option<String>,
+    /// The page is the create-a-custom-feed form (a [`YtChip::creates_feed`] chip's page).
+    #[serde(deserialize_with = "submittable_form")]
+    pub custom_feed_form: Option<YtCustomFeedForm>,
+    /// `create_custom_feed` only: the new feed's chip (selected) and YouTube's index for it in the
+    /// chip row; the page's sections are that feed.
+    #[serde(deserialize_with = "null_default")]
+    pub inserted_chip: Option<YtChip>,
+    #[serde(deserialize_with = "null_default")]
+    pub inserted_chip_index: Option<i32>,
 }
 
 wire! {
