@@ -79,6 +79,23 @@ data class YtChip(
     val title: String,
     val token: String? = null,
     val selected: Boolean = false,
+    /** Home's "+ Custom feed": [token] loads the page carrying [YtFeedPage.customFeedForm]. */
+    val createsFeed: Boolean = false,
+    /** A saved custom feed the viewer may delete: [deleteCustomFeed]'s token. */
+    val deleteToken: String? = null,
+)
+
+/** Home's create-a-custom-feed form, in YouTube's own localized words. */
+data class YtCustomFeedForm(
+    /** [createCustomFeed]'s token. */
+    val submitToken: String,
+    val title: String? = null,
+    val placeholder: String? = null,
+    val disclaimer: String? = null,
+    /** Shown while a submitted prompt builds the feed. */
+    val pendingMessage: String? = null,
+    /** Example prompts; a tapped one appends its text to the prompt. */
+    val suggestions: List<String> = emptyList(),
 )
 
 /**
@@ -220,6 +237,12 @@ data class YtFeedPage(
     val autoplayVideoId: String? = null,
     /** A part of the page failed but the rest is served: the error code to show as a transient message. */
     val partialErrorCode: String? = null,
+    /** The page is the create-a-custom-feed form (a [YtChip.createsFeed] chip's page). */
+    val customFeedForm: YtCustomFeedForm? = null,
+    /** [createCustomFeed] only: the new feed's chip (selected) and YouTube's index for it in the chip
+     *  row; the page's sections are that feed. */
+    val insertedChip: YtChip? = null,
+    val insertedChipIndex: Int? = null,
 )
 
 /**
