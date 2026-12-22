@@ -407,7 +407,9 @@ fn station_item_line(station: &YmixStation, cx: &App) -> Div {
         .w_full()
         .min_w_0()
         .gap_1()
-        .items_baseline()
+        // gpui lays text out without a baseline, so `items_baseline` lines up box bottoms; two lines of one size and
+        // line height centred share their baseline.
+        .items_center()
         .child(station_stats(stats_id, None, Some(station.listened), None, 12., Tones::of(cx)).flex_shrink_0())
         .child(
             div()
