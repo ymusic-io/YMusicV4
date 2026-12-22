@@ -198,8 +198,8 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   own copy had left), the one a listener plays out of sync at once, on to the song that followed it
   (`YmixLive.moveOnFrom`). **A station that stops being one**: following ends, and the player keeps what it plays
   as a queue of its own (no locks, not counted as a listener), when the station is deleted (`unknown_room`), when it
-  is off air and its last play has ended (`YmixRoomState.playingAt`; the screen then shows it off air, no song marked
-  live), when any other queue is played, and 20 s after `YmixLive.start` when no play of the station has loaded (the
+  goes off air (the song on plays to its end, then the queue goes on as any other; the screen shows the station off
+  air once that song has ended, `YmixRoomState.playingAt`, no song marked live), when any other queue is played, and 20 s after `YmixLive.start` when no play of the station has loaded (the
   join never answered). The screen holds `room`
   (`YmixLive.holdOnScreen`) only while `room` is on its station, and the preview (`YmixServices.holdPreview`) while the
   preview is needed: left at once once `room` has the station, else 60 s after its last screen goes. It sets its Up

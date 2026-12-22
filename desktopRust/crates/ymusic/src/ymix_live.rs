@@ -35,9 +35,8 @@
 //! not, a station's queue is its playlist from the live song on ([`live_first`]), turning over as that song changes.
 //!
 //! Following ends, the player keeping what it plays as a queue of its own, when the player's queue becomes another
-//! one, when the room is gone (`unknown_room`: a deleted station), when a station is off air and its last play has
-//! ended ([`YmixRoomState::playing_at`]), and [`START_TIMEOUT`] after [`YmixLive::start`] when no play of the room
-//! has loaded.
+//! one, when the room is gone (`unknown_room`: a deleted station), when a station goes off air, and [`START_TIMEOUT`]
+//! after [`YmixLive::start`] when no play of the room has loaded.
 //!
 //! The room is held while a ymix screen is in sight ([`YmixLive::set_screen_shown`]) or live mode follows
 //! it, and left `LEAVE_AFTER` after neither does. It counts this listener ([`YmixRoom::listen`]) exactly while
@@ -339,8 +338,6 @@ pub struct YmixLive {
     /// The running alignment; dropping it cancels it.
     align_job: Option<Task<()>>,
     start_timeout: Option<Task<()>>,
-    /// While following a station off air: ends following once its last play is over.
-    off_air_watch: Option<Task<()>>,
     /// The volume is faded out for an alignment; whichever alignment runs next fades it back in.
     silenced: bool,
     /// The last reason a drift was left as it is, logged once.
@@ -394,7 +391,6 @@ impl YmixLive {
             fade_out_job: None,
             align_job: None,
             start_timeout: None,
-            off_air_watch: None,
             silenced: false,
             waiting: None,
             reported_position_ms,
@@ -634,44 +630,21 @@ impl YmixLive {
         self.watch_room(cx);
     }
 
-    /// Ends following a room that is gone (`unknown_room`: a deleted station), and once a station off air has played
-    /// its last play.
+    /// Ends following a room that is gone (`unknown_room`: a deleted station), and a station gone off air.
     fn watch_room(&mut self, cx: &mut Context<Self>) {
+        if !self.following {
+            return;
+        }
         let state = self.room.state();
-        if self.following && state.error.as_deref() == Some(UNKNOWN_ROOM) {
-            self.log.info(&format!("ymix: {} is gone, not following", state.room_id.as_deref().unwrap_or("no room")));
+        let room_id = state.room_id.as_deref().unwrap_or("no room");
+        if state.error.as_deref() == Some(UNKNOWN_ROOM) {
+            self.log.info(&format!("ymix: {room_id} is gone, not following"));
             return self.stop_following(cx);
         }
-        let off_air = self.following && state.station.as_ref().is_some_and(|station| !station.on_air);
-        if !off_air {
-            self.off_air_watch = None;
-            return;
+        if state.station.as_ref().is_some_and(|station| !station.on_air) {
+            self.log.info(&format!("ymix: {room_id} is off air, not following"));
+            self.stop_following(cx);
         }
-        if self.off_air_watch.is_some() {
-            return;
-        }
-        self.off_air_watch = Some(cx.spawn(async move |this, cx| {
-            // No frame says the last play ended.
-            loop {
-                let Ok(left_ms) = this.read_with(cx, |live, _| {
-                    let server_now = live.room.server_now();
-                    live.room.state().playing_at(server_now).map(|play| play.ends_at() - server_now)
-                }) else {
-                    return;
-                };
-                let Some(left_ms) = left_ms else { break };
-                cx.background_executor().timer(millis(left_ms).max(POLL)).await;
-            }
-            this.update(cx, |live, cx| {
-                let room_id = live.room.state().room_id.clone();
-                live.log.info(&format!(
-                    "ymix: {} is off air and its last play is over, not following",
-                    room_id.as_deref().unwrap_or("no room")
-                ));
-                live.stop_following(cx);
-            })
-            .ok();
-        }));
     }
 
     fn playback_changed(&mut self, playback: &Entity<Playback>, cx: &mut Context<Self>) {
@@ -802,7 +775,6 @@ impl YmixLive {
         self.behind = false;
         self.loaded_seq = None;
         self.start_timeout = None;
-        self.off_air_watch = None;
         self.align_job = None;
         self.fade_out_job = None;
         // Skips armed off a play are this one's to clear; a song's own belong to SponsorBlock.

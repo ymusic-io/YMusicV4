@@ -8,7 +8,6 @@ import io.ymusic.player.QueueOrigin
 import io.ymusic.player.SkipSegment
 import io.ymusic.ymix.YmixPlay
 import io.ymusic.ymix.YmixRoom
-import io.ymusic.ymix.YmixRoomState
 import io.ymusic.ymix.YmixStation
 import io.ymusic.ymix.YmixTrack
 import kmpcommon.log.Logger
@@ -70,8 +69,8 @@ internal const val YMIX_QUEUE_PREFIX = "ymix:"
  * not, a station's queue is its playlist from the live song on ([liveFirst]), turning over as that song changes.
  *
  * Following ends, the player keeping what it plays as a queue of its own, when the player's queue becomes another one,
- * when the room is gone (`unknown_room`: a deleted station), when a station is off air and its last play has ended
- * ([YmixRoomState.playingAt]), and [START_TIMEOUT_MS] after [start] when no play of the room has loaded.
+ * when the room is gone (`unknown_room`: a deleted station), when a station goes off air, and [START_TIMEOUT_MS] after
+ * [start] when no play of the room has loaded.
  *
  * The room is held while a ymix screen is on screen ([holdOnScreen]) or live mode follows it, and left
  * [LEAVE_AFTER_MS] after neither does. It counts this listener ([YmixRoom.listen]) exactly while [following], in sync
@@ -203,15 +202,9 @@ class YmixLive(
         }
         scope.launch {
             combine(mutableFollowing, room.state.map { it.station?.onAir == false }.distinctUntilChanged()) { following, offAir -> following && offAir }
-                .distinctUntilChanged()
-                .collectLatest { offAir ->
-                    if (!offAir) return@collectLatest
-                    // No frame says the last play ended.
-                    while (true) {
-                        val play = room.state.value.playingAt(room.serverNow()) ?: break
-                        delay((play.endsAt - room.serverNow()).coerceAtLeast(POLL_MS))
-                    }
-                    log?.log(Logger.Level.INFO, "ymix: ${room.state.value.roomId} is off air and its last play is over, not following")
+                .collect { offAir ->
+                    if (!offAir) return@collect
+                    log?.log(Logger.Level.INFO, "ymix: ${room.state.value.roomId} is off air, not following")
                     stopFollowing()
                 }
         }
