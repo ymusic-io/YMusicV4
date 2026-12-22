@@ -1258,8 +1258,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">YouTube ಪ್ಲೇಲಿಸ್ಟ್ ಆಗಿ ಉಳಿಸಿ</string>
     <string name="ymix_not_music_note">YouTube ಸಂಗೀತವೆಂದು ಪರಿಗಣಿಸದ ವೀಡಿಯೊಗಳನ್ನು ಸ್ಕಿಪ್ ಮಾಡಲಾಗುತ್ತದೆ.</string>
-    <string name="ymix_error_signed_out">ನೀವು ಸೈನ್ ಔಟ್ ಆಗಿದ್ದೀರಿ. ಮತ ಹಾಕಲು ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.</string>
-    <string name="ymix_history_tickets_sub">ಮತಗಳು, ಖರೀದಿಗಳು ಮತ್ತು ಮರುಪಾವತಿಗಳು</string>
-    <string name="ymix_history_voted_in">%1$s ನಲ್ಲಿ ಮತ · %2$s</string>
-    <string name="ymix_history_free">ಉಚಿತ</string>
 </resources>

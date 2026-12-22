@@ -17,6 +17,7 @@ use crate::assets::MaterialIcon;
 use crate::desktop::TrayCommand;
 use crate::mini_player::PlayClock;
 use crate::playback::Playback;
+use crate::player_transport::PlayerTransport;
 use crate::spinner::Spinner;
 
 pub const WIDTH: f32 = 340.;
@@ -100,11 +101,8 @@ impl TrayPopup {
                 }
                 SliderEvent::Release(value) => {
                     popup.dragging_seek = false;
-                    let fraction = value.end();
-                    popup.playback.update(cx, |playback, cx| {
-                        let target = (playback.duration_ms as f32 * fraction) as i64;
-                        playback.seek(target, cx);
-                    });
+                    let target = (popup.playback.read(cx).duration_ms as f32 * value.end()) as i64;
+                    PlayerTransport::of(&popup.playback).seek_to(target, cx);
                 }
             }),
             cx.observe_window_activation(window, |popup, window, cx| {
@@ -304,9 +302,7 @@ impl Render for TrayPopup {
                             SKIP_HIT,
                         )
                         .disabled(item.is_none() || live_locked)
-                        .on_click(cx.listener(|popup, _, _, cx| {
-                            popup.playback.update(cx, |playback, cx| playback.previous(cx))
-                        })),
+                        .on_click(cx.listener(|popup, _, _, cx| PlayerTransport::of(&popup.playback).skip_prev(cx))),
                     )
                     .child(
                         hit_target("tray-play-pause", PLAY_HIT)
@@ -327,9 +323,9 @@ impl Render for TrayPopup {
                     .child(
                         sized_action_icon("tray-next", MaterialIcon::SkipNext, t(Str::CdNext), SKIP_ICON, SKIP_HIT)
                             .disabled(live_locked)
-                            .on_click(cx.listener(|popup, _, _, cx| {
-                                popup.playback.update(cx, |playback, cx| playback.next(cx))
-                            })),
+                            .on_click(
+                                cx.listener(|popup, _, _, cx| PlayerTransport::of(&popup.playback).skip_next(cx)),
+                            ),
                     ),
             )
     }

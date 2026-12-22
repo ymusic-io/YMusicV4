@@ -1,6 +1,8 @@
 use std::any::Any;
 use std::collections::{BTreeSet, HashMap, HashSet};
+use std::future::Future;
 use std::panic::AssertUnwindSafe;
+use std::pin::Pin;
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -25,9 +27,12 @@ use crate::models::{
     YmixRoomList, YmixRules, YmixWatched, chart_order,
 };
 use crate::sorted_index_map::SortedIndexMap;
+use crate::station_models::{self, YmixPlaylist, YmixStation};
 
 /// The service's last answer to whether ymix is on; false until it first answers.
 pub const ENABLED_KEY: &str = "ymix.enabled";
+/// The service's last answer to whether it has stations; false until it first answers.
+pub const STATIONS_KEY: &str = "ymix.stations";
 
 /// Each wait is a random time from half the backoff to all of it: a leaf's sockets dropping together
 /// spread out.
@@ -73,7 +78,7 @@ pub enum YmixConnection {
     Failed,
 }
 
-/// The watched room as the live channel last described it.
+/// The watched room or station as the live channel last described it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct YmixRoomState {
     pub room_id: Option<String>,
@@ -98,6 +103,11 @@ pub struct YmixRoomState {
     pub my_votes: YmixMyVotes,
     /// The room's own once its `state` sent them, the defaults until then.
     pub rules: YmixRules,
+    /// The joined station (a station id joined; `None` for a room), kept by its ver. Its `now` and
+    /// `listeners` are as of that ver: the live ones are [`Self::now`] and [`Self::listeners`].
+    pub station: Option<YmixStation>,
+    /// The joined station's playlist. Live only while it is viewed or listened to; `None` for a room.
+    pub playlist: Option<Arc<YmixPlaylist>>,
     /// The service refused the join (`unknown_room`).
     pub error: Option<String>,
     /// While waiting to try the live channel again: when, server clock.
@@ -122,10 +132,20 @@ impl YmixRoomState {
             me: None,
             my_votes: YmixMyVotes::default(),
             rules: YmixRules::fallback(room_id),
+            station: None,
+            playlist: None,
             error: None,
             retry_at: None,
             failure: None,
         }
+    }
+
+    /// The play on at `server_now`: [`Self::now`], until the last play of a station gone off air has ended. No frame
+    /// says a play ended, and going off air withdraws a locked-in [`Self::next`] without a frame of its own.
+    pub fn playing_at(&self, server_now: i64) -> Option<&YmixPlay> {
+        self.now.as_ref().filter(|now| {
+            !(self.station.as_ref().is_some_and(|station| !station.on_air) && server_now >= now.ends_at())
+        })
     }
 }
 
@@ -139,10 +159,34 @@ impl Default for YmixRoomState {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct YmixViewer(u64);
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct View {
     chart: bool,
     chat: bool,
+    playlist: bool,
+    listen: bool,
+}
+
+impl View {
+    /// A station sends its playlist to a screen showing it and to a listener.
+    fn takes_playlist(self) -> bool {
+        self.playlist || self.listen
+    }
+}
+
+impl Default for View {
+    fn default() -> Self {
+        Self { chart: false, chat: false, playlist: false, listen: true }
+    }
+}
+
+/// What one viewer shows, of `room_id` only when set.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct ViewerView {
+    chart: bool,
+    chat: bool,
+    playlist: bool,
+    room_id: Option<String>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -172,6 +216,8 @@ struct Confined {
     /// The service filters the account's whole block list from the chat it sends; this hides what
     /// was already received or in flight.
     blocked: HashSet<i64>,
+    /// This install's id, which every station `join` carries so a signed-out listener counts once.
+    install_id: Option<String>,
 }
 
 #[derive(Clone, Copy)]
@@ -236,8 +282,8 @@ fn wall_now() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |elapsed| elapsed.as_millis() as i64)
 }
 
-/// The one live room of the process (the JVM `YmixRoom`): [`Self::join`] watches a room over the live
-/// channel (one web socket; switching rooms is another `join` on it), [`Self::state`] is what it says,
+/// A live room (the JVM `YmixRoom`): [`Self::join`] watches a room or a station over the live channel (one
+/// web socket per instance; switching is another `join` on it), [`Self::state`] is what it says,
 /// and votes / chat / reports go out with the ymusic account's token. The socket reconnects with
 /// backoff when it drops, falls silent for 45 s or says `bye`, and again whenever the account changes.
 ///
@@ -264,7 +310,10 @@ pub struct YmixRoom<Api = HttpYmixApi> {
     clock_samples: Mutex<Vec<ClockSample>>,
     /// The service's last answer to whether ymix is on, kept across launches; false until it first answers.
     service_enabled: watch::Sender<bool>,
-    /// Whether ymix shows: the service has it on, and there is a leaf to watch a room over.
+    /// The service's last answer to whether it has stations, kept across launches; false until it first
+    /// answers.
+    service_stations: watch::Sender<bool>,
+    /// Whether ymix shows: the service has it on and has stations, and there is a leaf to watch a room over.
     enabled: watch::Sender<bool>,
     /// A live ticket and the session token it was issued for: a ticket names its account, so a new
     /// session never reuses it.
@@ -272,9 +321,11 @@ pub struct YmixRoom<Api = HttpYmixApi> {
     /// The room and the last event the held state covers, for a reconnect's `since`.
     resume: Mutex<Option<(String, i64)>>,
     /// What each viewer shows; the room sends a stream while any of them shows it.
-    viewers: watch::Sender<HashMap<YmixViewer, View>>,
+    viewers: watch::Sender<HashMap<YmixViewer, ViewerView>>,
     next_viewer: AtomicU64,
     watch_wanted: watch::Sender<Vec<String>>,
+    /// The socket counts as a listener of the joined room ([`Self::listen`]); the service's default is true.
+    listening: watch::Sender<bool>,
     /// Cuts the wait before the next connect attempt short ([`Self::retry_now`]).
     retry_kick: mpsc::Sender<()>,
     confined: Mutex<Confined>,
@@ -348,9 +399,9 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
         logger: &Logger,
         leaves: watch::Receiver<Vec<String>>,
     ) -> Arc<Self> {
-        let service_enabled =
-            settings.as_ref().and_then(|settings| settings.boolean(ENABLED_KEY, false).ok()).unwrap_or(false);
-        let enabled = service_enabled && !leaves.borrow().is_empty();
+        let saved = |key| settings.as_ref().and_then(|settings| settings.boolean(key, false).ok()).unwrap_or(false);
+        let (service_enabled, service_stations) = (saved(ENABLED_KEY), saved(STATIONS_KEY));
+        let enabled = service_enabled && service_stations && !leaves.borrow().is_empty();
         let (retry_kick, kicks) = mpsc::channel(1);
         let room = Arc::new(Self {
             api,
@@ -366,12 +417,14 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
             clock_sampled: AtomicBool::new(false),
             clock_samples: Mutex::new(Vec::new()),
             service_enabled: watch::Sender::new(service_enabled),
+            service_stations: watch::Sender::new(service_stations),
             enabled: watch::Sender::new(enabled),
             ticket: Mutex::new(None),
             resume: Mutex::new(None),
             viewers: watch::Sender::new(HashMap::new()),
             next_viewer: AtomicU64::new(0),
             watch_wanted: watch::Sender::new(Vec::new()),
+            listening: watch::Sender::new(true),
             retry_kick,
             confined: Mutex::new(Confined {
                 chart: SortedIndexMap::new(|left: &Arc<YmixCandidate>, right: &Arc<YmixCandidate>| {
@@ -382,12 +435,12 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
                 chat_link: StreamLink::default(),
                 sent_view: View::default(),
                 blocked: HashSet::new(),
+                install_id: None,
             }),
             tasks: Mutex::new(Vec::new()),
         });
         *lock(&room.tasks) = vec![
             tokio.spawn(room.clone().supervise(kicks)).abort_handle(),
-            tokio.spawn(room.clone().read_me_on_sign_in()).abort_handle(),
             tokio.spawn(room.clone().follow_enabled()).abort_handle(),
         ];
         room
@@ -408,9 +461,9 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
         self.state.subscribe()
     }
 
-    /// The signed-in account in or out of a room: read once ymix is on and an account is signed in,
-    /// then as every room `state` / `me`, vote and purchase answers it; `None` while signed out. Its
-    /// `can_vote` is no particular room's.
+    /// The signed-in account in or out of a room: read once ymix is on and an account is signed in (by an
+    /// instance with settings), then as every room `state` / `me`, vote and purchase answers it; `None` while
+    /// signed out. Its `can_vote` is no particular room's.
     pub fn me(&self) -> Option<YmixMe> {
         self.me.borrow().clone()
     }
@@ -433,7 +486,8 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
         self.local_now() + self.offset_ms.load(Ordering::Relaxed)
     }
 
-    /// Watches `room_id`; a different room starts empty until its `state` arrives.
+    /// Watches `room_id`, a room or a station ([`YmixStation::is_station_id`]); a different one starts empty
+    /// until its `state` arrives.
     pub fn join(&self, room_id: &str) {
         if self.room.borrow().as_deref() == Some(room_id) {
             return;
@@ -468,16 +522,33 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
     }
 
     /// What `viewer` shows now: the room sends the chart ([`YmixRoomState::top`]) while any viewer has
-    /// `chart` and the chat while any has `chat`. Both false when it is off screen or the app is in the
-    /// background.
-    pub fn view(&self, viewer: YmixViewer, chart: bool, chat: bool) {
+    /// `chart`, the chat while any has `chat`, and a station its playlist ([`YmixRoomState::playlist`]) while
+    /// any has `playlist` or the socket listens ([`Self::listen`]). All false when it is off screen or the app
+    /// is in the background. With `room_id` it counts only while that room is joined, so it can be set before
+    /// the [`Self::join`] that carries it.
+    pub fn view(&self, viewer: YmixViewer, chart: bool, chat: bool, playlist: bool, room_id: Option<&str>) {
         self.viewers.send_if_modified(|current| {
-            if chart || chat {
-                current.insert(viewer, View { chart, chat }) != Some(View { chart, chat })
+            if chart || chat || playlist {
+                let view = ViewerView { chart, chat, playlist, room_id: room_id.map(str::to_owned) };
+                if current.get(&viewer) == Some(&view) {
+                    return false;
+                }
+                current.insert(viewer, view);
+                true
             } else {
                 current.remove(&viewer).is_some()
             }
         });
+    }
+
+    /// Whether the socket counts as a listener of the joined room: sent in every `join`'s `view` and, when it
+    /// changes, as a `view`. Off, the room is watched without being heard.
+    pub fn listen(&self, on: bool) {
+        self.listening.send_if_modified(|held| std::mem::replace(held, on) != on);
+    }
+
+    fn listening(&self) -> bool {
+        *self.listening.borrow()
     }
 
     /// The songs outside the chart to follow (search results), the first [`MAX_WATCHED`]; empty for
@@ -513,12 +584,15 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
     async fn room_list(&self, token: Option<&str>) -> YmixResult<YmixRoomList> {
         let list = self.api.rooms(token).await?;
         if self.service_enabled.send_replace(list.enabled) != list.enabled {
-            self.save_enabled(list.enabled).await;
+            self.save_answer(ENABLED_KEY, list.enabled, "R33009").await;
+        }
+        if self.service_stations.send_replace(list.stations) != list.stations {
+            self.save_answer(STATIONS_KEY, list.stations, "R33012").await;
         }
         Ok(list)
     }
 
-    /// Whether ymix shows: the service has it on, and there is a leaf to watch a room over.
+    /// Whether ymix shows: the service has it on and has stations, and there is a leaf to watch a room over.
     pub fn enabled(&self) -> bool {
         *self.enabled.borrow()
     }
@@ -527,7 +601,7 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
         self.enabled.subscribe()
     }
 
-    /// Asks the service whether ymix is on; its last answer is kept when this fails.
+    /// Asks the service whether ymix is on and has stations; its last answer is kept when this fails.
     pub async fn check_enabled(&self) -> YmixResult<()> {
         self.rooms().await.map(|_| ())
     }
@@ -625,59 +699,32 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
         self.me.send_if_modified(|held| newer(held, incoming));
     }
 
-    /// Keeps [`Self::enabled`] at the service's answer and a non-empty leaf list. A leaf list whose
+    /// Keeps [`Self::enabled`] at the service's answers and a non-empty leaf list. A leaf list whose
     /// sender is gone keeps its last value.
     async fn follow_enabled(self: Arc<Self>) {
         let mut service = self.service_enabled.subscribe();
+        let mut stations = self.service_stations.subscribe();
         let mut leaves = self.leaves.clone();
         let mut leaves_open = true;
         loop {
-            let on = *service.borrow_and_update() && !leaves.borrow_and_update().is_empty();
+            let on =
+                *service.borrow_and_update() && *stations.borrow_and_update() && !leaves.borrow_and_update().is_empty();
             self.enabled.send_if_modified(|held| std::mem::replace(held, on) != on);
             tokio::select! {
                 changed = service.changed() => if changed.is_err() { return },
+                changed = stations.changed() => if changed.is_err() { return },
                 changed = leaves.changed(), if leaves_open => leaves_open = changed.is_ok(),
             }
         }
     }
 
-    /// Reads [`Self::me`] whenever an account signs in while ymix is on; a failure waits for the next
-    /// sign-in or start, or a room's answer.
-    async fn read_me_on_sign_in(self: Arc<Self>) {
-        let Some(accounts) = self.accounts.clone() else { return };
-        let mut states = accounts.subscribe();
-        let mut enabled = self.service_enabled.subscribe();
-        let account_id = |states: &mut watch::Receiver<YmusicAccountState>| match &*states.borrow_and_update() {
-            YmusicAccountState::SignedIn(account) => Some(account.id),
-            YmusicAccountState::SignedOut => None,
-        };
-        let mut account = account_id(&mut states);
-        loop {
-            let read = async {
-                if account.is_some() && enabled.wait_for(|on| *on).await.is_ok() {
-                    self.read_me().await;
-                }
-                std::future::pending::<()>().await
-            };
-            let change = async {
-                loop {
-                    if states.changed().await.is_err() {
-                        return None;
-                    }
-                    let now = account_id(&mut states);
-                    if now != account {
-                        return Some(now);
-                    }
-                }
-            };
-            tokio::select! {
-                () = read => {}
-                next = change => match next {
-                    Some(next) => account = next,
-                    None => return,
-                },
-            }
+    /// Reads [`Self::me`] for the account just signed in, once ymix is on, then never ends: a failure waits for the
+    /// next sign-in or start, or a room's answer.
+    async fn read_me_when_on(self: Arc<Self>) {
+        if self.service_enabled.subscribe().wait_for(|on| *on).await.is_ok() {
+            self.read_me().await;
         }
+        std::future::pending::<()>().await
     }
 
     async fn read_me(&self) {
@@ -707,20 +754,21 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
         result
     }
 
-    async fn save_enabled(&self, value: bool) {
+    async fn save_answer(&self, key: &'static str, value: bool, code: &str) {
         let Some(settings) = self.settings.clone() else { return };
-        settings.stage_raw(ENABLED_KEY, value.to_string());
-        let written = tokio::task::spawn_blocking(move || settings.commit(ENABLED_KEY))
+        settings.stage_raw(key, value.to_string());
+        let written = tokio::task::spawn_blocking(move || settings.commit(key))
             .await
             .map_err(|error| -> ym_settings::SettingsError { Box::new(error) })
             .and_then(|result| result);
         if let Err(error) = written {
-            self.log.warn(&format!("R33009 setting {ENABLED_KEY} not saved"), Some(error.as_ref()));
+            self.log.warn(&format!("{code} setting {key} not saved"), Some(error.as_ref()));
         }
     }
 
     /// Connects while a room is joined, starting over whenever the account changes: another account's
-    /// `me` may carry a lower ver, so it is dropped, and the new one takes a fresh state.
+    /// `me` may carry a lower ver, so it is dropped, and the new one takes a fresh state and has its
+    /// [`Self::me`] read, which a room joined or left leaves running.
     async fn supervise(self: Arc<Self>, mut kicks: mpsc::Receiver<()>) {
         let mut rooms = self.room.subscribe();
         let mut accounts = self.accounts.as_ref().map(|accounts| accounts.subscribe());
@@ -733,6 +781,7 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
         let mut active = rooms.borrow_and_update().is_some();
         let mut account = account_now(&mut accounts);
         let mut last_account = None;
+        let mut me_read: Pin<Box<dyn Future<Output = ()> + Send>> = Box::pin(std::future::pending());
         loop {
             if last_account != Some(account) {
                 last_account = Some(account);
@@ -744,6 +793,12 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
                     current.me.take().is_some() || had_votes
                 });
                 self.me.send_if_modified(|held| held.take().is_some());
+                // Started only after the reset, so its answer is never the one cleared. An instance without settings is
+                // never told the service is on: its read would wait for good.
+                me_read = match account {
+                    Some(_) if self.settings.is_some() => Box::pin(self.clone().read_me_when_on()),
+                    _ => Box::pin(std::future::pending()),
+                };
             }
             let run = async {
                 if active {
@@ -792,6 +847,7 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
                     active = now_active;
                     account = now_account;
                 }
+                () = &mut me_read => {}
             }
         }
     }
@@ -857,6 +913,11 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
             let token = self.session_token();
             let mut session = Session::new(self.local_now());
             let mut retry_now = false;
+            let unknown_install = lock(&self.confined).install_id.is_none();
+            if unknown_install && let Some(accounts) = &self.accounts {
+                let install_id = accounts.install_id().await;
+                lock(&self.confined).install_id = Some(install_id);
+            }
             let outcome = match (self.race_leaves().await, token.as_deref()) {
                 (None, _) => Ok(()),
                 (Some(leaf), None) => self.run_session(&mut session, &leaf.origin, None).await,
@@ -981,6 +1042,7 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
     async fn run_session(&self, session: &mut Session, origin: &str, authorization: Option<&str>) -> YmixResult<()> {
         let mut rooms = self.room.subscribe();
         let mut viewers = self.viewers.subscribe();
+        let mut listening = self.listening.subscribe();
         let mut watching = self.watch_wanted.subscribe();
         let mut watchdog = tokio::time::interval_at(Instant::now() + WATCHDOG_TICK, WATCHDOG_TICK);
         let connect = self.api.live(origin, authorization);
@@ -997,6 +1059,7 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
         session.opened = true;
         session.opened_at = session.last_heard;
         viewers.borrow_and_update();
+        listening.borrow_and_update();
         watching.borrow_and_update();
         let room_id = rooms.borrow_and_update().clone();
         if let Some(room_id) = room_id {
@@ -1041,17 +1104,19 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
                 changed = viewers.changed() => {
                     if changed.is_ok() {
                         viewers.borrow_and_update();
-                        let view = self.wanted_view();
-                        let mut confined = lock(&self.confined);
-                        if session.joined.is_some() && view != confined.sent_view {
-                            self.send_view(&mut confined, session, view, false, false);
-                        }
+                        self.send_wanted_view(session);
+                    }
+                }
+                changed = listening.changed() => {
+                    if changed.is_ok() {
+                        listening.borrow_and_update();
+                        self.send_wanted_view(session);
                     }
                 }
                 changed = watching.changed() => {
                     if changed.is_ok() {
                         let ids = watching.borrow_and_update().clone();
-                        if session.joined.is_some() {
+                        if session.joined.as_deref().is_some_and(|joined| !YmixStation::is_station_id(joined)) {
                             session.outbox.push(watch_message(&ids));
                         }
                     }
@@ -1106,9 +1171,27 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
         true
     }
 
-    fn wanted_view(&self) -> View {
+    /// What the viewers want of `room_id`, with [`Self::listening`]: a station has no chart, a room no playlist.
+    fn wanted_view(&self, room_id: &str) -> View {
+        let station = YmixStation::is_station_id(room_id);
+        let listen = self.listening();
         let viewers = self.viewers.borrow();
-        View { chart: viewers.values().any(|view| view.chart), chat: viewers.values().any(|view| view.chat) }
+        let views = || viewers.values().filter(|view| view.room_id.as_deref().is_none_or(|id| id == room_id));
+        View {
+            chart: !station && views().any(|view| view.chart),
+            chat: views().any(|view| view.chat),
+            playlist: station && views().any(|view| view.playlist),
+            listen,
+        }
+    }
+
+    /// The joined room's [`Self::wanted_view`] goes out when it is not the one the socket was told.
+    fn send_wanted_view(&self, session: &mut Session) {
+        let Some(view) = session.joined.as_deref().map(|joined| self.wanted_view(joined)) else { return };
+        let mut confined = lock(&self.confined);
+        if view != confined.sent_view {
+            self.send_view(&mut confined, session, view, false, false);
+        }
     }
 
     /// The held state's last event when it can resume on `room_id`: every stream the view turns on
@@ -1119,7 +1202,7 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
         if resume_room != room_id || !self.state.borrow().loaded {
             return None;
         }
-        let view = self.wanted_view();
+        let view = self.wanted_view(room_id);
         if view.chart && (!confined.sent_view.chart || confined.rank_link.awaiting) {
             return None;
         }
@@ -1134,7 +1217,8 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
     /// events; either applies.
     fn send_join(&self, confined: &mut Confined, session: &mut Session, room_id: String, since: Option<i64>) {
         session.awaiting_state = since.is_none();
-        let view = self.wanted_view();
+        let station = YmixStation::is_station_id(&room_id);
+        let view = self.wanted_view(&room_id);
         session.join_view = view;
         confined.sent_view = view;
         if since.is_none() {
@@ -1143,14 +1227,20 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
         } else {
             self.state.send_modify(|current| current.connection = YmixConnection::Live);
         }
-        let mut message = json!({ "t": "join", "room": room_id, "view": { "chart": view.chart, "chat": view.chat } });
+        let mut message = json!({ "t": "join", "room": room_id, "view": view_fields(view, station) });
+        if station && let Some(install_id) = &confined.install_id {
+            message["install"] = json!(install_id);
+        }
         if let Some(since) = since {
             message["since"] = json!(since);
+            if let Some(playlist) = &self.state.borrow().playlist {
+                message["pver"] = json!(playlist.pver);
+            }
         }
         session.joined = Some(room_id);
         session.outbox.push(message);
         let ids = self.watch_wanted.borrow().clone();
-        if !ids.is_empty() {
+        if !station && !ids.is_empty() {
             session.outbox.push(watch_message(&ids));
         }
     }
@@ -1172,7 +1262,10 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
             confined.chat_link.reset();
         }
         confined.sent_view = view;
-        session.outbox.push(json!({ "t": "view", "chart": view.chart, "chat": view.chat }));
+        let station = session.joined.as_deref().is_some_and(YmixStation::is_station_id);
+        let mut message = view_fields(view, station);
+        message["t"] = json!("view");
+        session.outbox.push(message);
     }
 
     /// A frame of a stream missed one: the view again brings a fresh `chart` / `chatTail`.
@@ -1246,6 +1339,10 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
             Some("watched") if self.in_room(session) => {
                 self.on_watched(models::array_or_none(message, "c").ok_or("no c")?)?
             }
+            Some("station") if self.in_room(session) => {
+                self.on_station(station_models::station(message)?, models::long_or_none(message, "ev"), session)
+            }
+            Some("playlist") if self.in_room(session) => self.on_playlist(station_models::playlist(message)?),
             Some("listeners") if self.in_room(session) => {
                 let count = models::int(message, "n")?;
                 self.state.send_modify(|current| current.listeners = count);
@@ -1361,6 +1458,12 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
             self.take_me(me.clone());
         }
         let rules = models::object_or_none(message, "rules").map(models::rules).transpose()?;
+        let station = models::object_or_none(message, "station")
+            .map(station_models::station)
+            .transpose()?
+            .filter(|station| station.id == room_id);
+        let playlist =
+            models::object_or_none(message, "playlist").map(station_models::playlist).transpose()?.map(Arc::new);
         let listeners = models::int_or_none(message, "listeners");
         let now = models::object_or_none(message, "now").map(models::play).transpose()?;
         let next = models::object_or_none(message, "next").map(models::play).transpose()?;
@@ -1407,21 +1510,32 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
             if let Some(rules) = rules {
                 current.rules = rules;
             }
+            match station {
+                Some(station) => {
+                    newer_station(&mut current.station, station);
+                }
+                None => current.station = None,
+            }
+            current.playlist = playlist.clone();
         });
         session.awaiting_state = false;
         *lock(&self.resume) = ev.map(|ev| (room_id, ev));
         // A view the join asked for but the state left out: ask again rather than stay without it.
         let missing_chart = session.join_view.chart && confined.sent_view.chart && entries.is_none();
         let missing_chat = session.join_view.chat && confined.sent_view.chat && chat.is_none();
-        if missing_chart || missing_chat {
-            self.log.warn("ymix: state without the viewed chart / chat; asking for the view again", None);
+        let missing_playlist = session.joined.as_deref().is_some_and(YmixStation::is_station_id)
+            && session.join_view.takes_playlist()
+            && confined.sent_view.takes_playlist()
+            && playlist.is_none();
+        if missing_chart || missing_chat || missing_playlist {
+            self.log.warn("ymix: state without the viewed chart / chat / playlist; asking for the view again", None);
             let view = confined.sent_view;
             self.send_view(confined, session, view, missing_chart, missing_chat);
         }
         Ok(())
     }
 
-    fn on_now(&self, play: YmixPlay, ev: Option<i64>, session: &Session, confined: &mut Confined) {
+    fn on_now(&self, play: YmixPlay, ev: Option<i64>, session: &mut Session, confined: &mut Confined) {
         self.note_event(session, ev);
         if self.state.borrow().now.as_ref().is_some_and(|held| play.seq <= held.seq) {
             return;
@@ -1434,6 +1548,33 @@ impl<Api: YmixApi + 'static> YmixRoom<Api> {
             }
             current.my_votes.without(std::slice::from_ref(&play.video_id));
             current.now = Some(play);
+        });
+    }
+
+    /// A `station` frame: an event of the room's stream, kept when its ver is above the held one.
+    fn on_station(&self, station: YmixStation, ev: Option<i64>, session: &Session) {
+        self.note_event(session, ev);
+        if session.joined.as_deref() != Some(station.id.as_str()) {
+            return;
+        }
+        self.state.send_if_modified(|current| newer_station(&mut current.station, station));
+    }
+
+    /// A locked-in `next` whose video `incoming` no longer holds was withdrawn; no frame of its own says so.
+    fn on_playlist(&self, incoming: YmixPlaylist) {
+        self.state.send_if_modified(|current| {
+            let withdrawn = current
+                .next
+                .as_ref()
+                .is_some_and(|next| !incoming.items.iter().any(|track| track.video_id == next.video_id));
+            if withdrawn {
+                current.next = None;
+            }
+            if current.playlist.as_deref() == Some(&incoming) {
+                return withdrawn;
+            }
+            current.playlist = Some(Arc::new(incoming));
+            true
         });
     }
 
@@ -1656,6 +1797,24 @@ fn newer(held: &mut Option<YmixMe>, incoming: YmixMe) -> bool {
     }
     *held = Some(incoming);
     true
+}
+
+/// Keeps `incoming` over `held` unless `held` is the same station at a ver as high; true when it was kept.
+fn newer_station(held: &mut Option<YmixStation>, incoming: YmixStation) -> bool {
+    if held.as_ref().is_some_and(|held| held.id == incoming.id && incoming.ver <= held.ver) {
+        return false;
+    }
+    *held = Some(incoming);
+    true
+}
+
+/// A station's view is `playlist` and `chat`, a room's `chart` and `chat`; both say whether the socket `listen`s.
+fn view_fields(view: View, station: bool) -> Value {
+    if station {
+        json!({ "playlist": view.playlist, "chat": view.chat, "listen": view.listen })
+    } else {
+        json!({ "chart": view.chart, "chat": view.chat, "listen": view.listen })
+    }
 }
 
 /// `changes` over the held songs, each only when newer than the one held.

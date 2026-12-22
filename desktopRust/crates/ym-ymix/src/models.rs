@@ -7,6 +7,8 @@ use serde::Deserialize;
 use serde::de::{self, Deserializer, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Value};
 
+use crate::station_models::YmixStation;
+
 pub(crate) type JsonObject = Map<String, Value>;
 
 pub const GLOBAL_ROOM: &str = "global";
@@ -216,10 +218,11 @@ impl YmixRules {
     }
 
     /// The service's defaults for `room_id`: Global needs its top audience countries, a country room
-    /// its own.
+    /// its own, a station none.
     pub fn fallback(room_id: Option<&str>) -> Self {
         let regions = match room_id {
             None | Some(GLOBAL_ROOM) => ["ID", "IN", "BR", "MX", "US"].map(str::to_owned).to_vec(),
+            Some(station_id) if YmixStation::is_station_id(station_id) => Vec::new(),
             Some(country) => vec![country.to_owned()],
         };
         Self {
@@ -248,6 +251,8 @@ pub struct YmixRoomList {
     pub rooms: Vec<YmixRoomInfo>,
     /// False: the service has ymix switched off, and `rooms` is empty.
     pub enabled: bool,
+    /// The service has stations.
+    pub stations: bool,
 }
 
 /// A short-lived pass for the live channel's upgrade (`Authorization: Ticket …`); `expires_at` is
@@ -558,7 +563,7 @@ pub(crate) fn bool_or_none(object: &JsonObject, key: &str) -> Option<bool> {
     }
 }
 
-fn boolean(object: &JsonObject, key: &str) -> Result<bool, String> {
+pub(crate) fn boolean(object: &JsonObject, key: &str) -> Result<bool, String> {
     bool_or_none(object, key).ok_or_else(|| format!("Missing bool key {key}"))
 }
 
@@ -711,38 +716,35 @@ pub struct YmixPage<T> {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum YmixTicketKind {
-    Vote,
     Purchase,
     Refund,
     Admin,
+    Station,
 }
 
 impl YmixTicketKind {
+    const ALL: [YmixTicketKind; 4] =
+        [YmixTicketKind::Purchase, YmixTicketKind::Refund, YmixTicketKind::Admin, YmixTicketKind::Station];
+
     pub fn wire(self) -> &'static str {
         match self {
-            YmixTicketKind::Vote => "vote",
             YmixTicketKind::Purchase => "purchase",
             YmixTicketKind::Refund => "refund",
             YmixTicketKind::Admin => "admin",
+            YmixTicketKind::Station => "station",
         }
     }
 }
 
-/// A ticket coming or going (`at`, server clock). `Vote`: one run of taps on `video_id` in `room_id`
-/// (the service groups taps a minute apart at most), `tickets` its total and `at` its last tap; `paid`
-/// false when the free ticket alone paid for it. `Purchase`: `delta` tickets bought. `Refund`: -tickets
-/// when Google refunded a purchase. `Admin`: tickets given or taken by ymix.
+/// `delta` tickets coming or going (`at`, server clock). `Purchase`: bought. `Refund`: taken back when Google
+/// refunded a purchase. `Admin`: given or taken by ymix. `Station`: the ticket a station took to go live, `title` the
+/// station's (kept after the station is deleted).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct YmixTicketEntry {
     pub kind: YmixTicketKind,
     pub at: i64,
     pub delta: Option<i32>,
-    pub room_id: Option<String>,
-    pub video_id: Option<String>,
     pub title: Option<String>,
-    pub channel: Option<String>,
-    pub paid: bool,
-    pub tickets: i32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -791,18 +793,12 @@ pub(crate) fn page<T>(
 
 pub(crate) fn ticket_entry(object: &JsonObject) -> Result<Option<YmixTicketEntry>, String> {
     let kind = string(object, "t")?;
-    let known = [YmixTicketKind::Vote, YmixTicketKind::Purchase, YmixTicketKind::Refund, YmixTicketKind::Admin];
-    let Some(kind) = known.into_iter().find(|known| known.wire() == kind) else { return Ok(None) };
+    let Some(kind) = YmixTicketKind::ALL.into_iter().find(|known| known.wire() == kind) else { return Ok(None) };
     Ok(Some(YmixTicketEntry {
         kind,
         at: long(object, "at")?,
         delta: int_or_none(object, "delta"),
-        room_id: string_or_none(object, "roomId"),
-        video_id: string_or_none(object, "videoId"),
         title: string_or_none(object, "title"),
-        channel: string_or_none(object, "channel"),
-        paid: bool_or_none(object, "paid").unwrap_or(true),
-        tickets: int_or_none(object, "tickets").unwrap_or(1),
     }))
 }
 

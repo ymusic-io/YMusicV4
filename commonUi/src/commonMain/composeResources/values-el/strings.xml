@@ -1258,8 +1258,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Αποθήκευση ως λίστα αναπαραγωγής YouTube</string>
     <string name="ymix_not_music_note">Τα βίντεο που το YouTube δεν θεωρεί μουσική παραλείπονται.</string>
-    <string name="ymix_error_signed_out">Αποσυνδεθήκατε. Συνδεθείτε ξανά για να ψηφίσετε.</string>
-    <string name="ymix_history_tickets_sub">Ψήφοι, αγορές και επιστροφές</string>
-    <string name="ymix_history_voted_in">Ψήφος στο %1$s · %2$s</string>
-    <string name="ymix_history_free">Δωρεάν</string>
 </resources>

@@ -112,6 +112,25 @@ pub fn text_button(
     bar_text(id, label, color)
 }
 
+/// A bar action in secondary ink whose label wraps when the bar runs short; its stop ([`press`]) must shrink too.
+pub fn wrapping_text_button(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    enabled: bool,
+    cx: &App,
+) -> Button {
+    let label = label.into();
+    let theme = cx.theme();
+    let color = if enabled { theme.muted_foreground } else { theme.muted_foreground.opacity(0.6) };
+    bar_button(id, color)
+        .flex_shrink(1.)
+        .h_auto()
+        .min_h(px(40.))
+        .py(px(8.))
+        .accessibility_label(label.clone())
+        .child(div().min_w_0().whitespace_normal().text_center().child(label))
+}
+
 /// A bar action that destroys something (Delete, Sign out), in the danger ink.
 pub fn destructive_button(id: impl Into<ElementId>, label: impl Into<SharedString>, enabled: bool, cx: &App) -> Button {
     let theme = cx.theme();
@@ -122,6 +141,11 @@ pub fn destructive_button(id: impl Into<ElementId>, label: impl Into<SharedStrin
 const FOCUS_ALPHA: f32 = 0.1;
 
 fn bar_text(id: impl Into<ElementId>, label: impl Into<SharedString>, color: Hsla) -> Button {
+    bar_button(id, color).label(label)
+}
+
+/// A bar action's button in `color`, for a label of its own.
+pub fn bar_button(id: impl Into<ElementId>, color: Hsla) -> Button {
     Button::new(id)
         .ghost()
         .focus_ring(false)
@@ -132,7 +156,6 @@ fn bar_text(id: impl Into<ElementId>, label: impl Into<SharedString>, color: Hsl
         .px(px(12.))
         .text_color(color)
         .font_medium()
-        .label(label)
 }
 
 /// `button` as the `index`th stop of `focus`, running `on_press` on a click and on Enter: the

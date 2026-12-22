@@ -1258,8 +1258,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">YouTube oynatma listesi olarak kaydet</string>
     <string name="ymix_not_music_note">YouTube'un müzik saymadığı videolar atlanır.</string>
-    <string name="ymix_error_signed_out">Oturumunuz kapatıldı. Oy vermek için tekrar giriş yapın.</string>
-    <string name="ymix_history_tickets_sub">Oylar, satın almalar ve iadeler</string>
-    <string name="ymix_history_voted_in">%1$s odasında oy · %2$s</string>
-    <string name="ymix_history_free">Ücretsiz</string>
 </resources>

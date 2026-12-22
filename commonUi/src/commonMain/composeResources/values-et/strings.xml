@@ -1258,8 +1258,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Salvesta YouTube'i esitusloendina</string>
     <string name="ymix_not_music_note">Videod, mida YouTube muusikaks ei loe, jäetakse vahele.</string>
-    <string name="ymix_error_signed_out">Sind logiti välja. Hääletamiseks logi uuesti sisse.</string>
-    <string name="ymix_history_tickets_sub">Hääled, ostud ja tagasimaksed</string>
-    <string name="ymix_history_voted_in">Hääl toas %1$s · %2$s</string>
-    <string name="ymix_history_free">Tasuta</string>
 </resources>

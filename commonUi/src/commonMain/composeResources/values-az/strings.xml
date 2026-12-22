@@ -1258,8 +1258,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">YouTube pleylisti kimi saxla</string>
     <string name="ymix_not_music_note">YouTube-un musiqi saymadığı videolar ötürülür.</string>
-    <string name="ymix_error_signed_out">Hesabdan çıxarıldın. Səs vermək üçün yenidən daxil ol.</string>
-    <string name="ymix_history_tickets_sub">Səslər, alışlar və geri ödəmələr</string>
-    <string name="ymix_history_voted_in">%1$s otağında səs · %2$s</string>
-    <string name="ymix_history_free">Pulsuz</string>
 </resources>

@@ -1258,8 +1258,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Opslaan als YouTube-afspeellijst</string>
     <string name="ymix_not_music_note">Video's die YouTube niet als muziek telt, worden overgeslagen.</string>
-    <string name="ymix_error_signed_out">Je bent uitgelogd. Log opnieuw in om te stemmen.</string>
-    <string name="ymix_history_tickets_sub">Stemmen, aankopen en terugbetalingen</string>
-    <string name="ymix_history_voted_in">Gestemd in %1$s · %2$s</string>
-    <string name="ymix_history_free">Gratis</string>
 </resources>

@@ -1364,8 +1364,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Uložit jako playlist YouTube</string>
     <string name="ymix_not_music_note">Videa, která YouTube nepovažuje za hudbu, se přeskakují.</string>
-    <string name="ymix_error_signed_out">Byli jste odhlášeni. Pro hlasování se přihlaste znovu.</string>
-    <string name="ymix_history_tickets_sub">Hlasy, nákupy a vrácení</string>
-    <string name="ymix_history_voted_in">Hlas v %1$s · %2$s</string>
-    <string name="ymix_history_free">Zdarma</string>
 </resources>

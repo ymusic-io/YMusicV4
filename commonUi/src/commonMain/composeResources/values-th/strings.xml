@@ -1205,8 +1205,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">บันทึกเป็นเพลย์ลิสต์ YouTube</string>
     <string name="ymix_not_music_note">วิดีโอที่ YouTube ไม่นับเป็นเพลงจะถูกข้าม</string>
-    <string name="ymix_error_signed_out">คุณถูกออกจากระบบ เข้าสู่ระบบอีกครั้งเพื่อโหวต</string>
-    <string name="ymix_history_tickets_sub">การโหวต การซื้อ และการคืนเงิน</string>
-    <string name="ymix_history_voted_in">โหวตใน %1$s · %2$s</string>
-    <string name="ymix_history_free">ฟรี</string>
 </resources>

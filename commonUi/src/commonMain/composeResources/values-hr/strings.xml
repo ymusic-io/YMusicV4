@@ -1311,8 +1311,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Spremi kao YouTube popis za reprodukciju</string>
     <string name="ymix_not_music_note">Videozapisi koje YouTube ne smatra glazbom preskaču se.</string>
-    <string name="ymix_error_signed_out">Odjavljeni ste. Prijavite se ponovno za glasanje.</string>
-    <string name="ymix_history_tickets_sub">Glasovi, kupnje i povrati</string>
-    <string name="ymix_history_voted_in">Glas u %1$s · %2$s</string>
-    <string name="ymix_history_free">Besplatno</string>
 </resources>

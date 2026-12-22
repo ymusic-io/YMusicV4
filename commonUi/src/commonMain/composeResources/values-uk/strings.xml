@@ -1520,8 +1520,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Зберегти як плейлист YouTube</string>
     <string name="ymix_not_music_note">Відео, які YouTube не вважає музикою, пропускаються.</string>
-    <string name="ymix_error_signed_out">Ви вийшли з облікового запису. Увійдіть знову, щоб голосувати.</string>
-    <string name="ymix_history_tickets_sub">Голоси, покупки й повернення</string>
-    <string name="ymix_history_voted_in">Голос у кімнаті «%1$s» · %2$s</string>
-    <string name="ymix_history_free">Безкоштовно</string>
 </resources>

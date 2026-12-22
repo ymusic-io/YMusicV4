@@ -27,6 +27,7 @@ use ym_image_loader::{ImageRequest, ImageScale};
 
 use crate::graph::AppGraph;
 use crate::playback::Playback;
+use crate::player_transport::PlayerTransport;
 use crate::youtube_thumbnails::youtube_thumb_url;
 
 /// Position drift beyond normal tick jitter: a seek the OS must be told about.
@@ -125,19 +126,19 @@ impl MediaSession {
                     });
                     continue;
                 }
-                let applied = target.update(cx, |playback, cx| match command {
-                    Command::Toggle => playback.toggle(cx),
-                    Command::Play => playback.play(cx),
-                    Command::Pause => playback.pause(cx),
-                    Command::Next | Command::Previous | Command::SeekTo(_) if crate::ymix_live::live_locked(cx) => {}
-                    Command::Next => playback.next(cx),
-                    Command::Previous => playback.previous(cx),
-                    Command::SeekTo(position_ms) => playback.seek(position_ms.max(0), cx),
-                    Command::Raise => {}
+                let Some(playback) = target.upgrade() else { return };
+                cx.update(|cx| {
+                    let transport = PlayerTransport::of(&playback);
+                    match command {
+                        Command::Toggle => playback.update(cx, |playback, cx| playback.toggle(cx)),
+                        Command::Play => playback.update(cx, |playback, cx| playback.play(cx)),
+                        Command::Pause => playback.update(cx, |playback, cx| playback.pause(cx)),
+                        Command::Next => transport.skip_next(cx),
+                        Command::Previous => transport.skip_prev(cx),
+                        Command::SeekTo(position_ms) => transport.seek_to(position_ms.max(0), cx),
+                        Command::Raise => {}
+                    }
                 });
-                if applied.is_err() {
-                    return;
-                }
             }
         });
         Self {

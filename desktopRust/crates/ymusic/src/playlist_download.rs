@@ -60,7 +60,8 @@ pub struct OpenPlaylistDownload(pub Entity<PlaylistDownload>);
 pub struct PlaylistDownloadDone;
 
 pub struct PlaylistDownload {
-    source: FeedSource,
+    /// Where Load more reads; none for a list given whole.
+    source: Option<FeedSource>,
     title: String,
     videos: Vec<YtFeedItem>,
     continuation: Option<String>,
@@ -86,7 +87,7 @@ impl EventEmitter<PlaylistDownloadDone> for PlaylistDownload {}
 
 impl PlaylistDownload {
     /// The page for `title`, starting from the videos `page` already holds.
-    pub fn new(source: FeedSource, title: String, page: &YtFeedPage, cx: &mut Context<Self>) -> Self {
+    pub fn new(source: Option<FeedSource>, title: String, page: &YtFeedPage, cx: &mut Context<Self>) -> Self {
         let scroll = ScrollHandle::new();
         let graph = cx.global::<AppGraph>();
         let folder = download_folder(graph.settings.as_ref());
@@ -148,7 +149,7 @@ impl PlaylistDownload {
     }
 
     fn load_more(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(continuation) = self.continuation.clone() else { return };
+        let (Some(source), Some(continuation)) = (self.source.clone(), self.continuation.clone()) else { return };
         if self.loading_more {
             return;
         }
@@ -156,7 +157,7 @@ impl PlaylistDownload {
         self.more_focus.start(self.videos.len(), window, cx);
         let graph = cx.global::<AppGraph>();
         let (engine, history, log) = (graph.engine(), graph.history.clone(), graph.log.fork("playlist-download"));
-        let load = on_core(cx, self.source.clone().load(engine, history, Some(continuation), log));
+        let load = on_core(cx, source.load(engine, history, Some(continuation), log));
         cx.notify();
         cx.spawn_in(window, async move |this, cx| {
             let result = load.await;
@@ -303,17 +304,7 @@ impl PlaylistDownload {
         } else {
             div().into_any_element()
         };
-        let loaded = plural(Plural::PlaylistVideosLoaded, self.videos.len() as i64, &[&self.videos.len()]);
-        let loaded = crate::a11y::label("videos-loaded", loaded)
-            .flex_shrink_0()
-            .px(px(12.))
-            .py(px(7.))
-            .rounded_full()
-            .border_1()
-            .border_color(theme.input)
-            .text_size(px(13.5))
-            .line_height(relative(1.25))
-            .text_color(ink_soft(cx));
+        let loaded = videos_loaded_chip("videos-loaded", self.videos.len(), cx);
         let view = cx.entity().downgrade();
         let more = Icon::new(MaterialIcon::MoreVert).text_color(ink_soft(cx));
         let menu = action_icon("check-menu", more, t(Str::CdMore))
@@ -697,6 +688,21 @@ fn badge(video: &YtFeedItem) -> Option<Div> {
         None if video.music_video => Some(chrome().px(px(4.)).bg(rgb(0x333333)).child(note())),
         None => None,
     }
+}
+
+/// "N videos loaded" as a chip with no action (the JVM `FeedChip` without `onClick`), read by the screen reader.
+pub(crate) fn videos_loaded_chip(id: impl Into<ElementId>, count: usize, cx: &App) -> Stateful<Div> {
+    let loaded = plural(Plural::PlaylistVideosLoaded, count as i64, &[&count]);
+    crate::a11y::label(id, loaded)
+        .flex_shrink_0()
+        .px(px(12.))
+        .py(px(7.))
+        .rounded_full()
+        .border_1()
+        .border_color(cx.theme().input)
+        .text_size(px(13.5))
+        .line_height(relative(1.25))
+        .text_color(ink_soft(cx))
 }
 
 impl Render for PlaylistDownload {

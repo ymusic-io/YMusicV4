@@ -15,6 +15,11 @@ use crate::models::{
     self, JsonObject, YmixChatMessage, YmixLiveTicket, YmixMe, YmixPage, YmixProduct, YmixPurchaseEntry,
     YmixPurchaseResult, YmixRoomList, YmixTicketEntry, object_or_none, string_or_none,
 };
+use crate::station_models::{
+    self, YmixMyStation, YmixMyStations, YmixStation, YmixStationCountries, YmixStationCountry, YmixStationDetail,
+    YmixStationEdit, YmixStationLike, YmixStationLive, YmixStationPlaylist, YmixStationSearch, YmixStationSort,
+    YmixStationVideos, YmixVideoClaim,
+};
 
 type BoxError = Box<dyn Error + Send + Sync>;
 
@@ -27,7 +32,7 @@ pub const REFUSAL_PREFIX: &str = "ymix:";
 pub const VIDEO_REASONS: [&str; 8] =
     ["not_found", "not_music", "too_short", "too_long", "live", "age", "region", "blocked"];
 
-pub const KNOWN_REASONS: [&str; 20] = [
+pub const KNOWN_REASONS: [&str; 30] = [
     "unknown_room",
     "unauthorized",
     "no_ticket",
@@ -48,11 +53,22 @@ pub const KNOWN_REASONS: [&str; 20] = [
     "purchase_other_account",
     "billing_unavailable",
     "meta_required",
+    "unknown_station",
+    "not_owner",
+    "title_length",
+    "title_not_allowed",
+    "stale",
+    "too_few",
+    "off_air",
+    "unknown_video",
+    "video_unavailable",
+    "unpublished",
 ];
 
 const UNKNOWN_REFUSAL_CODE: &str = "R33003";
 const SHAPE_CODE: &str = "R33005";
 const BILLING_SHAPE_CODE: &str = "R33008";
+const STATION_SHAPE_CODE: &str = "R33011";
 
 /// The service turned the call down for a reason the user can act on.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -61,11 +77,17 @@ pub struct YmixRefusal {
     pub status: u16,
     /// `cooldown`: when the video can be voted for again (server clock).
     pub until: Option<i64>,
+    /// `live` (a station's videos): the videos that are live streams.
+    pub video_ids: Option<Vec<String>>,
+    /// `too_few`: the videos a station needs on air.
+    pub min: Option<i32>,
+    /// `too_many`: the most videos a station holds.
+    pub max: Option<i32>,
 }
 
 impl YmixRefusal {
     pub fn new(reason: &str, status: u16) -> Self {
-        Self { reason: reason.to_owned(), status, until: None }
+        Self { reason: reason.to_owned(), status, until: None, video_ids: None, min: None, max: None }
     }
 
     /// `ymix:<reason>` for the reasons this build words; a reason it doesn't know is a site code instead.
@@ -173,7 +195,7 @@ impl Error for YmixError {
 
 pub type YmixResult<T> = Result<T, YmixError>;
 
-/// The ymix room service as the app sees it (docs/ymix/room-protocol.md). Failure is returned:
+/// The ymix service as the app sees it (docs/ymix/room-protocol.md, station-protocol.md). Failure is returned:
 /// `CaptchaRequired` for a 428 (vote / chat), `Refusal` for a refusal, `Network` when the
 /// service was never reached, `Gateway` for a 502–504 without a reason, and `Technical` (R33xxx)
 /// for an answer off the contract.
@@ -263,6 +285,112 @@ pub trait YmixApi: Send + Sync {
         before: Option<&str>,
     ) -> impl Future<Output = YmixResult<YmixPage<YmixPurchaseEntry>>> + Send;
 
+    /// On-air stations in `sort` order, 30 a page from `offset` (a page's `next`, `None` for the first);
+    /// only `country`'s when given.
+    fn stations(
+        &self,
+        token: Option<&str>,
+        sort: YmixStationSort,
+        country: Option<&str>,
+        offset: Option<&str>,
+    ) -> impl Future<Output = YmixResult<YmixPage<YmixStation>>> + Send;
+
+    /// The countries with on-air stations, and the caller's own.
+    fn station_countries(&self, token: Option<&str>) -> impl Future<Output = YmixResult<YmixStationCountries>> + Send;
+
+    /// On-air stations whose title, or a song of whose playlist, matches `query` (2–100 code points).
+    fn search_stations(
+        &self,
+        token: Option<&str>,
+        query: &str,
+    ) -> impl Future<Output = YmixResult<YmixStationSearch>> + Send;
+
+    /// On-air stations whose playlist holds a song whose title matches `query` (2–100 code points), each with
+    /// those songs: at most 10, the most liked first, then the most listened to.
+    fn search_station_songs(
+        &self,
+        token: Option<&str>,
+        query: &str,
+    ) -> impl Future<Output = YmixResult<Vec<station_models::YmixStationSongs>>> + Send;
+
+    /// Any station, off air too.
+    fn station(
+        &self,
+        token: Option<&str>,
+        station_id: &str,
+    ) -> impl Future<Output = YmixResult<YmixStationDetail>> + Send;
+
+    /// Any station's playlist in order, the videos it skips left out: what saving it as a playlist takes.
+    fn station_videos(
+        &self,
+        token: Option<&str>,
+        station_id: &str,
+    ) -> impl Future<Output = YmixResult<YmixStationVideos>> + Send;
+
+    fn like_station(&self, token: &str, station_id: &str) -> impl Future<Output = YmixResult<YmixStationLike>> + Send;
+
+    fn unlike_station(&self, token: &str, station_id: &str)
+    -> impl Future<Output = YmixResult<YmixStationLike>> + Send;
+
+    /// Every station of the account: on air first, then the rest by last change.
+    fn my_stations(&self, token: &str) -> impl Future<Output = YmixResult<YmixMyStations>> + Send;
+
+    /// A new station, off air, playing `videos` (1–200) in the order sent; a video sent twice goes in once.
+    fn create_station(
+        &self,
+        token: &str,
+        title: &str,
+        country: Option<&str>,
+        videos: &[YmixVideoClaim],
+    ) -> impl Future<Output = YmixResult<YmixMyStation>> + Send;
+
+    fn edit_station(
+        &self,
+        token: &str,
+        station_id: &str,
+        edit: &YmixStationEdit,
+    ) -> impl Future<Output = YmixResult<YmixMyStation>> + Send;
+
+    fn station_playlist(
+        &self,
+        token: &str,
+        station_id: &str,
+    ) -> impl Future<Output = YmixResult<YmixStationPlaylist>> + Send;
+
+    /// Appends `videos` to the playlist; those it holds already are left out. The playlist's new pver.
+    fn add_station_videos(
+        &self,
+        token: &str,
+        station_id: &str,
+        videos: &[YmixVideoClaim],
+    ) -> impl Future<Output = YmixResult<i64>> + Send;
+
+    /// `video_ids` become the playlist's order, made on `pver`; a video left out is removed. The playlist's
+    /// new pver.
+    fn reorder_station(
+        &self,
+        token: &str,
+        station_id: &str,
+        pver: i64,
+        video_ids: &[String],
+    ) -> impl Future<Output = YmixResult<i64>> + Send;
+
+    /// `video_id` plays now for everyone, and the order carries on from it.
+    fn jump_station(
+        &self,
+        token: &str,
+        station_id: &str,
+        video_id: &str,
+    ) -> impl Future<Output = YmixResult<()>> + Send;
+
+    /// On air, for [`YmixMyStation::live_cost`] bought tickets; refused `no_ticket` when the account has too few.
+    fn go_live(&self, token: &str, station_id: &str) -> impl Future<Output = YmixResult<YmixStationLive>> + Send;
+
+    /// Off air; the running play finishes.
+    fn stop_station(&self, token: &str, station_id: &str) -> impl Future<Output = YmixResult<YmixMyStation>> + Send;
+
+    fn delete_station(&self, token: &str, station_id: &str) -> impl Future<Output = YmixResult<()>> + Send;
+
     /// The live channel: a web socket to the leaf `origin`'s `/v1/ymix/live`, with `authorization`
     /// (`Ticket …`, when signed in) on the upgrade.
     fn live(&self, origin: &str, authorization: Option<&str>) -> impl Future<Output = YmixResult<LiveSocket>> + Send;
@@ -341,6 +469,7 @@ impl YmixApi for HttpYmixApi {
             Ok(YmixRoomList {
                 rooms: models::objects(body, "rooms").map(models::room).collect::<Result<_, _>>()?,
                 enabled: models::bool_or_none(body, "enabled").unwrap_or(true),
+                stations: models::bool_or_none(body, "stations").unwrap_or(false),
             })
         })
     }
@@ -475,7 +604,8 @@ impl YmixApi for HttpYmixApi {
     }
 
     async fn ticket_history(&self, token: &str, before: Option<&str>) -> YmixResult<YmixPage<YmixTicketEntry>> {
-        let query: Vec<(&str, &str)> = before.map(|before| ("before", before)).into_iter().collect();
+        let query: Vec<(&str, &str)> =
+            std::iter::once(("votes", "0")).chain(before.map(|before| ("before", before))).collect();
         let options = CallOptions { token: Some(token), query: &query, ..CallOptions::default() };
         parse(self.call(Method::GET, "ymix/history", options).await?, |body| models::page(body, models::ticket_entry))
     }
@@ -485,6 +615,193 @@ impl YmixApi for HttpYmixApi {
         let options = CallOptions { token: Some(token), query: &query, ..CallOptions::default() };
         let answer = self.call(Method::GET, "billing/purchases", options).await?;
         parse_as(BILLING_SHAPE_CODE, answer, |body| models::page(body, models::purchase_entry))
+    }
+
+    async fn stations(
+        &self,
+        token: Option<&str>,
+        sort: YmixStationSort,
+        country: Option<&str>,
+        offset: Option<&str>,
+    ) -> YmixResult<YmixPage<YmixStation>> {
+        let mut query = vec![("sort", sort.wire())];
+        query.extend(country.map(|country| ("country", country)));
+        query.extend(offset.map(|offset| ("offset", offset)));
+        let options = CallOptions { token, query: &query, ..CallOptions::default() };
+        parse_as(STATION_SHAPE_CODE, self.call(Method::GET, "ymix/stations", options).await?, |body| {
+            Ok(YmixPage {
+                items: models::objects(body, "stations").map(station_models::station).collect::<Result<_, _>>()?,
+                next: station_models::cursor_or_none(body, "next"),
+            })
+        })
+    }
+
+    async fn station_countries(&self, token: Option<&str>) -> YmixResult<YmixStationCountries> {
+        let options = CallOptions { token, ..CallOptions::default() };
+        parse_as(STATION_SHAPE_CODE, self.call(Method::GET, "ymix/stations/countries", options).await?, |body| {
+            Ok(YmixStationCountries {
+                yours: string_or_none(body, "yours"),
+                countries: models::array_or_none(body, "countries")
+                    .ok_or("no countries")?
+                    .iter()
+                    .map(|element| {
+                        let pair = element.as_array().ok_or("country entry not an array")?;
+                        Ok(YmixStationCountry {
+                            country: models::element_string(pair, 0)?,
+                            on_air: models::element_int(pair, 1)?,
+                        })
+                    })
+                    .collect::<Result<_, String>>()?,
+            })
+        })
+    }
+
+    async fn search_stations(&self, token: Option<&str>, query: &str) -> YmixResult<YmixStationSearch> {
+        let options = CallOptions { token, query: &[("q", query)], ..CallOptions::default() };
+        parse_as(STATION_SHAPE_CODE, self.call(Method::GET, "ymix/stations/search", options).await?, |body| {
+            Ok(YmixStationSearch {
+                stations: models::objects(body, "stations").map(station_models::station).collect::<Result<_, _>>()?,
+                with_song: models::objects(body, "withSong")
+                    .map(|row| station_models::station(object_or_none(row, "station").ok_or("no station")?))
+                    .collect::<Result<_, String>>()?,
+            })
+        })
+    }
+
+    async fn search_station_songs(
+        &self,
+        token: Option<&str>,
+        query: &str,
+    ) -> YmixResult<Vec<station_models::YmixStationSongs>> {
+        let options = CallOptions { token, query: &[("q", query)], ..CallOptions::default() };
+        parse_as(STATION_SHAPE_CODE, self.call(Method::GET, "ymix/stations/songs", options).await?, |body| {
+            models::objects(body, "stations").map(station_models::station_songs).collect()
+        })
+    }
+
+    async fn station(&self, token: Option<&str>, station_id: &str) -> YmixResult<YmixStationDetail> {
+        let options = CallOptions { token, ..CallOptions::default() };
+        let answer = self.call(Method::GET, &format!("ymix/stations/{station_id}"), options).await?;
+        parse_as(STATION_SHAPE_CODE, answer, |body| {
+            Ok(YmixStationDetail {
+                station: station_models::station(object_or_none(body, "station").ok_or("no station")?)?,
+                liked: models::bool_or_none(body, "liked").unwrap_or(false),
+            })
+        })
+    }
+
+    async fn station_videos(&self, token: Option<&str>, station_id: &str) -> YmixResult<YmixStationVideos> {
+        let options = CallOptions { token, ..CallOptions::default() };
+        let answer = self.call(Method::GET, &format!("ymix/stations/{station_id}/videos"), options).await?;
+        parse_as(STATION_SHAPE_CODE, answer, |body| {
+            Ok(YmixStationVideos {
+                title: models::string(body, "title")?,
+                videos: models::objects(body, "videos").map(station_models::track).collect::<Result<_, _>>()?,
+            })
+        })
+    }
+
+    async fn like_station(&self, token: &str, station_id: &str) -> YmixResult<YmixStationLike> {
+        let options = CallOptions { token: Some(token), ..CallOptions::default() };
+        station_like(self.call(Method::PUT, &format!("ymix/stations/{station_id}/like"), options).await?)
+    }
+
+    async fn unlike_station(&self, token: &str, station_id: &str) -> YmixResult<YmixStationLike> {
+        let options = CallOptions { token: Some(token), ..CallOptions::default() };
+        station_like(self.call(Method::DELETE, &format!("ymix/stations/{station_id}/like"), options).await?)
+    }
+
+    async fn my_stations(&self, token: &str) -> YmixResult<YmixMyStations> {
+        let options = CallOptions { token: Some(token), ..CallOptions::default() };
+        parse_as(STATION_SHAPE_CODE, self.call(Method::GET, "ymix/stations/mine", options).await?, |body| {
+            let stations =
+                models::objects(body, "stations").map(station_models::my_station).collect::<Result<_, _>>()?;
+            Ok(YmixMyStations { stations, live_cost: models::int(body, "liveCost")? })
+        })
+    }
+
+    async fn create_station(
+        &self,
+        token: &str,
+        title: &str,
+        country: Option<&str>,
+        videos: &[YmixVideoClaim],
+    ) -> YmixResult<YmixMyStation> {
+        let mut body = json!({ "title": title });
+        if let Some(country) = country {
+            body["country"] = json!(country);
+        }
+        body["videos"] = claims(videos);
+        let options = CallOptions { token: Some(token), body: Some(body), ..CallOptions::default() };
+        my_station_answer(self.call(Method::POST, "ymix/stations", options).await?)
+    }
+
+    async fn edit_station(&self, token: &str, station_id: &str, edit: &YmixStationEdit) -> YmixResult<YmixMyStation> {
+        let mut body = json!({});
+        if let Some(title) = &edit.title {
+            body["title"] = json!(title);
+        }
+        if edit.clear_country {
+            body["country"] = Value::Null;
+        } else if let Some(country) = &edit.country {
+            body["country"] = json!(country);
+        }
+        let options = CallOptions { token: Some(token), body: Some(body), ..CallOptions::default() };
+        my_station_answer(self.call(Method::PATCH, &format!("ymix/stations/{station_id}"), options).await?)
+    }
+
+    async fn station_playlist(&self, token: &str, station_id: &str) -> YmixResult<YmixStationPlaylist> {
+        let options = CallOptions { token: Some(token), ..CallOptions::default() };
+        let answer = self.call(Method::GET, &format!("ymix/stations/{station_id}/playlist"), options).await?;
+        parse_as(STATION_SHAPE_CODE, answer, |body| {
+            Ok(YmixStationPlaylist {
+                pver: models::long(body, "pver")?,
+                videos: models::objects(body, "videos").map(station_models::station_video).collect::<Result<_, _>>()?,
+            })
+        })
+    }
+
+    async fn add_station_videos(&self, token: &str, station_id: &str, videos: &[YmixVideoClaim]) -> YmixResult<i64> {
+        let body = json!({ "videos": claims(videos) });
+        let options = CallOptions { token: Some(token), body: Some(body), ..CallOptions::default() };
+        let answer = self.call(Method::POST, &format!("ymix/stations/{station_id}/videos"), options).await?;
+        parse_as(STATION_SHAPE_CODE, answer, |body| models::long(body, "pver"))
+    }
+
+    async fn reorder_station(&self, token: &str, station_id: &str, pver: i64, video_ids: &[String]) -> YmixResult<i64> {
+        let body = json!({ "pver": pver, "videoIds": video_ids });
+        let options = CallOptions { token: Some(token), body: Some(body), ..CallOptions::default() };
+        let answer = self.call(Method::PUT, &format!("ymix/stations/{station_id}/playlist"), options).await?;
+        parse_as(STATION_SHAPE_CODE, answer, |body| models::long(body, "pver"))
+    }
+
+    async fn jump_station(&self, token: &str, station_id: &str, video_id: &str) -> YmixResult<()> {
+        let body = json!({ "videoId": video_id });
+        let options = CallOptions { token: Some(token), body: Some(body), ..CallOptions::default() };
+        self.call(Method::POST, &format!("ymix/stations/{station_id}/jump"), options).await?;
+        Ok(())
+    }
+
+    async fn go_live(&self, token: &str, station_id: &str) -> YmixResult<YmixStationLive> {
+        let options = CallOptions { token: Some(token), ..CallOptions::default() };
+        let answer = self.call(Method::POST, &format!("ymix/stations/{station_id}/live"), options).await?;
+        parse_as(STATION_SHAPE_CODE, answer, |body| {
+            Ok(YmixStationLive {
+                station: station_models::my_station(object_or_none(body, "station").ok_or("no station")?)?,
+                me: models::me(object_or_none(body, "me").ok_or("no me")?)?,
+            })
+        })
+    }
+
+    async fn stop_station(&self, token: &str, station_id: &str) -> YmixResult<YmixMyStation> {
+        let options = CallOptions { token: Some(token), ..CallOptions::default() };
+        my_station_answer(self.call(Method::POST, &format!("ymix/stations/{station_id}/stop"), options).await?)
+    }
+
+    async fn delete_station(&self, token: &str, station_id: &str) -> YmixResult<()> {
+        let options = CallOptions { token: Some(token), ..CallOptions::default() };
+        self.call(Method::DELETE, &format!("ymix/stations/{station_id}"), options).await?;
+        Ok(())
     }
 
     async fn live(&self, origin: &str, authorization: Option<&str>) -> YmixResult<LiveSocket> {
@@ -513,6 +830,35 @@ impl YmixApi for HttpYmixApi {
             Err(error) => Err(socket_error(error)),
         }
     }
+}
+
+fn station_like(answer: Option<JsonObject>) -> YmixResult<YmixStationLike> {
+    parse_as(STATION_SHAPE_CODE, answer, |body| {
+        Ok(YmixStationLike { likes: models::int(body, "likes")?, liked: models::boolean(body, "liked")? })
+    })
+}
+
+fn my_station_answer(answer: Option<JsonObject>) -> YmixResult<YmixMyStation> {
+    parse_as(STATION_SHAPE_CODE, answer, |body| {
+        station_models::my_station(object_or_none(body, "station").ok_or("no station")?)
+    })
+}
+
+fn claims(videos: &[YmixVideoClaim]) -> Value {
+    Value::Array(
+        videos
+            .iter()
+            .map(|claim| {
+                json!({
+                    "videoId": claim.video_id,
+                    "title": claim.title,
+                    "channel": claim.channel,
+                    "durationMs": claim.duration_ms,
+                    "live": claim.live,
+                })
+            })
+            .collect(),
+    )
 }
 
 /// The trust reqwest's `rustls` feature uses: aws-lc-rs and the OS's verifier.
@@ -569,6 +915,9 @@ async fn answer(response: reqwest::Response) -> YmixResult<Option<JsonObject>> {
             reason,
             status: status.as_u16(),
             until: models::long_or_none(&failure, "until"),
+            video_ids: station_models::strings(models::array_or_none(&failure, "videoIds")),
+            min: models::int_or_none(&failure, "min"),
+            max: models::int_or_none(&failure, "max"),
         })),
         None if gateway => Err(YmixError::Gateway { status: status.as_u16() }),
         None => Err(YmixError::technical(

@@ -1258,8 +1258,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Зачувај како плејлиста на YouTube</string>
     <string name="ymix_not_music_note">Видеата што YouTube не ги смета за музика се прескокнуваат.</string>
-    <string name="ymix_error_signed_out">Бевте одјавени. Најавете се повторно за да гласате.</string>
-    <string name="ymix_history_tickets_sub">Гласови, купувања и враќања</string>
-    <string name="ymix_history_voted_in">Глас во %1$s · %2$s</string>
-    <string name="ymix_history_free">Бесплатен</string>
 </resources>

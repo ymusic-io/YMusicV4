@@ -28,6 +28,7 @@ use crate::quick_download::saved_preset;
 use crate::settings_view::{HOVER_ALPHA, StackTones};
 use crate::spinner::{BusyButton, LoadingLine, Spinner};
 use crate::tab_row::tab_row;
+use crate::ymix_station_create::{PageFetch, StationCreator};
 use crate::youtube_thumbnails::thumb_request_sources;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -244,6 +245,25 @@ enum Phase {
     Failed(EngineError),
 }
 
+/// An entry of another kind among a feed's items, after a video's first row or card (the JVM `FeedInsert`): `row` in
+/// a list (16:9 unless its thumbnails are square), `card` in a grid, where it takes a cell (and the card inset). Each
+/// fills the entry's focus stop, a list item of the section's list.
+#[derive(Clone)]
+pub(crate) struct FeedInsert {
+    pub key: String,
+    pub row: InsertRender<bool>,
+    pub card: InsertRender<f32>,
+}
+
+/// Fills an insert's focus stop: a row given whether its thumbnails are square, a card given its inset.
+pub(crate) type InsertRender<Arg> = std::rc::Rc<dyn Fn(Stateful<Div>, Arg, &App) -> AnyElement>;
+
+/// A section's row or card: its item, or a [`FeedInsert`] after one (the JVM `FeedEntry`).
+enum FeedEntry<'a> {
+    Item(&'a YtFeedItem),
+    Inserted(&'a FeedInsert),
+}
+
 pub struct FeedView {
     source: FeedSource,
     title: Option<SharedString>,
@@ -277,6 +297,17 @@ pub struct FeedView {
     /// Drawn above the page, scrolling with it, in place of the page's own header (the Account
     /// tab's card, which already shows who the page belongs to).
     top: Option<AnyView>,
+    /// Lives as long as the feed: the search's ask for the stations about to play its results.
+    attached: Option<AnyEntity>,
+    /// Loads from the top started (the JVM `Pager.loads`): a query, a filter, a chip, a reload.
+    loads: u64,
+    /// The load the page on screen came from, and its sections as it landed, before Show more added to them.
+    load: u64,
+    first_page: Vec<ym_engine::yt::YtSection>,
+    /// Entries after videos, by video id, for the page of their load only.
+    inserts: (u64, std::collections::HashMap<String, FeedInsert>),
+    /// Where the inserts stood as last laid out: the item each follows and its key.
+    placed: Vec<(usize, String)>,
     chips_drag: DragRow,
     tabs_drag: DragRow,
     carousel_drags: std::cell::RefCell<std::collections::HashMap<usize, DragRow>>,
@@ -339,6 +370,12 @@ impl FeedView {
             actions: FocusList::new(Some(scroll)),
             failure: FocusList::new(None),
             top: None,
+            attached: None,
+            loads: 0,
+            load: 0,
+            first_page: Vec::new(),
+            inserts: Default::default(),
+            placed: Vec::new(),
             chips_drag: DragRow::default(),
             tabs_drag: DragRow::default(),
             carousel_drags: Default::default(),
@@ -513,10 +550,30 @@ impl FeedView {
             LocalPlaylistFromDownloads::open(self.source.clone(), title, &self.page, window, cx);
         } else {
             let (source, page) = (self.source.clone(), &self.page);
-            let view = cx.new(|cx| PlaylistDownload::new(source, title, page, cx));
+            let view = cx.new(|cx| PlaylistDownload::new(Some(source), title, page, cx));
             cx.emit(OpenPlaylistDownload(view));
         }
         true
+    }
+
+    /// Create station from this playlist page (the JVM `onCreateStation`): the videos it shows, then every page after.
+    fn create_station(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(creator) = StationCreator::current(cx) else { return };
+        let videos = self.videos();
+        if videos.is_empty() {
+            return;
+        }
+        let title = self.page.page_header.as_ref().and_then(|header| header.title.clone());
+        let title = title.or_else(|| self.title.as_ref().map(|title| title.to_string())).unwrap_or_default();
+        let graph = cx.global::<AppGraph>();
+        let (source, engines, history) = (self.source.clone(), graph.engines.clone(), graph.history.clone());
+        let log = graph.log.fork("playlist-station");
+        let fetch: PageFetch = Arc::new(move |next| {
+            let load = source.clone().load(engines.current(), history.clone(), Some(next), log.clone());
+            Box::pin(load)
+        });
+        let continuation = self.page.continuation.clone();
+        creator.update(cx, |creator, cx| creator.from_youtube(title, videos, continuation, fetch, window, cx));
     }
 
     /// The server's search filters; empty until a page is up, and on surfaces without them.
@@ -540,11 +597,43 @@ impl FeedView {
         self.top = top;
     }
 
+    pub fn attach(&mut self, companion: AnyEntity) {
+        self.attached = Some(companion);
+    }
+
+    /// How many loads from the top have started.
+    pub(crate) fn loads(&self) -> u64 {
+        self.loads
+    }
+
+    /// The page on screen, a keep-content reload's old one included: the load it came from and that load's
+    /// sections as they landed.
+    pub(crate) fn ready(&self) -> Option<(u64, &[ym_engine::yt::YtSection])> {
+        matches!(self.phase, Phase::Ready).then_some((self.load, self.first_page.as_slice()))
+    }
+
+    /// `inserts` after the videos of `load`'s page, by video id; a page of another load shows none of them.
+    pub(crate) fn set_inserts(
+        &mut self,
+        load: u64,
+        inserts: std::collections::HashMap<String, FeedInsert>,
+        cx: &mut Context<Self>,
+    ) {
+        self.inserts = (load, inserts);
+        cx.notify();
+    }
+
+    fn start_load(&mut self, cx: &mut Context<Self>) {
+        self.loads += 1;
+        cx.notify();
+    }
+
     pub fn reload(&mut self, cx: &mut Context<Self>) {
         self.phase = Phase::Loading;
         if !self.gate_open {
             return;
         }
+        self.start_load(cx);
         self.fetch(None, false, cx);
     }
 
@@ -560,8 +649,8 @@ impl FeedView {
         }
         self.generation += 1;
         self.refreshing = true;
-        cx.notify();
-        let generation = self.generation;
+        self.start_load(cx);
+        let (generation, from_top) = (self.generation, self.loads);
         let (log, load) = self.load_reloaded(cx);
         cx.spawn_in(window, async move |this, cx| {
             let result = load.await;
@@ -574,7 +663,7 @@ impl FeedView {
                 view.loading_more = false;
                 match result {
                     Some(Ok(page)) => {
-                        view.replace(page, false);
+                        view.replace(page, false, from_top);
                         view.scroll.set_offset(point(px(0.), px(0.)));
                     }
                     Some(Err(error)) => {
@@ -602,7 +691,13 @@ impl FeedView {
     }
 
     /// Where focus goes once a page the user asked for settles: see [`LoadMoreFocus`].
-    fn settle_more_focus(&mut self, bands: Bands, window: &mut Window, cx: &mut Context<Self>) {
+    fn settle_more_focus(
+        &mut self,
+        bands: Bands,
+        placed: &[(usize, FeedInsert)],
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let total = self.page.sections.iter().map(|section| section.items.len()).sum();
         let Some(settled) = self.more_focus.settle(self.loading_more, total, window) else { return };
         let control = if self.more_failed.is_some() {
@@ -612,7 +707,7 @@ impl FeedView {
         } else {
             None
         };
-        let item = |index| self.item_shown(index, bands).then(|| self.focus.handle(index, cx));
+        let item = |index| self.item_shown(index, bands).then(|| self.focus.handle(stop_of(index, placed), cx));
         if let Some(target) = settled.target(item, control, None) {
             window.focus(&target, cx);
         }
@@ -639,6 +734,53 @@ impl FeedView {
         }
     }
 
+    /// The inserts of the page on screen as its list and grid sections place them (the JVM `feedEntries`): each
+    /// after its video's first showing, in page order, with the page index of the item it follows.
+    fn placed_inserts(&self, bands: Bands) -> Vec<(usize, FeedInsert)> {
+        let (load, inserts) = &self.inserts;
+        if inserts.is_empty() || *load != self.load {
+            return Vec::new();
+        }
+        let mut pending = inserts.clone();
+        let mut placed = Vec::new();
+        let mut first_item = 0;
+        for (section_index, section) in self.page.sections.iter().enumerate() {
+            if !matches!(section.layout.as_str(), "tags" | "carousel") {
+                let shown = self.shown_count(section, section_index, bands);
+                for (offset, item) in section.items[..shown].iter().enumerate() {
+                    if item.kind == "video"
+                        && let Some(insert) = pending.remove(&item.id)
+                    {
+                        placed.push((first_item + offset, insert));
+                    }
+                }
+            }
+            first_item += section.items.len();
+        }
+        placed
+    }
+
+    /// Focus stays on its item, or its insert, when the inserts before it change, as a keyed list's does.
+    fn follow_inserts(&mut self, placed: &[(usize, FeedInsert)], window: &mut Window, cx: &mut Context<Self>) {
+        let now: Vec<(usize, String)> = placed.iter().map(|(after, insert)| (*after, insert.key.clone())).collect();
+        if now == self.placed {
+            return;
+        }
+        let before = std::mem::replace(&mut self.placed, now);
+        let old_stop = |item: usize| item + before.iter().take_while(|(after, _)| *after < item).count();
+        let items: usize = self.page.sections.iter().map(|section| section.items.len()).sum();
+        let mut sources = Vec::with_capacity(items + placed.len());
+        let mut inserted = placed.iter().peekable();
+        for item in 0..items {
+            sources.push(Some(old_stop(item)));
+            while let Some((_, insert)) = inserted.next_if(|(after, _)| *after == item) {
+                let was = before.iter().position(|(_, key)| *key == insert.key);
+                sources.push(was.map(|ordinal| before[ordinal].0 + ordinal + 1));
+            }
+        }
+        self.focus.follow_reorder(&sources, window, cx);
+    }
+
     /// A chip or sort option re-serves the page in place: the current page stays up, the option
     /// spins, and the new page replaces it when it lands; a failure leaves the page and says why.
     fn refilter(&mut self, target: Refilter, token: String, window: &mut Window, cx: &mut Context<Self>) {
@@ -648,9 +790,9 @@ impl FeedView {
         self.refiltering = Some(target);
         self.refreshing = false;
         self.generation += 1;
-        let generation = self.generation;
+        self.start_load(cx);
+        let (generation, from_top) = (self.generation, self.loads);
         let (log, load) = self.load(Some(token), cx);
-        cx.notify();
         cx.spawn_in(window, async move |this, cx| {
             let result = load.await;
             this.update_in(cx, |view, window, cx| {
@@ -662,7 +804,7 @@ impl FeedView {
                 match result {
                     Some(Ok(page)) => {
                         let (carried_chips, carried_sort) = (page.chips.is_empty(), page.sort.is_empty());
-                        view.replace(page, true);
+                        view.replace(page, true, from_top);
                         let marked = match target {
                             Refilter::Chip(index) if carried_chips => Some((&mut view.page.chips, index)),
                             Refilter::Sort(index) if carried_sort => Some((&mut view.page.sort, index)),
@@ -713,7 +855,7 @@ impl FeedView {
         if !append {
             self.refiltering = None;
         }
-        let generation = self.generation;
+        let (generation, from_top) = (self.generation, self.loads);
         let (log, load) = self.load(continuation, cx);
         cx.spawn(async move |this, cx| {
             let result = load.await;
@@ -725,7 +867,7 @@ impl FeedView {
                 match result {
                     Some(Ok(page)) if append => view.append(page),
                     Some(Ok(page)) => {
-                        view.replace(page, false);
+                        view.replace(page, false, from_top);
                     }
                     Some(Err(error)) => {
                         capture_unless_environmental(&log, &error, "feed load failed");
@@ -744,8 +886,9 @@ impl FeedView {
     }
 
     /// `refiltered`: a chip or sort re-serve, which often omits the menus; they carry over. Any
-    /// other load is a new surface (a channel tab) and must not inherit them.
-    fn replace(&mut self, mut page: YtFeedPage, refiltered: bool) {
+    /// other load is a new surface (a channel tab) and must not inherit them. `load` is the load from
+    /// the top `page` lands for.
+    fn replace(&mut self, mut page: YtFeedPage, refiltered: bool, load: u64) {
         if refiltered {
             if page.chips.is_empty() {
                 page.chips = std::mem::take(&mut self.page.chips);
@@ -763,6 +906,8 @@ impl FeedView {
             page.page_tabs = std::mem::take(&mut self.page.page_tabs);
         }
         self.error_code = page.partial_error_code.clone();
+        self.load = load;
+        self.first_page = page.sections.clone();
         self.page = page;
         self.phase = Phase::Ready;
         self.more_failed = None;
@@ -945,6 +1090,11 @@ impl FeedView {
                 view.open_playlist_dialog(true, window, cx);
             }));
         actions = actions.child(self.actions.button(ACTION_LOCAL, local, cx));
+        if has_videos && StationCreator::current(cx).is_some() {
+            let station = action_icon("playlist-station", MaterialIcon::SensorsOutlined, t(Str::YmixCreateStation))
+                .on_click(cx.listener(|view, _, window, cx| view.create_station(window, cx)));
+            actions = actions.child(self.actions.button(ACTION_STATION, station, cx));
+        }
         actions = actions.child(div().flex_1()).child(
             self.actions
                 .item(
@@ -1150,6 +1300,7 @@ const ACTION_SHUFFLE_ALL: usize = 7;
 const ACTION_RELOAD: usize = 8;
 const ACTION_SEARCH: usize = 9;
 const ACTION_RETRY_MORE: usize = 10;
+const ACTION_STATION: usize = 11;
 /// The page's Show more, after any chip.
 const CHIPS_SHOW_MORE: usize = 64;
 /// A grid card ⋮'s hit circle; its end overhangs into the card inset to bring the glyph to the edge.
@@ -1223,7 +1374,7 @@ fn badge(item: &YtFeedItem) -> Option<String> {
 
 /// The two card edges peeking up-right behind a `width` × `height` playlist list thumbnail, each
 /// shifted by its offset and shrunk on every side (JVM `drawPlaylistStack`).
-fn playlist_stack(width: f32, height: f32, tones: StackTones) -> [Div; 2] {
+pub(crate) fn playlist_stack(width: f32, height: f32, tones: StackTones) -> [Div; 2] {
     let layer = |offset: f32, shrink: f32, color: Hsla| {
         div()
             .absolute()
@@ -1239,7 +1390,7 @@ fn playlist_stack(width: f32, height: f32, tones: StackTones) -> [Div; 2] {
 
 /// The next card's edge over a playlist grid thumbnail, 4 tall in the card's top inset (JVM
 /// `FeedGridCard`); its lower half hides under the art.
-fn playlist_tab(color: Hsla) -> Div {
+pub(crate) fn playlist_tab(color: Hsla) -> Div {
     // Compose scales the tab's 6dp top corners down to its 4dp height.
     div().absolute().top(px(-4.)).left(px(6.)).right(px(6.)).h(px(8.)).rounded_t(px(4.)).bg(color)
 }
@@ -1266,13 +1417,15 @@ impl FeedView {
             .filter(|id| !id.is_empty());
         ItemMenu::new(move |mut menu, _, cx| {
             let video = target.kind == "video";
-            let live_locked = crate::ymix_live::live_locked(cx);
+            let queue_locked = crate::ymix_live::live_following(cx);
             let mut actions: Vec<(Str, MenuAction)> = Vec::new();
             if video {
                 actions.push((Str::MenuPlaySingle, MenuAction::PlaySingle));
                 actions.push((Str::MenuStartRadio, MenuAction::Feed(FeedAction::Radio)));
-                actions.push((Str::QueueNext, MenuAction::Feed(FeedAction::QueueNext)));
-                actions.push((Str::QueueLast, MenuAction::Feed(FeedAction::QueueLast)));
+                if !queue_locked {
+                    actions.push((Str::QueueNext, MenuAction::Feed(FeedAction::QueueNext)));
+                    actions.push((Str::QueueLast, MenuAction::Feed(FeedAction::QueueLast)));
+                }
                 if !target.live {
                     actions.push((Str::DownloadTitle, MenuAction::Feed(FeedAction::Download)));
                 }
@@ -1293,13 +1446,10 @@ impl FeedView {
             }
             for (label, action) in actions {
                 let (view, item) = (view.clone(), target.clone());
-                let queues = matches!(action, MenuAction::Feed(FeedAction::QueueNext | FeedAction::QueueLast));
-                menu = menu.item(PopupMenuItem::new(t(label)).disabled(queues && live_locked).on_click(
-                    move |_, window, cx| {
-                        let item = item.clone();
-                        view.update(cx, |view, cx| view.menu_action(item, action, window, cx)).ok();
-                    },
-                ));
+                menu = menu.item(PopupMenuItem::new(t(label)).on_click(move |_, window, cx| {
+                    let item = item.clone();
+                    view.update(cx, |view, cx| view.menu_action(item, action, window, cx)).ok();
+                }));
             }
             // Kept last: quickest to reach with a screen reader (#340).
             if video && !target.live {
@@ -1658,6 +1808,17 @@ impl FeedView {
             .into_any_element()
     }
 
+    /// An insert's focus stop, the `position`th item of its section's list and the page's `index`th stop, for the
+    /// insert to fill.
+    fn insert_stop(&self, index: usize, position: usize, cx: &App) -> Stateful<Div> {
+        let theme = cx.theme();
+        let element = list_item(div().id(("feed-insert", index)), position)
+            .cursor_pointer()
+            .rounded(px(12.))
+            .hover(|style| style.bg(theme.primary.opacity(HOVER_ALPHA)));
+        self.focus.item(index, element, cx)
+    }
+
     fn new_rows(&self) -> LazyRows {
         LazyRows::new(self.scroll.clone(), FEED_ROW_ESTIMATE)
     }
@@ -1681,22 +1842,28 @@ impl FeedView {
         let expanding = !self.expanded.contains(&section_index);
         self.toggle_section(section_index, cx);
         if expanding {
-            window.focus(&self.focus.handle(first_revealed, cx), cx);
+            let placed = self.placed_inserts(Bands::for_width(feed_width(window)));
+            self.follow_inserts(&placed, window, cx);
+            window.focus(&self.focus.handle(stop_of(first_revealed, &placed), cx), cx);
         } else {
             self.controls.reveal(section_index * 3 + 2, cx);
         }
     }
 
+    /// `first_item` is the page index of the section's first item; `placed`, the page's inserts.
+    #[allow(clippy::too_many_arguments)]
     fn render_section(
         &self,
         section: &ym_engine::yt::YtSection,
         section_index: usize,
         first_item: usize,
+        placed: &[(usize, FeedInsert)],
         bands: Bands,
         window: &Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let theme = cx.theme().clone();
+        let first_stop = stop_of(first_item, placed);
         let expanded = self.expanded.contains(&section_index);
         let title = section.header.as_ref().and_then(section_title).map(SharedString::from);
         let mut block = v_flex().w_full();
@@ -1717,7 +1884,7 @@ impl FeedView {
         let shown = self.shown_count(section, section_index, bands);
         match section.layout.as_str() {
             "tags" => {
-                let stops = self.focus.list_stops(first_item..first_item + shown, window, cx);
+                let stops = self.focus.list_stops(first_stop..first_stop + shown, window, cx);
                 let mut pills = h_flex().id(("section-items", section_index)).flex_wrap().gap_2().px_4().py_1();
                 for (offset, item) in section.items.iter().take(shown).enumerate() {
                     let link = item.url.clone();
@@ -1732,7 +1899,7 @@ impl FeedView {
                                 view.open_link(link, Some(title.clone()), cx);
                             }
                         }));
-                    pills = pills.child(self.focus.button(first_item + offset, tag, cx));
+                    pills = pills.child(self.focus.button(first_stop + offset, tag, cx));
                 }
                 if section.collapsible && section.items.len() > collapsed {
                     let label = if expanded {
@@ -1755,7 +1922,7 @@ impl FeedView {
             "carousel" => {
                 let drag = self.carousel_drags.borrow_mut().entry(section_index).or_default().clone();
                 let row_scroll = drag.scroll().clone();
-                let stops = self.focus.list_stops(first_item..first_item + section.items.len(), window, cx);
+                let stops = self.focus.list_stops(first_stop..first_stop + section.items.len(), window, cx);
                 let cells = self
                     .carousel_rows
                     .borrow_mut()
@@ -1764,7 +1931,7 @@ impl FeedView {
                     .clone();
                 let cells = cells.render(section.items.len(), 4., stops.kept(), window, |offset| {
                     let item = &section.items[offset];
-                    self.clickable(("carousel", first_item + offset), offset, item, None, Some(row_scroll.clone()), cx)
+                    self.clickable(("carousel", first_stop + offset), offset, item, None, Some(row_scroll.clone()), cx)
                         .w(px(CAROUSEL_CELL))
                         .flex_shrink_0()
                         .p_1()
@@ -1800,28 +1967,43 @@ impl FeedView {
             }
             _ => {}
         }
-        let items = &section.items[..shown];
-        let stops = self.focus.list_stops(first_item..first_item + shown, window, cx);
+        let entries = feed_entries(&section.items[..shown], first_item, placed);
+        let stops = self.focus.list_stops(first_stop..first_stop + entries.len(), window, cx);
         let columns = bands.columns;
-        let lines = shown.div_ceil(columns);
+        let lines = entries.len().div_ceil(columns);
         let kept: Vec<usize> = stops.kept().into_iter().map(|position| position / columns).collect();
         let rows = self.section_rows.borrow_mut().entry(section_index).or_insert_with(|| self.new_rows()).clone();
         let inset = bands.inset();
         let list = rows
             .render(lines, 0., kept, window, |line| {
                 if columns == 1 {
-                    return self.render_row(&items[line], first_item + line, line, bands, queue.clone(), cx);
+                    return match entries[line] {
+                        FeedEntry::Item(item) => {
+                            self.render_row(item, first_stop + line, line, bands, queue.clone(), cx)
+                        }
+                        FeedEntry::Inserted(insert) => {
+                            (insert.row)(self.insert_stop(first_stop + line, line, cx), bands.square, cx)
+                        }
+                    };
                 }
-                let chunk = &items[line * columns..((line + 1) * columns).min(shown)];
+                let chunk = &entries[line * columns..((line + 1) * columns).min(entries.len())];
                 let mut row = h_flex()
                     .w_full()
                     .items_start()
                     .px(px(bands.margin - inset))
                     .pb(px(ROW_GAP - 2. * inset))
                     .gap(px(bands.gutter - 2. * inset));
-                for (offset, item) in chunk.iter().enumerate() {
+                for (offset, entry) in chunk.iter().enumerate() {
                     let position = line * columns + offset;
-                    row = row.child(self.render_card(item, first_item + position, position, bands, queue.clone(), cx));
+                    row = row.child(match entry {
+                        FeedEntry::Item(item) => {
+                            self.render_card(item, first_stop + position, position, bands, queue.clone(), cx)
+                        }
+                        FeedEntry::Inserted(insert) => {
+                            let stop = self.insert_stop(first_stop + position, position, cx).flex_1().min_w_0();
+                            (insert.card)(stop, inset, cx)
+                        }
+                    });
                 }
                 for _ in chunk.len()..columns {
                     row = row.child(div().flex_1().min_w_0());
@@ -1854,6 +2036,28 @@ impl FeedView {
         }
         block.into_any_element()
     }
+}
+
+/// The focus stop of the page's `item`th item, past the inserts `placed` before it.
+fn stop_of(item: usize, placed: &[(usize, FeedInsert)]) -> usize {
+    item + placed.iter().take_while(|(after, _)| *after < item).count()
+}
+
+/// `items`, a section's shown ones from the page's `first_item`th, in order, each followed by the insert `placed`
+/// after it.
+fn feed_entries<'a>(
+    items: &'a [YtFeedItem],
+    first_item: usize,
+    placed: &'a [(usize, FeedInsert)],
+) -> Vec<FeedEntry<'a>> {
+    let mut entries = Vec::with_capacity(items.len());
+    for (offset, item) in items.iter().enumerate() {
+        entries.push(FeedEntry::Item(item));
+        if let Some((_, insert)) = placed.iter().find(|(after, _)| *after == first_item + offset) {
+            entries.push(FeedEntry::Inserted(insert));
+        }
+    }
+    entries
 }
 
 /// How many items a collapsible section shows collapsed: ten tags, or columns x rows, rows from the
@@ -2047,7 +2251,9 @@ impl Render for FeedView {
             Phase::Ready => {}
         }
         let bands = Bands::for_width(feed_width(window));
-        self.settle_more_focus(bands, window, cx);
+        let placed = self.placed_inserts(bands);
+        self.follow_inserts(&placed, window, cx);
+        self.settle_more_focus(bands, &placed, window, cx);
         let theme = cx.theme().clone();
         let mut column = v_flex().w_full().pb_4().children(self.top.clone());
         let tabs = self.page.page_tabs.clone();
@@ -2115,7 +2321,7 @@ impl Render for FeedView {
         }
         let mut first_item = 0;
         for (section_index, section) in self.page.sections.clone().iter().enumerate() {
-            column = column.child(self.render_section(section, section_index, first_item, bands, window, cx));
+            column = column.child(self.render_section(section, section_index, first_item, &placed, bands, window, cx));
             first_item += section.items.len();
         }
         if self.loading_more {

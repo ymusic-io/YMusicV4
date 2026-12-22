@@ -1,7 +1,7 @@
 //! SponsorBlock: arms the current item's skip spans, keyed by its YouTube id so downloaded files
-//! skip too. Off when the setting is, or for a whitelisted video. While ymix live mode follows a room
-//! it arms nothing and clears nothing: the room's own intro/outro skips are armed by `ymix_live`. A
-//! cache younger than 6 minutes is reused; a failed fetch falls back to a stale cache.
+//! skip too. Off when the setting is, or for a whitelisted video. A track that is a ymix room's play
+//! ([`crate::ymix_live::ymix_play_video_id`]) is left alone: `ymix_live` arms the room's own intro/outro
+//! skips on it. A cache younger than 6 minutes is reused; a failed fetch falls back to a stale cache.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -30,8 +30,8 @@ impl Global for Handle {}
 pub struct SponsorBlock {
     playback: Entity<Playback>,
     armed_for: Option<String>,
-    /// `armed_for` was seen while live mode followed a room: left to live mode.
-    live_locked: bool,
+    /// The room's play when `armed_for` was seen: a track that is it is left to live mode.
+    room_video_id: Option<String>,
     /// The current item's YouTube id and whether it is whitelisted; None while SponsorBlock is
     /// off, the item has no YouTube id, or SponsorBlock has no segments for it (nothing to toggle).
     pub current: Option<(String, bool)>,
@@ -50,7 +50,7 @@ impl SponsorBlock {
         Self {
             playback,
             armed_for: None,
-            live_locked: false,
+            room_video_id: None,
             current: None,
             _observe: observe,
             _observe_live: observe_live,
@@ -66,19 +66,19 @@ impl SponsorBlock {
     fn observe(&mut self, playback: &Entity<Playback>, cx: &mut Context<Self>) {
         let Some(item) = playback.read(cx).current().cloned() else { return };
         let key = item.key();
-        let live_locked = crate::ymix_live::live_locked(cx);
-        if self.armed_for.as_deref() == Some(key.as_str()) && self.live_locked == live_locked {
+        let room_video_id = crate::ymix_live::ymix_play_video_id(cx).map(str::to_owned);
+        if self.armed_for.as_deref() == Some(key.as_str()) && self.room_video_id == room_video_id {
             return;
         }
         self.armed_for = Some(key.clone());
-        self.live_locked = live_locked;
+        self.room_video_id = room_video_id;
         if self.current.take().is_some() {
             cx.notify();
         }
-        if live_locked {
+        let Some(video_id) = youtube_id(&item) else { return };
+        if self.room_video_id.as_deref() == Some(video_id.as_str()) {
             return;
         }
-        let Some(video_id) = youtube_id(&item) else { return };
         let graph = cx.global::<AppGraph>();
         let (store, remote, settings, log) = (
             graph.sponsor_block.clone(),
@@ -97,7 +97,9 @@ impl SponsorBlock {
                 .map(|segment| ((segment.start_time * 1000.0) as i64, (segment.end_time * 1000.0) as i64))
                 .collect();
             this.update(cx, |sponsor, cx| {
-                if sponsor.armed_for.as_deref() != Some(key.as_str()) || sponsor.live_locked {
+                // Read at the source: the room's play may have been armed since this load began.
+                let room_play = crate::ymix_live::ymix_play_video_id(cx) == Some(video_id.as_str());
+                if sponsor.armed_for.as_deref() != Some(key.as_str()) || room_play {
                     return;
                 }
                 target

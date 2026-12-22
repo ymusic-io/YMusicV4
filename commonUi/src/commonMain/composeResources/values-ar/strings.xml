@@ -1602,8 +1602,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">حفظ كقائمة تشغيل على YouTube</string>
     <string name="ymix_not_music_note">يتم تخطي الفيديوهات التي لا يعتبرها YouTube موسيقى.</string>
-    <string name="ymix_error_signed_out">تم تسجيل خروجك. سجّل الدخول مرة أخرى للتصويت.</string>
-    <string name="ymix_history_tickets_sub">التصويت والمشتريات والمبالغ المستردة</string>
-    <string name="ymix_history_voted_in">صوّتَّ في %1$s · %2$s</string>
-    <string name="ymix_history_free">مجانية</string>
 </resources>

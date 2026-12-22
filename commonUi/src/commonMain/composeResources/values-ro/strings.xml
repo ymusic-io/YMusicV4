@@ -1311,8 +1311,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Salvează ca playlist YouTube</string>
     <string name="ymix_not_music_note">Videoclipurile pe care YouTube nu le consideră muzică sunt sărite.</string>
-    <string name="ymix_error_signed_out">Ai fost deconectat. Conectează-te din nou ca să votezi.</string>
-    <string name="ymix_history_tickets_sub">Voturi, cumpărături și rambursări</string>
-    <string name="ymix_history_voted_in">Vot în %1$s · %2$s</string>
-    <string name="ymix_history_free">Gratuit</string>
 </resources>

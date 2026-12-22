@@ -1258,8 +1258,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Gorde YouTube erreprodukzio-zerrenda gisa</string>
     <string name="ymix_not_music_note">YouTube-k musikatzat hartzen ez dituen bideoak saltatu egiten dira.</string>
-    <string name="ymix_error_signed_out">Saioa itxi zaizu. Hasi saioa berriro bozkatzeko.</string>
-    <string name="ymix_history_tickets_sub">Botoak, erosketak eta itzulketak</string>
-    <string name="ymix_history_voted_in">%1$s gelan bozkatua · %2$s</string>
-    <string name="ymix_history_free">Doan</string>
 </resources>

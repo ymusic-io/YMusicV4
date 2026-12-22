@@ -1326,8 +1326,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Lưu thành danh sách phát YouTube</string>
     <string name="ymix_not_music_note">Video mà YouTube không tính là nhạc sẽ bị bỏ qua.</string>
-    <string name="ymix_error_signed_out">Bạn đã bị đăng xuất. Hãy đăng nhập lại để bầu chọn.</string>
-    <string name="ymix_history_tickets_sub">Bình chọn, mua và hoàn tiền</string>
-    <string name="ymix_history_voted_in">Đã bình chọn ở %1$s · %2$s</string>
-    <string name="ymix_history_free">Miễn phí</string>
 </resources>

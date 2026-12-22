@@ -170,6 +170,7 @@ struct Jump {
     to_ms: i64,
     lead_ms: i64,
     kind: JumpKind,
+    learns: bool,
     arrived: bool,
     stray_at_ms: Option<i64>,
 }
@@ -272,10 +273,20 @@ impl YmixLiveSync {
         self.held = None;
     }
 
-    /// The player was sent to `to_ms`, `lead_ms` ahead of live, by a load (`from_ms` none) or a seek.
-    pub fn jumped(&mut self, now_ms: i64, from_ms: Option<i64>, to_ms: i64, lead_ms: i64, kind: JumpKind) {
+    /// The player was sent to `to_ms`, `lead_ms` ahead of live, by a load (`from_ms` none) or a seek. `learns`
+    /// false: how long this one takes says nothing about the next, so `kind`'s latency is not taught it.
+    pub fn jumped(
+        &mut self,
+        now_ms: i64,
+        from_ms: Option<i64>,
+        to_ms: i64,
+        lead_ms: i64,
+        kind: JumpKind,
+        learns: bool,
+    ) {
         self.interrupted();
-        self.jump = Some(Jump { at_ms: now_ms, from_ms, to_ms, lead_ms, kind, arrived: false, stray_at_ms: None });
+        self.jump =
+            Some(Jump { at_ms: now_ms, from_ms, to_ms, lead_ms, kind, learns, arrived: false, stray_at_ms: None });
         if kind != JumpKind::BufferedSeek {
             self.played_from_ms = to_ms;
         }
@@ -328,7 +339,9 @@ impl YmixLiveSync {
         self.readings.drain(..agreeing);
         let reached_ms = self.position_ms(now_ms)?;
         let took_ms = now_ms - landed.at_ms - (reached_ms - landed.to_ms);
-        self.latency_mut(landed.kind).measured(took_ms);
+        if landed.learns {
+            self.latency_mut(landed.kind).measured(took_ms);
+        }
         // What the device needed to start its sound is most of a seek that fetches nothing.
         self.buffered_seek_latency.guess(now_ms - held.at_ms - (reached_ms - held.position_ms));
         Some(Landing { error_ms: landed.lead_ms - took_ms, took_ms, kind: landed.kind })

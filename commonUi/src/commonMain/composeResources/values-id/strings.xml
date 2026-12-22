@@ -1205,8 +1205,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Simpan sebagai daftar putar YouTube</string>
     <string name="ymix_not_music_note">Video yang tidak dianggap musik oleh YouTube akan dilewati.</string>
-    <string name="ymix_error_signed_out">Anda telah keluar. Masuk lagi untuk memilih.</string>
-    <string name="ymix_history_tickets_sub">Vote, pembelian, dan refund</string>
-    <string name="ymix_history_voted_in">Vote di %1$s · %2$s</string>
-    <string name="ymix_history_free">Gratis</string>
 </resources>

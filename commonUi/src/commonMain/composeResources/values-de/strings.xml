@@ -1258,8 +1258,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Als YouTube-Playlist speichern</string>
     <string name="ymix_not_music_note">Videos, die YouTube nicht als Musik zählt, werden übersprungen.</string>
-    <string name="ymix_error_signed_out">Du wurdest abgemeldet. Melde dich erneut an, um abzustimmen.</string>
-    <string name="ymix_history_tickets_sub">Stimmen, Käufe und Erstattungen</string>
-    <string name="ymix_history_voted_in">Abgestimmt in %1$s · %2$s</string>
-    <string name="ymix_history_free">Gratis</string>
 </resources>

@@ -1205,8 +1205,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">保存为 YouTube 播放列表</string>
     <string name="ymix_not_music_note">YouTube 不算作音乐的视频将被跳过。</string>
-    <string name="ymix_error_signed_out">你已退出登录。请重新登录后投票。</string>
-    <string name="ymix_history_tickets_sub">投票、购买和退款</string>
-    <string name="ymix_history_voted_in">在%1$s投票 · %2$s</string>
-    <string name="ymix_history_free">免费</string>
 </resources>

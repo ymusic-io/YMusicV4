@@ -937,13 +937,14 @@ impl Playback {
     }
 
     /// The JVM Player.setQueue for a queue its caller names (ymix live mode, `ymix:<room>`): `items`
-    /// from `index`, `start_position_ms` into it, playing, with no source to grow from.
+    /// from `index`, `start_position_ms` into it, playing while `play_when_ready`, with no source to grow from.
     pub fn set_queue(
         &mut self,
         items: Vec<QueueItem>,
         index: usize,
         start_position_ms: i64,
         queue_id: String,
+        play_when_ready: bool,
         cx: &mut Context<Self>,
     ) {
         self.attach_source(None);
@@ -952,7 +953,7 @@ impl Playback {
         self.queue_id = queue_id;
         self.queue_revision += 1;
         self.nav.reset(self.index);
-        self.play_when_ready = true;
+        self.play_when_ready = play_when_ready;
         self.publish_queue(false, cx);
         if self.queue.is_empty() {
             self.stop_active(cx);
@@ -1050,6 +1051,19 @@ impl Playback {
         }
         self.queue.extend(items);
         self.queue_revision += 1;
+        self.publish_queue(true, cx);
+        cx.notify();
+    }
+
+    /// The queue becomes `items` without interrupting playback: the current item stays as it is, at `index`. For
+    /// the queue's owner, `queue_locked` or not (the JVM `Player.replaceAround`).
+    pub fn replace_around(&mut self, mut items: Vec<QueueItem>, index: usize, cx: &mut Context<Self>) {
+        let Some(current) = self.current() else { return };
+        items[index] = current.clone();
+        self.queue = items;
+        self.index = index;
+        self.queue_revision += 1;
+        self.nav.reset(index);
         self.publish_queue(true, cx);
         cx.notify();
     }
@@ -1160,13 +1174,6 @@ impl Playback {
             }
         }
         cx.notify();
-    }
-
-    /// Seeks by `delta_ms` from where playback is, within the item.
-    pub fn seek_by(&mut self, delta_ms: i64, cx: &mut Context<Self>) {
-        let target = (self.position_ms + delta_ms).max(0);
-        let target = if self.duration_ms > 0 { target.min(self.duration_ms) } else { target };
-        self.seek(target, cx);
     }
 
     /// Captions on or off, on the active engine; the YouTube bundle keeps the choice across videos.
@@ -2845,13 +2852,6 @@ fn softened_loudness_gain(gain: f32) -> f32 {
 
 fn field_i64(object: &Value, names: &[&str]) -> i64 {
     names.iter().find_map(|name| object.get(*name).and_then(Value::as_i64)).unwrap_or(0)
-}
-
-impl Playback {
-    /// The loaded share of a streamed item, for the seek bars' loading band.
-    pub fn buffered_fraction(&self) -> f32 {
-        if self.duration_ms > 0 { (self.buffered_ms as f32 / self.duration_ms as f32).clamp(0., 1.) } else { 0. }
-    }
 }
 
 /// A seek bar's loaded band: the accent at the JVM SlimSeekBar's 35% under the slider's track,

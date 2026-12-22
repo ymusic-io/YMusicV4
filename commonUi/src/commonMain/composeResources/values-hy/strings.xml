@@ -1258,8 +1258,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Պահել որպես YouTube երգացանկ</string>
     <string name="ymix_not_music_note">Տեսանյութերը, որոնք YouTube-ը երաժշտություն չի համարում, բաց են թողնվում։</string>
-    <string name="ymix_error_signed_out">Դուք դուրս եկաք հաշվից։ Նորից մուտք գործեք՝ քվեարկելու համար։</string>
-    <string name="ymix_history_tickets_sub">Քվեներ, գնումներ և վերադարձներ</string>
-    <string name="ymix_history_voted_in">Քվե %1$s սենյակում · %2$s</string>
-    <string name="ymix_history_free">Անվճար</string>
 </resources>

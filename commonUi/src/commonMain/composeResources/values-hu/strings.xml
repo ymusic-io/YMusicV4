@@ -1258,8 +1258,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Mentés YouTube-lejátszási listaként</string>
     <string name="ymix_not_music_note">A YouTube által nem zenének tekintett videók kimaradnak.</string>
-    <string name="ymix_error_signed_out">Kijelentkeztettünk. Jelentkezz be újra a szavazáshoz.</string>
-    <string name="ymix_history_tickets_sub">Szavazatok, vásárlások és visszatérítések</string>
-    <string name="ymix_history_voted_in">Szavazat itt: %1$s · %2$s</string>
-    <string name="ymix_history_free">Ingyenes</string>
 </resources>

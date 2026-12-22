@@ -1205,8 +1205,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">YouTube 재생목록으로 저장</string>
     <string name="ymix_not_music_note">YouTube에서 음악으로 보지 않는 동영상은 건너뛰어요.</string>
-    <string name="ymix_error_signed_out">로그아웃되었어요. 투표하려면 다시 로그인하세요.</string>
-    <string name="ymix_history_tickets_sub">투표, 구매, 환불</string>
-    <string name="ymix_history_voted_in">%1$s에서 투표 · %2$s</string>
-    <string name="ymix_history_free">무료</string>
 </resources>

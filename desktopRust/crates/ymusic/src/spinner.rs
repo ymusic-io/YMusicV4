@@ -41,6 +41,13 @@ impl Spinner {
     }
 }
 
+impl Sizable for Spinner {
+    fn with_size(mut self, size: impl Into<Size>) -> Self {
+        self.size = size.into();
+        self
+    }
+}
+
 impl Default for Spinner {
     fn default() -> Self {
         Self::new()

@@ -1258,8 +1258,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">U kaydi xul YouTube ah</string>
     <string name="ymix_not_music_note">Muuqaallada YouTube aanu u tirin muusig waa la dhaafaa.</string>
-    <string name="ymix_error_signed_out">Waa laga saaray. Mar kale gal si aad u codayso.</string>
-    <string name="ymix_history_tickets_sub">Codad, iibsi iyo lacag celin</string>
-    <string name="ymix_history_voted_in">Cod gudaha %1$s · %2$s</string>
-    <string name="ymix_history_free">Bilaash</string>
 </resources>

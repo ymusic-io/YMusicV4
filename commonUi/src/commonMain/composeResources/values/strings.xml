@@ -1554,8 +1554,4 @@
     <string name="ymix_save_as_yt_playlist">Save as YouTube playlist</string>
     <!-- The creator's Up next, above the list, when a video was found not to be music. -->
     <string name="ymix_not_music_note">Videos that YouTube doesn't count as music are skipped.</string>
-    <string name="ymix_error_signed_out">You were signed out. Sign in again to vote.</string>
-    <string name="ymix_history_tickets_sub">Votes, purchases and refunds</string>
-    <string name="ymix_history_voted_in">Voted in %1$s · %2$s</string>
-    <string name="ymix_history_free">Free</string>
 </resources>

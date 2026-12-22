@@ -1258,8 +1258,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">ذخیره به‌عنوان لیست پخش YouTube</string>
     <string name="ymix_not_music_note">ویدیوهایی که YouTube موسیقی به حساب نمی‌آورد رد می‌شوند.</string>
-    <string name="ymix_error_signed_out">از حساب خارج شدید. برای رأی دادن دوباره وارد شوید.</string>
-    <string name="ymix_history_tickets_sub">رأی‌ها، خریدها و بازپرداخت‌ها</string>
-    <string name="ymix_history_voted_in">رأی در %1$s · %2$s</string>
-    <string name="ymix_history_free">رایگان</string>
 </resources>

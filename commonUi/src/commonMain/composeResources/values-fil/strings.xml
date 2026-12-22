@@ -1258,8 +1258,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">I-save bilang YouTube playlist</string>
     <string name="ymix_not_music_note">Nilalaktawan ang mga video na hindi itinuturing ng YouTube na musika.</string>
-    <string name="ymix_error_signed_out">Na-sign out ka. Mag-sign in ulit para bumoto.</string>
-    <string name="ymix_history_tickets_sub">Mga boto, pagbili at refund</string>
-    <string name="ymix_history_voted_in">Bumoto sa %1$s · %2$s</string>
-    <string name="ymix_history_free">Libre</string>
 </resources>

@@ -1311,8 +1311,4 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Guardar como lista de YouTube</string>
     <string name="ymix_not_music_note">Los vídeos que YouTube no considera música se saltan.</string>
-    <string name="ymix_error_signed_out">Se cerró tu sesión. Inicia sesión de nuevo para votar.</string>
-    <string name="ymix_history_tickets_sub">Votos, compras y reembolsos</string>
-    <string name="ymix_history_voted_in">Votaste en %1$s · %2$s</string>
-    <string name="ymix_history_free">Gratis</string>
 </resources>
