@@ -41,6 +41,7 @@ class YmusicAccounts(
 ) {
     private val log = logger?.fork("ymusic-account")
     private val sessionLock = Mutex()
+    private val installIdLock = Mutex()
 
     /** Stored beside a cached account that can't be read: signed out, and sent once more only to end its session. */
     private val unreadableToken: String?
@@ -196,11 +197,12 @@ class YmusicAccounts(
         mutableState.value = YmusicAccountState.SignedOut
     }
 
+    /** This install's id (`x-install-id`), minted on first use; ymix counts a signed-out station listener by it. */
     @OptIn(ExperimentalUuidApi::class)
-    private suspend fun installId(): String {
+    suspend fun installId(): String = installIdLock.withLock {
         val saved = settings.flow(AppSettings.ymusicAccountInstallId).value
-        if (saved.isNotEmpty()) return saved
-        return Uuid.random().toString().also { settings.put(AppSettings.ymusicAccountInstallId, it) }
+        if (saved.isNotEmpty()) return@withLock saved
+        Uuid.random().toString().also { settings.put(AppSettings.ymusicAccountInstallId, it) }
     }
 
     /** The account the stored token is shown signed in as until refresh() answers, so the UI needn't wait for the network. */
