@@ -1570,4 +1570,12 @@
     <string name="remote_control_allow_hint">Телефони, що ввійшли в цей обліковий запис, можуть вмикати музику тут і керувати нею.</string>
     <string name="remote_control_allow_hint_tv">Телефони й комп’ютери, що ввійшли в цей обліковий запис, можуть вмикати музику тут і керувати нею.</string>
     <string name="remote_control_by">Керує «%1$s»</string>
+    <string name="custom_feed_title">Додайте власну стрічку на будь-яку тему чи настрій</string>
+    <string name="custom_feed_prompt_hint">Опишіть, що ви хочете бачити</string>
+    <string name="custom_feed_create">Створити стрічку</string>
+    <string name="custom_feed_building">Створюємо вашу власну стрічку…</string>
+    <string name="custom_feed_delete">Видалити</string>
+    <string name="custom_feed_delete_title">Видалити стрічку?</string>
+    <string name="custom_feed_delete_message">Стрічку буде видалено назавжди</string>
+    <string name="custom_feed_deleted">Стрічку «%1$s» видалено</string>
 </resources>

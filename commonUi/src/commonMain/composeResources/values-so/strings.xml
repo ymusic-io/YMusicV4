@@ -1308,4 +1308,12 @@
     <string name="remote_control_allow_hint">Taleefannada akoonkan galay ayaa halkan muusig ka daari kara oo maamuli kara.</string>
     <string name="remote_control_allow_hint_tv">Taleefannada iyo kombiyuutarada akoonkan galay ayaa halkan muusig ka daari kara oo maamuli kara.</string>
     <string name="remote_control_by">Waxaa maamulaya %1$s</string>
+    <string name="custom_feed_title">Ku dar quudin gaar ah mawduuc kasta ama niyad kasta</string>
+    <string name="custom_feed_prompt_hint">Sharax waxa aad rabto inaad aragto</string>
+    <string name="custom_feed_create">Samee quudin</string>
+    <string name="custom_feed_building">Quudintaada gaarka ah ayaa la dhisayaa…</string>
+    <string name="custom_feed_delete">Tirtir</string>
+    <string name="custom_feed_delete_title">Ma tirtirtaa quudinta?</string>
+    <string name="custom_feed_delete_message">Tani waxay si joogto ah u tirtiri doontaa quudintaada</string>
+    <string name="custom_feed_deleted">Quudinta %1$s waa la tirtiray</string>
 </resources>

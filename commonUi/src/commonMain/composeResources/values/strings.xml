@@ -1621,4 +1621,13 @@
     <string name="remote_control_allow_hint_tv">Phones and computers signed in to this account can play and control music here.</string>
     <!-- %1$s = the controlling phone or computer's name. -->
     <string name="remote_control_by">Controlled by %1$s</string>
+    <!-- Home "+ Custom feed": the fallbacks for YouTube's own form text, the submit, and deleting a saved feed. custom_feed_deleted: %1$s is the feed's name. -->
+    <string name="custom_feed_title">Add a custom feed for any topic or mood</string>
+    <string name="custom_feed_prompt_hint">Describe what you want to see</string>
+    <string name="custom_feed_create">Create feed</string>
+    <string name="custom_feed_building">Building your custom feed…</string>
+    <string name="custom_feed_delete">Delete</string>
+    <string name="custom_feed_delete_title">Delete feed?</string>
+    <string name="custom_feed_delete_message">This will permanently delete your feed</string>
+    <string name="custom_feed_deleted">%1$s feed deleted</string>
 </resources>

@@ -1308,4 +1308,12 @@
     <string name="remote_control_allow_hint">Sellele kontole sisse logitud telefonid saavad siin muusikat esitada ja juhtida.</string>
     <string name="remote_control_allow_hint_tv">Sellele kontole sisse logitud telefonid ja arvutid saavad siin muusikat esitada ja juhtida.</string>
     <string name="remote_control_by">Juhib %1$s</string>
+    <string name="custom_feed_title">Lisa kohandatud voog mis tahes teema või meeleolu jaoks</string>
+    <string name="custom_feed_prompt_hint">Kirjelda, mida soovid näha</string>
+    <string name="custom_feed_create">Loo voog</string>
+    <string name="custom_feed_building">Sinu kohandatud voogu luuakse…</string>
+    <string name="custom_feed_delete">Kustuta</string>
+    <string name="custom_feed_delete_title">Kas kustutada voog?</string>
+    <string name="custom_feed_delete_message">See kustutab sinu voo jäädavalt</string>
+    <string name="custom_feed_deleted">Voog %1$s kustutati</string>
 </resources>

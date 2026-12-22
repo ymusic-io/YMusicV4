@@ -1308,4 +1308,12 @@
     <string name="remote_control_allow_hint">Телефоните најавени на овој профил може да пуштаат и управуваат музика тука.</string>
     <string name="remote_control_allow_hint_tv">Телефоните и компјутерите најавени на овој профил може да пуштаат и управуваат музика тука.</string>
     <string name="remote_control_by">Управува %1$s</string>
+    <string name="custom_feed_title">Додајте приспособен фид за која било тема или расположение</string>
+    <string name="custom_feed_prompt_hint">Опишете што сакате да гледате</string>
+    <string name="custom_feed_create">Создај фид</string>
+    <string name="custom_feed_building">Се создава вашиот приспособен фид…</string>
+    <string name="custom_feed_delete">Избриши</string>
+    <string name="custom_feed_delete_title">Да се избрише фидот?</string>
+    <string name="custom_feed_delete_message">Ова трајно ќе го избрише вашиот фид</string>
+    <string name="custom_feed_deleted">Фидот %1$s е избришан</string>
 </resources>

@@ -1361,4 +1361,12 @@
     <string name="remote_control_allow_hint">Les téléphones connectés à ce compte peuvent lire et contrôler la musique ici.</string>
     <string name="remote_control_allow_hint_tv">Les téléphones et ordinateurs connectés à ce compte peuvent lire et contrôler la musique ici.</string>
     <string name="remote_control_by">Contrôlé par %1$s</string>
+    <string name="custom_feed_title">Ajoutez un flux personnalisé sur n’importe quel sujet ou ambiance</string>
+    <string name="custom_feed_prompt_hint">Décrivez ce que vous voulez voir</string>
+    <string name="custom_feed_create">Créer le flux</string>
+    <string name="custom_feed_building">Création de votre flux personnalisé…</string>
+    <string name="custom_feed_delete">Supprimer</string>
+    <string name="custom_feed_delete_title">Supprimer le flux ?</string>
+    <string name="custom_feed_delete_message">Votre flux sera définitivement supprimé</string>
+    <string name="custom_feed_deleted">Flux %1$s supprimé</string>
 </resources>

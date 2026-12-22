@@ -1308,4 +1308,12 @@
     <string name="remote_control_allow_hint">Simu zilizoingia katika akaunti hii zinaweza kucheza na kudhibiti muziki hapa.</string>
     <string name="remote_control_allow_hint_tv">Simu na kompyuta zilizoingia katika akaunti hii zinaweza kucheza na kudhibiti muziki hapa.</string>
     <string name="remote_control_by">Inadhibitiwa na %1$s</string>
+    <string name="custom_feed_title">Ongeza mpasho maalum kwa mada au hali yoyote</string>
+    <string name="custom_feed_prompt_hint">Eleza unachotaka kuona</string>
+    <string name="custom_feed_create">Unda mpasho</string>
+    <string name="custom_feed_building">Inaunda mpasho wako maalum…</string>
+    <string name="custom_feed_delete">Futa</string>
+    <string name="custom_feed_delete_title">Ungependa kufuta mpasho?</string>
+    <string name="custom_feed_delete_message">Hatua hii itafuta mpasho wako kabisa</string>
+    <string name="custom_feed_deleted">Mpasho wa %1$s umefutwa</string>
 </resources>

@@ -1255,4 +1255,12 @@
     <string name="remote_control_allow_hint">โทรศัพท์ที่ลงชื่อเข้าใช้บัญชีนี้สามารถเล่นและควบคุมเพลงที่นี่ได้</string>
     <string name="remote_control_allow_hint_tv">โทรศัพท์และคอมพิวเตอร์ที่ลงชื่อเข้าใช้บัญชีนี้สามารถเล่นและควบคุมเพลงที่นี่ได้</string>
     <string name="remote_control_by">ควบคุมโดย %1$s</string>
+    <string name="custom_feed_title">เพิ่มฟีดที่กำหนดเองสำหรับหัวข้อหรืออารมณ์ใดก็ได้</string>
+    <string name="custom_feed_prompt_hint">อธิบายสิ่งที่คุณอยากดู</string>
+    <string name="custom_feed_create">สร้างฟีด</string>
+    <string name="custom_feed_building">กำลังสร้างฟีดที่กำหนดเองของคุณ…</string>
+    <string name="custom_feed_delete">ลบ</string>
+    <string name="custom_feed_delete_title">ลบฟีดใช่ไหม</string>
+    <string name="custom_feed_delete_message">การดำเนินการนี้จะลบฟีดของคุณอย่างถาวร</string>
+    <string name="custom_feed_deleted">ลบฟีด %1$s แล้ว</string>
 </resources>

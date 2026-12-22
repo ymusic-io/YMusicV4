@@ -1361,4 +1361,12 @@
     <string name="remote_control_allow_hint">Телефони пријављени на овај налог могу овде да пуштају музику и управљају њом.</string>
     <string name="remote_control_allow_hint_tv">Телефони и рачунари пријављени на овај налог могу овде да пуштају музику и управљају њом.</string>
     <string name="remote_control_by">Управља %1$s</string>
+    <string name="custom_feed_title">Додајте прилагођени фид за било коју тему или расположење</string>
+    <string name="custom_feed_prompt_hint">Опишите шта желите да видите</string>
+    <string name="custom_feed_create">Направи фид</string>
+    <string name="custom_feed_building">Прави се ваш прилагођени фид…</string>
+    <string name="custom_feed_delete">Избриши</string>
+    <string name="custom_feed_delete_title">Желите ли да избришете фид?</string>
+    <string name="custom_feed_delete_message">Ово ће трајно избрисати ваш фид</string>
+    <string name="custom_feed_deleted">Фид %1$s је избрисан</string>
 </resources>

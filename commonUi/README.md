@@ -378,6 +378,16 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   (`openDocument` → Merge by name or Replace all, via `BetterMediaStore.restorePlaylists`). Smart playlists are
   never included. Each action hides when its `AppGraph` seam is null.
 
+- **Custom feeds** (Home only: `FeedSession(customFeeds = …)`, a `CustomFeedSource` over `createCustomFeed` /
+  `deleteCustomFeed`) — the "+ Custom feed" chip (`YtChip.createsFeed`, a "+" before its title) selects like any chip;
+  its page carries `customFeedForm`, which `FeedList` shows in place of the feed (`CustomFeedFormPane`: YouTube's
+  title and placeholder, a prompt of at most 600 characters kept in `Pager.State.Ready.customFeedPrompt`, the
+  example prompts appending to it, Create, the disclaimer). `Pager.createCustomFeed` waits on YouTube's pending line,
+  then inserts `insertedChip` at `insertedChipIndex`, selected, with its feed; a failure shows under the field
+  (`customFeedFailure`: YouTube's refusal with its code, else the error message). The selected chip with a
+  `deleteToken` has ⋮ → Delete → "Delete feed?"; `Pager.deleteCustomFeed` drops the chip, selects the token-less
+  "All", reloads and says "<name> feed deleted" (`customFeedDeleted`); a failure goes to the snackbar.
+
 - **Loading more** — every Show more / Load more / more replies and its Retry goes through `LoadMoreFocus`
   (`LoadMoreFocus.kt`): activating it focuses the spinner (`LoadingMoreIndicator`, read as "Loading"), and when the
   page settles focus moves to the first new item, else to the control that is back, else to the last item. A collapsed

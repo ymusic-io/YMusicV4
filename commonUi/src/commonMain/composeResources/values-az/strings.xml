@@ -1308,4 +1308,12 @@
     <string name="remote_control_allow_hint">Bu hesaba daxil olmuş telefonlar burada musiqini oxuda və idarə edə bilər.</string>
     <string name="remote_control_allow_hint_tv">Bu hesaba daxil olmuş telefonlar və kompüterlər burada musiqini oxuda və idarə edə bilər.</string>
     <string name="remote_control_by">%1$s idarə edir</string>
+    <string name="custom_feed_title">İstənilən mövzu və ya əhval üçün fərdi lent əlavə edin</string>
+    <string name="custom_feed_prompt_hint">Nə görmək istədiyinizi təsvir edin</string>
+    <string name="custom_feed_create">Lent yaradın</string>
+    <string name="custom_feed_building">Fərdi lentiniz hazırlanır…</string>
+    <string name="custom_feed_delete">Silin</string>
+    <string name="custom_feed_delete_title">Lent silinsin?</string>
+    <string name="custom_feed_delete_message">Bu, lentinizi həmişəlik siləcək</string>
+    <string name="custom_feed_deleted">%1$s lenti silindi</string>
 </resources>

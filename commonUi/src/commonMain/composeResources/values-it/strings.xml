@@ -1361,4 +1361,12 @@
     <string name="remote_control_allow_hint">I telefoni che hanno effettuato l'accesso a questo account possono riprodurre e controllare la musica qui.</string>
     <string name="remote_control_allow_hint_tv">I telefoni e i computer che hanno effettuato l'accesso a questo account possono riprodurre e controllare la musica qui.</string>
     <string name="remote_control_by">Controllato da %1$s</string>
+    <string name="custom_feed_title">Aggiungi un feed personalizzato su qualsiasi argomento o stato d’animo</string>
+    <string name="custom_feed_prompt_hint">Descrivi cosa vuoi vedere</string>
+    <string name="custom_feed_create">Crea feed</string>
+    <string name="custom_feed_building">Creazione del tuo feed personalizzato…</string>
+    <string name="custom_feed_delete">Elimina</string>
+    <string name="custom_feed_delete_title">Eliminare il feed?</string>
+    <string name="custom_feed_delete_message">Il tuo feed verrà eliminato definitivamente</string>
+    <string name="custom_feed_deleted">Feed %1$s eliminato</string>
 </resources>

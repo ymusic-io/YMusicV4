@@ -1308,4 +1308,12 @@
     <string name="remote_control_allow_hint">இந்தக் கணக்கில் உள்நுழைந்த ஃபோன்கள் இங்கே இசையை இயக்கிக் கட்டுப்படுத்தலாம்.</string>
     <string name="remote_control_allow_hint_tv">இந்தக் கணக்கில் உள்நுழைந்த ஃபோன்களும் கணினிகளும் இங்கே இசையை இயக்கிக் கட்டுப்படுத்தலாம்.</string>
     <string name="remote_control_by">%1$s கட்டுப்படுத்துகிறது</string>
+    <string name="custom_feed_title">எந்தத் தலைப்பு அல்லது மனநிலைக்கும் பிரத்தியேக ஃபீடைச் சேர்க்கவும்</string>
+    <string name="custom_feed_prompt_hint">நீங்கள் பார்க்க விரும்புவதை விவரிக்கவும்</string>
+    <string name="custom_feed_create">ஃபீடை உருவாக்கு</string>
+    <string name="custom_feed_building">உங்கள் பிரத்தியேக ஃபீட் உருவாக்கப்படுகிறது…</string>
+    <string name="custom_feed_delete">நீக்கு</string>
+    <string name="custom_feed_delete_title">ஃபீடை நீக்கவா?</string>
+    <string name="custom_feed_delete_message">இது உங்கள் ஃபீடை நிரந்தரமாக நீக்கும்</string>
+    <string name="custom_feed_deleted">%1$s ஃபீட் நீக்கப்பட்டது</string>
 </resources>

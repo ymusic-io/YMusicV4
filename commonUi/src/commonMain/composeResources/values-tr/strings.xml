@@ -1308,4 +1308,12 @@
     <string name="remote_control_allow_hint">Bu hesaba giriş yapmış telefonlar burada müzik çalabilir ve kontrol edebilir.</string>
     <string name="remote_control_allow_hint_tv">Bu hesaba giriş yapmış telefonlar ve bilgisayarlar burada müzik çalabilir ve kontrol edebilir.</string>
     <string name="remote_control_by">%1$s kontrol ediyor</string>
+    <string name="custom_feed_title">Herhangi bir konu veya ruh hali için özel akış ekleyin</string>
+    <string name="custom_feed_prompt_hint">Ne görmek istediğinizi açıklayın</string>
+    <string name="custom_feed_create">Akış oluştur</string>
+    <string name="custom_feed_building">Özel akışınız oluşturuluyor…</string>
+    <string name="custom_feed_delete">Sil</string>
+    <string name="custom_feed_delete_title">Akış silinsin mi?</string>
+    <string name="custom_feed_delete_message">Bu işlem akışınızı kalıcı olarak siler</string>
+    <string name="custom_feed_deleted">%1$s akışı silindi</string>
 </resources>

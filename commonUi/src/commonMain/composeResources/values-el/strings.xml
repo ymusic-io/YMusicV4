@@ -1308,4 +1308,12 @@
     <string name="remote_control_allow_hint">Τα τηλέφωνα που είναι συνδεδεμένα σε αυτόν τον λογαριασμό μπορούν να παίζουν και να ελέγχουν μουσική εδώ.</string>
     <string name="remote_control_allow_hint_tv">Τα τηλέφωνα και οι υπολογιστές που είναι συνδεδεμένοι σε αυτόν τον λογαριασμό μπορούν να παίζουν και να ελέγχουν μουσική εδώ.</string>
     <string name="remote_control_by">Ελέγχεται από: %1$s</string>
+    <string name="custom_feed_title">Προσθέστε μια προσαρμοσμένη ροή για οποιοδήποτε θέμα ή διάθεση</string>
+    <string name="custom_feed_prompt_hint">Περιγράψτε τι θέλετε να βλέπετε</string>
+    <string name="custom_feed_create">Δημιουργία ροής</string>
+    <string name="custom_feed_building">Δημιουργείται η προσαρμοσμένη ροή σας…</string>
+    <string name="custom_feed_delete">Διαγραφή</string>
+    <string name="custom_feed_delete_title">Διαγραφή ροής;</string>
+    <string name="custom_feed_delete_message">Η ροή σας θα διαγραφεί οριστικά</string>
+    <string name="custom_feed_deleted">Η ροή %1$s διαγράφηκε</string>
 </resources>

@@ -1361,4 +1361,12 @@
     <string name="remote_control_allow_hint">Telefoni prijavljeni na ovaj račun mogu ovdje reproducirati glazbu i upravljati njome.</string>
     <string name="remote_control_allow_hint_tv">Telefoni i računala prijavljeni na ovaj račun mogu ovdje reproducirati glazbu i upravljati njome.</string>
     <string name="remote_control_by">Upravlja %1$s</string>
+    <string name="custom_feed_title">Dodajte prilagođeni feed za bilo koju temu ili raspoloženje</string>
+    <string name="custom_feed_prompt_hint">Opišite što želite vidjeti</string>
+    <string name="custom_feed_create">Izradi feed</string>
+    <string name="custom_feed_building">Izrađujemo vaš prilagođeni feed…</string>
+    <string name="custom_feed_delete">Izbriši</string>
+    <string name="custom_feed_delete_title">Izbrisati feed?</string>
+    <string name="custom_feed_delete_message">Time ćete trajno izbrisati svoj feed</string>
+    <string name="custom_feed_deleted">Feed %1$s je izbrisan</string>
 </resources>

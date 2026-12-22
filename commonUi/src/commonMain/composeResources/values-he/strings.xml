@@ -1361,4 +1361,12 @@
     <string name="remote_control_allow_hint">טלפונים שמחוברים לחשבון הזה יכולים לנגן מוזיקה ולשלוט בה כאן.</string>
     <string name="remote_control_allow_hint_tv">טלפונים ומחשבים שמחוברים לחשבון הזה יכולים לנגן מוזיקה ולשלוט בה כאן.</string>
     <string name="remote_control_by">בשליטת %1$s</string>
+    <string name="custom_feed_title">הוספת פיד מותאם אישית לכל נושא או מצב רוח</string>
+    <string name="custom_feed_prompt_hint">יש לתאר מה ברצונך לראות</string>
+    <string name="custom_feed_create">יצירת פיד</string>
+    <string name="custom_feed_building">הפיד המותאם אישית שלך נבנה…</string>
+    <string name="custom_feed_delete">מחיקה</string>
+    <string name="custom_feed_delete_title">למחוק את הפיד?</string>
+    <string name="custom_feed_delete_message">הפעולה תמחק את הפיד שלך לצמיתות</string>
+    <string name="custom_feed_deleted">הפיד %1$s נמחק</string>
 </resources>

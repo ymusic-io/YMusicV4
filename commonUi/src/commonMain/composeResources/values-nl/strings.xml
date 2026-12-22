@@ -1308,4 +1308,12 @@
     <string name="remote_control_allow_hint">Telefoons die bij dit account zijn ingelogd, kunnen hier muziek afspelen en bedienen.</string>
     <string name="remote_control_allow_hint_tv">Telefoons en computers die bij dit account zijn ingelogd, kunnen hier muziek afspelen en bedienen.</string>
     <string name="remote_control_by">Bediend door %1$s</string>
+    <string name="custom_feed_title">Voeg een aangepaste feed toe voor elk onderwerp of elke stemming</string>
+    <string name="custom_feed_prompt_hint">Beschrijf wat je wilt zien</string>
+    <string name="custom_feed_create">Feed maken</string>
+    <string name="custom_feed_building">Je aangepaste feed wordt gemaakt…</string>
+    <string name="custom_feed_delete">Verwijderen</string>
+    <string name="custom_feed_delete_title">Feed verwijderen?</string>
+    <string name="custom_feed_delete_message">Hiermee wordt je feed definitief verwijderd</string>
+    <string name="custom_feed_deleted">Feed %1$s verwijderd</string>
 </resources>

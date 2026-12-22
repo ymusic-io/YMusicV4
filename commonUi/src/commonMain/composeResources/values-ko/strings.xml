@@ -1255,4 +1255,12 @@
     <string name="remote_control_allow_hint">이 계정으로 로그인한 휴대전화가 여기에서 음악을 재생하고 제어할 수 있어요.</string>
     <string name="remote_control_allow_hint_tv">이 계정으로 로그인한 휴대전화와 컴퓨터가 여기에서 음악을 재생하고 제어할 수 있어요.</string>
     <string name="remote_control_by">%1$s에서 제어 중</string>
+    <string name="custom_feed_title">원하는 주제나 분위기로 맞춤 피드 추가</string>
+    <string name="custom_feed_prompt_hint">보고 싶은 콘텐츠를 설명해 주세요</string>
+    <string name="custom_feed_create">피드 만들기</string>
+    <string name="custom_feed_building">맞춤 피드를 만드는 중…</string>
+    <string name="custom_feed_delete">삭제</string>
+    <string name="custom_feed_delete_title">피드를 삭제하시겠습니까?</string>
+    <string name="custom_feed_delete_message">피드가 영구적으로 삭제됩니다</string>
+    <string name="custom_feed_deleted">%1$s 피드가 삭제됨</string>
 </resources>

@@ -1414,4 +1414,12 @@
     <string name="remote_control_allow_hint">Telefony zalogowane na to konto mogą tu odtwarzać muzykę i nią sterować.</string>
     <string name="remote_control_allow_hint_tv">Telefony i komputery zalogowane na to konto mogą tu odtwarzać muzykę i nią sterować.</string>
     <string name="remote_control_by">Steruje: %1$s</string>
+    <string name="custom_feed_title">Dodaj własny feed na dowolny temat lub nastrój</string>
+    <string name="custom_feed_prompt_hint">Opisz, co chcesz oglądać</string>
+    <string name="custom_feed_create">Utwórz feed</string>
+    <string name="custom_feed_building">Tworzymy Twój własny feed…</string>
+    <string name="custom_feed_delete">Usuń</string>
+    <string name="custom_feed_delete_title">Usunąć feed?</string>
+    <string name="custom_feed_delete_message">Spowoduje to trwałe usunięcie feedu</string>
+    <string name="custom_feed_deleted">Usunięto feed %1$s</string>
 </resources>

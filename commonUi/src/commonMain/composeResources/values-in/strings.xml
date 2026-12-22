@@ -1255,4 +1255,12 @@
     <string name="remote_control_allow_hint">Ponsel yang masuk ke akun ini dapat memutar dan mengontrol musik di sini.</string>
     <string name="remote_control_allow_hint_tv">Ponsel dan komputer yang masuk ke akun ini dapat memutar dan mengontrol musik di sini.</string>
     <string name="remote_control_by">Dikontrol oleh %1$s</string>
+    <string name="custom_feed_title">Tambahkan feed kustom untuk topik atau suasana hati apa pun</string>
+    <string name="custom_feed_prompt_hint">Jelaskan apa yang ingin Anda lihat</string>
+    <string name="custom_feed_create">Buat feed</string>
+    <string name="custom_feed_building">Membuat feed kustom Anda…</string>
+    <string name="custom_feed_delete">Hapus</string>
+    <string name="custom_feed_delete_title">Hapus feed?</string>
+    <string name="custom_feed_delete_message">Tindakan ini akan menghapus feed Anda secara permanen</string>
+    <string name="custom_feed_deleted">Feed %1$s dihapus</string>
 </resources>

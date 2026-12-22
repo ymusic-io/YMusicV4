@@ -1414,4 +1414,12 @@
     <string name="remote_control_allow_hint">Telefony přihlášené k tomuto účtu tady mohou přehrávat a ovládat hudbu.</string>
     <string name="remote_control_allow_hint_tv">Telefony a počítače přihlášené k tomuto účtu tady mohou přehrávat a ovládat hudbu.</string>
     <string name="remote_control_by">Ovládá %1$s</string>
+    <string name="custom_feed_title">Přidejte si vlastní zdroj na jakékoli téma nebo náladu</string>
+    <string name="custom_feed_prompt_hint">Popište, co chcete vidět</string>
+    <string name="custom_feed_create">Vytvořit zdroj</string>
+    <string name="custom_feed_building">Vytváříme váš vlastní zdroj…</string>
+    <string name="custom_feed_delete">Smazat</string>
+    <string name="custom_feed_delete_title">Smazat zdroj?</string>
+    <string name="custom_feed_delete_message">Tímto se váš zdroj trvale smaže</string>
+    <string name="custom_feed_deleted">Zdroj %1$s byl smazán</string>
 </resources>

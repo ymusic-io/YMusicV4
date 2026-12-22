@@ -1308,4 +1308,12 @@
     <string name="remote_control_allow_hint">گوشی‌هایی که وارد این حساب شده‌اند می‌توانند اینجا موسیقی پخش و کنترل کنند.</string>
     <string name="remote_control_allow_hint_tv">گوشی‌ها و رایانه‌هایی که وارد این حساب شده‌اند می‌توانند اینجا موسیقی پخش و کنترل کنند.</string>
     <string name="remote_control_by">تحت کنترل %1$s</string>
+    <string name="custom_feed_title">برای هر موضوع یا حال‌وهوایی یک فید سفارشی اضافه کنید</string>
+    <string name="custom_feed_prompt_hint">توضیح دهید چه چیزی می‌خواهید ببینید</string>
+    <string name="custom_feed_create">ایجاد فید</string>
+    <string name="custom_feed_building">در حال ساخت فید سفارشی شما…</string>
+    <string name="custom_feed_delete">حذف</string>
+    <string name="custom_feed_delete_title">فید حذف شود؟</string>
+    <string name="custom_feed_delete_message">با این کار فید شما برای همیشه حذف می‌شود</string>
+    <string name="custom_feed_deleted">فید %1$s حذف شد</string>
 </resources>

@@ -1255,4 +1255,12 @@
     <string name="remote_control_allow_hint">登入這個帳號的手機可以在這裡播放和控制音樂。</string>
     <string name="remote_control_allow_hint_tv">登入這個帳號的手機和電腦可以在這裡播放和控制音樂。</string>
     <string name="remote_control_by">由「%1$s」控制</string>
+    <string name="custom_feed_title">為任何主題或心情新增自訂動態消息</string>
+    <string name="custom_feed_prompt_hint">描述你想看的內容</string>
+    <string name="custom_feed_create">建立動態消息</string>
+    <string name="custom_feed_building">正在建立你的自訂動態消息…</string>
+    <string name="custom_feed_delete">刪除</string>
+    <string name="custom_feed_delete_title">要刪除動態消息嗎？</string>
+    <string name="custom_feed_delete_message">這會永久刪除你的動態消息</string>
+    <string name="custom_feed_deleted">已刪除動態消息「%1$s」</string>
 </resources>
