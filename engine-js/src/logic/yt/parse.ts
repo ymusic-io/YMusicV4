@@ -6,6 +6,7 @@
 
 import type {
   WireChip,
+  WireCustomFeedForm,
   WireFeedItem,
   WireFeedPage,
   WireFilterGroup,
@@ -532,16 +533,83 @@ function lockupItem(lv: Record<string, unknown>): WireFeedItem | null {
   return item;
 }
 
+const CREATE_FEED_CHIP_ID = "ATTRIBUTE_FILTER_TYPE_CUSTOM_FEED_CREATE_FEED";
+
+/** Hosts below this versionCode can't show the create form, so they never see the create chip. */
+const CUSTOM_FEED_MIN_HOST = 40;
+
 function chipItem(c: Record<string, unknown>): WireChip | null {
   const title = textOf(c["text"]);
   if (title === undefined) return null;
+  const createsFeed = c["uniqueId"] === CREATE_FEED_CHIP_ID;
+  if (createsFeed && hostVersionCode() < CUSTOM_FEED_MIN_HOST) return null;
   const chip: WireChip = { "title": title };
   const token =
     asString(get(c, "navigationEndpoint", "continuationCommand", "token")) ??
     asString(get(c, "navigationEndpoint", "browseEndpoint", "params"));
   if (token !== undefined) chip["token"] = token;
   if (c["isSelected"] === true) chip["selected"] = true;
+  if (createsFeed) chip["createsFeed"] = true;
+  const deleteToken = chipDeleteToken(c["trailingButton"]);
+  if (deleteToken !== undefined) chip["deleteToken"] = deleteToken;
   return chip;
+}
+
+/** A saved custom feed's ⋮ sheet: its Delete confirms through a commandExecutorCommand pairing the
+ *  client-side filterChipDeletionCommand with the feedback token that deletes the feed. */
+function chipDeleteToken(trailingButton: unknown): string | undefined {
+  let token: string | undefined;
+  walk(trailingButton, (key, value) => {
+    if (token !== undefined) return true;
+    if (key !== "commandExecutorCommand") return;
+    const commands = get(value, "commands");
+    if (!Array.isArray(commands)) return true;
+    let deletesChip = false;
+    let feedbackToken: string | undefined;
+    for (const command of commands) {
+      if (isObj(get(command, "filterChipDeletionCommand"))) deletesChip = true;
+      feedbackToken = asString(get(command, "feedbackEndpoint", "feedbackToken")) ?? feedbackToken;
+    }
+    if (deletesChip) token = feedbackToken;
+    return true;
+  });
+  return token;
+}
+
+/** The "+ Custom feed" chip's form; null for a saved feed's form (it carries that feed's prompt). */
+function createFeedForm(form: Record<string, unknown>): WireCustomFeedForm | null {
+  const kind = (asString(form["targetId"]) ?? "") + " " + (asString(form["talkToRecsStyle"]) ?? "");
+  if (kind.indexOf("CREATE_FEED") < 0) return null;
+  let submitToken: string | undefined;
+  walk(form["submitButton"], (key, value) => {
+    if (key !== "continuationCommand") return;
+    submitToken = submitToken ?? asString(get(value, "token"));
+    return true;
+  });
+  if (submitToken === undefined) return null;
+  const out: WireCustomFeedForm = { "submitToken": submitToken };
+  const title = textOf(form["welcomeBannerTitle"]);
+  if (title !== undefined) out["title"] = title;
+  const placeholder = textOf(form["textInputPlaceholder"]);
+  if (placeholder !== undefined) out["placeholder"] = placeholder;
+  const disclaimer = textOf(form["disclaimer"]);
+  if (disclaimer !== undefined) out["disclaimer"] = disclaimer;
+  const suggestions: string[] = [];
+  walk(form["contents"], (key, value) => {
+    if (key === "responsePendingMessage") {
+      const pending = textOf(value);
+      if (pending !== undefined && out["pendingMessage"] === undefined)
+        out["pendingMessage"] = pending;
+      return true;
+    }
+    if (key !== "buttonViewModel") return;
+    const select = get(value, "onTap", "innertubeCommand", "talkToRecsSelectCommand");
+    const text = asString(get(select, "selectedText")) ?? asString(get(value, "title"));
+    if (isObj(select) && text !== undefined && text !== "") suggestions.push(text);
+    return true;
+  });
+  if (suggestions.length > 0) out["suggestions"] = suggestions;
+  return out;
 }
 
 /**
@@ -1048,6 +1116,9 @@ export function collectPage(
   let continuation: string | undefined;
   let emptyTitle: string | undefined;
   let emptyMessage: string | undefined;
+  let customFeedForm: WireCustomFeedForm | undefined;
+  let insertedChip: WireChip | undefined;
+  let insertedChipIndex: number | undefined;
 
   let loose: WireFeedItem[] = [];
   let looseLayout = "list";
@@ -1103,6 +1174,21 @@ export function collectPage(
           const chip = chipItem(value);
           if (chip) chips.push(chip);
         }
+        return true;
+      }
+      // A created custom feed's chip is an insertion into the row, never the page's chip row.
+      if (key === "filterChipInsertionCommand") {
+        const renderer = get(value, "chip", "chipCloudChipRenderer");
+        const chip = isObj(renderer) ? chipItem(renderer) : null;
+        if (chip !== null && insertedChip === undefined) {
+          insertedChip = chip;
+          const index = get(value, "insertionIndex");
+          if (typeof index === "number") insertedChipIndex = index;
+        }
+        return true;
+      }
+      if (key === "feedCustomizationFormViewModel") {
+        if (isObj(value)) customFeedForm = customFeedForm ?? createFeedForm(value) ?? undefined;
         return true;
       }
       // The channel Playlists tab's sort menu (verified live 2026-07-23): a browse-typed control —
@@ -1318,6 +1404,9 @@ export function collectPage(
   if (emptyTitle !== undefined) page["emptyTitle"] = emptyTitle;
   if (emptyMessage !== undefined) page["emptyMessage"] = emptyMessage;
   if (chips.length > 0) page["chips"] = chips;
+  if (customFeedForm !== undefined) page["customFeedForm"] = customFeedForm;
+  if (insertedChip !== undefined) page["insertedChip"] = insertedChip;
+  if (insertedChipIndex !== undefined) page["insertedChipIndex"] = insertedChipIndex;
   const sortMenu = sheetSort.length > 0 ? sheetSort : sort;
   if (sortMenu.length > 0) page["sort"] = sortMenu;
   if (filterGroups.length > 0) page["filterGroups"] = filterGroups;
