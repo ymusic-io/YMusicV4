@@ -175,6 +175,7 @@ class MsePlayer internal constructor(
 
     private var loadingVideoId: String? = null
     private var loadedVideoId: String? = null
+    private val pendingStart = PendingStart()
     private var loadTimeoutJob: Job? = null
     private var loadTrace: MseLoadTrace? = null
     private var pendingVideoSurface: MseVideoSurface? = null
@@ -227,6 +228,7 @@ class MsePlayer internal constructor(
         activeSession.loop = loop
         activeSession.live = source.live
         loadingVideoId = source.videoId
+        pendingStart.load(startPositionMs)
         _progress.value = Progress(positionMs = startPositionMs)
         _status.update { it.copy(details = null) }
         // base.js pushes the new video's gain once it picks a format; until then play at the user's volume.
@@ -316,6 +318,7 @@ class MsePlayer internal constructor(
     override fun seekTo(positionMs: Long) {
         requireMainThread()
         if (released || _status.value.state is PlaybackState.Uninitialized) return
+        pendingStart.clear()
         send { it.seekTo(positionMs, log) }
     }
 
@@ -802,9 +805,10 @@ class MsePlayer internal constructor(
         val seekableStartMs = json.longOrNull("seekableStartMs") ?: 0L
         val seekableEndMs = json.longOrNull("seekableEndMs") ?: 0L
         /* Engine already maps the DVR window onto progress/duration (0..positionMs). */
-        val positionMs = json.longOrNull("progress") ?: json.longOrNull("positionMs") ?: 0L
+        val reportedMs = json.longOrNull("progress") ?: json.longOrNull("positionMs") ?: 0L
+        val playing = (_status.value.state as? PlaybackState.Prepared)?.let { it.playWhenReady && !it.buffering } == true
         _progress.value = Progress(
-            positionMs = positionMs,
+            positionMs = pendingStart.position(reportedMs, playing),
             durationMs = if (durationMs > 0L) durationMs else Progress.DURATION_UNKNOWN,
             bufferedPositionMs = json.longOrNull("bufferedMs") ?: 0L,
             seekable = json.boolOrNull("seekable") ?: (durationMs > 0L),

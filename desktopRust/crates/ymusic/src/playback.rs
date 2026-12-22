@@ -105,6 +105,40 @@ const LOAD_AHEAD: usize = 10;
 
 type PlayerJob = Box<dyn FnOnce(Arc<DynamicEngine>) -> futures::future::BoxFuture<'static, ()> + Send>;
 
+/// The JVM MsePlayer's `PendingStart`: a load's start position, shown as the play-head until the
+/// video is there. base.js reports 0 while a load is in flight, and a seek made on that 0 (a skip
+/// span at the track's start) replaces the load's start.
+#[derive(Default)]
+struct PendingStart {
+    start_ms: Option<i64>,
+    last_report_ms: Option<i64>,
+}
+
+impl PendingStart {
+    const SLACK_MS: i64 = 1_000;
+
+    fn load(&mut self, start_position_ms: i64) {
+        self.start_ms = (start_position_ms > 0).then_some(start_position_ms);
+        self.last_report_ms = None;
+    }
+
+    fn clear(&mut self) {
+        self.start_ms = None;
+    }
+
+    /// `reported_ms` once the video is at its start, or `playing` on from elsewhere; the start until then.
+    fn position(&mut self, reported_ms: i64, playing: bool) -> i64 {
+        let Some(start_ms) = self.start_ms else { return reported_ms };
+        let plays_on = playing && self.last_report_ms.is_some_and(|last| reported_ms > last);
+        if reported_ms >= start_ms - Self::SLACK_MS || plays_on {
+            self.start_ms = None;
+            return reported_ms;
+        }
+        self.last_report_ms = Some(reported_ms);
+        start_ms
+    }
+}
+
 impl PlaybackFailure {
     pub fn code(code: &str) -> Self {
         Self { code: code.to_owned(), user_message: None, retry: true, need_reset: false }
@@ -446,6 +480,7 @@ pub struct Playback {
     pub queue_revision: u64,
     /// Where the next load starts, once.
     start_position_ms: i64,
+    pending_start: PendingStart,
     /// SponsorBlock spans (start, end ms) for the item with this key.
     skip_segments: Option<(String, Vec<(i64, i64)>)>,
     /// The span last skipped and the item it was skipped in, until the play-head leaves its start
@@ -577,6 +612,7 @@ impl Playback {
             last_request_queue_id: String::new(),
             queue_revision: 0,
             start_position_ms: 0,
+            pending_start: PendingStart::default(),
             skip_segments: None,
             skipped: None,
             skip_timer: None,
@@ -1350,6 +1386,7 @@ impl Playback {
             return;
         }
         self.position_ms = position_ms;
+        self.pending_start.clear();
         match self.active {
             Some(Active::Local) => self.send_local(LocalCommand::Seek(position_ms)),
             _ => self.command(cx, move |engine, log| async move { engine.player_seek(position_ms, &log).await }),
@@ -2186,6 +2223,7 @@ impl Playback {
         }
         self.loading_video = Some(video_id.clone());
         let request = self.load_request(&video_id);
+        self.pending_start.load(request.start_position_ms);
         self.load_command(cx, video_id.clone(), move |engine, log| async move {
             engine.player_load(&request, &log).await.map(|_| ())
         });
@@ -2586,7 +2624,10 @@ impl Playback {
                 self.loaded_video = video_id;
             }
             if for_current && !matches!(self.state, PlaybackState::Error(_)) {
-                self.position_ms = field_i64(progress, &["progress", "positionMs"]);
+                let playing =
+                    matches!(self.state, PlaybackState::Prepared { play_when_ready: true, buffering: false, .. });
+                self.position_ms =
+                    self.pending_start.position(field_i64(progress, &["progress", "positionMs"]), playing);
                 self.buffered_ms = field_i64(progress, &["bufferedMs"]);
                 let duration = field_i64(progress, &["duration", "durationMs"]);
                 if duration > 0 {
