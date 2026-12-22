@@ -22,6 +22,7 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
@@ -56,7 +57,7 @@ class HttpYmixApi(
     override suspend fun time(origin: String?): Long = parse(call("GET", "ymix/time", origin = origin)) { it.long("now") }
 
     override suspend fun rooms(token: String?): YmixRoomList = parse(call("GET", "ymix/rooms", token = token)) { body ->
-        YmixRoomList(body.objects("rooms").map { it.room() }, enabled = body.boolOrNull("enabled") ?: true)
+        YmixRoomList(body.objects("rooms").map { it.room() }, enabled = body.boolOrNull("enabled") ?: true, stations = body.boolOrNull("stations") ?: false)
     }
 
     override suspend fun me(token: String): YmixMe = parse(call("GET", "ymix/me", token = token)) { it.me() }
@@ -134,21 +135,11 @@ class HttpYmixApi(
     }
 
     override suspend fun ticketHistory(token: String, before: String?): YmixPage<YmixTicketEntry> =
-        parse(call("GET", "ymix/history", token = token, query = before?.let { mapOf("before" to it) })) { body ->
+        parse(call("GET", "ymix/history", token = token, query = buildMap { put("votes", "0"); before?.let { put("before", it) } })) { body ->
             YmixPage(
                 body.objects("items").mapNotNull { entry ->
                     val kind = YmixTicketEntry.Kind.entries.firstOrNull { it.wire == entry.string("t") } ?: return@mapNotNull null
-                    YmixTicketEntry(
-                        kind = kind,
-                        at = entry.long("at"),
-                        delta = entry.intOrNull("delta"),
-                        roomId = entry.stringOrNull("roomId"),
-                        videoId = entry.stringOrNull("videoId"),
-                        title = entry.stringOrNull("title"),
-                        channel = entry.stringOrNull("channel"),
-                        paid = entry.boolOrNull("paid") ?: true,
-                        tickets = entry.intOrNull("tickets") ?: 1,
-                    )
+                    YmixTicketEntry(kind = kind, at = entry.long("at"), delta = entry.intOrNull("delta"), title = entry.stringOrNull("title"))
                 },
                 body.stringOrNull("next"),
             )
@@ -201,6 +192,139 @@ class HttpYmixApi(
             name("signature").value(signature)
         }
         return purchaseResult(answer)
+    }
+
+    override suspend fun stations(token: String?, sort: YmixStationSort, country: String?, offset: String?): YmixPage<YmixStation> {
+        val query = buildMap {
+            put("sort", sort.wire)
+            country?.let { put("country", it) }
+            offset?.let { put("offset", it) }
+        }
+        return parse(call("GET", "ymix/stations", token = token, query = query), STATION_SHAPE_CODE) { body ->
+            YmixPage(body.objects("stations").map { it.station() }, body.cursorOrNull("next"))
+        }
+    }
+
+    override suspend fun stationCountries(token: String?): YmixStationCountries =
+        parse(call("GET", "ymix/stations/countries", token = token), STATION_SHAPE_CODE) { body ->
+            YmixStationCountries(
+                yours = body.stringOrNull("yours"),
+                countries = (body.arrayOrNull("countries") ?: error("no countries")).map { element ->
+                    val pair = element as? JsonArray ?: error("country entry not an array")
+                    YmixStationCountry(pair.string(0), pair.int(1))
+                },
+            )
+        }
+
+    override suspend fun searchStations(token: String?, query: String): YmixStationSearch =
+        parse(call("GET", "ymix/stations/search", token = token, query = mapOf("q" to query)), STATION_SHAPE_CODE) { body ->
+            YmixStationSearch(
+                stations = body.objects("stations").map { it.station() },
+                withSong = body.objects("withSong").map { row -> row.objectOrNull("station")?.station() ?: error("no station") },
+            )
+        }
+
+    override suspend fun searchStationSongs(token: String?, query: String): List<YmixStationSongs> =
+        parse(call("GET", "ymix/stations/songs", token = token, query = mapOf("q" to query)), STATION_SHAPE_CODE) { body ->
+            body.objects("stations").map { row ->
+                YmixStationSongs(
+                    station = row.objectOrNull("station")?.station() ?: error("no station"),
+                    videoIds = row.objects("songs").map { it.string("videoId") },
+                )
+            }
+        }
+
+    override suspend fun station(token: String?, stationId: String): YmixStationDetail =
+        parse(call("GET", "ymix/stations/$stationId", token = token), STATION_SHAPE_CODE) { body ->
+            YmixStationDetail(body.objectOrNull("station")?.station() ?: error("no station"), body.boolOrNull("liked") ?: false)
+        }
+
+    override suspend fun stationVideos(token: String?, stationId: String): YmixStationVideos =
+        parse(call("GET", "ymix/stations/$stationId/videos", token = token), STATION_SHAPE_CODE) { body ->
+            YmixStationVideos(body.string("title"), body.objects("videos").map { it.track() })
+        }
+
+    override suspend fun likeStation(token: String, stationId: String): YmixStationLike = stationLike(call("PUT", "ymix/stations/$stationId/like", token = token))
+
+    override suspend fun unlikeStation(token: String, stationId: String): YmixStationLike = stationLike(call("DELETE", "ymix/stations/$stationId/like", token = token))
+
+    private fun stationLike(answer: JsonObject?): YmixStationLike = parse(answer, STATION_SHAPE_CODE) { YmixStationLike(it.int("likes"), it.bool("liked")) }
+
+    override suspend fun myStations(token: String): YmixMyStations =
+        parse(call("GET", "ymix/stations/mine", token = token), STATION_SHAPE_CODE) { body ->
+            YmixMyStations(body.objects("stations").map { it.myStation() }, body.int("liveCost"))
+        }
+
+    override suspend fun createStation(token: String, title: String, country: String?, videos: List<YmixVideoClaim>): YmixMyStation {
+        val answer = call("POST", "ymix/stations", token = token) {
+            name("title").value(title)
+            country?.let { name("country").value(it) }
+            claims(videos)
+        }
+        return myStationAnswer(answer)
+    }
+
+    override suspend fun editStation(token: String, stationId: String, edit: YmixStationEdit): YmixMyStation {
+        val answer = call("PATCH", "ymix/stations/$stationId", token = token) {
+            edit.title?.let { name("title").value(it) }
+            when {
+                edit.clearCountry -> name("country").nullValue()
+                edit.country != null -> name("country").value(edit.country)
+            }
+        }
+        return myStationAnswer(answer)
+    }
+
+    override suspend fun stationPlaylist(token: String, stationId: String): YmixStationPlaylist =
+        parse(call("GET", "ymix/stations/$stationId/playlist", token = token), STATION_SHAPE_CODE) { body ->
+            YmixStationPlaylist(body.long("pver"), body.objects("videos").map { it.stationVideo() })
+        }
+
+    override suspend fun addStationVideos(token: String, stationId: String, videos: List<YmixVideoClaim>): Long {
+        val answer = call("POST", "ymix/stations/$stationId/videos", token = token) { claims(videos) }
+        return parse(answer, STATION_SHAPE_CODE) { it.long("pver") }
+    }
+
+    override suspend fun reorderStation(token: String, stationId: String, pver: Long, videoIds: List<String>): Long {
+        val answer = call("PUT", "ymix/stations/$stationId/playlist", token = token) {
+            name("pver").value(pver)
+            name("videoIds").beginArray()
+            videoIds.forEach { value(it) }
+            endArray()
+        }
+        return parse(answer, STATION_SHAPE_CODE) { it.long("pver") }
+    }
+
+    override suspend fun jumpStation(token: String, stationId: String, videoId: String) {
+        call("POST", "ymix/stations/$stationId/jump", token = token) { name("videoId").value(videoId) }
+    }
+
+    override suspend fun goLive(token: String, stationId: String): YmixStationLive =
+        parse(call("POST", "ymix/stations/$stationId/live", token = token), STATION_SHAPE_CODE) { body ->
+            YmixStationLive(body.objectOrNull("station")?.myStation() ?: error("no station"), body.objectOrNull("me")?.me() ?: error("no me"))
+        }
+
+    override suspend fun stopStation(token: String, stationId: String): YmixMyStation = myStationAnswer(call("POST", "ymix/stations/$stationId/stop", token = token))
+
+    override suspend fun deleteStation(token: String, stationId: String) {
+        call("DELETE", "ymix/stations/$stationId", token = token)
+    }
+
+    private fun myStationAnswer(answer: JsonObject?): YmixMyStation =
+        parse(answer, STATION_SHAPE_CODE) { body -> body.objectOrNull("station")?.myStation() ?: error("no station") }
+
+    private fun JsonWriter.claims(videos: List<YmixVideoClaim>) {
+        name("videos").beginArray()
+        for (claim in videos) {
+            beginObject()
+            name("videoId").value(claim.videoId)
+            name("title").value(claim.title)
+            name("channel").value(claim.channel)
+            name("durationMs").value(claim.durationMs)
+            name("live").value(claim.live)
+            endObject()
+        }
+        endArray()
     }
 
     private fun purchaseResult(answer: JsonObject?): YmixPurchaseResult = parse(answer, BILLING_SHAPE_CODE) { body ->
@@ -282,7 +406,14 @@ class HttpYmixApi(
         val ticket = failure.stringOrNull("captcha")
         if (response.code == 428 && reason == "captcha" && ticket != null) throw CaptchaRequired(ticket)
         if (reason != null) {
-            throw YmixRefusal(reason, response.code, until = failure.longOrNull("until"))
+            throw YmixRefusal(
+                reason,
+                response.code,
+                until = failure.longOrNull("until"),
+                videoIds = failure.arrayOrNull("videoIds")?.mapNotNull { (it as? JsonPrimitive)?.takeIf { id -> id.isString }?.content },
+                min = failure.intOrNull("min"),
+                max = failure.intOrNull("max"),
+            )
         }
         if (gateway) throw YmixGatewayFailure(response.code)
         throw TechnicalException("E94002", "ymix service answered ${response.code} without a reason")
@@ -305,6 +436,7 @@ class HttpYmixApi(
 
     private companion object {
         const val BILLING_SHAPE_CODE = "E94008"
+        const val STATION_SHAPE_CODE = "E94015"
     }
 }
 
@@ -361,6 +493,43 @@ internal fun JsonObject.chatMessage(): YmixChatMessage = YmixChatMessage(
     text = string("text"),
     at = long("at"),
 )
+
+internal fun JsonObject.track(): YmixTrack = YmixTrack(
+    videoId = string("videoId"),
+    title = string("title"),
+    channel = stringOrNull("channel").orEmpty(),
+    durationMs = long("durationMs"),
+)
+
+internal fun JsonObject.station(): YmixStation = YmixStation(
+    id = string("id"),
+    title = string("title"),
+    country = stringOrNull("country"),
+    creator = objectOrNull("creator")?.let { YmixStationCreator(it.longOrNull("userId"), it.string("nickname"), YmixBadge.of(it.stringOrNull("badge"))) }
+        ?: error("no creator"),
+    onAir = bool("onAir"),
+    listeners = intOrNull("listeners") ?: 0,
+    listened = intOrNull("listened") ?: 0,
+    likes = intOrNull("likes") ?: 0,
+    now = objectOrNull("now")?.play(),
+    ver = long("ver"),
+)
+
+internal fun JsonObject.myStation(): YmixMyStation = YmixMyStation(
+    station = station(),
+    videoCount = intOrNull("videoCount") ?: 0,
+    offReason = YmixStationOffReason.of(stringOrNull("offReason")),
+    liveCost = int("liveCost"),
+)
+
+private fun JsonObject.stationVideo(): YmixStationVideo = YmixStationVideo(
+    track = track(),
+    state = YmixStationVideo.State.entries.firstOrNull { it.wire == stringOrNull("state") } ?: YmixStationVideo.State.UNKNOWN,
+    blockedIn = arrayOrNull("blockedIn")?.mapNotNull { (it as? JsonPrimitive)?.takeIf { country -> country.isString }?.content }.orEmpty(),
+)
+
+/** A page cursor, a JSON string or number, as the next call sends it back. */
+private fun JsonObject.cursorOrNull(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.content
 
 internal fun JsonObject.room(): YmixRoomInfo = YmixRoomInfo(
     id = string("id"),

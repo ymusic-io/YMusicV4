@@ -685,7 +685,7 @@
     <string name="data_dir_unusable">YMusic เปิดโฟลเดอร์ข้อมูลของแอป %1$s ไม่ได้ ตรวจสอบว่าเป็นโฟลเดอร์ที่คุณเขียนได้ แล้วเปิด YMusic อีกครั้ง (%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
     <string name="ymusic_account_title">บัญชี ymusic</string>
-    <string name="ymusic_account_row_signed_out">เข้าสู่ระบบเพื่อโหวตใน ymix</string>
+    <string name="ymusic_account_row_signed_out">เข้าสู่ระบบเพื่อสร้างสถานีของคุณเอง</string>
     <string name="ymusic_account_row_signed_in">เข้าสู่ระบบเป็น %1$s</string>
     <string name="ymusic_account_nickname">ชื่อเล่น</string>
     <string name="ymusic_account_nickname_hint">ชื่อที่ทุกคนเห็นใน ymix เปลี่ยนภายหลังได้</string>
@@ -750,8 +750,8 @@
     <string name="ymusic_account_error_mail">ตอนนี้ส่งอีเมลไม่ได้ ลองใหม่ภายหลัง</string>
     <string name="ymusic_account_error_signed_out">คุณถูกออกจากระบบ เข้าสู่ระบบอีกครั้ง</string>
     <string name="ymusic_account_signed_up_mail_failed">สร้างบัญชีแล้ว แต่ส่งรหัสทางอีเมลไม่ได้ เพิ่มอีเมลอีกครั้งจากบัญชีของคุณภายหลัง</string>
-    <string name="ymusic_account_start_title">เลือกเพลงที่จะเล่นถัดไป</string>
-    <string name="ymusic_account_start_body">ทุกคนได้ตั๋วฟรี แค่มีบัญชี ymusic ก็ใช้ได้เลย</string>
+    <string name="ymusic_account_start_title">สร้างสถานีของคุณเอง</string>
+    <string name="ymusic_account_start_body">เพลงของคุณ ออกอากาศให้ทุกคนฟัง แค่มีบัญชี ymusic ก็พอ</string>
     <string name="ymusic_account_start_note">ฟรี ไม่ต้องใช้อีเมล</string>
     <string name="ymusic_account_sign_in_subtitle">ด้วยบัญชี ymusic ไม่ใช่บัญชี YouTube</string>
     <string name="ymusic_account_reset_note">รีเซ็ตรหัสผ่านได้เฉพาะเมื่อคุณเพิ่มอีเมลในบัญชีแล้ว</string>
@@ -779,6 +779,8 @@
     <string name="ymix_nothing_playing">ยังไม่มีเพลงเล่นอยู่ในห้องนี้</string>
     <string name="ymix_listen_live">ฟังสด</string>
     <string name="ymix_back_to_live">กลับไปที่สด</string>
+    <string name="ymix_sync_with_everyone">ซิงค์กับทุกคน</string>
+    <string name="ymix_sync">ซิงค์</string>
     <string name="ymix_nominate_song">เสนอชื่อเพลง</string>
     <string name="ymix_nominate">เสนอชื่อ</string>
     <string name="ymix_up_next_locked_in">ถัดไป · ล็อกแล้ว</string>
@@ -794,11 +796,8 @@
     <string name="ymix_free_ticket_ready">ตั๋วฟรีพร้อมแล้ว</string>
     <string name="ymix_free_ticket_refill">+1 ฟรีใน %1$s</string>
     <string name="ymix_history_tickets">ประวัติตั๋ว</string>
-    <string name="ymix_history_tickets_sub">การโหวต การซื้อ และการคืนเงิน</string>
     <string name="ymix_history_purchases">การซื้อ</string>
     <string name="ymix_history_purchases_sub">คำสั่งซื้อ Google Play ของคุณ</string>
-    <string name="ymix_history_voted_in">โหวตใน %1$s · %2$s</string>
-    <string name="ymix_history_free">ฟรี</string>
     <string name="ymix_history_bought">ซื้อใน Google Play · %1$s</string>
     <string name="ymix_history_refund_purchase">Google Play คืนเงินแล้ว</string>
     <string name="ymix_history_gift">จาก ymix</string>
@@ -852,7 +851,6 @@
     <string name="ymix_chat_days_ago">%1$d วัน</string>
     <string name="ymix_chat_muted">ตอนนี้คุณโพสต์ในแชทไม่ได้</string>
     <string name="ymix_error_unknown_room">ไม่มีห้องนี้</string>
-    <string name="ymix_error_signed_out">คุณถูกออกจากระบบ เข้าสู่ระบบอีกครั้งเพื่อโหวต</string>
     <string name="ymix_error_no_ticket">ตั๋วของคุณหมดแล้ว</string>
     <string name="ymix_error_room_not_allowed">โหวตในห้องนี้สำหรับคนในประเทศของห้องเท่านั้น คุณยังฟังได้</string>
     <string name="ymix_error_vote_banned">บัญชีของคุณโหวตไม่ได้ในตอนนี้</string>
@@ -1008,4 +1006,207 @@
     <string name="ymix_store_app_title">Support Development</string>
     <string name="ymix_store_app_body">การซื้อทำผ่านแอป Support Development ของเราใน Google Play ซึ่งเป็นแอปแบบชำระเงิน เมื่อซื้อแล้ว บัญชีของคุณจะได้รับพรีเมียมและตั๋ว ymix ด้วย หากมีอยู่แล้ว โปรดอัปเดต</string>
     <string name="ymix_store_app_open">เปิด Google Play</string>
+    <string name="ymix_my_stations">สถานีของฉัน</string>
+    <string name="ymix_search_stations">ค้นหาสถานีหรือเพลง</string>
+    <string name="ymix_sort_recommended">แนะนำ</string>
+    <string name="ymix_sort_recommended_hint">คัดสรร ยอดนิยม และใหม่</string>
+    <string name="ymix_sort_listening">ผู้ฟังมากที่สุด</string>
+    <string name="ymix_sort_listening_hint">จำนวนคนที่กำลังฟัง</string>
+    <string name="ymix_sort_popular">ยอดนิยม</string>
+    <string name="ymix_sort_popular_hint">จำนวนคนที่เคยฟังทั้งหมด</string>
+    <string name="ymix_sort_liked">ถูกใจมากที่สุด</string>
+    <string name="ymix_sort_liked_hint">ยอดถูกใจ</string>
+    <string name="ymix_sort_newest">ใหม่ล่าสุด</string>
+    <string name="ymix_sort_newest_hint">สถานีที่สร้างล่าสุด</string>
+    <string name="ymix_all_countries">ทุกประเทศ</string>
+    <string name="ymix_create_station">สร้างสถานี</string>
+    <string name="ymix_station_by">โดย %1$s</string>
+    <string name="ymix_stations_empty">ยังไม่มีสถานีที่ออกอากาศที่นี่</string>
+    <string name="ymix_station_listened">%1$s คนเคยฟัง</string>
+    <string name="ymix_station_likes">%1$s ถูกใจ</string>
+    <string name="ymix_join">เข้าร่วม</string>
+    <string name="ymix_tab_up_next">ถัดไป</string>
+    <string name="ymix_like">ถูกใจ</string>
+    <string name="ymix_unlike">เลิกถูกใจ</string>
+    <string name="ymix_cant_play_here">เล่นที่นี่ไม่ได้</string>
+    <string name="ymix_live_now_for_everyone">ตอนนี้ สำหรับทุกคน</string>
+    <string name="ymix_cant_play_title">เพลงนี้เล่นที่นี่ไม่ได้</string>
+    <string name="ymix_off_air">ไม่ได้ออกอากาศ</string>
+    <string name="ymix_off_air_body">สถานีนี้ไม่ได้ออกอากาศในขณะนี้</string>
+    <string name="ymix_chat_input_station">พูดอะไรสักอย่างกับสถานี</string>
+    <string name="ymix_error_unknown_station">ไม่มีสถานีนี้</string>
+    <string name="ymix_on_stations">บนสถานี ymix</string>
+    <string name="ymix_songs_heading">เพลง</string>
+    <string name="ymix_new_station">สถานีใหม่</string>
+    <string name="ymix_edit_station">แก้ไขสถานี</string>
+    <string name="ymix_station_title_label">ชื่อสถานี</string>
+    <string name="ymix_station_title_placeholder">ตั้งชื่อสถานีของคุณ</string>
+    <string name="ymix_station_title_hint">ชื่อคือสิ่งเดียวที่คนอื่นเห็น: บอกให้รู้ว่าเล่นเพลงแบบไหน</string>
+    <string name="ymix_station_country_label">ประเทศ · ไม่บังคับ</string>
+    <string name="ymix_choose_country">เลือกประเทศ</string>
+    <string name="ymix_search_countries">ค้นหาประเทศ</string>
+    <string name="ymix_cd_clear_country">ล้างประเทศ</string>
+    <string name="ymix_station_playlist_heading">เพลย์ลิสต์</string>
+    <string name="ymix_station_playlist">เพลย์ลิสต์</string>
+    <string name="ymix_playlist_empty">ยังไม่มีวิดีโอ เพิ่มเพลงที่สถานีนี้จะเล่น</string>
+    <plurals name="ymix_video_count">
+        <item quantity="other">%1$d วิดีโอ</item>
+    </plurals>
+    <string name="ymix_length_hours">%1$d ชม. %2$s นาที</string>
+    <string name="ymix_length_minutes">%1$d นาที</string>
+    <plurals name="ymix_add_more_to_go_live">
+        <item quantity="other">เพิ่มอีก %1$d รายการเพื่อออกอากาศ</item>
+    </plurals>
+    <string name="ymix_ready_to_go_live">พร้อมออกอากาศ</string>
+    <string name="ymix_add_videos">เพิ่มวิดีโอ</string>
+    <string name="ymix_shuffle">สุ่มลำดับ</string>
+    <string name="ymix_cd_remove_video">นำ %1$s ออก</string>
+    <string name="ymix_go_live">ออกอากาศ</string>
+    <string name="ymix_save_draft">บันทึกฉบับร่าง</string>
+    <string name="ymix_station_saved">บันทึกสถานีแล้ว</string>
+    <string name="ymix_discard_title">ทิ้งการเปลี่ยนแปลงไหม</string>
+    <string name="ymix_discard_body">การเปลี่ยนแปลงในสถานีนี้ยังไม่ได้บันทึก</string>
+    <string name="ymix_discard">ทิ้ง</string>
+    <string name="ymix_add_videos_search">ค้นหา</string>
+    <string name="ymix_add_videos_playlists">เพลย์ลิสต์ของฉัน</string>
+    <string name="ymix_add_videos_link">ลิงก์</string>
+    <string name="ymix_add_videos_search_empty">ค้นหาเพลงใน YouTube เพื่อใส่ในสถานี</string>
+    <string name="ymix_live_cant_go_in">ไลฟ์สตรีม · ใส่ในสถานีไม่ได้</string>
+    <string name="ymix_cd_add_video">เพิ่ม %1$s</string>
+    <string name="ymix_cd_cant_add_live">เพิ่มไลฟ์สตรีมไม่ได้</string>
+    <string name="ymix_new_go_to_end">%1$s · รายการใหม่จะต่อท้าย</string>
+    <string name="ymix_playlists_signed_out">ลงชื่อเข้าใช้ YouTube เพื่อเพิ่มวิดีโอจากเพลย์ลิสต์ของคุณ</string>
+    <string name="ymix_playlists_empty">คุณไม่มีเพลย์ลิสต์ใน YouTube</string>
+    <string name="ymix_add_all">เพิ่มทั้งหมด</string>
+    <string name="ymix_link_hint">วางลิงก์วิดีโอหรือเพลย์ลิสต์ YouTube</string>
+    <string name="ymix_link_unknown">นี่ไม่ใช่ลิงก์วิดีโอหรือเพลย์ลิสต์ YouTube</string>
+    <plurals name="ymix_live_removed">
+        <item quantity="other">นำไลฟ์สตรีม %1$d รายการออกแล้ว: ใส่ในสถานีไม่ได้</item>
+    </plurals>
+    <plurals name="ymix_station_full">
+        <item quantity="other">สถานีหนึ่งมีวิดีโอได้สูงสุด %1$d รายการ</item>
+    </plurals>
+    <string name="ymix_go_live_title">ออกอากาศไหม</string>
+    <string name="ymix_go_live_body">%1$s จะออกอากาศให้ทุกคนฟังตลอด 24 ชั่วโมง</string>
+    <string name="ymix_on_air_now">%1$s ออกอากาศแล้ว</string>
+    <string name="ymix_on_air_heading">กำลังออกอากาศ</string>
+    <string name="ymix_off_air_heading">ไม่ได้ออกอากาศ</string>
+    <string name="ymix_drafts_heading">ฉบับร่าง</string>
+    <string name="ymix_off_stopped">หยุดแล้ว</string>
+    <string name="ymix_off_admin">ymix นำออกจากการออกอากาศ</string>
+    <string name="ymix_off_unplayable">ไม่มีวิดีโอที่เล่นได้</string>
+    <string name="ymix_off_limit">หยุดออกอากาศเมื่อพรีเมียมของคุณสิ้นสุด</string>
+    <string name="ymix_off_idle">ไม่ได้ออกอากาศ: ไม่มีใครฟังมา 30 วัน</string>
+    <plurals name="ymix_likes_kept">
+        <item quantity="other">ยังเก็บ %1$s ถูกใจไว้</item>
+    </plurals>
+    <string name="ymix_videos_of">%1$d จาก %2$d วิดีโอ</string>
+    <string name="ymix_edit">แก้ไข</string>
+    <string name="ymix_mine_empty">คุณยังไม่ได้สร้างสถานี</string>
+    <string name="ymix_mine_signed_out">เข้าสู่ระบบเพื่อสร้างสถานีของคุณเอง</string>
+    <string name="ymix_your_station_on_air">สถานีของคุณ · กำลังออกอากาศ</string>
+    <string name="ymix_your_station_off_air">สถานีของคุณ · ไม่ได้ออกอากาศ</string>
+    <plurals name="ymix_blocked_in">
+        <item quantity="other">ถูกบล็อกใน %1$d ประเทศ</item>
+    </plurals>
+    <string name="ymix_unavailable_skipped">ไม่พร้อมใช้งาน · จะถูกข้าม</string>
+    <string name="ymix_not_music_skipped">ไม่ใช่เพลง · จะถูกข้าม</string>
+    <string name="ymix_cd_play_now">เล่น %1$s ตอนนี้</string>
+    <string name="ymix_jump_title">เล่นตอนนี้ให้ทุกคนฟังไหม</string>
+    <plurals name="ymix_jump_body">
+        <item quantity="other">เพลงนี้จะเริ่มทันทีสำหรับผู้ฟัง %1$s คน แล้วสถานีจะเล่นต่อจากตรงนั้นตามลำดับเพลย์ลิสต์</item>
+    </plurals>
+    <string name="ymix_play_now">เล่นตอนนี้</string>
+    <string name="ymix_just_for_me">เล่นให้ฉันคนเดียว</string>
+    <string name="ymix_stop_station">หยุดสถานี</string>
+    <string name="ymix_stop_title">หยุดสถานีนี้ไหม</string>
+    <string name="ymix_stop_body">%1$s จะหยุดออกอากาศเมื่อเพลงที่กำลังเล่นจบ เพลย์ลิสต์และยอดถูกใจยังอยู่</string>
+    <string name="ymix_stop">หยุด</string>
+    <string name="ymix_stopped">%1$s หยุดออกอากาศแล้ว</string>
+    <string name="ymix_delete_station">ลบสถานี</string>
+    <string name="ymix_delete_title">ลบสถานีนี้ไหม</string>
+    <string name="ymix_delete_body">%1$s รวมทั้งเพลย์ลิสต์และยอดถูกใจจะหายไปถาวร เลิกทำไม่ได้</string>
+    <string name="ymix_delete">ลบ</string>
+    <string name="ymix_deleted">ลบสถานีแล้ว</string>
+    <string name="ymix_error_title_length">ชื่อต้องมี 2 ถึง 60 ตัวอักษร</string>
+    <string name="ymix_error_title_not_allowed">ใช้ชื่อนี้ไม่ได้ ลองชื่ออื่น</string>
+    <string name="ymix_error_station_too_fast">ช่วงนี้คุณสร้างสถานีไปหลายแห่งแล้ว ลองอีกครั้งในอีกหนึ่งชั่วโมง</string>
+    <plurals name="ymix_error_too_few">
+        <item quantity="other">สถานีที่ออกอากาศต้องมีวิดีโอที่เล่นได้อย่างน้อย %1$d รายการ</item>
+    </plurals>
+    <plurals name="ymix_error_on_air_limit">
+        <item quantity="other">คุณออกอากาศสถานีได้พร้อมกันสูงสุด %1$d แห่ง</item>
+    </plurals>
+    <string name="ymix_error_stale">เพลย์ลิสต์ถูกเปลี่ยนจากที่อื่น นี่คือเวอร์ชันล่าสุด</string>
+    <string name="ymix_error_off_air">สถานีไม่ได้ออกอากาศ</string>
+    <string name="ymix_error_video_unavailable">วิดีโอนี้เล่นที่ไหนก็ไม่ได้ สถานีจึงข้ามไป</string>
+    <string name="ymix_error_unknown_video">วิดีโอนี้ไม่อยู่ในเพลย์ลิสต์แล้ว</string>
+    <string name="ymix_error_unpublished">ymix นำสถานีนี้ออกจากการออกอากาศ ตอนนี้ยังออกอากาศไม่ได้</string>
+    <string name="ymix_error_station_refund_blocked">บัญชีนี้ออกอากาศสถานีไม่ได้หลังจากมีการคืนเงินค่าซื้อ</string>
+    <string name="ymix_error_not_owner">เฉพาะผู้สร้างสถานีเท่านั้นที่แก้ไขได้</string>
+    <string name="ymix_host_on_air_until">ออกอากาศจนกว่าคุณจะหยุด หรือไม่มีใครฟังครบ 30 วัน</string>
+    <string name="ymix_go_live_stays">สถานีจะออกอากาศจนกว่าคุณจะหยุด หรือจนกว่าจะไม่มีใครฟังครบ 30 วัน</string>
+    <string name="ymix_go_live_listed">ทุกคนหาสถานีนี้เจอได้ในรายชื่อสถานี</string>
+    <string name="ymix_going_live_free">ออกอากาศได้ฟรี</string>
+    <string name="ymix_going_live_ticket">ออกอากาศใช้ตั๋ว 1 ใบ</string>
+    <string name="ymix_station_live_rule">สถานีที่ออกอากาศอยู่ 1 สถานีไม่มีค่าใช้จ่าย สถานีอื่นแต่ละสถานีที่ออกอากาศในเวลาเดียวกันใช้ตั๋ว 1 ใบเพื่อออกอากาศ</string>
+    <string name="ymix_history_station">ออกอากาศแล้ว · %1$s</string>
+    <string name="ymix_on_air_of">ออกอากาศอยู่ %1$d จาก %2$d แห่ง</string>
+    <string name="ymix_on_air_count">ออกอากาศอยู่ %1$d แห่ง</string>
+    <plurals name="ymix_on_air_free_line">
+        <item quantity="other">บัญชีฟรีออกอากาศได้ %1$d สถานี พรีเมียมไม่จำกัด</item>
+    </plurals>
+    <string name="ymix_on_air_premium_line">พรีเมียมออกอากาศได้กี่สถานีก็ได้ตามต้องการ</string>
+    <string name="ymix_get_premium">รับพรีเมียม</string>
+    <string name="ymix_mine_free_note">สร้างสถานีและออกอากาศได้ฟรี</string>
+    <plurals name="ymix_limit_title">
+        <item quantity="other">ออกอากาศพร้อมกันได้ %1$d สถานี</item>
+    </plurals>
+    <string name="ymix_on_air_label">กำลังออกอากาศ</string>
+    <string name="ymix_limit_swap">หยุดสถานีนี้ แล้ว %1$s จะออกอากาศแทน สถานีที่หยุดแล้วยังเก็บเพลย์ลิสต์และยอดถูกใจไว้</string>
+    <string name="ymix_stop_and_go_live">หยุดแล้วออกอากาศ</string>
+    <string name="ymix_premium_intro">สนับสนุน YMusic และสนุกกับ ymix ได้มากขึ้น</string>
+    <string name="ymix_perk_chat">แชทในสถานี</string>
+    <string name="ymix_perk_chat_line">พิมพ์ได้ ไม่ใช่แค่อ่าน</string>
+    <string name="ymix_perk_on_air">ออกอากาศได้ไม่จำกัดสถานี</string>
+    <string name="ymix_perk_on_air_line">บัญชีฟรีได้ %1$d สถานี</string>
+    <string name="ymix_perk_badge">ป้ายผู้บริจาค</string>
+    <string name="ymix_perk_badge_line">แสดงข้างชื่อของคุณในแชท</string>
+    <string name="ymix_premium_fine_print">ซื้ออะไรก็ได้ครั้งเดียว เป็นพรีเมียมตลอดไป เว้นแต่ได้รับเงินคืน</string>
+    <string name="ymix_create_station_from_queue">สร้างสถานีจากคิว</string>
+    <string name="ymix_sign_in_to_create_title">เข้าสู่ระบบเพื่อสร้างสถานี</string>
+    <string name="ymix_sign_in_to_create_body">สถานีเป็นของบัญชี เข้าสู่ระบบหรือสร้างบัญชี แล้วตัวแก้ไขสถานีจะเปิดพร้อมเพลย์ลิสต์นี้</string>
+    <string name="ymix_sign_in_to_create_queue_body">สถานีเป็นของบัญชี เข้าสู่ระบบหรือสร้างบัญชี แล้วตัวแก้ไขสถานีจะเปิดพร้อมคิวของคุณ</string>
+    <string name="ymix_made_from">สร้างจาก %1$s</string>
+    <string name="ymix_made_from_queue">คิวของคุณ</string>
+    <plurals name="ymix_made_playlist_order">
+        <item quantity="other">%1$d วิดีโอ ตามลำดับในเพลย์ลิสต์</item>
+    </plurals>
+    <plurals name="ymix_made_queue_order">
+        <item quantity="other">%1$d วิดีโอ ตามลำดับในคิว</item>
+    </plurals>
+    <string name="ymix_left_out">ไม่ได้ใส่: %1$s</string>
+    <plurals name="ymix_left_out_live">
+        <item quantity="other">ไลฟ์สตรีม %1$d รายการ</item>
+    </plurals>
+    <plurals name="ymix_left_out_not_youtube">
+        <item quantity="other">เพลงที่ไม่ได้มาจาก YouTube %1$d เพลง</item>
+    </plurals>
+    <plurals name="ymix_left_out_past_limit">
+        <item quantity="other">วิดีโอ %1$d รายการที่เกินขีดจำกัด %2$d</item>
+    </plurals>
+    <string name="ymix_list_two">%1$s และ %2$s</string>
+    <string name="ymix_list_three">%1$s %2$s และ %3$s</string>
+    <plurals name="ymix_draft_rule">
+        <item quantity="other">สถานีต้องมีวิดีโอ %1$d รายการจึงจะออกอากาศได้ เพิ่มอีก %2$d รายการ หรือบันทึกเป็นฉบับร่างไว้ก่อน</item>
+    </plurals>
+    <plurals name="ymix_add_more_videos_to_go_live">
+        <item quantity="other">เพิ่มวิดีโออีก %1$d รายการเพื่อออกอากาศ</item>
+    </plurals>
+    <string name="ymix_save_as_yt_playlist">บันทึกเป็นเพลย์ลิสต์ YouTube</string>
+    <string name="ymix_not_music_note">วิดีโอที่ YouTube ไม่นับเป็นเพลงจะถูกข้าม</string>
+    <string name="ymix_error_signed_out">คุณถูกออกจากระบบ เข้าสู่ระบบอีกครั้งเพื่อโหวต</string>
+    <string name="ymix_history_tickets_sub">การโหวต การซื้อ และการคืนเงิน</string>
+    <string name="ymix_history_voted_in">โหวตใน %1$s · %2$s</string>
+    <string name="ymix_history_free">ฟรี</string>
 </resources>

@@ -55,7 +55,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -176,6 +175,7 @@ import io.ymusic.ui.resources.sort_type
 import io.ymusic.ui.resources.unknown_album
 import io.ymusic.ui.resources.unknown_artist
 import io.ymusic.ui.resources.unknown_genre
+import io.ymusic.ui.resources.ymix_create_station
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -958,7 +958,7 @@ private fun CrumbText(label: String, last: Boolean, onClick: () -> Unit) {
         ),
         maxLines = 1,
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
+            .focusClip(RoundedCornerShape(6.dp))
             .clickable(enabled = !last, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 4.dp),
     )
@@ -1500,12 +1500,14 @@ private fun playlistDisplay(entry: PlaylistEntry): Triple<String, String, ImageV
     )
 }
 
-/** The user-playlist overflow menu — rename / delete. Empty for a system playlist (no menu shown). */
+/** The user-playlist overflow menu: Create station where ymix is on, rename, delete. A system playlist has none. */
 @Composable
 private fun playlistActions(playlist: Playlist, onRename: () -> Unit, onDelete: () -> Unit): ItemActions {
+    val stationCreator = LocalStationCreator.current
+    val createStation = stringResource(Res.string.ymix_create_station)
     val rename = stringResource(Res.string.menu_rename)
     val delete = stringResource(Res.string.menu_delete_playlist)
-    return ItemActions(listOf(rename to onRename, delete to onDelete))
+    return ItemActions(listOfNotNull(stationCreator?.let { creator -> createStation to { creator.fromLibrary(playlist) } }, rename to onRename, delete to onDelete))
 }
 
 /** The Playlists toolbar: the "+ New playlist" pill on the left, the sort control and [menu] on the right. */
@@ -1709,7 +1711,7 @@ internal fun LibraryChip(label: String, selected: Boolean, icon: ImageVector? = 
     ChipTapArea(onClick, selected = selected) { indication ->
         Row(
             Modifier
-                .clip(RoundedCornerShape(999.dp))
+                .focusClip(RoundedCornerShape(999.dp))
                 .background(if (selected) DesignColors.Accent else Color.Transparent)
                 .border(1.dp, if (selected) DesignColors.Accent else DesignColors.OutlineSoft, RoundedCornerShape(999.dp))
                 .then(indication)
@@ -1745,7 +1747,7 @@ private fun ScanPill(scan: ScanAction, controller: ScanController, label: String
             },
             style = TextStyle(fontSize = ChipTextSize, fontWeight = FontWeight.Medium, color = DesignColors.Ink),
             modifier = Modifier
-                .clip(RoundedCornerShape(999.dp))
+                .focusClip(RoundedCornerShape(999.dp))
                 .border(1.dp, DesignColors.OutlineSoft, RoundedCornerShape(999.dp))
                 .then(indication)
                 .chipPadding(),
@@ -1998,24 +2000,31 @@ private fun SelectionPlayMenu(selection: MultiSelection<Long>, selected: List<Me
     val play = stringResource(Res.string.menu_play)
     val next = stringResource(Res.string.queue_next)
     val last = stringResource(Res.string.queue_last)
-    val liveLocked = LocalLiveLocked.current
+    val queueLocked = LocalLiveFollowing.current
     MoreMenu(
         ItemActions(
-            listOf(
-                play to {
-                    coordinator.playLocal(selected, 0)
-                    selection.end()
-                },
-                next to {
-                    coordinator.queueLocalNext(selected)
-                    selection.end()
-                },
-                last to {
-                    coordinator.queueLocalLast(selected)
-                    selection.end()
-                },
-            ),
-            disabled = if (liveLocked) setOf(next, last) else emptySet(),
+            buildList {
+                add(
+                    play to {
+                        coordinator.playLocal(selected, 0)
+                        selection.end()
+                    },
+                )
+                if (!queueLocked) {
+                    add(
+                        next to {
+                            coordinator.queueLocalNext(selected)
+                            selection.end()
+                        },
+                    )
+                    add(
+                        last to {
+                            coordinator.queueLocalLast(selected)
+                            selection.end()
+                        },
+                    )
+                }
+            },
         ),
         inFocusableItem = false,
     )
@@ -2044,12 +2053,14 @@ private fun songActions(song: MediaStoreItem, coordinator: PlaybackCoordinator, 
     val goToArtist = stringResource(Res.string.menu_go_to_artist)
     val goToAlbum = stringResource(Res.string.menu_go_to_album)
     val selectLabel = stringResource(Res.string.downloads_action_select)
-    val liveLocked = LocalLiveLocked.current
+    val queueLocked = LocalLiveFollowing.current
     return ItemActions(
         buildList {
             add(play to { coordinator.playLocalSingle(song) })
-            add(next to { coordinator.queueLocalNext(listOf(song)) })
-            add(last to { coordinator.queueLocalLast(listOf(song)) })
+            if (!queueLocked) {
+                add(next to { coordinator.queueLocalNext(listOf(song)) })
+                add(last to { coordinator.queueLocalLast(listOf(song)) })
+            }
             if (addToPlaylist != null) add(addToPlaylistLabel to { addToPlaylist(song) })
             if (removeFromPlaylist != null) add(removeFromPlaylistLabel to { removeFromPlaylist(song) })
             if (removeFromHistory != null) add(removeFromTopTracks to { removeFromHistory(song) })
@@ -2064,7 +2075,6 @@ private fun songActions(song: MediaStoreItem, coordinator: PlaybackCoordinator, 
             if (requestDelete != null) add(removeFromDisk to { requestDelete(song) })
             if (onSelect != null) add(selectLabel to onSelect)
         },
-        disabled = if (liveLocked) setOf(next, last) else emptySet(),
     )
 }
 
@@ -2228,7 +2238,7 @@ private fun LibraryGridCard(
     val contentAlpha = if (dimmed) 0.4f else 1f
     Column(
         Modifier
-            .clip(RoundedCornerShape(10.dp))
+            .focusClip(RoundedCornerShape(10.dp))
             .clickable(enabled = !dimmed, onClick = onClick)
             .padding(6.dp),
     ) {

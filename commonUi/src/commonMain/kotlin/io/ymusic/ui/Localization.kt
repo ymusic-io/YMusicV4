@@ -11,8 +11,11 @@ import io.ymusic.settings.ensureUiLanguage
 import io.ymusic.settings.flow
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.startup_failed
+import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** A message that is final text or a string resource still to resolve — read both in composition and
@@ -20,17 +23,20 @@ import org.jetbrains.compose.resources.stringResource
 internal sealed interface UiText {
     class Plain(val text: String) : UiText
     class Resource(val res: StringResource, vararg val args: Any) : UiText
+    class Plural(val res: PluralStringResource, val quantity: Int, vararg val args: Any) : UiText
 }
 
 @Composable
 internal fun UiText.resolve(): String = when (this) {
     is UiText.Plain -> text
     is UiText.Resource -> stringResource(res, *args)
+    is UiText.Plural -> pluralStringResource(res, quantity, *args)
 }
 
 internal suspend fun UiText.load(): String = when (this) {
     is UiText.Plain -> text
     is UiText.Resource -> getString(res, *args)
+    is UiText.Plural -> getPluralString(res, quantity, *args)
 }
 
 /**

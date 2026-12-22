@@ -685,7 +685,7 @@
     <string name="data_dir_unusable">YMusic 无法打开其数据文件夹 %1$s。请确认这是你可以写入的文件夹，然后重新打开 YMusic。(%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
     <string name="ymusic_account_title">ymusic 账号</string>
-    <string name="ymusic_account_row_signed_out">登录后即可在 ymix 中投票</string>
+    <string name="ymusic_account_row_signed_out">登录后即可创建自己的电台</string>
     <string name="ymusic_account_row_signed_in">已登录为 %1$s</string>
     <string name="ymusic_account_nickname">昵称</string>
     <string name="ymusic_account_nickname_hint">ymix 中所有人都能看到。之后可以修改。</string>
@@ -750,8 +750,8 @@
     <string name="ymusic_account_error_mail">暂时无法发送邮件，请稍后再试。</string>
     <string name="ymusic_account_error_signed_out">你已退出登录，请重新登录。</string>
     <string name="ymusic_account_signed_up_mail_failed">账号已创建，但验证码邮件发送失败。请稍后在账号中重新添加邮箱。</string>
-    <string name="ymusic_account_start_title">选择接下来播放什么</string>
-    <string name="ymusic_account_start_body">每个人都能获得免费票。只需要一个 ymusic 账号就能使用。</string>
+    <string name="ymusic_account_start_title">创建自己的电台</string>
+    <string name="ymusic_account_start_body">你的歌曲，向所有人播出。只需要一个 ymusic 账号。</string>
     <string name="ymusic_account_start_note">免费，无需邮箱</string>
     <string name="ymusic_account_sign_in_subtitle">使用 ymusic 账号，不是 YouTube 账号。</string>
     <string name="ymusic_account_reset_note">只有在账号添加了邮箱时才能重置密码。</string>
@@ -779,6 +779,8 @@
     <string name="ymix_nothing_playing">这个房间里还没有播放任何内容</string>
     <string name="ymix_listen_live">收听直播</string>
     <string name="ymix_back_to_live">回到直播</string>
+    <string name="ymix_sync_with_everyone">与大家同步</string>
+    <string name="ymix_sync">同步</string>
     <string name="ymix_nominate_song">提名一首歌</string>
     <string name="ymix_nominate">提名</string>
     <string name="ymix_up_next_locked_in">下一首 · 已锁定</string>
@@ -794,11 +796,8 @@
     <string name="ymix_free_ticket_ready">免费票已就绪</string>
     <string name="ymix_free_ticket_refill">%1$s 后免费 +1</string>
     <string name="ymix_history_tickets">票务记录</string>
-    <string name="ymix_history_tickets_sub">投票、购买和退款</string>
     <string name="ymix_history_purchases">购买记录</string>
     <string name="ymix_history_purchases_sub">你的 Google Play 订单</string>
-    <string name="ymix_history_voted_in">在%1$s投票 · %2$s</string>
-    <string name="ymix_history_free">免费</string>
     <string name="ymix_history_bought">在 Google Play 购买 · %1$s</string>
     <string name="ymix_history_refund_purchase">Google Play 已退款</string>
     <string name="ymix_history_gift">来自 ymix</string>
@@ -852,7 +851,6 @@
     <string name="ymix_chat_days_ago">%1$d 天</string>
     <string name="ymix_chat_muted">你目前无法在聊天中发言。</string>
     <string name="ymix_error_unknown_room">这个房间不存在。</string>
-    <string name="ymix_error_signed_out">你已退出登录。请重新登录后投票。</string>
     <string name="ymix_error_no_ticket">你的票用完了。</string>
     <string name="ymix_error_room_not_allowed">这个房间的投票仅限其所属国家的用户。你仍然可以收听。</string>
     <string name="ymix_error_vote_banned">你的账号目前无法投票。</string>
@@ -1008,4 +1006,207 @@
     <string name="ymix_store_app_title">Support Development</string>
     <string name="ymix_store_app_body">购买通过我们在 Google Play 上的 Support Development 应用进行。这是付费应用：购买后，您的账号还会获得高级会员和 ymix 票。如果已安装，请更新。</string>
     <string name="ymix_store_app_open">打开 Google Play</string>
+    <string name="ymix_my_stations">我的电台</string>
+    <string name="ymix_search_stations">搜索电台或歌曲</string>
+    <string name="ymix_sort_recommended">推荐</string>
+    <string name="ymix_sort_recommended_hint">精选、热门和最新</string>
+    <string name="ymix_sort_listening">收听人数最多</string>
+    <string name="ymix_sort_listening_hint">正在收听的人数</string>
+    <string name="ymix_sort_popular">热门</string>
+    <string name="ymix_sort_popular_hint">累计收听人数</string>
+    <string name="ymix_sort_liked">点赞最多</string>
+    <string name="ymix_sort_liked_hint">点赞数</string>
+    <string name="ymix_sort_newest">最新</string>
+    <string name="ymix_sort_newest_hint">最近创建</string>
+    <string name="ymix_all_countries">所有国家</string>
+    <string name="ymix_create_station">创建电台</string>
+    <string name="ymix_station_by">由 %1$s 创建</string>
+    <string name="ymix_stations_empty">这里还没有正在播出的电台。</string>
+    <string name="ymix_station_listened">%1$s 人听过</string>
+    <string name="ymix_station_likes">%1$s 个赞</string>
+    <string name="ymix_join">加入</string>
+    <string name="ymix_tab_up_next">下一首</string>
+    <string name="ymix_like">点赞</string>
+    <string name="ymix_unlike">取消点赞</string>
+    <string name="ymix_cant_play_here">无法在此播放</string>
+    <string name="ymix_live_now_for_everyone">正在为所有人播放</string>
+    <string name="ymix_cant_play_title">这首歌无法在此播放</string>
+    <string name="ymix_off_air">未在播出</string>
+    <string name="ymix_off_air_body">这个电台目前没有播出。</string>
+    <string name="ymix_chat_input_station">对电台说点什么吧</string>
+    <string name="ymix_error_unknown_station">这个电台不存在。</string>
+    <string name="ymix_on_stations">ymix 电台正在播放</string>
+    <string name="ymix_songs_heading">歌曲</string>
+    <string name="ymix_new_station">新建电台</string>
+    <string name="ymix_edit_station">编辑电台</string>
+    <string name="ymix_station_title_label">名称</string>
+    <string name="ymix_station_title_placeholder">给你的电台起个名字</string>
+    <string name="ymix_station_title_hint">大家只能看到名称：写清楚播放什么。</string>
+    <string name="ymix_station_country_label">国家 · 可选</string>
+    <string name="ymix_choose_country">选择国家</string>
+    <string name="ymix_search_countries">搜索国家</string>
+    <string name="ymix_cd_clear_country">清除国家</string>
+    <string name="ymix_station_playlist_heading">播放列表</string>
+    <string name="ymix_station_playlist">播放列表</string>
+    <string name="ymix_playlist_empty">还没有视频。添加这个电台要播放的歌曲吧。</string>
+    <plurals name="ymix_video_count">
+        <item quantity="other">%1$d 个视频</item>
+    </plurals>
+    <string name="ymix_length_hours">%1$d 小时 %2$s 分钟</string>
+    <string name="ymix_length_minutes">%1$d 分钟</string>
+    <plurals name="ymix_add_more_to_go_live">
+        <item quantity="other">再添加 %1$d 个即可开播</item>
+    </plurals>
+    <string name="ymix_ready_to_go_live">可以开播了</string>
+    <string name="ymix_add_videos">添加视频</string>
+    <string name="ymix_shuffle">打乱顺序</string>
+    <string name="ymix_cd_remove_video">移除 %1$s</string>
+    <string name="ymix_go_live">开播</string>
+    <string name="ymix_save_draft">保存草稿</string>
+    <string name="ymix_station_saved">电台已保存。</string>
+    <string name="ymix_discard_title">要放弃更改吗？</string>
+    <string name="ymix_discard_body">你对这个电台的更改还没有保存。</string>
+    <string name="ymix_discard">放弃</string>
+    <string name="ymix_add_videos_search">搜索</string>
+    <string name="ymix_add_videos_playlists">我的播放列表</string>
+    <string name="ymix_add_videos_link">链接</string>
+    <string name="ymix_add_videos_search_empty">在 YouTube 上找歌曲，加入电台。</string>
+    <string name="ymix_live_cant_go_in">直播 · 无法加入电台</string>
+    <string name="ymix_cd_add_video">添加 %1$s</string>
+    <string name="ymix_cd_cant_add_live">无法添加直播</string>
+    <string name="ymix_new_go_to_end">%1$s · 新添加的排在末尾</string>
+    <string name="ymix_playlists_signed_out">登录 YouTube 后即可从你的播放列表添加视频。</string>
+    <string name="ymix_playlists_empty">你在 YouTube 上没有播放列表。</string>
+    <string name="ymix_add_all">全部添加</string>
+    <string name="ymix_link_hint">粘贴 YouTube 视频或播放列表链接</string>
+    <string name="ymix_link_unknown">这不是 YouTube 视频或播放列表链接。</string>
+    <plurals name="ymix_live_removed">
+        <item quantity="other">已移除 %1$d 个直播：直播无法加入电台。</item>
+    </plurals>
+    <plurals name="ymix_station_full">
+        <item quantity="other">一个电台最多可容纳 %1$d 个视频。</item>
+    </plurals>
+    <string name="ymix_go_live_title">要开播吗？</string>
+    <string name="ymix_go_live_body">%1$s 将全天候向所有人播出。</string>
+    <string name="ymix_on_air_now">%1$s 已开播。</string>
+    <string name="ymix_on_air_heading">正在播出</string>
+    <string name="ymix_off_air_heading">未在播出</string>
+    <string name="ymix_drafts_heading">草稿</string>
+    <string name="ymix_off_stopped">已停播</string>
+    <string name="ymix_off_admin">已被 ymix 停播</string>
+    <string name="ymix_off_unplayable">没有可播放的视频</string>
+    <string name="ymix_off_limit">高级会员到期后已停播</string>
+    <string name="ymix_off_idle">已停播：30 天无人收听</string>
+    <plurals name="ymix_likes_kept">
+        <item quantity="other">保留 %1$s 个赞</item>
+    </plurals>
+    <string name="ymix_videos_of">%1$d/%2$d 个视频</string>
+    <string name="ymix_edit">编辑</string>
+    <string name="ymix_mine_empty">你还没有创建电台。</string>
+    <string name="ymix_mine_signed_out">登录后即可创建自己的电台。</string>
+    <string name="ymix_your_station_on_air">你的电台 · 正在播出</string>
+    <string name="ymix_your_station_off_air">你的电台 · 未在播出</string>
+    <plurals name="ymix_blocked_in">
+        <item quantity="other">在 %1$d 个国家被屏蔽</item>
+    </plurals>
+    <string name="ymix_unavailable_skipped">不可用 · 将被跳过</string>
+    <string name="ymix_not_music_skipped">不是音乐 · 将被跳过</string>
+    <string name="ymix_cd_play_now">立即播放 %1$s</string>
+    <string name="ymix_jump_title">要为所有人立即播放吗？</string>
+    <plurals name="ymix_jump_body">
+        <item quantity="other">将立即为正在收听的 %1$s 人播放，之后电台从这里按播放列表顺序继续。</item>
+    </plurals>
+    <string name="ymix_play_now">立即播放</string>
+    <string name="ymix_just_for_me">仅为我播放</string>
+    <string name="ymix_stop_station">停播电台</string>
+    <string name="ymix_stop_title">要停播这个电台吗？</string>
+    <string name="ymix_stop_body">%1$s 将在当前歌曲播完后停播。播放列表和点赞都会保留。</string>
+    <string name="ymix_stop">停播</string>
+    <string name="ymix_stopped">%1$s 已停播。</string>
+    <string name="ymix_delete_station">删除电台</string>
+    <string name="ymix_delete_title">要删除这个电台吗？</string>
+    <string name="ymix_delete_body">%1$s 及其播放列表和点赞将被永久删除。此操作无法撤消。</string>
+    <string name="ymix_delete">删除</string>
+    <string name="ymix_deleted">电台已删除。</string>
+    <string name="ymix_error_title_length">名称需为 2 到 60 个字符。</string>
+    <string name="ymix_error_title_not_allowed">不能使用这个名称，请换一个。</string>
+    <string name="ymix_error_station_too_fast">你最近创建了很多电台。请一小时后再试。</string>
+    <plurals name="ymix_error_too_few">
+        <item quantity="other">播出中的电台至少需要 %1$d 个可播放的视频。</item>
+    </plurals>
+    <plurals name="ymix_error_on_air_limit">
+        <item quantity="other">你最多可以同时播出 %1$d 个电台。</item>
+    </plurals>
+    <string name="ymix_error_stale">播放列表已在别处更改，这是最新版本。</string>
+    <string name="ymix_error_off_air">这个电台未在播出。</string>
+    <string name="ymix_error_video_unavailable">这个视频在任何地方都无法播放，电台会跳过它。</string>
+    <string name="ymix_error_unknown_video">这个视频已不在播放列表中。</string>
+    <string name="ymix_error_unpublished">ymix 已将这个电台停播，暂时无法开播。</string>
+    <string name="ymix_error_station_refund_blocked">此账号有已退款的购买，因此无法开播电台。</string>
+    <string name="ymix_error_not_owner">只有电台的创建者才能更改它。</string>
+    <string name="ymix_host_on_air_until">持续播出，直到你停播或连续 30 天无人收听</string>
+    <string name="ymix_go_live_stays">电台会一直播出，直到你停播，或连续 30 天无人收听。</string>
+    <string name="ymix_go_live_listed">任何人都能在电台列表中找到它。</string>
+    <string name="ymix_going_live_free">开播免费</string>
+    <string name="ymix_going_live_ticket">开播需要 1 张票</string>
+    <string name="ymix_station_live_rule">同一时间有一个电台播出是免费的。同时播出的其他每个电台开播需要 1 张票。</string>
+    <string name="ymix_history_station">开播 · %1$s</string>
+    <string name="ymix_on_air_of">%1$d/%2$d 个正在播出</string>
+    <string name="ymix_on_air_count">%1$d 个正在播出</string>
+    <plurals name="ymix_on_air_free_line">
+        <item quantity="other">免费账号可同时播出 %1$d 个电台。高级会员不限数量。</item>
+    </plurals>
+    <string name="ymix_on_air_premium_line">高级会员可同时播出任意数量的电台。</string>
+    <string name="ymix_get_premium">成为高级会员</string>
+    <string name="ymix_mine_free_note">创建电台和开播都是免费的。</string>
+    <plurals name="ymix_limit_title">
+        <item quantity="other">同时最多播出 %1$d 个电台</item>
+    </plurals>
+    <string name="ymix_on_air_label">正在播出</string>
+    <string name="ymix_limit_swap">停播它，%1$s 就会改为播出。停播的电台会保留播放列表和点赞。</string>
+    <string name="ymix_stop_and_go_live">停播它并开播</string>
+    <string name="ymix_premium_intro">支持 YMusic，畅享更多 ymix 功能。</string>
+    <string name="ymix_perk_chat">在电台里聊天</string>
+    <string name="ymix_perk_chat_line">不只能看，还能发言。</string>
+    <string name="ymix_perk_on_air">播出电台数量不限</string>
+    <string name="ymix_perk_on_air_line">免费账号仅限 %1$d 个。</string>
+    <string name="ymix_perk_badge">赞助者徽章</string>
+    <string name="ymix_perk_badge_line">在聊天中显示在你的名字旁。</string>
+    <string name="ymix_premium_fine_print">任意一次购买即可永久成为高级会员，退款除外。</string>
+    <string name="ymix_create_station_from_queue">用队列创建电台</string>
+    <string name="ymix_sign_in_to_create_title">登录以创建电台</string>
+    <string name="ymix_sign_in_to_create_body">电台属于账号。登录或创建账号后，电台编辑器会载入此播放列表。</string>
+    <string name="ymix_sign_in_to_create_queue_body">电台属于账号。登录或创建账号后，电台编辑器会载入你的队列。</string>
+    <string name="ymix_made_from">来自 %1$s</string>
+    <string name="ymix_made_from_queue">你的队列</string>
+    <plurals name="ymix_made_playlist_order">
+        <item quantity="other">%1$d 个视频，按播放列表顺序</item>
+    </plurals>
+    <plurals name="ymix_made_queue_order">
+        <item quantity="other">%1$d 个视频，按队列顺序</item>
+    </plurals>
+    <string name="ymix_left_out">未加入：%1$s</string>
+    <plurals name="ymix_left_out_live">
+        <item quantity="other">%1$d 个直播</item>
+    </plurals>
+    <plurals name="ymix_left_out_not_youtube">
+        <item quantity="other">%1$d 首非 YouTube 歌曲</item>
+    </plurals>
+    <plurals name="ymix_left_out_past_limit">
+        <item quantity="other">%1$d 个超出 %2$d 个上限的视频</item>
+    </plurals>
+    <string name="ymix_list_two">%1$s和%2$s</string>
+    <string name="ymix_list_three">%1$s、%2$s和%3$s</string>
+    <plurals name="ymix_draft_rule">
+        <item quantity="other">电台需要 %1$d 个视频才能开播。再添加 %2$d 个，或先保存为草稿。</item>
+    </plurals>
+    <plurals name="ymix_add_more_videos_to_go_live">
+        <item quantity="other">再添加 %1$d 个视频即可开播。</item>
+    </plurals>
+    <string name="ymix_save_as_yt_playlist">保存为 YouTube 播放列表</string>
+    <string name="ymix_not_music_note">YouTube 不算作音乐的视频将被跳过。</string>
+    <string name="ymix_error_signed_out">你已退出登录。请重新登录后投票。</string>
+    <string name="ymix_history_tickets_sub">投票、购买和退款</string>
+    <string name="ymix_history_voted_in">在%1$s投票 · %2$s</string>
+    <string name="ymix_history_free">免费</string>
 </resources>

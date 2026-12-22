@@ -29,7 +29,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -243,6 +242,7 @@ fun MusicDetailScreen(
     if (store != null) {
         creatingLocal?.let { title -> LocalPlaylistFromDownloadsDialog(store, title, session.feed.pager) { creatingLocal = null } }
     }
+    val stationCreator = LocalStationCreator.current
 
     Column(Modifier.fillMaxSize()) {
         DetailAppBar(
@@ -296,6 +296,13 @@ fun MusicDetailScreen(
                         },
                         onDownload = onDownload?.let { open -> { open(title, session.feed.pager) } },
                         onCreateLocal = store?.let { { creatingLocal = title } },
+                        onCreateStation = stationCreator?.takeIf { videos.isNotEmpty() }?.let { creator ->
+                            {
+                                creator.fromYouTube(title, videos, ready?.continuation) { next ->
+                                    coordinator.graph.engines.extractMusicBrowse(session.url, continuation = next, logger = session.log)
+                                }
+                            }
+                        },
                     )
                 }
             },
@@ -324,7 +331,7 @@ internal fun PlayPill(icon: ImageVector, label: String, filled: Boolean, modifie
     val content = if (filled) DesignColors.OnInk else DesignColors.Ink
     Row(
         modifier
-            .clip(shape)
+            .focusClip(shape)
             .then(if (filled) Modifier.background(DesignColors.InkStrong) else Modifier.border(1.dp, DesignColors.OutlineSoft, shape))
             .clickable(onClick = onClick)
             .padding(horizontal = DesignSpacing.Space16, vertical = DesignSpacing.Space8),

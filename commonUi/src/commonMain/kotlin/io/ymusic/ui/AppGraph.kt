@@ -315,9 +315,21 @@ class AppGraph(
      */
     val ymix: StateFlow<YmixServices?> = mutableYmix.asStateFlow()
 
-    /** [ymix]'s live mode follows a room: the player plays it live. */
+    /** [ymix]'s live mode follows a room or a station: its rules hold (speed, order, the room's queue). */
     val ymixFollowing: StateFlow<Boolean> = ymix.flatMapLatest { it?.live?.following ?: flowOf(false) }
         .stateIn(processScope, SharingStarted.Eagerly, false)
+
+    /** The video [ymix]'s live mode trims as the room's play; null on any other track, which SponsorBlock arms itself. */
+    val ymixPlayVideoId: StateFlow<String?> = ymix.flatMapLatest { it?.live?.livePlay ?: flowOf(null) }
+        .map { it?.videoId }
+        .stateIn(processScope, SharingStarted.Eagerly, null)
+
+    /** [ymix]'s live mode follows a voting room: no seek or skip. */
+    val ymixLocked: StateFlow<Boolean> = ymix.flatMapLatest { it?.live?.locked ?: flowOf(false) }
+        .stateIn(processScope, SharingStarted.Eagerly, false)
+
+    /** Every control's seeks, skips and queue jumps. */
+    val transport = PlayerTransport(player) { ymix.value?.live }
 
     /** Premium, the drawer's badge: the signed-in ymusic account's [io.ymusic.ymix.YmixMe.premium], or the legacy one. */
     val premium: StateFlow<Boolean> = combine(legacyPremium, ymix.flatMapLatest { it?.room?.me ?: flowOf(null) }) { legacy, me ->
@@ -369,9 +381,13 @@ class AppGraph(
         bindings.launch {
             ymixFollowing.collect {
                 player.setRateLocked(it)
-                player.setOrderLock(if (it) LoopMode.None else null)
                 player.setQueueLocked(it)
             }
+        }
+        // A station's playlist loops; a voting room's queue plays once through.
+        bindings.launch {
+            combine(ymixFollowing, ymixLocked) { following, room -> if (!following) null else if (room) LoopMode.None else LoopMode.All }
+                .collect(player::setOrderLock)
         }
         bindings.launch { pip.pictureHidden.collect { player.setVideoHidden(it) } }
         bindings.launch { settings.flow(AppSettings.stableVolume).collect { player.setStableVolume(it) } }

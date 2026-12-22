@@ -137,7 +137,7 @@ private fun BarNowPlaying(
 ) {
     val status by coordinator.player.status.collectAsStateWithLifecycle()
     Row(
-        modifier.clip(BarArtShape).clickable(onClick = onExpand),
+        modifier.focusClip(BarArtShape).clickable(onClick = onExpand),
         horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space8),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -156,14 +156,12 @@ private fun BarNowPlaying(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            artistText(item, status)?.let {
-                Text(
-                    it,
-                    style = TextStyle(fontSize = 12.sp, color = DesignColors.InkSecondary),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            // On the live song the seek bar's end carries the ymix tag.
+            PlayerArtistLine(
+                liveArtistText(artistText(item, status)),
+                TextStyle(fontSize = 12.sp, color = DesignColors.InkSecondary),
+                tag = !liveTagShown(item),
+            )
         }
     }
 }
@@ -172,6 +170,7 @@ private fun BarNowPlaying(
 @Composable
 private fun BarTransport(coordinator: PlaybackCoordinator, modifier: Modifier) {
     val player = coordinator.player
+    val transport = coordinator.transport
     val status by player.status.collectAsStateWithLifecycle()
     val progress by player.progress.collectAsStateWithLifecycle()
     val queue by player.queue.collectAsStateWithLifecycle()
@@ -179,6 +178,7 @@ private fun BarTransport(coordinator: PlaybackCoordinator, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         MediaLtr {
             Row(horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space8), verticalAlignment = Alignment.CenterVertically) {
+                val following = LocalLiveFollowing.current
                 val liveLocked = LocalLiveLocked.current
                 ToggleActionIcon(
                     Icons.Default.Shuffle,
@@ -186,8 +186,8 @@ private fun BarTransport(coordinator: PlaybackCoordinator, modifier: Modifier) {
                     checked = queue.shuffle,
                     iconSize = BarSmallIcon,
                     hitSize = BarSmallHit,
-                    tint = (if (queue.shuffle) DesignColors.Accent else DesignColors.InkMuted).lockedAlpha(liveLocked),
-                    enabled = !liveLocked,
+                    tint = (if (queue.shuffle) DesignColors.Accent else DesignColors.InkMuted).lockedAlpha(following),
+                    enabled = !following,
                     onCheckedChange = { player.setShuffle(it) },
                 )
                 ActionIcon(
@@ -195,7 +195,7 @@ private fun BarTransport(coordinator: PlaybackCoordinator, modifier: Modifier) {
                     stringResource(Res.string.cd_previous),
                     tint = DesignColors.InkMuted.lockedAlpha(liveLocked),
                     enabled = !liveLocked,
-                    onClick = { player.skipPrev() },
+                    onClick = { transport.skipPrev() },
                 )
                 BarPlayPause(coordinator, status)
                 ActionIcon(
@@ -203,7 +203,7 @@ private fun BarTransport(coordinator: PlaybackCoordinator, modifier: Modifier) {
                     stringResource(Res.string.cd_next),
                     tint = DesignColors.InkMuted.lockedAlpha(liveLocked),
                     enabled = !liveLocked,
-                    onClick = { player.skipNext() },
+                    onClick = { transport.skipNext() },
                 )
                 val loopMode = queue.loopMode
                 ActionIcon(
@@ -211,8 +211,8 @@ private fun BarTransport(coordinator: PlaybackCoordinator, modifier: Modifier) {
                     stringResource(loopMode.label()),
                     iconSize = BarSmallIcon,
                     hitSize = BarSmallHit,
-                    tint = (if (loopMode != LoopMode.None) DesignColors.Accent else DesignColors.InkMuted).lockedAlpha(liveLocked),
-                    enabled = !liveLocked,
+                    tint = (if (loopMode != LoopMode.None) DesignColors.Accent else DesignColors.InkMuted).lockedAlpha(following),
+                    enabled = !following,
                     onClick = { player.setLoopMode(loopMode.cycled()) },
                 )
             }
@@ -227,7 +227,7 @@ private fun BarTransport(coordinator: PlaybackCoordinator, modifier: Modifier) {
                 val shown = (scrubMs?.let { progress.copy(positionMs = it) } ?: progress).liveShown()
                 Text(shown.progressLabel.orEmpty(), style = timeStyle, modifier = Modifier.a11ySilent())
                 Box(Modifier.weight(1f)) {
-                    SeekSlider(player, progress, trackColor = DesignColors.OutlineSoft, onScrubMs = { scrubMs = it })
+                    SeekSlider(transport, progress, trackColor = DesignColors.OutlineSoft, onScrubMs = { scrubMs = it })
                 }
                 DurationLabel(player, progress, timeStyle)
             }
@@ -239,7 +239,7 @@ private fun BarTransport(coordinator: PlaybackCoordinator, modifier: Modifier) {
 private fun BarPlayPause(coordinator: PlaybackCoordinator, status: PlaybackStatus) {
     val pause = status.showsPause()
     Box(
-        Modifier.size(BarPlaySize).clip(CircleShape).background(DesignColors.InkStrong)
+        Modifier.size(BarPlaySize).focusClip(CircleShape).background(DesignColors.InkStrong)
             .clickable(role = Role.Button) { coordinator.player.togglePlay() }
             .a11yActionLabel(stringResource(if (pause) Res.string.cd_pause else Res.string.cd_play)),
         contentAlignment = Alignment.Center,
@@ -257,7 +257,7 @@ private fun BarSideControls(coordinator: PlaybackCoordinator, sleep: Boolean) {
     var speedOpen by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         ActionIcon(Icons.Default.Tune, stringResource(Res.string.sound_eq), iconSize = BarSmallIcon, onClick = { eqOpen = true })
-        if (!LocalLiveLocked.current) {
+        if (!LocalLiveFollowing.current) {
             ActionIcon(
                 Icons.Outlined.Speed,
                 stringResource(Res.string.menu_speed_pitch),

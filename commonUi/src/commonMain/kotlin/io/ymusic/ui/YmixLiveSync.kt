@@ -84,7 +84,7 @@ internal class YmixLiveSync {
 
     private class Reading(val atMs: Long, val positionMs: Long)
 
-    private class Jump(val atMs: Long, val fromMs: Long?, val toMs: Long, val leadMs: Long, val latency: JumpLatency) {
+    private class Jump(val atMs: Long, val fromMs: Long?, val toMs: Long, val leadMs: Long, val latency: JumpLatency, val learns: Boolean) {
         var arrived = false
         var strayAtMs: Long? = null
     }
@@ -134,10 +134,13 @@ internal class YmixLiveSync {
         held = null
     }
 
-    /** The player was sent to [toMs], [leadMs] ahead of live, by a load ([fromMs] null) or a seek. */
-    fun jumped(nowMs: Long, fromMs: Long?, toMs: Long, leadMs: Long, latency: JumpLatency) {
+    /**
+     * The player was sent to [toMs], [leadMs] ahead of live, by a load ([fromMs] null) or a seek. [learns] false: how
+     * long this one takes says nothing about the next, so [latency] is not taught it.
+     */
+    fun jumped(nowMs: Long, fromMs: Long?, toMs: Long, leadMs: Long, latency: JumpLatency, learns: Boolean = true) {
         interrupted()
-        jump = Jump(nowMs, fromMs, toMs, leadMs, latency)
+        jump = Jump(nowMs, fromMs, toMs, leadMs, latency, learns)
         if (latency !== bufferedSeekLatency) playedFromMs = toMs
         nextSeekAtMs = maxOf(nextSeekAtMs, nowMs + seekGapMs)
     }
@@ -172,7 +175,7 @@ internal class YmixLiveSync {
         repeat(agreeing()) { readings.removeFirst() }
         val reachedMs = positionMs(nowMs)!!
         val tookMs = nowMs - landed.atMs - (reachedMs - landed.toMs)
-        landed.latency.measured(tookMs)
+        if (landed.learns) landed.latency.measured(tookMs)
         // What the device needed to start its sound is most of a seek that fetches nothing.
         bufferedSeekLatency.guess(nowMs - held.atMs - (reachedMs - held.positionMs))
         return Landing(landed.leadMs - tookMs, tookMs, landed.latency)

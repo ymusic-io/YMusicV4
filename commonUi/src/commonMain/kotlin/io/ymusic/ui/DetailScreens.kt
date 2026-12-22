@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.LibraryAdd
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Sensors
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -69,6 +70,7 @@ import io.ymusic.ui.resources.playlist_saved
 import io.ymusic.ui.resources.playlist_sign_in_to_save
 import io.ymusic.ui.resources.subscribe
 import io.ymusic.ui.resources.subscribed
+import io.ymusic.ui.resources.ymix_create_station
 import io.ymusic.ui.resources.yt_playlist_removed_video
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
@@ -205,6 +207,7 @@ fun PlaylistDetailScreen(
     if (store != null) {
         creatingLocal?.let { title -> LocalPlaylistFromDownloadsDialog(store, title, s.feed.pager) { creatingLocal = null } }
     }
+    val stationCreator = LocalStationCreator.current
 
     Column(Modifier.fillMaxSize()) {
         DetailAppBar(stringResource(Res.string.detail_playlist), onBack, onSearch)
@@ -242,6 +245,13 @@ fun PlaylistDetailScreen(
                             { SavePlaylistToggle(s.saved, s.saving) { s.toggleSaved(playlistId) } }
                         },
                         onShare = sharePlaylist(item, ready?.pageHeader),
+                        onCreateStation = stationCreator?.takeIf { videos.isNotEmpty() }?.let { creator ->
+                            {
+                                creator.fromYouTube(title, videos, ready?.continuation) { next ->
+                                    coordinator.graph.engines.extractPlaylistDetail(s.url, continuation = next, logger = s.log)
+                                }
+                            }
+                        },
                     )
                 },
                 listState = s.feed.listState,
@@ -263,7 +273,7 @@ internal fun sharePlaylist(item: YtFeedItem, header: YtPageHeader?): (() -> Unit
 /** Title + meta, the actions row and the
  *  shuffle FAB, closed by the 16dp-inset divider. Shared by the WEB playlist detail and the YT Music
  *  album/playlist detail so both read identically. [save] (the save-to-library toggle) leads the
- *  row only when the playlist can be saved. */
+ *  row only when the playlist can be saved; [onCreateStation] ends it where ymix is on. */
 @Composable
 internal fun PlaylistHeader(
     title: String,
@@ -273,6 +283,7 @@ internal fun PlaylistHeader(
     onCreateLocal: (() -> Unit)? = null,
     save: (@Composable () -> Unit)? = null,
     onShare: (() -> Unit)? = null,
+    onCreateStation: (() -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
@@ -297,9 +308,10 @@ internal fun PlaylistHeader(
             ActionIcon(Icons.Outlined.Share, stringResource(Res.string.cd_share), enabled = onShare != null, onClick = { onShare?.invoke() })
             ActionIcon(Icons.Outlined.FileDownload, stringResource(Res.string.cd_download), enabled = onDownload != null, onClick = { onDownload?.invoke() })
             if (onCreateLocal != null) ActionIcon(Icons.Outlined.LibraryAdd, stringResource(Res.string.local_playlist_create), onClick = onCreateLocal)
+            if (onCreateStation != null) ActionIcon(Icons.Outlined.Sensors, stringResource(Res.string.ymix_create_station), onClick = onCreateStation)
             Box(Modifier.weight(1f))
             Box(
-                Modifier.size(46.dp).clip(CircleShape).background(DesignColors.InkStrong)
+                Modifier.size(46.dp).focusClip(CircleShape).background(DesignColors.InkStrong)
                     .clickable(enabled = onShuffle != null, role = Role.Button, onClick = { onShuffle?.invoke() })
                     .a11yActionLabel(stringResource(Res.string.cd_shuffle)),
                 contentAlignment = Alignment.Center,
@@ -593,7 +605,7 @@ private fun SubscribePill(subscribed: Boolean?, subscribing: Boolean, onToggle: 
     val contentColor = if (subscribed == true) DesignColors.InkSecondary else DesignColors.OnInk
     Box(
         Modifier
-            .clip(shape)
+            .focusClip(shape)
             .then(
                 if (subscribed == true) {
                     Modifier.border(1.dp, DesignColors.OutlineSoft, shape)

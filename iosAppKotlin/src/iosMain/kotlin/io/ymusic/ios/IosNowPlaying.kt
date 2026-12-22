@@ -3,6 +3,7 @@ package io.ymusic.ios
 import io.ymusic.imageloader.ImageLoader
 import io.ymusic.player.Player
 import io.ymusic.player.isPlaying
+import io.ymusic.ui.PlayerTransport
 import kmpcommon.log.Logger
 import kmpcommon.log.debug
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -38,12 +39,13 @@ import kotlin.math.abs
 /**
  * iOS counterpart of Android MediaSession / desktop [io.ymusic.desktop.media.connectMediaSession]:
  * lock screen, Control Center, headset buttons. Does not touch AVAudioSession — that stays
- * `.playback` so background audio keeps running. Skip and seek are disabled while [liveLocked], and
- * one that arrives anyway is refused.
+ * `.playback` so background audio keeps running. Skip and seek go through [transport]; they are disabled
+ * while [liveLocked], and one that arrives anyway is refused.
  */
 @OptIn(ExperimentalForeignApi::class)
 fun connectIosMediaSession(
     player: Player,
+    transport: PlayerTransport,
     scope: CoroutineScope,
     liveLocked: StateFlow<Boolean>,
     logger: Logger? = null,
@@ -53,13 +55,13 @@ fun connectIosMediaSession(
     commands.playCommand.setEnabled(true)
     commands.pauseCommand.setEnabled(true)
     commands.togglePlayPauseCommand.setEnabled(true)
-    val transport = listOf(
+    val transportCommands = listOf(
         commands.nextTrackCommand,
         commands.previousTrackCommand,
         commands.changePlaybackPositionCommand,
     )
     scope.launch(start = CoroutineStart.UNDISPATCHED) {
-        liveLocked.collect { locked -> transport.forEach { it.setEnabled(!locked) } }
+        liveLocked.collect { locked -> transportCommands.forEach { it.setEnabled(!locked) } }
     }
     fun MPRemoteCommand.addTransportHandler(action: (MPRemoteCommandEvent?) -> Unit) {
         addTargetWithHandler { event ->
@@ -84,14 +86,14 @@ fun connectIosMediaSession(
         MPRemoteCommandHandlerStatusSuccess
     }
     commands.nextTrackCommand.addTransportHandler { _ ->
-        scope.launch { player.skipNext() }
+        scope.launch { transport.skipNext() }
     }
     commands.previousTrackCommand.addTransportHandler { _ ->
-        scope.launch { player.skipPrev() }
+        scope.launch { transport.skipPrev() }
     }
     commands.changePlaybackPositionCommand.addTransportHandler { event ->
         val seconds = (event as? MPChangePlaybackPositionCommandEvent)?.positionTime ?: 0.0
-        scope.launch { player.seekTo((seconds * 1000.0).toLong()) }
+        scope.launch { transport.seekTo((seconds * 1000.0).toLong()) }
     }
     logger?.log(Logger.Level.INFO, "MPRemoteCommandCenter hooked")
 

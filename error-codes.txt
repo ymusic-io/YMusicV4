@@ -223,3 +223,6 @@ E94011 D ymix store: Google Play has no details for a product the service sells,
 E94012 D ymix room: the live channel stopped on a failure that is neither the network (an I/O failure, a gateway answering for the service) nor one of the session's own refusals, and carries no code of its own; the room shows it with Try again (YmixRoom.connection; Rust R33010)
 E94013 D ymix store: the Support Development app's bridge did not answer: it is gone, died, or refused this build's signature (SupportStore.noAnswer; no Rust twin: no purchases on desktop)
 E94014 D Claim Premium: Google Play gave no license answer for the Support Development app, or one that does not verify (SupportStore.license; no Rust twin: no purchases on desktop)
+E94015 - ymix stations: a /v1/ymix/stations answer lacks what the contract promises (HttpYmixApi.parse; Rust R33011)
+E94016 - ymix station Add videos: a YouTube feed page (search, the account's playlists, a playlist's or a link's videos) failed with no error code in its cause chain (commonUi FeedPages.load; no Rust twin: a Rust EngineError always carries its code)
+E94017 - ymix station Add videos: reading a video's length from YouTube before it goes in failed with no error code in its cause chain (commonUi AddVideosState.add; no Rust twin: a Rust EngineError always carries its code)

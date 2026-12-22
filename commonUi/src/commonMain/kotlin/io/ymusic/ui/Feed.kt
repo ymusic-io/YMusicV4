@@ -27,22 +27,20 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Inbox
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,7 +49,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -105,6 +102,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import org.jetbrains.compose.resources.getString
@@ -155,6 +153,10 @@ class Pager(
             /** Detail surfaces only (channel / playlist browse). */
             val pageHeader: io.ymusic.dynamicengine.yt.YtPageHeader? = null,
             val pageTabs: List<io.ymusic.dynamicengine.yt.YtPageTab> = emptyList(),
+            /** The load from the top ([Pager.loads]) this came from. */
+            val load: Int = 0,
+            /** That load's page as it landed, before [loadMore] added to it. */
+            val firstPage: List<YtSection> = sections,
         ) : State
     }
 
@@ -164,6 +166,11 @@ class Pager(
     /** Error codes from a keep-content [reload] (the list stays put) or a page's failed part — the UI shows a snackbar. */
     private val _errors = kotlinx.coroutines.flow.MutableSharedFlow<String>(extraBufferCapacity = 1)
     val errors: kotlinx.coroutines.flow.SharedFlow<String> = _errors.asSharedFlow()
+
+    private val _loads = MutableStateFlow(0)
+
+    /** How many loads from the top ([refresh], [reload]) have started. */
+    val loads: StateFlow<Int> = _loads.asStateFlow()
 
     private var job: Job? = null
 
@@ -185,10 +192,11 @@ class Pager(
         val previousWrap = previous?.chipsWrap == true
         val previousFilters = previous?.filterGroups.orEmpty()
         _state.value = State.Loading
+        val load = _loads.updateAndGet { it + 1 }
         job = scope.launch {
             _state.value = try {
                 val page = withTimeout(fetchTimeoutMs) { source(chipToken) }
-                readyFrom(page, chipToken, previousChips, previousSort, previousWrap, previousFilters)
+                readyFrom(page, load, chipToken, previousChips, previousSort, previousWrap, previousFilters)
             } catch (e: TimeoutCancellationException) {
                 logger?.log(Logger.Level.WARN, "fetch timed out after ${fetchTimeoutMs}ms", e)
                 State.Failed(TIMEOUT_CODE, "fetch timed out after ${fetchTimeoutMs}ms")
@@ -219,10 +227,11 @@ class Pager(
         val previousWrap = carryOver && current.chipsWrap
         val previousFilters = if (carryOver) current.filterGroups else emptyList()
         _state.value = current.copy(refreshing = true, reloadingChipToken = chipToken)
+        val load = _loads.updateAndGet { it + 1 }
         job = scope.launch {
             _state.value = try {
                 val page = withTimeout(fetchTimeoutMs) { source(chipToken) }
-                readyFrom(page, chipToken, previousChips, previousSort, previousWrap, previousFilters)
+                readyFrom(page, load, chipToken, previousChips, previousSort, previousWrap, previousFilters)
             } catch (e: CancellationException) {
                 if (e !is TimeoutCancellationException) throw e
                 logger?.log(Logger.Level.WARN, "reload timed out after ${fetchTimeoutMs}ms", e)
@@ -238,6 +247,7 @@ class Pager(
 
     private fun readyFrom(
         page: io.ymusic.dynamicengine.yt.YtFeedPage,
+        load: Int,
         chipToken: String?,
         previousChips: List<YtChip>,
         previousSort: List<YtChip>,
@@ -270,6 +280,7 @@ class Pager(
             filterGroups = page.filterGroups.ifEmpty { previousFilters },
             pageHeader = page.pageHeader,
             pageTabs = page.pageTabs,
+            load = load,
         )
     }
 
@@ -351,7 +362,9 @@ class FeedSession(
  * queue actions come from [coordinator]; [onOpen] navigates a tapped playlist/channel item (null =
  * those items aren't tappable); [onPlayItem] overrides the default video tap (playlist context
  * plays within the whole list instead of an autoplay queue). [topContent] renders above the
- * sections and scrolls with them (a detail page's header).
+ * sections and scrolls with them (a detail page's header). [inserts] follow videos among the items, by video id; a
+ * feed that takes them (non-null, even when empty) moves its entries to make room for one that comes late
+ * ([InsertMotion]).
  */
 @Composable
 fun FeedList(
@@ -365,6 +378,7 @@ fun FeedList(
     topContent: (@Composable () -> Unit)? = null,
     listState: LazyListState? = null,
     onDeeplink: ((link: String, title: String?) -> Unit)? = null,
+    inserts: Map<String, FeedInsert>? = null,
 ) {
     val state by pager.state.collectAsStateWithLifecycle()
     // Pull-to-refresh / F5 reloads the surface from the top: drop any chip filter and take the
@@ -421,12 +435,22 @@ fun FeedList(
                         }
                     }
                 } else {
-                    FeedSections(s, pager, coordinator, modifier, onOpen, onPlayItem, topContent, listState, onDeeplink)
+                    FeedSections(s, pager, coordinator, modifier, onOpen, onPlayItem, topContent, listState, onDeeplink, inserts)
                 }
             }
         }
     }
 }
+
+/**
+ * An entry of another kind among a feed's items, after a video's first row or card: [row] in a list ([wide] its 16:9
+ * band), [card] in a grid, where it takes a cell.
+ */
+class FeedInsert(
+    val key: String,
+    val row: @Composable (modifier: Modifier, wide: Boolean, compactTitle: Boolean) -> Unit,
+    val card: @Composable (modifier: Modifier, inset: androidx.compose.ui.unit.Dp) -> Unit,
+)
 
 /** Leads an empty feed's actions, for a surface whose emptiness a reload rarely fixes; reload stays
  *  beside it, outlined. */
@@ -498,7 +522,7 @@ internal fun EmptyState(
                         Text(stringResource(Res.string.reload))
                     }
                 }
-                Button(onClick = onReload, modifier = Modifier.focusRing(ButtonDefaults.shape)) { Text(actionLabel) }
+                Button(onClick = onReload) { Text(actionLabel) }
             }
         }
     }
@@ -546,7 +570,7 @@ internal fun ErrorState(code: String, modifier: Modifier = Modifier, onRetry: ()
             )
             val captcha = LocalCaptchaResolver.current?.takeIf { code == CAPTCHA_CODE }
             if (captcha == null) {
-                Button(onClick = onRetry, modifier = Modifier.padding(top = DesignSpacing.Space8).focusRing(ButtonDefaults.shape)) {
+                Button(onClick = onRetry, modifier = Modifier.padding(top = DesignSpacing.Space8)) {
                     Text(stringResource(Res.string.retry))
                 }
             } else {
@@ -561,7 +585,7 @@ internal fun ErrorState(code: String, modifier: Modifier = Modifier, onRetry: ()
                     ) {
                         Text(stringResource(Res.string.retry))
                     }
-                    Button(onClick = { captcha.resolve(onRetry) }, modifier = Modifier.focusRing(ButtonDefaults.shape)) { Text(stringResource(captcha.label)) }
+                    Button(onClick = { captcha.resolve(onRetry) }) { Text(stringResource(captcha.label)) }
                 }
             }
         }
@@ -579,6 +603,7 @@ private fun FeedSections(
     topContent: (@Composable () -> Unit)? = null,
     hoistedListState: LazyListState? = null,
     onDeeplink: ((link: String, title: String?) -> Unit)? = null,
+    inserts: Map<String, FeedInsert>? = null,
 ) {
     // Collapsible sections start collapsed; the map survives recomposition, keyed by section slot.
     val expanded = remember { mutableStateMapOf<Int, Boolean>() }
@@ -594,6 +619,7 @@ private fun FeedSections(
         val wide = layout == FeedLayout.WideList
         val compactTitle = feedCompactTitleFor(layoutWidth)
         val listState = hoistedListState ?: rememberLazyListState()
+        val motion = rememberInsertMotion(state.load, inserts, grid = columns > 1)
         // Report scroll to the shell (which lifts the app bar); the feed doesn't touch the bar itself.
         TrackScroll { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 }
         LazyColumn(Modifier.fillMaxSize().listKeyboardNavigation(items = true), state = listState, contentPadding = PaddingValues(bottom = LocalMiniPlayerInset.current)) {
@@ -607,13 +633,15 @@ private fun FeedSections(
                 item { Spacer(Modifier.height(6.dp)) }
             }
             var firstIndex = 0
+            val pendingInserts = motion?.shown.orEmpty().toMutableMap()
             state.sections.forEachIndexed { index, section ->
                 if (index > 0) {
                     // The section separator: a hairline centered in the inter-section air (the
                     // header's own top inset supplies the space below it).
-                    item {
+                    val dividerKey = "divider:$index"
+                    item(key = dividerKey.takeIf { motion != null }) {
                         HorizontalDivider(
-                            Modifier.padding(
+                            movesForInserts(motion, dividerKey).padding(
                                 start = DesignSpacing.MarginCompact,
                                 end = DesignSpacing.MarginCompact,
                                 top = DesignSpacing.Space16,
@@ -638,20 +666,23 @@ private fun FeedSections(
                     onOpen = onOpen,
                     onPlayItem = onPlayItem,
                     onDeeplink = onDeeplink,
+                    pendingInserts = pendingInserts,
+                    motion = motion,
                 )
                 firstIndex += section.items.size
             }
             if (state.continuation != null) {
-                item {
+                item(key = TAIL_KEY.takeIf { motion != null }) {
+                    val moves = movesForInserts(motion, TAIL_KEY)
                     if (state.loadingMore) {
-                        Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
+                        Box(moves.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
                             LoadingMoreIndicator(moreFocus)
                         }
                     } else {
                         ShowMoreButton(
                             stringResource(Res.string.show_more),
                             expanded = false,
-                            modifier = moreFocus.control,
+                            modifier = moves.then(moreFocus.control),
                             onClick = {
                                 moreFocus.start(itemTotal)
                                 pager.loadMore()
@@ -663,6 +694,8 @@ private fun FeedSections(
         }
     }
 }
+
+private const val TAIL_KEY = "tail"
 
 /** Pills shown while a collapsible tag section is collapsed (roughly two rows). */
 private const val TAGS_COLLAPSED = 10
@@ -687,12 +720,16 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedSection(
     onOpen: ((YtFeedItem) -> Unit)? = null,
     onPlayItem: ((YtFeedItem) -> Unit)? = null,
     onDeeplink: ((link: String, title: String?) -> Unit)? = null,
+    pendingInserts: MutableMap<String, FeedInsert>,
+    motion: InsertMotion?,
 ) {
     if (section.header != null || section.collapsible) {
-        item {
+        val headerKey = "header:$sectionIndex"
+        item(key = headerKey.takeIf { motion != null }) {
             val deeplink = section.header?.ctaDeeplink
             SectionHeader(
                 section.header,
+                movesForInserts(motion, headerKey),
                 collapsed = if (section.collapsible) !expanded else null,
                 onToggle = if (section.collapsible) onToggle else null,
                 onCta = when {
@@ -712,16 +749,22 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedSection(
     // "Show more" toggle — the header's chevron and the button below both expand it.
     if (section.layout == YtSection.LAYOUT_TAGS) {
         val shown = if (expanded || !section.collapsible) section.items else section.items.take(TAGS_COLLAPSED)
-        item { TagFlow(shown, onOpen) { i -> moreFocus.item(firstIndex + i).then(sectionFocus.item(i)) } }
+        val tagsKey = "tags:$sectionIndex"
+        item(key = tagsKey.takeIf { motion != null }) {
+            TagFlow(shown, onOpen, movesForInserts(motion, tagsKey)) { i -> moreFocus.item(firstIndex + i).then(sectionFocus.item(i)) }
+        }
         if (section.collapsible && section.items.size > TAGS_COLLAPSED) {
             item(key = showMoreKey(sectionIndex)) {
-                SectionToggle(section, TAGS_COLLAPSED, expanded, sectionFocus, onToggle)
+                SectionToggle(section, TAGS_COLLAPSED, expanded, sectionFocus, onToggle, movesForInserts(motion, showMoreKey(sectionIndex)))
             }
         }
         return
     }
     if (section.layout == YtSection.LAYOUT_CAROUSEL) {
-        item { ChannelCarousel(section.items, onOpen) { i -> moreFocus.item(firstIndex + i) } }
+        val carouselKey = "carousel:$sectionIndex"
+        item(key = carouselKey.takeIf { motion != null }) {
+            ChannelCarousel(section.items, onOpen, movesForInserts(motion, carouselKey)) { i -> moreFocus.item(firstIndex + i) }
+        }
         return
     }
     // A collapsed section keeps a few rows, resolved by column count from an engine-supplied
@@ -730,22 +773,24 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedSection(
     val ladder = section.collapsedRows.ifEmpty { COLLAPSED_ROWS_BY_COLUMNS }
     val collapsedCount = columns * ladder[(columns - 1).coerceAtMost(ladder.lastIndex)].coerceAtLeast(1)
     val shown = if (expanded) section.items else section.items.take(collapsedCount)
-    val keys = feedItemKeys(sectionIndex, shown)
+    val entries = feedEntries(sectionIndex, shown, pendingInserts)
     if (columns == 1) {
-        items(shown.size, key = { keys[it] }) { i ->
-            val item = shown[i]
-            FeedListItem(
-                item,
-                actions = itemActions(item, coordinator),
-                onClick = rememberItemClick(item, section, coordinator, onOpen, onPlayItem),
-                modifier = moreFocus.item(firstIndex + i).then(sectionFocus.item(i)),
-                wide = wide,
-                compactTitle = compactTitle,
-            )
+        items(entries.size, key = { entries[it].key }) { i ->
+            when (val entry = entries[i]) {
+                is FeedEntry.Item -> FeedListItem(
+                    entry.item,
+                    actions = itemActions(entry.item, coordinator),
+                    onClick = rememberItemClick(entry.item, section, coordinator, onOpen, onPlayItem),
+                    modifier = movesForInserts(motion, entry.key).then(moreFocus.item(firstIndex + entry.index)).then(sectionFocus.item(entry.index)),
+                    wide = wide,
+                    compactTitle = compactTitle,
+                )
+                is FeedEntry.Inserted -> entry.insert.row(movesForInserts(motion, entry.key, inserted = true), wide, compactTitle)
+            }
         }
     } else {
-        val rows = shown.chunked(columns)
-        items(rows.size, key = { "row:${keys[it * columns]}" }) { r ->
+        val rows = entries.chunked(columns)
+        items(rows.size, key = { "row:${rows[it].first().key}" }) { r ->
             Row(
                 // Margin/gutter minus the inset each card re-adds around itself as the hover's
                 // breathing room — visual metrics stay margin/gutter exactly. Rows sit a full
@@ -760,15 +805,20 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedSection(
                     ),
                 horizontalArrangement = Arrangement.spacedBy(metrics.gutter - metrics.inset * 2),
             ) {
-                rows[r].forEachIndexed { column, item ->
-                    val position = r * columns + column
-                    FeedGridCard(
-                        item,
-                        actions = itemActions(item, coordinator),
-                        onClick = rememberItemClick(item, section, coordinator, onOpen, onPlayItem),
-                        modifier = Modifier.weight(1f).then(moreFocus.item(firstIndex + position)).then(sectionFocus.item(position)),
-                        inset = metrics.inset,
-                    )
+                rows[r].forEach { entry ->
+                    key(entry.key) {
+                        val cell = Modifier.weight(1f).glidesForInserts(motion, entry.key)
+                        when (entry) {
+                            is FeedEntry.Item -> FeedGridCard(
+                                entry.item,
+                                actions = itemActions(entry.item, coordinator),
+                                onClick = rememberItemClick(entry.item, section, coordinator, onOpen, onPlayItem),
+                                modifier = cell.then(moreFocus.item(firstIndex + entry.index)).then(sectionFocus.item(entry.index)),
+                                inset = metrics.inset,
+                            )
+                            is FeedEntry.Inserted -> entry.insert.card(cell.fadesInOnLanding(motion), metrics.inset)
+                        }
+                    }
                 }
                 repeat(columns - rows[r].size) { Spacer(Modifier.weight(1f)) }
             }
@@ -776,7 +826,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedSection(
     }
     if (section.collapsible && section.items.size > collapsedCount) {
         item(key = showMoreKey(sectionIndex)) {
-            SectionToggle(section, collapsedCount, expanded, sectionFocus, onToggle)
+            SectionToggle(section, collapsedCount, expanded, sectionFocus, onToggle, movesForInserts(motion, showMoreKey(sectionIndex)))
         }
     }
 }
@@ -784,21 +834,38 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedSection(
 /** Keyed, so a focused toggle keeps its node (and focus) when the rows above it come and go. */
 private fun showMoreKey(sectionIndex: Int) = "show-more:$sectionIndex"
 
-/** One lazy key per item: a feed can list the same video twice, and a repeated key crashes the list. */
-private fun feedItemKeys(sectionIndex: Int, items: List<YtFeedItem>): List<String> {
+/** A section's row or card: its [index]th item, or a [FeedInsert] after one. */
+private sealed interface FeedEntry {
+    val key: String
+
+    class Item(override val key: String, val index: Int, val item: YtFeedItem) : FeedEntry
+
+    class Inserted(override val key: String, val insert: FeedInsert) : FeedEntry
+}
+
+/**
+ * [items] in order, each video followed by its entry of [pendingInserts], taken out as it is placed so that only the
+ * video's first showing has it. One lazy key per entry: a feed can list the same video twice, and a repeated key
+ * crashes the list.
+ */
+private fun feedEntries(sectionIndex: Int, items: List<YtFeedItem>, pendingInserts: MutableMap<String, FeedInsert>): List<FeedEntry> {
     val seen = HashMap<String, Int>()
-    return items.map { item ->
+    val entries = ArrayList<FeedEntry>(items.size + pendingInserts.size)
+    items.forEachIndexed { index, item ->
         val key = "item:$sectionIndex:${item.kind}:${item.id}"
         val repeat = seen[key] ?: 0
         seen[key] = repeat + 1
-        if (repeat == 0) key else "$key#$repeat"
+        entries += FeedEntry.Item(if (repeat == 0) key else "$key#$repeat", index, item)
+        if (item.kind != YtFeedItem.KIND_VIDEO) return@forEachIndexed
+        pendingInserts.remove(item.id)?.let { entries += FeedEntry.Inserted("insert:${it.key}", it) }
     }
+    return entries
 }
 
 /** A collapsible section's "Show more (N)" / "Show less": expanding focuses the first revealed item,
  *  collapsing keeps focus on the toggle. */
 @Composable
-private fun SectionToggle(section: YtSection, collapsedCount: Int, expanded: Boolean, focus: LoadMoreFocus, onToggle: () -> Unit) {
+private fun SectionToggle(section: YtSection, collapsedCount: Int, expanded: Boolean, focus: LoadMoreFocus, onToggle: () -> Unit, modifier: Modifier = Modifier) {
     val label = if (expanded) {
         stringResource(Res.string.show_less)
     } else {
@@ -807,7 +874,7 @@ private fun SectionToggle(section: YtSection, collapsedCount: Int, expanded: Boo
     ShowMoreButton(
         label,
         expanded = expanded,
-        modifier = focus.control,
+        modifier = modifier.then(focus.control),
         onClick = {
             if (expanded) focus.collapse() else focus.reveal(collapsedCount)
             onToggle()
@@ -867,13 +934,15 @@ private fun itemActions(item: YtFeedItem, coordinator: PlaybackCoordinator): Ite
     val subscribe = if (item.kind == YtFeedItem.KIND_CHANNEL) rememberChannelSubscriber(coordinator) else null
     val queueNext = stringResource(Res.string.queue_next)
     val queueLast = stringResource(Res.string.queue_last)
-    val liveLocked = LocalLiveLocked.current
+    val queueLocked = LocalLiveFollowing.current
     val entries = if (item.kind == YtFeedItem.KIND_VIDEO) {
         buildList {
             add(stringResource(Res.string.menu_play_single) to { coordinator.playSingle(item) })
             add(stringResource(Res.string.menu_start_radio) to { coordinator.playNow(item) })
-            add(queueNext to { coordinator.playNext(item) })
-            add(queueLast to { coordinator.playLater(item) })
+            if (!queueLocked) {
+                add(queueNext to { coordinator.playNext(item) })
+                add(queueLast to { coordinator.playLater(item) })
+            }
             if (ytPlaylists != null) {
                 add(stringResource(Res.string.menu_add_to_playlist) to { ytPlaylists.addToPlaylist(item.id) })
             }
@@ -907,8 +976,8 @@ private fun itemActions(item: YtFeedItem, coordinator: PlaybackCoordinator): Ite
     // Keyed by everything the entries capture (a new capture joins the keys): equal inputs hand back the same instance,
     // so the row can skip.
     val labels = entries.map { it.first }
-    return remember(item, coordinator, downloadLauncher, quickPreset, removeFromTopTracks, ytPlaylists, removeFromYtPlaylist, share, subscribe, labels, liveLocked) {
-        ItemActions(entries, disabled = if (liveLocked) setOf(queueNext, queueLast) else emptySet())
+    return remember(item, coordinator, downloadLauncher, quickPreset, removeFromTopTracks, ytPlaylists, removeFromYtPlaylist, share, subscribe, labels) {
+        ItemActions(entries)
     }
 }
 
@@ -992,7 +1061,7 @@ private fun FeedSortMenu(options: List<YtChip>, modifier: Modifier = Modifier, o
         ChipTapArea({ open = true }) { indication ->
             Row(
                 Modifier
-                    .clip(RoundedCornerShape(999.dp))
+                    .focusClip(RoundedCornerShape(999.dp))
                     .then(indication)
                     .chipPadding(leadingIcon = true),
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -1042,7 +1111,7 @@ fun FeedChip(title: String, selected: Boolean, choice: Boolean = true, loading: 
     ChipTapArea(onClick, selected = selected.takeIf { choice }) { indication ->
         Row(
             Modifier
-                .clip(RoundedCornerShape(999.dp))
+                .focusClip(RoundedCornerShape(999.dp))
                 .background(if (selected) DesignColors.Accent else Color.Transparent)
                 .border(1.dp, if (selected) DesignColors.Accent else DesignColors.Outline, RoundedCornerShape(999.dp))
                 .then(indication)

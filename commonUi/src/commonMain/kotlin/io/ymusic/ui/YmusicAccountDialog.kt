@@ -40,14 +40,15 @@ import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.automirrored.outlined.Undo
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.ConfirmationNumber
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.LocalCafe
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MailOutline
+import androidx.compose.material.icons.outlined.Sensors
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.WarningAmber
@@ -56,7 +57,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -121,20 +121,17 @@ import io.ymusic.ui.resources.ymix_coffee_count
 import io.ymusic.ui.resources.ymix_coffee_manage
 import io.ymusic.ui.resources.ymix_coffee_monthly_count
 import io.ymusic.ui.resources.ymix_coffee_thanks_monthly
-import io.ymusic.ui.resources.ymix_free_ticket_ready
-import io.ymusic.ui.resources.ymix_free_ticket_refill
 import io.ymusic.ui.resources.ymix_history_bought
 import io.ymusic.ui.resources.ymix_history_empty
-import io.ymusic.ui.resources.ymix_history_free
 import io.ymusic.ui.resources.ymix_history_gift
 import io.ymusic.ui.resources.ymix_history_purchases
 import io.ymusic.ui.resources.ymix_history_purchases_sub
 import io.ymusic.ui.resources.ymix_history_refund_purchase
+import io.ymusic.ui.resources.ymix_history_station
 import io.ymusic.ui.resources.ymix_history_tickets
-import io.ymusic.ui.resources.ymix_history_tickets_sub
 import io.ymusic.ui.resources.ymix_history_today
-import io.ymusic.ui.resources.ymix_history_voted_in
 import io.ymusic.ui.resources.ymix_history_yesterday
+import io.ymusic.ui.resources.ymix_new_station
 import io.ymusic.ui.resources.ymix_premium
 import io.ymusic.ui.resources.ymix_premium_pitch
 import io.ymusic.ui.resources.ymix_purchase_added
@@ -286,7 +283,6 @@ internal fun YmusicAccountRow(graph: AppGraph, accounts: YmusicAccounts, purchas
 /** What the account page shows of ymix when opened from a room: the badge, the tickets, and the store. */
 internal class AccountYmix(
     val me: YmixMe?,
-    val clock: YmixClock,
     val onGetMore: (() -> Unit)?,
     val store: YmixStore?,
     /** Opens "Claim Premium" again ([SupporterClaim.putOff]). */
@@ -509,7 +505,6 @@ private object AccountMetrics {
 
     /** In a screen: the pages keep a phone's width, centred, on a wide window. */
     val ScreenMaxWidth = 560.dp
-    val TopBarHeight = 56.dp
     val FieldHeight = 52.dp
     val FieldCorner = 12.dp
     val ButtonHeight = 52.dp
@@ -551,12 +546,7 @@ private object AccountMetrics {
     /** The start page's picture: below [PictureMin] of free height it is left out. */
     val PictureMin = 160.dp
     val PictureInset = 10.dp
-    val PictureRowVertical = 7.dp
-    val PictureRank = 18.dp
-    val PictureThumbWidth = 64.dp
-    val PictureThumbHeight = 36.dp
-    val PictureVoteWidth = 48.dp
-    val PictureVoteHeight = 52.dp
+    val PictureThumb = 56.dp
 }
 
 /** One page: the back arrow (and [title], and [trailing] at the bar's end), the scrolling [content], then [footer] held at the bottom. */
@@ -582,11 +572,11 @@ private fun AccountPageFrame(
     Column(Modifier.fillMaxSize()) {
         if (!inScreen) {
             Row(
-                Modifier.fillMaxWidth().height(AccountMetrics.TopBarHeight).padding(horizontal = DesignSpacing.Space8),
+                Modifier.appBarRow(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space4),
             ) {
-                ActionIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.cd_back), hitSize = 44.dp, tint = DesignColors.Ink, onClick = onBack)
+                ActionIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.cd_back), tint = DesignColors.Ink, onClick = onBack)
                 if (title != null) {
                     Text(
                         title,
@@ -777,10 +767,9 @@ private fun PillButton(
     val ink = if (destructive) MaterialTheme.colorScheme.onError else OnYmixAccent
     val shape = RoundedCornerShape(50)
     Box(
-        modifier.fillMaxWidth().height(AccountMetrics.ButtonHeight).clip(shape)
+        modifier.fillMaxWidth().height(AccountMetrics.ButtonHeight).focusClip(shape)
             .background(if (enabled) fill else fill.copy(alpha = 0.38f))
-            .clickable(enabled = enabled && !busy, role = Role.Button, onClick = onClick)
-            .focusRing(shape),
+            .clickable(enabled = enabled && !busy, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         if (busy) {
@@ -796,7 +785,7 @@ private fun PillButton(
 private fun OutlinedPill(text: String, style: TextStyle, edge: Color, modifier: Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Box(
-        modifier.clip(shape).border(1.5.dp, edge, shape)
+        modifier.focusClip(shape).border(1.5.dp, edge, shape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = DesignSpacing.Space16),
         contentAlignment = Alignment.Center,
@@ -810,8 +799,8 @@ private fun TextLink(text: String, modifier: Modifier = Modifier, enabled: Boole
     Text(
         text,
         style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = if (enabled) YmixAccent else DesignColors.InkSoft),
-        modifier = modifier.clip(RoundedCornerShape(6.dp)).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(vertical = DesignSpacing.Space8, horizontal = DesignSpacing.Space2),
+        modifier = modifier.bleed(DesignSpacing.Space8 - DesignSpacing.Space2, 0.dp).focusClip(RoundedCornerShape(6.dp))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(DesignSpacing.Space8),
     )
 }
 
@@ -889,7 +878,7 @@ private fun StartPage(onBack: () -> Unit, toSignUp: () -> Unit, toSignIn: () -> 
             val height = minOf(maxHeight, AccountMetrics.StartMaxHeight)
             Column(Modifier.fillMaxWidth().height(height).verticalScroll(scrollState).heightIn(min = height)) {
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-                    if (maxHeight >= AccountMetrics.PictureMin) RankingPicture()
+                    if (maxHeight >= AccountMetrics.PictureMin) StationsPicture()
                 }
                 Column(
                     Modifier.fillMaxWidth()
@@ -928,20 +917,20 @@ private fun StartPage(onBack: () -> Unit, toSignUp: () -> Unit, toSignIn: () -> 
     }
 }
 
-/** A row of [RankingPicture]: its votes, its thumbnail's hue, and the widths of the bars for its title and artist. */
-private class PictureSong(val votes: Int, val hue: Float, val title: Float, val artist: Float)
+/** A card of [StationsPicture]: its listeners, its picture's hue, and the widths of the bars for its title, creator and song. */
+private class PictureStation(val listeners: Int, val hue: Float, val title: Float, val creator: Float, val song: Float)
 
-private val PICTURE_SONGS = listOf(
-    PictureSong(187, hue = 205f, title = 0.66f, artist = 0.40f),
-    PictureSong(152, hue = 28f, title = 0.52f, artist = 0.34f),
-    PictureSong(97, hue = 160f, title = 0.60f, artist = 0.50f),
-    PictureSong(64, hue = 320f, title = 0.40f, artist = 0.30f),
-    PictureSong(41, hue = 45f, title = 0.48f, artist = 0.36f),
+private val PICTURE_STATIONS = listOf(
+    PictureStation(187, hue = 205f, title = 0.62f, creator = 0.34f, song = 0.86f),
+    PictureStation(152, hue = 28f, title = 0.48f, creator = 0.40f, song = 0.70f),
+    PictureStation(97, hue = 160f, title = 0.58f, creator = 0.30f, song = 0.92f),
+    PictureStation(64, hue = 320f, title = 0.40f, creator = 0.36f, song = 0.64f),
+    PictureStation(41, hue = 45f, title = 0.52f, creator = 0.28f, song = 0.78f),
 )
 
-/** A decoration: a ranking like a room's, fading out at its foot. */
+/** A decoration: a station list like ymix's, its first one the visitor's own to be, fading out at its foot. */
 @Composable
-private fun RankingPicture() {
+private fun StationsPicture() {
     // A picture's numbers don't grow with the font size.
     CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density)) {
         Column(
@@ -952,54 +941,44 @@ private fun RankingPicture() {
                     drawRect(Brush.verticalGradient(0.45f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
                 }
                 .wrapContentHeight(Alignment.Top, unbounded = true)
-                .padding(start = AccountMetrics.PictureInset, end = AccountMetrics.PictureInset, top = DesignSpacing.Space8),
+                .padding(start = DesignSpacing.Space16, end = DesignSpacing.Space16, top = DesignSpacing.Space8),
+            verticalArrangement = Arrangement.spacedBy(AccountMetrics.PictureInset),
         ) {
-            PICTURE_SONGS.forEachIndexed { index, song -> PictureRow(index + 1, song) }
+            PICTURE_STATIONS.forEachIndexed { index, station -> PictureCard(station, first = index == 0) }
         }
     }
 }
 
 @Composable
-private fun PictureRow(rank: Int, song: PictureSong) {
-    val first = rank == 1
-    val card = RoundedCornerShape(AccountMetrics.CardCorner)
+private fun PictureCard(station: PictureStation, first: Boolean) {
+    val card = RoundedCornerShape(StationMetrics.CardCorner)
     Row(
-        Modifier.fillMaxWidth().then(
-            if (first) {
-                Modifier.padding(bottom = DesignSpacing.Space8).clip(card).background(YmixAccentSoft).border(1.5.dp, YmixAccent.copy(alpha = 0.45f), card)
-                    .padding(AccountMetrics.PictureInset)
-            } else {
-                Modifier.padding(horizontal = AccountMetrics.PictureInset, vertical = AccountMetrics.PictureRowVertical)
-            },
-        ),
+        Modifier.fillMaxWidth()
+            .then(if (first) Modifier.clip(card).background(YmixAccentSoft).border(1.5.dp, YmixAccent.copy(alpha = 0.45f), card) else Modifier.stationCardGround())
+            .padding(AccountMetrics.PictureInset),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AccountMetrics.StartGap),
     ) {
-        Text(
-            rank.toString(),
-            style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (first) YmixAccent else DesignColors.InkSecondary, textAlign = TextAlign.Center),
-            modifier = Modifier.width(AccountMetrics.PictureRank),
-        )
         Box(
-            Modifier.size(AccountMetrics.PictureThumbWidth, AccountMetrics.PictureThumbHeight).clip(RoundedCornerShape(6.dp))
-                .background(Brush.linearGradient(listOf(Color.hsl(song.hue, 0.75f, 0.62f), Color.hsl((song.hue + 45f) % 360f, 0.60f, 0.30f)))),
+            Modifier.size(AccountMetrics.PictureThumb).clip(RoundedCornerShape(StationMetrics.ThumbCorner))
+                .background(Brush.linearGradient(listOf(Color.hsl(station.hue, 0.75f, 0.62f), Color.hsl((station.hue + 45f) % 360f, 0.60f, 0.30f)))),
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DesignSpacing.Space8)) {
-            Box(Modifier.fillMaxWidth(song.title).height(10.dp).clip(CircleShape).background(DesignColors.InkSoft))
-            Box(Modifier.fillMaxWidth(song.artist).height(8.dp).clip(CircleShape).background(DesignColors.Outline))
+            PictureBar(station.title, 10.dp, DesignColors.InkSoft)
+            PictureBar(station.creator, 8.dp, DesignColors.Outline)
+            PictureBar(station.song, 8.dp, DesignColors.Outline)
         }
-        val vote = RoundedCornerShape(12.dp)
-        val ink = if (first) OnYmixAccent else DesignColors.InkStrong
-        Column(
-            Modifier.size(AccountMetrics.PictureVoteWidth, AccountMetrics.PictureVoteHeight)
-                .then(if (first) Modifier.background(YmixAccent, vote) else Modifier.border(1.5.dp, DesignColors.Outline, vote)),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Icon(Icons.Default.KeyboardArrowUp, null, Modifier.size(22.dp), tint = ink)
-            Text(formatCount(song.votes), style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink, fontFeatureSettings = "tnum"))
+        val ink = if (first) YmixAccentInk else DesignColors.InkSecondary
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space4)) {
+            Icon(Icons.Outlined.Headphones, null, Modifier.size(StationMetrics.ChipIcon), tint = ink)
+            ChipText(formatCount(station.listeners), TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink, fontFeatureSettings = "tnum"))
         }
     }
+}
+
+@Composable
+private fun PictureBar(width: Float, height: Dp, color: Color) {
+    Box(Modifier.fillMaxWidth(width).height(height).clip(CircleShape).background(color))
 }
 
 @Composable
@@ -1346,7 +1325,6 @@ private fun AccountOverview(
                 AccountRow(
                     Icons.Outlined.History,
                     stringResource(Res.string.ymix_history_tickets),
-                    subtitle = stringResource(Res.string.ymix_history_tickets_sub),
                     chevron = true,
                     onClick = toTicketHistory,
                 )
@@ -1381,7 +1359,7 @@ private fun AccountOverview(
             stringResource(Res.string.ymusic_account_delete),
             style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.error),
             modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = AccountMetrics.DeleteGap, bottom = DesignSpacing.Space24)
-                .clip(RoundedCornerShape(6.dp)).clickable(role = Role.Button, onClick = toDelete)
+                .focusClip(RoundedCornerShape(6.dp)).clickable(role = Role.Button, onClick = toDelete)
                 .padding(horizontal = DesignSpacing.Space8, vertical = DesignSpacing.Space4),
         )
     }
@@ -1420,7 +1398,8 @@ private fun MonthlyCoffeeThanks(purchases: YmixPurchases, account: YmusicAccount
 @Composable
 private fun ManageInPlayLink(ink: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Row(
-        modifier.heightIn(min = AccountMetrics.ManageHeight).clickable(role = Role.Button, onClick = onClick),
+        modifier.heightIn(min = AccountMetrics.ManageHeight).bleed(DesignSpacing.Space8, 0.dp).focusClip(RoundedCornerShape(6.dp))
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = DesignSpacing.Space8),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space4 + DesignSpacing.Space2),
     ) {
@@ -1604,17 +1583,9 @@ private fun SectionLabel(text: String) {
 
 @Composable
 private fun TicketsRow(me: YmixMe, ymix: AccountYmix) {
-    val now = ymix.clock.now
-    val freeReady = me.freeTicketReady(now)
-    val total = me.paidTickets + if (freeReady) 1 else 0
     AccountRow(
         Icons.Outlined.ConfirmationNumber,
-        pluralStringResource(Res.plurals.ymix_ticket_count, total, formatCount(total)),
-        subtitle = if (freeReady) {
-            stringResource(Res.string.ymix_free_ticket_ready)
-        } else {
-            stringResource(Res.string.ymix_free_ticket_refill, clockLabel((me.freeTicketAt - now).coerceAtLeast(0)))
-        },
+        pluralStringResource(Res.plurals.ymix_ticket_count, me.paidTickets, formatCount(me.paidTickets)),
         iconTint = YmixAccent,
         trailing = ymix.onGetMore?.let { { Text(stringResource(Res.string.ymix_store_get_more), style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = YmixAccent)) } },
         onClick = ymix.onGetMore,
@@ -1970,7 +1941,7 @@ private fun TicketHistoryPage(ymix: AccountYmix, store: YmixStore, log: Logger?,
     }
 }
 
-private fun AccountYmix.copy(onGetMore: (() -> Unit)?): AccountYmix = AccountYmix(me, clock, onGetMore, store, onClaimPremium)
+private fun AccountYmix.copy(onGetMore: (() -> Unit)?): AccountYmix = AccountYmix(me, onGetMore, store, onClaimPremium)
 
 private fun localDate(epochMs: Long): LocalDate = Instant.fromEpochMilliseconds(epochMs).toLocalDateTime(TimeZone.currentSystemDefault()).date
 
@@ -1989,14 +1960,9 @@ private fun DayHeader(date: LocalDate, epochMs: Long) {
 private fun TicketEntryRow(entry: YmixTicketEntry) {
     val time = formatTimeOfDay(entry.at)
     val green = YmixAccent
-    val videoId = entry.videoId
     val title: String
     val meta: String
     when (entry.kind) {
-        YmixTicketEntry.Kind.VOTE -> {
-            title = entry.title ?: videoId.orEmpty()
-            meta = stringResource(Res.string.ymix_history_voted_in, roomName(entry.roomId), time)
-        }
         YmixTicketEntry.Kind.PURCHASE -> {
             title = pluralStringResource(Res.plurals.ymix_ticket_count, entry.delta ?: 0, formatCount(entry.delta ?: 0))
             meta = stringResource(Res.string.ymix_history_bought, time)
@@ -2009,6 +1975,10 @@ private fun TicketEntryRow(entry: YmixTicketEntry) {
             title = stringResource(Res.string.ymix_history_gift)
             meta = time
         }
+        YmixTicketEntry.Kind.STATION -> {
+            title = entry.title ?: stringResource(Res.string.ymix_new_station)
+            meta = stringResource(Res.string.ymix_history_station, time)
+        }
     }
     Row(
         Modifier.fillMaxWidth().heightIn(min = AccountMetrics.RowHeight).padding(horizontal = AccountMetrics.RowInset, vertical = DesignSpacing.Space4),
@@ -2017,42 +1987,26 @@ private fun TicketEntryRow(entry: YmixTicketEntry) {
     ) {
         val plate = RoundedCornerShape(8.dp)
         Box(Modifier.size(AccountMetrics.HistoryArt).clip(plate).background(DesignColors.SettingsCard), contentAlignment = Alignment.Center) {
-            if (entry.kind == YmixTicketEntry.Kind.VOTE && videoId != null) {
-                ArtImage(ymixThumbnailUrl(videoId), plate)
-            } else {
-                val icon = when (entry.kind) {
-                    YmixTicketEntry.Kind.PURCHASE -> Icons.Outlined.ConfirmationNumber
-                    YmixTicketEntry.Kind.REFUND -> Icons.AutoMirrored.Outlined.Undo
-                    else -> Icons.Outlined.CardGiftcard
-                }
-                Icon(icon, null, Modifier.size(20.dp), tint = if (entry.kind == YmixTicketEntry.Kind.PURCHASE) green else DesignColors.InkMuted)
+            val icon = when (entry.kind) {
+                YmixTicketEntry.Kind.PURCHASE -> Icons.Outlined.ConfirmationNumber
+                YmixTicketEntry.Kind.REFUND -> Icons.AutoMirrored.Outlined.Undo
+                YmixTicketEntry.Kind.ADMIN -> Icons.Outlined.CardGiftcard
+                YmixTicketEntry.Kind.STATION -> Icons.Outlined.Sensors
             }
+            Icon(icon, null, Modifier.size(20.dp), tint = if (entry.kind == YmixTicketEntry.Kind.PURCHASE) green else DesignColors.InkMuted)
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkStrong), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(meta, style = TextStyle(fontSize = 12.sp, color = DesignColors.InkSoft), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (entry.kind == YmixTicketEntry.Kind.VOTE && !entry.paid) {
-            Tag(stringResource(Res.string.ymix_history_free).uppercase(), DesignColors.SettingsCard, DesignColors.InkMuted)
-        } else {
-            val delta = if (entry.kind == YmixTicketEntry.Kind.VOTE) -entry.tickets else entry.delta ?: 0
-            Text(
-                if (delta > 0) "+$delta" else "−${-delta}",
-                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (delta > 0) green else DesignColors.InkStrong, fontFeatureSettings = "tnum"),
-                modifier = Modifier.widthIn(min = AccountMetrics.HistoryAmount),
-                textAlign = TextAlign.End,
-            )
-        }
+        val delta = entry.delta ?: 0
+        Text(
+            if (delta > 0) "+$delta" else "−${-delta}",
+            style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (delta > 0) green else DesignColors.InkStrong, fontFeatureSettings = "tnum"),
+            modifier = Modifier.widthIn(min = AccountMetrics.HistoryAmount),
+            textAlign = TextAlign.End,
+        )
     }
-}
-
-@Composable
-private fun Tag(text: String, fill: Color, ink: Color) {
-    Text(
-        text,
-        style = TextStyle(fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.4.sp, color = ink),
-        modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(fill).padding(horizontal = DesignSpacing.Space4 + DesignSpacing.Space2, vertical = DesignSpacing.Space2),
-    )
 }
 
 /** [purchases] (Android): an active monthly coffee's row leads to its page in Google Play. */

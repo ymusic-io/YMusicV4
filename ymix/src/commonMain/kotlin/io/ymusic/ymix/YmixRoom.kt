@@ -14,6 +14,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
@@ -41,6 +42,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
@@ -90,17 +92,30 @@ data class YmixRoomState(
     val myVotes: YmixMyVotes = YmixMyVotes(),
     /** The room's own once its `state` sent them, the defaults until then. */
     val rules: YmixRules = YmixRules.fallback(roomId),
+    /**
+     * The joined station (a station id joined; null for a room), kept by its ver. Its [YmixStation.now] and
+     * [YmixStation.listeners] are as of that ver: the live ones are [now] and [listeners].
+     */
+    val station: YmixStation? = null,
+    /** The joined station's playlist. Live only while it is viewed or listened to; null for a room. */
+    val playlist: YmixPlaylist? = null,
     /** The service refused the join (`unknown_room`). */
     val error: String? = null,
     /** While waiting to try the live channel again: when, server clock. */
     val retryAt: Long? = null,
     /** While [connection] is FAILED: the fault's error code, for the user to report. */
     val failure: String? = null,
-)
+) {
+    /**
+     * The play on at [serverNow]: [now], until the last play of a station gone off air has ended. No frame says a play
+     * ended, and going off air withdraws a locked-in [next] without a frame of its own.
+     */
+    fun playingAt(serverNow: Long): YmixPlay? = now?.takeUnless { station?.onAir == false && serverNow >= it.endsAt }
+}
 
 /**
- * The one live room of the process: [join] watches a room over the live channel (one web socket;
- * switching rooms is another `join` on it), [state] is what it says, and votes / chat / reports go
+ * A live room: [join] watches a room or a station over the live channel (one web socket per instance; switching is
+ * another `join` on it), [state] is what it says, and votes / chat / reports go
  * out with the ymusic account's token. The socket reconnects with backoff when it drops, falls
  * silent for 45 s or says `bye`, and again whenever the account signs in or out.
  *
@@ -132,21 +147,26 @@ class YmixRoom(
     private val mutableMe = MutableStateFlow<YmixMe?>(null)
 
     /**
-     * The signed-in account in or out of a room: read once ymix is on and an account is signed in, then as every room
-     * `state` / `me`, vote and purchase answers it; null while signed out. Its [YmixMe.canVote] is no particular room's.
+     * The signed-in account in or out of a room: read once ymix is on and an account is signed in (by an instance with
+     * settings), then as every room `state` / `me`, vote and purchase answers it; null while signed out. Its
+     * [YmixMe.canVote] is no particular room's.
      */
     val me: StateFlow<YmixMe?> = mutableMe.asStateFlow()
 
     private val offsetMs = MutableStateFlow(0L)
 
     private val enabledHere = MutableStateFlow(false)
+    private val stationsHere = MutableStateFlow(false)
 
     /** The service's last answer to whether ymix is on, kept across launches; false until it first answers. */
     private val serviceEnabled: StateFlow<Boolean> = settings?.flow(AppSettings.ymixEnabled) ?: enabledHere.asStateFlow()
 
-    /** Whether ymix shows: the service has it on, and there is a leaf to watch a room over. */
-    val enabled: StateFlow<Boolean> = combine(serviceEnabled, leaves) { on, origins -> on && origins.isNotEmpty() }
-        .stateIn(scope, SharingStarted.Eagerly, serviceEnabled.value && leaves.value.isNotEmpty())
+    /** The service's last answer to whether it has stations, kept across launches; false until it first answers. */
+    private val serviceStations: StateFlow<Boolean> = settings?.flow(AppSettings.ymixStations) ?: stationsHere.asStateFlow()
+
+    /** Whether ymix shows: the service has it on and has stations, and there is a leaf to watch a room over. */
+    val enabled: StateFlow<Boolean> = combine(serviceEnabled, serviceStations, leaves) { on, stations, origins -> on && stations && origins.isNotEmpty() }
+        .stateIn(scope, SharingStarted.Eagerly, serviceEnabled.value && serviceStations.value && leaves.value.isNotEmpty())
 
     private var ticket: YmixLiveTicket? = null
 
@@ -156,9 +176,15 @@ class YmixRoom(
     /** The room and the last event the held state covers, for a reconnect's `since`. */
     private var resume: Pair<String, Long>? = null
 
+    /** Confined: this install's id, which every station `join` carries so a signed-out listener counts once. */
+    private var installId: String? = null
+
     /** What each viewer shows; the room sends a stream while any of them shows it. */
-    private val viewers = MutableStateFlow<Map<Any, View>>(emptyMap())
+    private val viewers = MutableStateFlow<Map<Any, ViewerView>>(emptyMap())
     private val watchWanted = MutableStateFlow<List<String>>(emptyList())
+
+    /** The socket counts as a listener of the joined room ([listen]); the service's default is true. */
+    private val listening = MutableStateFlow(true)
 
     /** Cuts the wait before the next connect attempt short ([retryNow]). */
     private val retryKick = Channel<Unit>(Channel.CONFLATED)
@@ -170,7 +196,7 @@ class YmixRoom(
     private val chatLink = StreamLink()
 
     /** Confined: the last view the socket was told. */
-    private var sentView = View(chart = false, chat = false)
+    private var sentView = View(chart = false, chat = false, playlist = false, listen = true)
     private var clockSampled = false
 
     /** The best recent clock samples ([takeClockSample]), best first; the offset is the first one's. */
@@ -186,6 +212,7 @@ class YmixRoom(
         val account = accounts?.state?.map { (it as? YmusicAccountState.SignedIn)?.account?.id }?.distinctUntilChanged() ?: flowOf(null)
         scope.launch(confined) {
             var lastAccount: Any? = Unit
+            var meRead: Job? = null
             combine(room.map { it != null }.distinctUntilChanged(), account) { active, id -> active to id }
                 .collectLatest { (active, id) ->
                     if (id != lastAccount) {
@@ -195,16 +222,20 @@ class YmixRoom(
                         blocked = emptySet()
                         mutableState.update { it.copy(me = null, myVotes = YmixMyVotes()) }
                         mutableMe.value = null
+                        // Started only after the reset, so its answer is never the one cleared.
+                        meRead?.cancel()
+                        // An instance without settings is never told the service is on: its read would wait for good.
+                        meRead = if (id == null || settings == null) {
+                            null
+                        } else {
+                            scope.launch(confined) {
+                                serviceEnabled.first { it }
+                                readMe()
+                            }
+                        }
                     }
                     if (active) connection() else mutableState.update { it.copy(connection = YmixConnection.IDLE) }
                 }
-        }
-        scope.launch(confined) {
-            account.collectLatest { id ->
-                if (id == null) return@collectLatest
-                serviceEnabled.first { it }
-                readMe()
-            }
         }
     }
 
@@ -229,7 +260,7 @@ class YmixRoom(
     /** The server clock now, epoch ms. */
     fun serverNow(): Long = localNow() + offsetMs.value
 
-    /** Watches [roomId]; a different room starts empty until its `state` arrives. */
+    /** Watches [roomId], a room or a station ([YmixStation.isStationId]); a different one starts empty until its `state` arrives. */
     fun join(roomId: String) {
         if (room.value == roomId) return
         if (mutableState.value.connection == YmixConnection.FAILED) retryKick.trySend(Unit)
@@ -248,11 +279,23 @@ class YmixRoom(
     }
 
     /**
-     * What [viewer] shows now: the room sends the chart ([YmixRoomState.top]) while any viewer has [chart] and the chat
-     * while any has [chat]. Both false when it is off screen or the app is in the background.
+     * What [viewer] shows now: the room sends the chart ([YmixRoomState.top]) while any viewer has [chart], the chat
+     * while any has [chat], and a station its playlist ([YmixRoomState.playlist]) while any has [playlist] or the socket
+     * listens ([listen]). All false when it is off screen or the app is in the background. With [roomId] it counts only
+     * while that room is joined, so it can be set before the [join] that carries it.
      */
-    fun view(viewer: Any, chart: Boolean, chat: Boolean) {
-        viewers.update { current -> if (chart || chat) current + (viewer to View(chart, chat)) else current - viewer }
+    fun view(viewer: Any, chart: Boolean, chat: Boolean, playlist: Boolean = false, roomId: String? = null) {
+        viewers.update { current ->
+            if (chart || chat || playlist) current + (viewer to ViewerView(chart, chat, playlist, roomId)) else current - viewer
+        }
+    }
+
+    /**
+     * Whether the socket counts as a listener of the joined room: sent in every `join`'s `view` and, when it changes, as
+     * a `view`. Off, the room is watched without being heard.
+     */
+    fun listen(on: Boolean) {
+        listening.value = on
     }
 
     /** The songs outside the chart to follow (search results), the first [MAX_WATCHED]; empty for none. */
@@ -268,11 +311,13 @@ class YmixRoom(
     private suspend fun roomList(token: String?): YmixRoomList {
         val list = api.rooms(token)
         enabledHere.value = list.enabled
+        stationsHere.value = list.stations
         settings?.put(AppSettings.ymixEnabled, list.enabled)
+        settings?.put(AppSettings.ymixStations, list.stations)
         return list
     }
 
-    /** Asks the service whether ymix is on; its last answer is kept when this fails. */
+    /** Asks the service whether ymix is on and has stations; its last answer is kept when this fails. */
     suspend fun checkEnabled() {
         rooms()
     }
@@ -400,6 +445,7 @@ class YmixRoom(
             val token = accounts?.sessionToken()
             var retryNow = false
             try {
+                if (installId == null) installId = accounts?.installId()
                 val leaf = raceLeaves()
                 when {
                     leaf == null -> Unit
@@ -504,7 +550,7 @@ class YmixRoom(
         private var openedAt = 0L
         private var socket: WebSocket? = null
         private var joined: String? = null
-        private var joinView = View(chart = false, chat = false)
+        private var joinView = View(chart = false, chat = false, playlist = false, listen = true)
         private var lastHeard = localNow()
         private var lastSent = localNow()
 
@@ -538,10 +584,14 @@ class YmixRoom(
                 room.filterNotNull().collect { roomId -> if (socket != null && roomId != joined) sendJoin(roomId) }
             }
             launch {
-                viewers.map(::wantedView).distinctUntilChanged().collect { view -> if (socket != null && joined != null && view != sentView) sendView(view) }
+                combine(viewers, listening) { current, listen -> current to listen }.collect { (current, listen) ->
+                    val roomId = joined ?: return@collect
+                    val view = wantedView(current, roomId, listen)
+                    if (socket != null && view != sentView) sendView(view)
+                }
             }
             launch {
-                watchWanted.drop(1).collect { ids -> if (socket != null && joined != null) sendWatch(ids) }
+                watchWanted.drop(1).collect { ids -> if (socket != null && joined?.let(YmixStation::isStationId) == false) sendWatch(ids) }
             }
             launch {
                 while (true) {
@@ -572,7 +622,7 @@ class YmixRoom(
         private fun resumeFrom(roomId: String): Long? {
             val (resumeRoom, ev) = resume ?: return null
             if (resumeRoom != roomId || !mutableState.value.loaded) return null
-            val view = wantedView(viewers.value)
+            val view = wantedView(viewers.value, roomId, listening.value)
             if (view.chart && (!sentView.chart || rankLink.awaiting)) return null
             if (view.chat && (!sentView.chat || chatLink.awaiting)) return null
             return ev
@@ -585,7 +635,8 @@ class YmixRoom(
         private fun sendJoin(roomId: String, since: Long? = null) {
             joined = roomId
             awaitingState = since == null
-            val view = wantedView(viewers.value)
+            val station = YmixStation.isStationId(roomId)
+            val view = wantedView(viewers.value, roomId, listening.value)
             joinView = view
             sentView = view
             if (since == null) {
@@ -598,11 +649,13 @@ class YmixRoom(
                 buildJsonObject {
                     put("t", JsonPrimitive("join"))
                     put("room", JsonPrimitive(roomId))
-                    put("view", buildJsonObject { put("chart", JsonPrimitive(view.chart)); put("chat", JsonPrimitive(view.chat)) })
+                    put("view", buildJsonObject { putView(view, station) })
+                    if (station) installId?.let { put("install", JsonPrimitive(it)) }
                     since?.let { put("since", JsonPrimitive(it)) }
+                    if (since != null) mutableState.value.playlist?.let { put("pver", JsonPrimitive(it.pver)) }
                 },
             )
-            watchWanted.value.takeIf { it.isNotEmpty() }?.let(::sendWatch)
+            if (!station) watchWanted.value.takeIf { it.isNotEmpty() }?.let(::sendWatch)
         }
 
         /** Tells the room what the screen shows; a stream turned on (or relinked) waits for its `chart` / `chatTail`. */
@@ -610,7 +663,15 @@ class YmixRoom(
             if (view.chart != sentView.chart || relinkChart) rankLink.reset()
             if (view.chat != sentView.chat || relinkChat) chatLink.reset()
             sentView = view
-            send(buildJsonObject { put("t", JsonPrimitive("view")); put("chart", JsonPrimitive(view.chart)); put("chat", JsonPrimitive(view.chat)) })
+            val station = joined?.let(YmixStation::isStationId) == true
+            send(buildJsonObject { put("t", JsonPrimitive("view")); putView(view, station) })
+        }
+
+        /** A station's view is `playlist` and `chat`, a room's `chart` and `chat`; both say whether the socket `listen`s. */
+        private fun JsonObjectBuilder.putView(view: View, station: Boolean) {
+            if (station) put("playlist", JsonPrimitive(view.playlist)) else put("chart", JsonPrimitive(view.chart))
+            put("chat", JsonPrimitive(view.chat))
+            put("listen", JsonPrimitive(view.listen))
         }
 
         private fun sendWatch(ids: List<String>) {
@@ -690,6 +751,8 @@ class YmixRoom(
                 "chart" -> if (inRoom()) onChart(message)
                 "rank" -> if (inRoom()) onRank(message)
                 "watched" -> if (inRoom()) onWatched(message.arrayOrNull("c") ?: error("no c"))
+                "station" -> if (inRoom()) onStation(message.station(), message.longOrNull("ev"))
+                "playlist" -> if (inRoom()) onPlaylist(message.playlist())
                 "listeners" -> if (inRoom()) {
                     val count = message.int("n")
                     mutableState.update { it.copy(listeners = count) }
@@ -770,6 +833,8 @@ class YmixRoom(
             if (chat != null) chatLink.baseline(ev) else chatLink.reset()
             val me = message.objectOrNull("me")?.me()
             val rules = message.objectOrNull("rules")?.rules()
+            val station = message.objectOrNull("station")?.station()?.takeIf { it.id == roomId }
+            val playlist = message.objectOrNull("playlist")?.playlist()
             val top = chartTop()
             mutableState.update { current ->
                 current.copy(
@@ -786,6 +851,8 @@ class YmixRoom(
                     me = if (me != null && current.me != null && current.me.ver > me.ver) current.me else me,
                     myVotes = current.myVotes.without(changes?.ended.orEmpty()),
                     rules = rules ?: current.rules,
+                    station = station?.let { newer(current.station, it) },
+                    playlist = playlist,
                 )
             }
             me?.let(::takeMe)
@@ -794,8 +861,9 @@ class YmixRoom(
             // A view the join asked for but the state left out: ask again rather than stay without it.
             val missingChart = joinView.chart && sentView.chart && entries == null
             val missingChat = joinView.chat && sentView.chat && chat == null
-            if (missingChart || missingChat) {
-                log?.log(Logger.Level.WARN, "ymix: state without the viewed chart / chat; asking for the view again")
+            val missingPlaylist = YmixStation.isStationId(roomId) && joinView.takesPlaylist && sentView.takesPlaylist && playlist == null
+            if (missingChart || missingChat || missingPlaylist) {
+                log?.log(Logger.Level.WARN, "ymix: state without the viewed chart / chat / playlist; asking for the view again")
                 sendView(sentView, relinkChart = missingChart, relinkChat = missingChat)
             }
         }
@@ -812,6 +880,20 @@ class YmixRoom(
                     top = top ?: current.top,
                     myVotes = current.myVotes.without(listOf(play.videoId)),
                 )
+            }
+        }
+
+        /** A `station` frame: an event of the room's stream, kept when its ver is above the held one. */
+        private fun onStation(station: YmixStation, ev: Long?) {
+            noteEvent(ev)
+            if (station.id != joined) return
+            mutableState.update { current -> current.copy(station = newer(current.station, station)) }
+        }
+
+        /** A locked-in `next` whose video [playlist] no longer holds was withdrawn; no frame of its own says so. */
+        private fun onPlaylist(playlist: YmixPlaylist) {
+            mutableState.update { state ->
+                state.copy(playlist = playlist, next = state.next?.takeIf { next -> playlist.items.any { it.videoId == next.videoId } })
             }
         }
 
@@ -956,9 +1038,25 @@ class YmixRoom(
     private fun JsonObject.chatList(key: String): List<YmixChatMessage> =
         objects(key).map { it.chatMessage() }.filterNot { it.userId in blocked }.takeLast(MAX_CHAT)
 
-    private data class View(val chart: Boolean, val chat: Boolean)
+    private data class View(val chart: Boolean, val chat: Boolean, val playlist: Boolean, val listen: Boolean) {
+        /** A station sends its playlist to a screen showing it and to a listener. */
+        val takesPlaylist: Boolean get() = playlist || listen
+    }
 
-    private fun wantedView(viewers: Map<Any, View>): View = View(viewers.values.any { it.chart }, viewers.values.any { it.chat })
+    /** What one viewer shows, of [roomId] only when set. */
+    private data class ViewerView(val chart: Boolean, val chat: Boolean, val playlist: Boolean, val roomId: String?)
+
+    /** What the viewers want of [roomId], with [listen]: a station has no chart, a room no playlist. */
+    private fun wantedView(viewers: Map<Any, ViewerView>, roomId: String, listen: Boolean): View {
+        val station = YmixStation.isStationId(roomId)
+        val views = viewers.values.filter { it.roomId == null || it.roomId == roomId }
+        return View(
+            chart = !station && views.any { it.chart },
+            chat = views.any { it.chat },
+            playlist = station && views.any { it.playlist },
+            listen = listen,
+        )
+    }
 
     /** How the frames of one viewed stream (`rank`, or `chat` with `chatHide`) chain up through their `p`. */
     private class StreamLink {
@@ -1036,6 +1134,7 @@ class YmixRoom(
         const val TOP_N = 30
         const val MAX_WATCHED = 30
         const val WHOLE_ENTRY_SIZE = 7
+
         const val TICKET_SCHEME = "Ticket "
 
         /** A held live ticket this close to its expiry is replaced before a connect. */
@@ -1050,6 +1149,13 @@ private fun JsonObject.songTickets(): List<YmixSongTickets> = (arrayOrNull("v") 
 }
 
 private fun newer(held: YmixMe?, incoming: YmixMe): YmixMe = if (held == null || incoming.ver > held.ver) incoming else held
+
+private fun newer(held: YmixStation?, incoming: YmixStation): YmixStation =
+    if (held == null || held.id != incoming.id || incoming.ver > held.ver) incoming else held
+
+/** A `playlist` frame's (or `state.playlist`'s) `{pver, items}`. */
+private fun JsonObject.playlist(): YmixPlaylist =
+    YmixPlaylist(long("pver"), (arrayOrNull("items") ?: error("no items")).map { (it as? JsonObject ?: error("playlist item not an object")).track() })
 
 /** [changes] over the held songs, each only when newer than the one held. */
 private fun Map<String, YmixWatched>.merged(changes: Map<String, YmixWatched>?): Map<String, YmixWatched> {
