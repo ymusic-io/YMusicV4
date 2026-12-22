@@ -503,14 +503,10 @@ internal class YmixVoting(
         return true
     }
 
+    /** Without Play's billing the store is the buy-on-Android dialog, which a shell that offers no shop shows here too. */
     private fun openStoreForLive() {
-        val open = onStore
-        if (open != null) {
-            storeForLive = true
-            open()
-        } else {
-            scope.launch { say(getString(Res.string.ymix_error_no_ticket)) }
-        }
+        storeForLive = true
+        if (signedIn) showStore = true else showAccount = true
     }
 
     /** How this place cast its last tickets on each song, with the run they went into. */
