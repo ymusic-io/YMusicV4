@@ -78,6 +78,10 @@ material_icons! {
     Add => "filled/add",
     /// `Icons.Default.MoreVert`.
     MoreVert => "filled/more_vert",
+    /// `Icons.Default.SubdirectoryArrowRight`.
+    SubdirectoryArrowRight => "filled/subdirectory_arrow_right",
+    /// `Icons.Default.SubdirectoryArrowLeft`.
+    SubdirectoryArrowLeft => "filled/subdirectory_arrow_left",
     /// `Icons.Default.KeyboardArrowDown`.
     KeyboardArrowDown => "filled/keyboard_arrow_down",
     /// `Icons.Default.KeyboardArrowUp`.

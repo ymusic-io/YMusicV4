@@ -2,22 +2,25 @@
 //! page), paged by continuation, rendered as titled sections of display items.
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use gpui_kit::component::button::{Button, ButtonVariants};
+use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
 use gpui_kit::component::menu::{DropdownMenu, PopupMenuItem};
 use gpui_kit::component::{ActiveTheme, Disableable, Icon, Selectable, Sizable, StyledExt, WindowExt, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use ym_common::log::Logger;
-use ym_engine::yt::{YtFeedItem, YtFeedPage, YtFilterGroup, YtPageHeader, YtSectionHeader};
+use ym_engine::yt::{YtChip, YtCustomFeedForm, YtFeedItem, YtFeedPage, YtFilterGroup, YtPageHeader, YtSectionHeader};
 use ym_engine::{DynamicEngine, EngineError, ErrorKind};
 use ym_i18n::{Str, t, tf};
 use ym_image_loader::async_image::async_image_of;
 
-use crate::a11y::{DragRow, FocusList, LoadMoreFocus, alert, announced, announced_as, heading, list_item};
+use crate::a11y::{DragRow, FocusList, LoadMoreFocus, alert, announced, announced_as, heading, label, list_item};
 use crate::action_icon::{HIT, ICON, action_icon, auto_mirrored, sized_action_icon};
 use crate::assets::MaterialIcon;
 use crate::download_dialog::DownloadTarget;
+use crate::elevated_dialog::ConfirmDialog;
 use crate::graph::{AppGraph, on_core};
 use crate::item_menu::{ItemMenu, on_right_click};
 use crate::lazy_rows::LazyRows;
@@ -87,6 +90,11 @@ impl FeedSource {
         }
     }
 
+    /// Makes and deletes custom feeds: Discover Home only (the JVM `Pager.supportsCustomFeeds`).
+    pub fn supports_custom_feeds(&self) -> bool {
+        matches!(self, Self::Home)
+    }
+
     pub(crate) async fn load(
         self,
         engine: Arc<DynamicEngine>,
@@ -119,14 +127,7 @@ impl FeedSource {
         match &self {
             Self::TopTracks => top_tracks(history).await,
             Self::Account => engine.account_library(continuation, &log).await,
-            // Home is a music app's front door: music first, per section (across sections would tear
-            // headers off their items).
-            Self::Home => engine.home_feed(continuation, refresh, &log).await.map(|mut page| {
-                for section in &mut page.sections {
-                    section.items = rank_music_first(std::mem::take(&mut section.items));
-                }
-                page
-            }),
+            Self::Home => engine.home_feed(continuation, refresh, &log).await.map(music_first),
             Self::Trending => engine.trending_music_feed(refresh, &log).await,
             Self::Recommended => engine.recommended_feed(&log).await,
             Self::MusicHome => engine.music_home(continuation, refresh, &log).await,
@@ -147,6 +148,15 @@ impl FeedSource {
             }
         }
     }
+}
+
+/// Home is a music app's front door: music first, per section (across sections would tear headers
+/// off their items).
+fn music_first(mut page: YtFeedPage) -> YtFeedPage {
+    for section in &mut page.sections {
+        section.items = rank_music_first(std::mem::take(&mut section.items));
+    }
+    page
 }
 
 /// A continuation carries the query and filter on; only the first page sends them.
@@ -264,6 +274,13 @@ enum FeedEntry<'a> {
     Inserted(&'a FeedInsert),
 }
 
+/// Why a custom feed submit made no feed: `code` as every failure carries it, `user_message`
+/// YouTube's own words when it turned the prompt down.
+struct CustomFeedFailure {
+    code: String,
+    user_message: Option<String>,
+}
+
 pub struct FeedView {
     source: FeedSource,
     title: Option<SharedString>,
@@ -318,8 +335,30 @@ pub struct FeedView {
     /// False for a signed-in-only feed until its owner confirms a sign-in: it fetches nothing before
     /// (the JVM Account and YT Music Library tabs build their session only once signed in).
     gate_open: bool,
+    /// The custom feed form's prompt as typed, at most [`CUSTOM_FEED_PROMPT_MAX`] UTF-16 units.
+    custom_feed_prompt: String,
+    /// The submitted prompt is building its feed.
+    custom_feed_submitting: bool,
+    /// Why the last submit made no feed; cleared by the next one.
+    custom_feed_failure: Option<CustomFeedFailure>,
+    /// A saved custom feed's delete is in flight.
+    custom_feed_deleting: bool,
+    /// The prompt's field, made on the form's first render (it needs the window).
+    custom_feed_input: Option<CustomFeedInput>,
+    /// The form's field, example prompts and Create.
+    custom_feed_stops: FocusList,
     _offline: Subscription,
     _accounts: Subscription,
+}
+
+/// The custom feed prompt's field and what it was last given.
+struct CustomFeedInput {
+    state: Entity<TextareaState>,
+    hint: SharedString,
+    /// The prompt the field holds; IME marked text in it is not the prompt yet, so only a prompt that
+    /// differs from this one is written back.
+    shown: String,
+    _changes: Subscription,
 }
 
 /// Which page header a detail page shows.
@@ -367,7 +406,7 @@ impl FeedView {
             controls: FocusList::new(Some(scroll.clone())),
             chips: FocusList::new(Some(scroll.clone())),
             tabs: FocusList::new(None),
-            actions: FocusList::new(Some(scroll)),
+            actions: FocusList::new(Some(scroll.clone())),
             failure: FocusList::new(None),
             top: None,
             attached: None,
@@ -383,6 +422,12 @@ impl FeedView {
             carousel_rows: Default::default(),
             offline,
             gate_open: !source_needs_sign_in,
+            custom_feed_prompt: String::new(),
+            custom_feed_submitting: false,
+            custom_feed_failure: None,
+            custom_feed_deleting: false,
+            custom_feed_input: None,
+            custom_feed_stops: FocusList::new(Some(scroll.clone())),
             _offline: observe_offline,
             _accounts: observe_accounts,
         };
@@ -649,6 +694,7 @@ impl FeedView {
         }
         self.generation += 1;
         self.refreshing = true;
+        self.custom_feed_submitting = false;
         self.start_load(cx);
         let (generation, from_top) = (self.generation, self.loads);
         let (log, load) = self.load_reloaded(cx);
@@ -789,6 +835,7 @@ impl FeedView {
         }
         self.refiltering = Some(target);
         self.refreshing = false;
+        self.custom_feed_submitting = false;
         self.generation += 1;
         self.start_load(cx);
         let (generation, from_top) = (self.generation, self.loads);
@@ -852,6 +899,7 @@ impl FeedView {
     fn fetch(&mut self, continuation: Option<String>, append: bool, cx: &mut Context<Self>) {
         self.generation += 1;
         self.refreshing = false;
+        self.custom_feed_submitting = false;
         if !append {
             self.refiltering = None;
         }
@@ -911,6 +959,10 @@ impl FeedView {
         self.page = page;
         self.phase = Phase::Ready;
         self.more_failed = None;
+        self.custom_feed_prompt.clear();
+        self.custom_feed_submitting = false;
+        self.custom_feed_failure = None;
+        self.custom_feed_deleting = false;
     }
 
     /// Subscribe / Unsubscribe from a channel item's menu, reported by notification.
@@ -985,6 +1037,410 @@ impl FeedView {
         if let Some(url) = self.page.page_tabs.get(index).and_then(|tab| tab.url.clone()) {
             self.open_tab(url, cx);
         }
+    }
+}
+
+/// The longest custom feed prompt, in UTF-16 units as the JVM app counts.
+const CUSTOM_FEED_PROMPT_MAX: usize = 600;
+/// Outlasts the engine's own 30 s wait for YouTube to build the feed.
+const CUSTOM_FEED_CREATE_TIMEOUT: Duration = Duration::from_secs(40);
+/// The JVM `Pager.fetchTimeoutMs`.
+const CUSTOM_FEED_DELETE_TIMEOUT: Duration = Duration::from_secs(15);
+const CUSTOM_FEED_PROMPT_ROWS: usize = 12;
+/// The JVM `DesignSpacing.FormMaxWidth`.
+const FORM_MAX_WIDTH: f32 = 560.;
+/// The custom feed form's stops: the field, Create, then each example prompt.
+const CUSTOM_FEED_FIELD: usize = 0;
+const CUSTOM_FEED_CREATE: usize = 1;
+const CUSTOM_FEED_SUGGESTION: usize = 2;
+/// The JVM `ChipIconPaddingStart`: a chip leading with an icon starts closer to it.
+const CHIP_ICON_PADDING_START: f32 = 10.;
+const CHIP_ICON: f32 = 16.;
+/// The JVM `FeedChip`'s gap after a leading icon.
+const CHIP_ICON_GAP: f32 = 5.;
+/// A chip's ⋮ is laid out at [`CHIP_ICON`] so the pill keeps its height; its hit overhangs it.
+const CHIP_MORE_HIT: f32 = 24.;
+
+/// `text` cut to its first `max` UTF-16 units, at a character boundary.
+fn take_utf16(text: &str, max: usize) -> String {
+    let mut units = 0;
+    text.chars()
+        .take_while(|character| {
+            units += character.len_utf16();
+            units <= max
+        })
+        .collect()
+}
+
+/// The JVM `Pager.TIMEOUT_CODE` watchdog: the engine gave no answer within `waited`.
+fn watchdog_error(waited: Duration) -> EngineError {
+    EngineError::site("R91302", format!("no answer within {} ms", waited.as_millis()))
+}
+
+/// Under the field: YouTube's refusal with its code, else the error's message.
+fn custom_feed_failure_text(failure: &CustomFeedFailure) -> String {
+    match &failure.user_message {
+        Some(said) => format!("{said} ({})", failure.code),
+        None => error_text(&EngineError::site(&failure.code, "custom feed create failed")),
+    }
+}
+
+/// Home's custom feeds (the JVM `Pager.createCustomFeed` / `deleteCustomFeed`).
+impl FeedView {
+    fn update_custom_feed_prompt(&mut self, prompt: &str) {
+        if !matches!(self.phase, Phase::Ready) || self.page.custom_feed_form.is_none() || self.custom_feed_submitting {
+            return;
+        }
+        self.custom_feed_prompt = take_utf16(prompt, CUSTOM_FEED_PROMPT_MAX);
+    }
+
+    /// A suggestion adds to the prompt, as on YouTube.
+    fn append_custom_feed_suggestion(&mut self, suggestion: &str) {
+        let prompt = self.custom_feed_prompt.trim_end();
+        let appended = if prompt.is_empty() { suggestion.to_owned() } else { format!("{prompt} {suggestion}") };
+        self.update_custom_feed_prompt(&appended);
+    }
+
+    /// Makes a custom feed from the form's prompt: on success its chip joins the row where YouTube
+    /// puts it, selected, and the feed replaces the form.
+    fn create_custom_feed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.source.supports_custom_feeds() || !matches!(self.phase, Phase::Ready) {
+            return;
+        }
+        let Some(form) = self.page.custom_feed_form.clone() else { return };
+        let prompt = self.custom_feed_prompt.trim().to_owned();
+        if prompt.is_empty() || self.custom_feed_submitting {
+            return;
+        }
+        self.generation += 1;
+        self.refiltering = None;
+        self.refreshing = false;
+        self.custom_feed_submitting = true;
+        self.custom_feed_failure = None;
+        self.start_load(cx);
+        let (generation, from_top) = (self.generation, self.loads);
+        let graph = cx.global::<AppGraph>();
+        let (engine, log) = (graph.engine(), graph.log.fork("feed"));
+        let trail = log.clone();
+        let create = on_core(cx, async move {
+            let create = engine.create_custom_feed(&form.submit_token, &prompt, &trail);
+            tokio::time::timeout(CUSTOM_FEED_CREATE_TIMEOUT, async move { create.await.map(music_first) }).await
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let result = create.await;
+            this.update(cx, |view, cx| {
+                if view.generation != generation {
+                    return;
+                }
+                view.custom_feed_submitting = false;
+                view.loading_more = false;
+                let failure = match result {
+                    Some(Ok(Ok(page))) => {
+                        view.with_created_feed(page, from_top);
+                        None
+                    }
+                    Some(Ok(Err(error))) => {
+                        let user_message = error.details.as_ref().and_then(|details| details.user_message.clone());
+                        if user_message.is_some() {
+                            log.warn("custom feed create refused", Some(&error));
+                        } else {
+                            capture_unless_environmental(&log, &error, "custom feed create failed");
+                        }
+                        Some(CustomFeedFailure { code: error.code, user_message })
+                    }
+                    Some(Err(_)) => {
+                        let error = watchdog_error(CUSTOM_FEED_CREATE_TIMEOUT);
+                        log.warn("custom feed create timed out", Some(&error));
+                        Some(CustomFeedFailure { code: error.code, user_message: None })
+                    }
+                    None => {
+                        let error = EngineError::site("R91300", "the core runtime stopped before the create answered");
+                        log.warn("custom feed create failed", Some(&error));
+                        Some(CustomFeedFailure { code: error.code, user_message: None })
+                    }
+                };
+                if failure.is_some() {
+                    view.custom_feed_failure = failure;
+                }
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    fn with_created_feed(&mut self, page: YtFeedPage, load: u64) {
+        let inserted = page.inserted_chip.clone().map(|chip| YtChip { selected: true, ..chip });
+        let mut chips: Vec<YtChip> =
+            self.page.chips.iter().map(|chip| YtChip { selected: false, ..chip.clone() }).collect();
+        if let Some(inserted) = inserted.clone() {
+            let index = page.inserted_chip_index.unwrap_or(0).clamp(0, chips.len() as i32) as usize;
+            chips.insert(index, inserted);
+        }
+        let remark = !page.chips.is_empty() && !page.chips.iter().any(|chip| chip.selected);
+        self.page.chips = chips;
+        self.replace(page, true, load);
+        if let Some(token) = inserted.and_then(|chip| chip.token).filter(|_| remark) {
+            for chip in &mut self.page.chips {
+                chip.selected = chip.token.as_deref() == Some(token.as_str());
+            }
+        }
+    }
+
+    /// Deletes a saved custom feed ([`YtChip::delete_token`]): its chip leaves the row and Home
+    /// reloads its default feed; a failure keeps everything and says why.
+    fn delete_custom_feed(&mut self, chip: YtChip, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.source.supports_custom_feeds() || !matches!(self.phase, Phase::Ready) || self.custom_feed_deleting {
+            return;
+        }
+        let Some(token) = chip.delete_token.clone() else { return };
+        self.custom_feed_deleting = true;
+        cx.notify();
+        let graph = cx.global::<AppGraph>();
+        let (engine, log) = (graph.engine(), graph.log.fork("feed"));
+        let (trail, request_token) = (log.clone(), token.clone());
+        let delete = on_core(cx, async move {
+            tokio::time::timeout(CUSTOM_FEED_DELETE_TIMEOUT, engine.delete_custom_feed(&request_token, &trail)).await
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let result = delete.await;
+            this.update_in(cx, |view, window, cx| {
+                let error = match result {
+                    Some(Ok(Ok(()))) => {
+                        view.delete_settled(&token, true);
+                        window.push_notification(tf(Str::CustomFeedDeleted, &[&chip.title]), cx);
+                        view.refresh(window, cx);
+                        return;
+                    }
+                    Some(Ok(Err(error))) => {
+                        capture_unless_environmental(&log, &error, "custom feed delete failed");
+                        error
+                    }
+                    Some(Err(_)) => {
+                        let error = watchdog_error(CUSTOM_FEED_DELETE_TIMEOUT);
+                        log.warn("custom feed delete timed out", Some(&error));
+                        error
+                    }
+                    None => {
+                        let error = EngineError::site("R91301", "the core runtime stopped before the delete answered");
+                        log.warn("custom feed delete failed", Some(&error));
+                        error
+                    }
+                };
+                view.delete_settled(&token, false);
+                window.push_notification(error_text(&error), cx);
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    /// A deleted feed that was showing hands the selection to the row's token-less chip ("All", the
+    /// default feed the reload brings back).
+    fn delete_settled(&mut self, token: &str, deleted: bool) {
+        self.custom_feed_deleting = false;
+        if !deleted || !matches!(self.phase, Phase::Ready) {
+            return;
+        }
+        let deletes = |chip: &YtChip| chip.delete_token.as_deref() == Some(token);
+        let was_showing = self.page.chips.iter().any(|chip| chip.selected && deletes(chip));
+        self.page.chips.retain(|chip| !deletes(chip));
+        if was_showing {
+            for chip in &mut self.page.chips {
+                chip.selected = chip.token.is_none() && !chip.creates_feed;
+            }
+        }
+    }
+
+    /// The prompt's field, kept on what [`Self::custom_feed_prompt`] holds.
+    fn custom_feed_field(
+        &mut self,
+        hint: &SharedString,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Entity<TextareaState> {
+        let input = self.custom_feed_input.get_or_insert_with(|| {
+            let state = cx.new(|cx| {
+                TextareaState::new(window, cx).placeholder(hint.clone()).auto_grow(1, CUSTOM_FEED_PROMPT_ROWS)
+            });
+            let changes = cx.subscribe_in(&state, window, |view, state, event: &InputEvent, window, cx| {
+                if !matches!(event, InputEvent::Change) {
+                    return;
+                }
+                let typed = state.read(cx).value().to_string();
+                view.update_custom_feed_prompt(&typed);
+                let kept = view.custom_feed_prompt.clone();
+                if kept != typed {
+                    state.update(cx, |state, cx| {
+                        let mut caret = state.cursor().min(kept.len());
+                        while !kept.is_char_boundary(caret) {
+                            caret -= 1;
+                        }
+                        state.set_value(kept.clone(), window, cx);
+                        state.set_selected_range(caret..caret, cx);
+                    });
+                }
+                if let Some(input) = &mut view.custom_feed_input {
+                    input.shown = kept;
+                }
+                cx.notify();
+            });
+            CustomFeedInput { state, hint: hint.clone(), shown: String::new(), _changes: changes }
+        });
+        let stale_hint = input.hint != *hint;
+        let stale_prompt = input.shown != self.custom_feed_prompt;
+        if stale_hint || stale_prompt {
+            input.hint = hint.clone();
+            input.shown = self.custom_feed_prompt.clone();
+            let prompt = self.custom_feed_prompt.clone();
+            input.state.update(cx, |state, cx| {
+                if stale_hint {
+                    state.set_placeholder(hint.clone(), window, cx);
+                }
+                if stale_prompt {
+                    let end = prompt.len();
+                    state.set_value(prompt, window, cx);
+                    state.set_selected_range(end..end, cx);
+                }
+            });
+        }
+        input.state.clone()
+    }
+
+    /// The "+ Custom feed" chip's page: YouTube's form for describing a feed, its example prompts
+    /// (each adds to the prompt) and the submit, which then waits on the feed being built.
+    fn render_custom_feed_form(
+        &mut self,
+        form: &YtCustomFeedForm,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let theme = cx.theme().clone();
+        let hint =
+            SharedString::from(form.placeholder.clone().unwrap_or_else(|| t(Str::CustomFeedPromptHint).to_owned()));
+        let input = self.custom_feed_field(&hint, window, cx);
+        let submitting = self.custom_feed_submitting;
+        let failure = self.custom_feed_failure.as_ref().map(custom_feed_failure_text);
+        let field = Textarea::new(&input)
+            .aria_label(hint)
+            .disabled(submitting)
+            .when(failure.is_some(), |field| field.border_color(theme.danger));
+        let supporting = match failure {
+            Some(text) => alert("custom-feed-failure", text).text_color(theme.danger),
+            None => {
+                let count = self.custom_feed_prompt.encode_utf16().count();
+                label("custom-feed-count", format!("{count}/{CUSTOM_FEED_PROMPT_MAX}"))
+                    .text_color(theme.muted_foreground)
+            }
+        }
+        .text_xs();
+        let arrow =
+            if ym_i18n::is_rtl() { MaterialIcon::SubdirectoryArrowLeft } else { MaterialIcon::SubdirectoryArrowRight };
+        let suggestions = form.suggestions.iter().enumerate().map(|(offset, suggestion)| {
+            let picked = suggestion.clone();
+            let row = div()
+                .id(("custom-feed-suggestion", offset))
+                .role(Role::Button)
+                .aria_label(suggestion.clone())
+                .flex()
+                .gap_2()
+                .py_2()
+                .rounded(px(8.))
+                .when(!submitting, |row| {
+                    row.cursor_pointer().hover(|style| style.bg(theme.primary.opacity(HOVER_ALPHA))).on_click(
+                        cx.listener(move |view, _, _, cx| {
+                            view.append_custom_feed_suggestion(&picked);
+                            cx.notify();
+                        }),
+                    )
+                })
+                .child(Icon::new(arrow).size(px(18.)).flex_shrink_0().text_color(theme.muted_foreground))
+                .child(
+                    div().flex_1().min_w_0().text_size(px(14.)).text_color(theme.foreground).child(suggestion.clone()),
+                );
+            self.custom_feed_stops.item(CUSTOM_FEED_SUGGESTION + offset, row, cx)
+        });
+        let suggestions: Vec<_> = suggestions.collect();
+        let action =
+            if submitting {
+                let pending = form.pending_message.clone().unwrap_or_else(|| t(Str::CustomFeedBuilding).to_owned());
+                h_flex().gap_2().items_center().child(Spinner::new()).child(
+                    announced("custom-feed-pending", pending).text_size(px(14.)).text_color(theme.muted_foreground),
+                )
+            } else {
+                let blank = self.custom_feed_prompt.trim().is_empty();
+                let create = Button::new("custom-feed-create")
+                    .primary()
+                    .h(px(40.))
+                    .px_6()
+                    .rounded_full()
+                    .label(t(Str::CustomFeedCreate))
+                    .disabled(blank)
+                    .on_click(cx.listener(|view, _, window, cx| view.create_custom_feed(window, cx)));
+                h_flex().child(self.custom_feed_stops.button(CUSTOM_FEED_CREATE, create, cx))
+            };
+        let title = form.title.clone().unwrap_or_else(|| t(Str::CustomFeedTitle).to_owned());
+        let field_handle = input.focus_handle(cx);
+        div()
+            .w_full()
+            .flex()
+            .justify_center()
+            .child(
+                v_flex()
+                    .w_full()
+                    .max_w(px(FORM_MAX_WIDTH))
+                    .px(px(COMPACT_MARGIN))
+                    .py_4()
+                    .gap_4()
+                    .child(
+                        heading("custom-feed-title", 2, title)
+                            .text_size(px(18.))
+                            .font_semibold()
+                            .text_color(theme.foreground),
+                    )
+                    .child(
+                        v_flex()
+                            .gap_1()
+                            .child(self.custom_feed_stops.field(CUSTOM_FEED_FIELD, &field_handle, field, cx))
+                            .child(supporting),
+                    )
+                    .when(!suggestions.is_empty(), |pane| pane.child(v_flex().children(suggestions)))
+                    .child(action)
+                    .when_some(form.disclaimer.clone(), |pane, disclaimer| {
+                        pane.child(
+                            label("custom-feed-disclaimer", disclaimer).text_xs().text_color(theme.muted_foreground),
+                        )
+                    }),
+            )
+            .into_any_element()
+    }
+
+    /// The selected saved custom feed's ⋮, whose one item asks to delete it.
+    fn chip_more_button(&self, index: usize, chip: YtChip, cx: &mut Context<Self>) -> Div {
+        let glyph = Icon::new(MaterialIcon::MoreVert).text_color(cx.theme().primary_foreground);
+        let more = sized_action_icon(("chip-more", index), glyph, t(Str::CdMore), CHIP_ICON, CHIP_MORE_HIT)
+            .m(px(-(CHIP_MORE_HIT - CHIP_ICON) / 2.));
+        let view = cx.entity().downgrade();
+        let more =
+            self.chips.menu_button(index, more, cx).dropdown_menu_with_anchor(Anchor::TopLeft, move |menu, _, _| {
+                let (view, chip) = (view.clone(), chip.clone());
+                menu.item(PopupMenuItem::new(t(Str::CustomFeedDelete)).on_click(move |_, window, cx| {
+                    let (view, chip) = (view.clone(), chip.clone());
+                    ConfirmDialog::new(
+                        t(Str::CustomFeedDeleteTitle),
+                        t(Str::CustomFeedDeleteMessage),
+                        t(Str::CustomFeedDelete),
+                    )
+                    .destructive()
+                    .open(window, cx, move |window, cx| {
+                        let chip = chip.clone();
+                        view.update(cx, |view, cx| view.delete_custom_feed(chip, window, cx)).ok();
+                    });
+                }))
+            });
+        // A press on the ⋮ is its own: the chip around it must not reload its feed too.
+        div().flex_shrink_0().on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()).child(more)
     }
 }
 
@@ -2291,19 +2747,34 @@ impl Render for FeedView {
                 h_flex().id("chips").gap_2().px_4().py_2().when(wrap, |row| row.flex_wrap()).when(!wrap, |row| {
                     row.track_scroll(self.chips_drag.scroll()).overflow_x_scroll().restrict_scroll_to_axis()
                 });
+            let supports_custom_feeds = self.source.supports_custom_feeds();
             for (index, chip) in self.page.chips.clone().into_iter().enumerate() {
                 let token = chip.token.clone();
-                let loading = self.refiltering == Some(Refilter::Chip(index));
-                let mut button = crate::action_icon::chip(Button::new(("chip", index))).label(chip.title.clone());
+                let deletable = chip.selected && chip.delete_token.is_some() && supports_custom_feeds;
+                let loading =
+                    self.refiltering == Some(Refilter::Chip(index)) || (deletable && self.custom_feed_deleting);
+                let mut button = crate::action_icon::chip(Button::new(("chip", index)));
+                button = if chip.creates_feed {
+                    button.pl(px(CHIP_ICON_PADDING_START)).accessibility_label(chip.title.clone()).child(
+                        h_flex()
+                            .gap(px(CHIP_ICON_GAP))
+                            .items_center()
+                            .child(Icon::new(MaterialIcon::Add).size(px(CHIP_ICON)))
+                            .child(chip.title.clone())
+                            .when(loading, |row| row.child(Spinner::new().small())),
+                    )
+                } else {
+                    button.label(chip.title.clone()).when(loading, |button| button.child(Spinner::new().small()))
+                };
                 button = if chip.selected { button.primary() } else { button.outline() };
-                let button = button
-                    .selected(chip.selected)
-                    .when(loading, |button| button.child(Spinner::new().small()))
-                    .on_click(cx.listener(move |view, _, window, cx| {
-                        if let Some(token) = token.clone() {
-                            view.refilter(Refilter::Chip(index), token, window, cx);
-                        }
-                    }));
+                if deletable && !self.custom_feed_deleting {
+                    button = button.child(self.chip_more_button(index, chip.clone(), cx));
+                }
+                let button = button.selected(chip.selected).on_click(cx.listener(move |view, _, window, cx| {
+                    if let Some(token) = token.clone() {
+                        view.refilter(Refilter::Chip(index), token, window, cx);
+                    }
+                }));
                 let row = (!wrap).then(|| self.chips_drag.scroll().clone());
                 chips = chips.child(self.chips.button_in(index, button, row, cx));
             }
@@ -2315,6 +2786,10 @@ impl Render for FeedView {
             column = column.child(div().h(px(6.)));
         }
 
+        if let Some(form) = self.page.custom_feed_form.clone() {
+            column = column.child(self.render_custom_feed_form(&form, window, cx));
+            return self.render_scroll(column, tab_row);
+        }
         let item_total: usize = self.page.sections.iter().map(|section| section.items.len()).sum();
         if item_total == 0 {
             column = column.min_h_full().child(self.render_empty(cx));
@@ -2364,6 +2839,13 @@ impl Render for FeedView {
                 ),
             );
         }
+        self.render_scroll(column, tab_row)
+    }
+}
+
+impl FeedView {
+    /// The page's tab row over its scrolling `column`, under the reload's loading line.
+    fn render_scroll(&self, column: Div, tab_row: Option<Div>) -> AnyElement {
         v_flex()
             .size_full()
             .relative()

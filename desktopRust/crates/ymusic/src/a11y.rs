@@ -475,20 +475,26 @@ impl FocusList {
         self.button_in(index, button, None, cx)
     }
 
-    /// [`Self::button`] inside a horizontally scrolling row, `row`.
+    /// [`Self::button`] inside a horizontally scrolling row, `row`. A [`Self::menu_button`] made for
+    /// `index` in this build is its ⋮, opened as an item's.
     pub fn button_in(&self, index: usize, button: Button, row: Option<ScrollHandle>, cx: &App) -> Div {
         let handle = self.handle(index, cx);
-        // The button writes its own Tab flag to the handle; a list's stop keeps the list's.
-        let button = button.tab_stop(handle.tab_stop).track_focus(&handle);
         let slot = self.slot(index, cx);
+        let menu = slot.take_menu();
+        // The button writes its own Tab flag to the handle; a list's stop keeps the list's.
+        let button = button.tab_stop(handle.tab_stop).track_focus(&handle).when_some(menu.clone(), |button, menu| {
+            button.on_a11y_action(AccessibleAction::ShowContextMenu, move |_, window, cx| open_menu(&menu, window, cx))
+        });
         // A press on the button is the button's: a clickable row or bar around it must not take it too.
-        on_arrows(
+        on_menu_key(
+            &slot,
+            menu,
             div()
                 .relative()
                 .flex_shrink_0()
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(button)
-                .child(self.tracker(slot, row)),
+                .child(self.tracker(slot.clone(), row)),
         )
     }
 
