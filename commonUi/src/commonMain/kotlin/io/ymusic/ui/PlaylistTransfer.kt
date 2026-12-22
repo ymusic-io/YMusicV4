@@ -14,17 +14,14 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -602,7 +599,7 @@ internal fun NoPlaylistsHint(state: PlaylistTransferState) {
             verticalArrangement = Arrangement.spacedBy(DesignSpacing.Space8),
         ) {
             if (state.canImport) {
-                Button(onClick = state::openImport, modifier = Modifier.focusRing(ButtonDefaults.shape), enabled = !state.busy) { Text(stringResource(Res.string.playlist_menu_import_device)) }
+                Button(onClick = state::openImport, enabled = !state.busy) { Text(stringResource(Res.string.playlist_menu_import_device)) }
             }
             if (state.canRestore) {
                 OutlinedButton(

@@ -35,7 +35,6 @@ import androidx.compose.material.icons.outlined.LocalCafe
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -355,7 +354,7 @@ internal fun CoffeeTabs(monthly: Boolean, onSelect: (Boolean) -> Unit) {
         listOf(false to Res.string.ymix_coffee_one_time, true to Res.string.ymix_coffee_monthly).forEach { (isMonthly, label) ->
             val selected = isMonthly == monthly
             Box(
-                Modifier.weight(1f).height(CoffeeMetrics.TabHeight).clip(shape)
+                Modifier.weight(1f).height(CoffeeMetrics.TabHeight).focusClip(shape)
                     .background(if (selected) DesignColors.Outline else Color.Transparent)
                     .selectable(selected = selected, role = Role.Tab) { onSelect(isMonthly) },
                 contentAlignment = Alignment.Center,
@@ -400,7 +399,7 @@ private fun CoffeePlan(plan: MonthlyCoffee, colors: CoffeeColors, onManage: () -
 private fun ManageInPlayButton(colors: CoffeeColors, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Row(
-        Modifier.fillMaxWidth().heightIn(min = CoffeeMetrics.ManageHeight).clip(shape).background(DesignColors.Surface)
+        Modifier.fillMaxWidth().heightIn(min = CoffeeMetrics.ManageHeight).focusClip(shape).background(DesignColors.Surface)
             .border(CoffeeMetrics.Outline, colors.line, shape).clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = DesignSpacing.Space16),
         verticalAlignment = Alignment.CenterVertically,
@@ -491,7 +490,7 @@ private fun CoffeeCard(coffee: YmixProduct, price: String?, monthly: Boolean, se
             price,
             monthly,
             colors,
-            Modifier.fillMaxSize().clip(shape)
+            Modifier.fillMaxSize().focusClip(shape)
                 .background(if (selected) colors.chosen else DesignColors.SettingsCard)
                 .border(if (selected) 2.dp else 1.dp, if (selected) colors.line else DesignColors.Divider, shape)
                 .indication(interactions, LocalIndication.current),
@@ -630,7 +629,7 @@ internal fun PurchaseThanksBody(thanks: PurchaseThanks, nickname: String?, onSpe
         ) {
             onSpend?.let { StoreButton(stringResource(Res.string.ymix_thanks_spend), YmixAccent, OnYmixAccent, modifier = Modifier.height(CoffeeMetrics.BuyHeight), onClick = it) }
             Box(
-                Modifier.fillMaxWidth().heightIn(min = DesignSpacing.Space48 - DesignSpacing.Space4).clip(RoundedCornerShape(50)).clickable(role = Role.Button, onClick = onDone),
+                Modifier.fillMaxWidth().heightIn(min = DesignSpacing.Space48 - DesignSpacing.Space4).focusClip(RoundedCornerShape(50)).clickable(role = Role.Button, onClick = onDone),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(stringResource(Res.string.ymix_thanks_done), style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = DesignColors.InkMuted))

@@ -32,7 +32,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,6 +65,7 @@ import io.ymusic.ui.ElevatedBarDialog
 import io.ymusic.ui.GlobalShortcutActions
 import io.ymusic.ui.IncomingLinks
 import io.ymusic.ui.LinkAction
+import io.ymusic.ui.TextButton
 import io.ymusic.ui.YMusicTheme
 import io.ymusic.ui.designPaletteFor
 import io.ymusic.ui.rememberStartSection

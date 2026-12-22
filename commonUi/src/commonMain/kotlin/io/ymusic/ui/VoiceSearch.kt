@@ -18,7 +18,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
@@ -120,7 +119,7 @@ internal fun VoiceMicButton(
                 drawCircle(accent.copy(alpha = 0.32f), radius * (1.08f + 0.17f * loudness))
             }
             .focusRing(CircleShape)
-            .clip(CircleShape)
+            .focusClip(CircleShape)
             .background(if (listening) accent else DesignColors.FieldPill)
             .a11yActionLabel(stringResource(Res.string.cd_voice_search))
             .clickable(role = Role.Button, onClick = onClick),

@@ -1,5 +1,6 @@
 package io.ymusic.ui
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -173,9 +174,13 @@ private class LabelSemanticsNode(var label: String, var kind: LabelSemantics) :
 /** A node a screen reader skips: its text and children are already in an ancestor's label. */
 internal fun Modifier.a11ySilent(): Modifier = clearAndSetSemantics {}
 
-/** A white ring while the next focusable (a clickable after this) holds focus: D-pad and keyboard users must see it. */
+/**
+ * A ring along [shape] while the next focusable (a clickable after this) holds focus: D-pad and keyboard users must
+ * see it. White here, a TV's own ring there ([tvFocusRing]).
+ */
 @Composable
 internal fun Modifier.focusRing(shape: Shape): Modifier {
+    if (LocalIndication.current is TvFocusIndication) return tvFocusRing(shape)
     var focused by remember { mutableStateOf(false) }
     return onFocusChanged { focused = it.isFocused }
         .then(if (focused) Modifier.border(FocusRingWidth, DesignColors.InkStrong, shape) else Modifier)
@@ -187,6 +192,7 @@ internal fun Modifier.focusRing(shape: Shape): Modifier {
  */
 @Composable
 internal fun Modifier.keyboardFocusRing(shape: Shape): Modifier {
+    if (LocalIndication.current is TvFocusIndication) return tvFocusRing(shape)
     var focused by remember { mutableStateOf(false) }
     var pressed by remember { mutableStateOf(false) }
     return pointerInput(Unit) {

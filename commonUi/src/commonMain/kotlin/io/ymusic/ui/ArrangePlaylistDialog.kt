@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.VerticalAlignTop
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -206,7 +205,7 @@ private fun StackingChip(size: Int, onReset: () -> Unit) {
     val label = stringResource(Res.string.arrange_stacking, size)
     Row(
         Modifier
-            .clip(RoundedCornerShape(999.dp))
+            .focusClip(RoundedCornerShape(999.dp))
             .border(1.dp, DesignColors.Accent, RoundedCornerShape(999.dp))
             .background(DesignColors.Accent.copy(alpha = 0.14f))
             .clickable(onClick = onReset)

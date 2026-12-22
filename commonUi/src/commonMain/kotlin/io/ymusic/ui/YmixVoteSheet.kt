@@ -19,7 +19,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -240,7 +239,7 @@ internal fun VoteSheetBody(info: VoteSheetInfo, amount: Int, onAmount: (Int) -> 
 private fun SheetButton(text: String, filled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Box(
-        modifier.height(VoteSheetMetrics.ButtonHeight).clip(shape)
+        modifier.height(VoteSheetMetrics.ButtonHeight).focusClip(shape)
             .then(if (filled) Modifier.background(YmixAccent) else Modifier.border(1.dp, DesignColors.Outline, shape))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = DesignSpacing.Space16),
