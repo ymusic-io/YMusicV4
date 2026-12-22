@@ -355,11 +355,17 @@ impl Render for UpdateDialog {
             stops - 1
         };
         let link = |id: &'static str, label: &'static str, url: String, index: usize, cx: &App| {
-            self.focus.button(
-                index,
-                Button::new(id).small().link().label(label).on_click(move |_, _, cx| cx.open_url(&url)),
-                cx,
-            )
+            let button = Button::new(id)
+                .small()
+                .link()
+                .label(label)
+                .px(px(8.))
+                .py(px(4.))
+                .mx(px(-8.))
+                .my(px(-4.))
+                .rounded(px(6.))
+                .on_click(move |_, _, cx| cx.open_url(&url));
+            self.focus.button(index, button, cx)
         };
 
         let mut body = v_flex().w_full().px(px(ROW_HORIZONTAL)).py(px(ROW_VERTICAL)).gap_2();

@@ -33,21 +33,17 @@ import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Subtitles
 import androidx.compose.material.icons.outlined.Videocam
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -317,7 +313,7 @@ private fun Segment(icon: ImageVector, label: String, selected: Boolean, modifie
     Row(
         modifier
             .height(40.dp)
-            .clip(RoundedCornerShape(9.dp))
+            .focusClip(RoundedCornerShape(9.dp))
             .background(if (selected) DesignColors.Surface else Color.Transparent)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick),
         horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space8, Alignment.CenterHorizontally),
@@ -389,7 +385,7 @@ private fun Tile(label: String, size: String, selected: Boolean, modifier: Modif
     Column(
         modifier
             .height(60.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .focusClip(RoundedCornerShape(12.dp))
             .background(if (selected) DesignColors.Accent.copy(alpha = 0.12f) else DesignColors.Surface)
             .border(
                 if (selected) BorderStroke(2.dp, DesignColors.Accent) else BorderStroke(1.dp, DesignColors.OutlineSoft),
@@ -409,7 +405,7 @@ private fun MoreTile(label: String, detail: String?, modifier: Modifier, onClick
     Column(
         modifier
             .height(60.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .focusClip(RoundedCornerShape(12.dp))
             .background(DesignColors.SurfaceDim)
             .clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -429,7 +425,7 @@ private fun AudioFormats(state: DownloadOptionsState, audio: List<AudioOption>) 
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .focusClip(RoundedCornerShape(12.dp))
                     .background(if (selected) DesignColors.Accent.copy(alpha = 0.12f) else DesignColors.Surface)
                     .border(
                         if (selected) BorderStroke(2.dp, DesignColors.Accent) else BorderStroke(1.dp, DesignColors.OutlineSoft),
@@ -484,8 +480,10 @@ private fun OptionRow(icon: ImageVector, title: String, value: String, onClick: 
     Row(
         Modifier
             .fillMaxWidth()
+            .bleed(DesignSpacing.Space8, 0.dp)
+            .focusClip(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
-            .padding(vertical = DesignSpacing.Space16),
+            .padding(horizontal = DesignSpacing.Space8, vertical = DesignSpacing.Space16),
         horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space16),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -611,8 +609,10 @@ internal fun SaveAsQuickCheckbox(state: DownloadOptionsState) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .toggleable(value = state.saveAsQuick, role = Role.Checkbox) { state.saveAsQuick = it },
+            .bleed(DesignSpacing.Space8, DesignSpacing.Space4)
+            .focusClip(RoundedCornerShape(8.dp))
+            .toggleable(value = state.saveAsQuick, role = Role.Checkbox) { state.saveAsQuick = it }
+            .padding(horizontal = DesignSpacing.Space8, vertical = DesignSpacing.Space4),
         horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space8),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -628,7 +628,7 @@ private fun DownloadButton(state: DownloadOptionsState, onDownload: () -> Unit) 
     Button(
         onClick = onDownload,
         enabled = state.options != null && !state.isLive,
-        modifier = Modifier.fillMaxWidth().height(52.dp).focusRing(RoundedCornerShape(14.dp)),
+        modifier = Modifier.fillMaxWidth().height(52.dp),
         shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(containerColor = downloadPrimary, contentColor = Color.White),
     ) {

@@ -643,6 +643,10 @@ impl VideoDetailsView {
             let row = h_flex().id("details-channel").role(Role::Button).aria_label(name.clone());
             column = column.child(
                 self.stop_item(row, cx)
+                    .mx(px(-8.))
+                    .my(px(-4.))
+                    .px(px(8.))
+                    .py(px(4.))
                     .gap_4()
                     .items_center()
                     .rounded(px(8.))
@@ -728,13 +732,19 @@ impl VideoDetailsView {
                                 Button::new("details-description")
                                     .ghost()
                                     .xsmall()
+                                    .h(px(28.))
+                                    .my(px(-4.))
+                                    .px(px(8.))
+                                    .mx(px(-8.))
+                                    .rounded_full()
                                     .label(t(if open { Str::ShowLess } else { Str::ShowMore }))
                                     .on_click(cx.listener(|view, _, _, cx| {
                                         view.description_open = !view.description_open;
                                         cx.notify();
                                     })),
                                 cx,
-                            ),
+                            )
+                            .self_start(),
                         )
                     }),
             );
@@ -819,6 +829,12 @@ impl VideoDetailsView {
         let byline_element = if open_author.is_some() { self.stop_item(byline_element, cx) } else { byline_element };
         body = body.child(
             byline_element
+                .self_start()
+                .mx(px(-8.))
+                .my(px(-4.))
+                .px(px(8.))
+                .py(px(4.))
+                .rounded_full()
                 .text_xs()
                 .truncate()
                 .text_color(theme.muted_foreground)

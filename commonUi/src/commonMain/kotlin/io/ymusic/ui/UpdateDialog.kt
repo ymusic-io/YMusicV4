@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -15,7 +16,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -203,7 +203,8 @@ private fun LinkText(text: String, onClick: () -> Unit) {
     Text(
         text,
         style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Accent),
-        modifier = Modifier.clickable(onClick = onClick).padding(vertical = DesignSpacing.Space4),
+        modifier = Modifier.bleed(DesignSpacing.Space8, 0.dp).focusClip(RoundedCornerShape(6.dp)).clickable(onClick = onClick)
+            .padding(horizontal = DesignSpacing.Space8, vertical = DesignSpacing.Space4),
     )
 }
 

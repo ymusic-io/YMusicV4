@@ -1209,12 +1209,18 @@ impl DownloadPicker {
     }
 
     fn save_as_quick(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        Checkbox::new("save-as-quick").checked(self.save_as_quick).label(t(Str::DownloadSaveQuick)).on_click(
-            cx.listener(|picker, checked: &bool, _, cx| {
+        Checkbox::new("save-as-quick")
+            .checked(self.save_as_quick)
+            .label(t(Str::DownloadSaveQuick))
+            .mx(px(-8.))
+            .my(px(-4.))
+            .px(px(8.))
+            .py(px(4.))
+            .rounded(px(8.))
+            .on_click(cx.listener(|picker, checked: &bool, _, cx| {
                 picker.save_as_quick = *checked;
                 cx.notify();
-            }),
-        )
+            }))
     }
 
     fn live_message(cx: &App) -> Div {
@@ -1636,9 +1642,10 @@ impl DownloadPicker {
         let theme = cx.theme();
         Button::new(id)
             .ghost()
-            .w_full()
             .h(px(52.))
-            .px_0()
+            .px(px(8.))
+            .mx(px(-8.))
+            .rounded(px(8.))
             .accessibility_label(format!("{title}, {value}"))
             .track_focus(&self.focus.handle(stop, cx))
             .child(

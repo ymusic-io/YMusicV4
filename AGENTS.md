@@ -93,6 +93,10 @@ When an on-disk location (app dir, cache dir, database file, prefs file) moves f
 ### Common mistakes
 - Don't use `Char.isLetterOrDigit` to check for `[a-zA-Z0-9]` — it includes non-ASCII letters like `'β'.isLetterOrDigit() == true`.
 
+### UI
+- **A clickable region never has zero padding.** Its hover and focus highlight must not touch the content: pad inside the `clickable` on every side. To keep the content on its grid line, let the region reach past its layout room with `Modifier.bleed` (`commonUi/Chip.kt`) rather than dropping the padding.
+- **A focusable control clipped to a shape declares that shape for the TV focus ring**: `Modifier.focusClip(shape)` in place of `clip(shape)` (`focusShape(shape)` when nothing is clipped), on the box the `clickable` sits on. Material buttons and menu items come from `commonUi/MaterialButtons.kt`, never from `androidx.compose.material3`: Material's own draw no ring on a TV.
+
 ### Comments
 **Default to no comment.** The code shows *what* it does; a comment earns its place only when it states something the code *cannot* — a genuine **hack**, or a **non-obvious constraint/invariant** the next reader would otherwise miss. When unsure, delete it.
 - **The story goes in the commit message, never the code.** Why the old code was wrong, what it used to do, what you tried instead — that is commit-message material, and pure noise the moment the PR merges (it explains a defect the next reader never saw, not the code as it stands). Banned in code: "used to…", "this would…", "instead of…", "previously…", before/after descriptions, or any reference to the change itself.
