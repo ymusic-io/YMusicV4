@@ -16,7 +16,6 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -119,7 +117,7 @@ internal fun SortControl(
             ChipTapArea({ open = true }) { indication ->
                 Row(
                     Modifier
-                        .clip(RoundedCornerShape(999.dp))
+                        .focusClip(RoundedCornerShape(999.dp))
                         .then(indication)
                         .chipPadding(leadingIcon = true),
                     horizontalArrangement = Arrangement.spacedBy(5.dp),

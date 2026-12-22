@@ -685,7 +685,7 @@
     <string name="data_dir_unusable">YMusic 無法開啟其資料夾 %1$s。請確認這是你可以寫入的資料夾，然後重新開啟 YMusic。(%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
     <string name="ymusic_account_title">ymusic 帳號</string>
-    <string name="ymusic_account_row_signed_out">登入後即可在 ymix 中投票</string>
+    <string name="ymusic_account_row_signed_out">登入後即可建立自己的電台</string>
     <string name="ymusic_account_row_signed_in">已登入為 %1$s</string>
     <string name="ymusic_account_nickname">暱稱</string>
     <string name="ymusic_account_nickname_hint">ymix 中所有人都看得到。之後可以修改。</string>
@@ -750,8 +750,8 @@
     <string name="ymusic_account_error_mail">目前無法寄出郵件，請稍後再試。</string>
     <string name="ymusic_account_error_signed_out">你已登出，請重新登入。</string>
     <string name="ymusic_account_signed_up_mail_failed">帳號已建立，但驗證碼郵件寄送失敗。請稍後在帳號中重新新增電子郵件。</string>
-    <string name="ymusic_account_start_title">選擇接下來播放什麼</string>
-    <string name="ymusic_account_start_body">每個人都能獲得免費票券。只需要一個 ymusic 帳號就能使用。</string>
+    <string name="ymusic_account_start_title">建立自己的電台</string>
+    <string name="ymusic_account_start_body">你的歌曲，為所有人播出。只需要一個 ymusic 帳號。</string>
     <string name="ymusic_account_start_note">免費，不需要電子郵件</string>
     <string name="ymusic_account_sign_in_subtitle">使用 ymusic 帳號，不是 YouTube 帳號。</string>
     <string name="ymusic_account_reset_note">只有在帳號新增了電子郵件時才能重設密碼。</string>
@@ -779,6 +779,8 @@
     <string name="ymix_nothing_playing">這個房間尚未播放任何內容</string>
     <string name="ymix_listen_live">收聽直播</string>
     <string name="ymix_back_to_live">回到直播</string>
+    <string name="ymix_sync_with_everyone">與大家同步</string>
+    <string name="ymix_sync">同步</string>
     <string name="ymix_nominate_song">提名一首歌</string>
     <string name="ymix_nominate">提名</string>
     <string name="ymix_up_next_locked_in">下一首 · 已鎖定</string>
@@ -794,11 +796,8 @@
     <string name="ymix_free_ticket_ready">免費票券已就緒</string>
     <string name="ymix_free_ticket_refill">%1$s 後免費 +1</string>
     <string name="ymix_history_tickets">票券紀錄</string>
-    <string name="ymix_history_tickets_sub">投票、購買和退款</string>
     <string name="ymix_history_purchases">購買紀錄</string>
     <string name="ymix_history_purchases_sub">你的 Google Play 訂單</string>
-    <string name="ymix_history_voted_in">在%1$s投票 · %2$s</string>
-    <string name="ymix_history_free">免費</string>
     <string name="ymix_history_bought">在 Google Play 購買 · %1$s</string>
     <string name="ymix_history_refund_purchase">Google Play 已退款</string>
     <string name="ymix_history_gift">來自 ymix</string>
@@ -852,7 +851,6 @@
     <string name="ymix_chat_days_ago">%1$d 天</string>
     <string name="ymix_chat_muted">你目前無法在聊天中發言。</string>
     <string name="ymix_error_unknown_room">這個房間不存在。</string>
-    <string name="ymix_error_signed_out">你已登出。請重新登入後投票。</string>
     <string name="ymix_error_no_ticket">你的票券用完了。</string>
     <string name="ymix_error_room_not_allowed">這個房間的投票僅限其所屬國家的使用者。你仍然可以收聽。</string>
     <string name="ymix_error_vote_banned">你的帳號目前無法投票。</string>
@@ -1008,4 +1006,203 @@
     <string name="ymix_store_app_title">Support Development</string>
     <string name="ymix_store_app_body">購買是透過我們在 Google Play 上的 Support Development 應用程式進行。這是付費應用程式：購買後，你的帳號也會獲得高級會員和 ymix 票券。如果已安裝，請更新。</string>
     <string name="ymix_store_app_open">開啟 Google Play</string>
+    <string name="ymix_my_stations">我的電台</string>
+    <string name="ymix_search_stations">搜尋電台或歌曲</string>
+    <string name="ymix_sort_recommended">推薦</string>
+    <string name="ymix_sort_recommended_hint">精選、熱門和最新</string>
+    <string name="ymix_sort_listening">收聽人數最多</string>
+    <string name="ymix_sort_listening_hint">正在收聽的人數</string>
+    <string name="ymix_sort_popular">熱門</string>
+    <string name="ymix_sort_popular_hint">累計收聽人數</string>
+    <string name="ymix_sort_liked">最多人喜歡</string>
+    <string name="ymix_sort_liked_hint">喜歡次數</string>
+    <string name="ymix_sort_newest">最新</string>
+    <string name="ymix_sort_newest_hint">最近建立</string>
+    <string name="ymix_all_countries">所有國家</string>
+    <string name="ymix_create_station">建立電台</string>
+    <string name="ymix_station_by">由 %1$s 建立</string>
+    <string name="ymix_stations_empty">這裡還沒有正在播出的電台。</string>
+    <string name="ymix_station_listened">%1$s 人聽過</string>
+    <string name="ymix_station_likes">%1$s 個喜歡</string>
+    <string name="ymix_join">加入</string>
+    <string name="ymix_tab_up_next">下一首</string>
+    <string name="ymix_like">喜歡</string>
+    <string name="ymix_unlike">取消喜歡</string>
+    <string name="ymix_cant_play_here">無法在此播放</string>
+    <string name="ymix_live_now_for_everyone">正在為所有人播放</string>
+    <string name="ymix_cant_play_title">這首歌無法在此播放</string>
+    <string name="ymix_off_air">未在播出</string>
+    <string name="ymix_off_air_body">這個電台目前沒有播出。</string>
+    <string name="ymix_chat_input_station">對電台說點什麼吧</string>
+    <string name="ymix_error_unknown_station">這個電台不存在。</string>
+    <string name="ymix_on_stations">ymix 電台正在播放</string>
+    <string name="ymix_songs_heading">歌曲</string>
+    <string name="ymix_new_station">新增電台</string>
+    <string name="ymix_edit_station">編輯電台</string>
+    <string name="ymix_station_title_label">名稱</string>
+    <string name="ymix_station_title_placeholder">幫你的電台取個名字</string>
+    <string name="ymix_station_title_hint">大家只會看到名稱：寫清楚播放什麼。</string>
+    <string name="ymix_station_country_label">國家 · 選填</string>
+    <string name="ymix_choose_country">選擇國家</string>
+    <string name="ymix_search_countries">搜尋國家</string>
+    <string name="ymix_cd_clear_country">清除國家</string>
+    <string name="ymix_station_playlist_heading">播放清單</string>
+    <string name="ymix_station_playlist">播放清單</string>
+    <string name="ymix_playlist_empty">還沒有影片。新增這個電台要播放的歌曲吧。</string>
+    <plurals name="ymix_video_count">
+        <item quantity="other">%1$d 部影片</item>
+    </plurals>
+    <string name="ymix_length_hours">%1$d 小時 %2$s 分鐘</string>
+    <string name="ymix_length_minutes">%1$d 分鐘</string>
+    <plurals name="ymix_add_more_to_go_live">
+        <item quantity="other">再新增 %1$d 部即可開播</item>
+    </plurals>
+    <string name="ymix_ready_to_go_live">可以開播了</string>
+    <string name="ymix_add_videos">新增影片</string>
+    <string name="ymix_shuffle">打亂順序</string>
+    <string name="ymix_cd_remove_video">移除 %1$s</string>
+    <string name="ymix_go_live">開播</string>
+    <string name="ymix_save_draft">儲存草稿</string>
+    <string name="ymix_station_saved">電台已儲存。</string>
+    <string name="ymix_discard_title">要捨棄變更嗎？</string>
+    <string name="ymix_discard_body">你對這個電台的變更尚未儲存。</string>
+    <string name="ymix_discard">捨棄</string>
+    <string name="ymix_add_videos_search">搜尋</string>
+    <string name="ymix_add_videos_playlists">我的播放清單</string>
+    <string name="ymix_add_videos_link">連結</string>
+    <string name="ymix_add_videos_search_empty">在 YouTube 上找歌曲，加入電台。</string>
+    <string name="ymix_live_cant_go_in">直播 · 無法加入電台</string>
+    <string name="ymix_cd_add_video">新增 %1$s</string>
+    <string name="ymix_cd_cant_add_live">無法新增直播</string>
+    <string name="ymix_new_go_to_end">%1$s · 新加入的排在最後</string>
+    <string name="ymix_playlists_signed_out">登入 YouTube 即可從你的播放清單新增影片。</string>
+    <string name="ymix_playlists_empty">你在 YouTube 上沒有播放清單。</string>
+    <string name="ymix_add_all">全部新增</string>
+    <string name="ymix_link_hint">貼上 YouTube 影片或播放清單連結</string>
+    <string name="ymix_link_unknown">這不是 YouTube 影片或播放清單連結。</string>
+    <plurals name="ymix_live_removed">
+        <item quantity="other">已移除 %1$d 個直播：直播無法加入電台。</item>
+    </plurals>
+    <plurals name="ymix_station_full">
+        <item quantity="other">一個電台最多可容納 %1$d 部影片。</item>
+    </plurals>
+    <string name="ymix_go_live_title">要開播嗎？</string>
+    <string name="ymix_go_live_body">%1$s 將全天候為所有人播出。</string>
+    <string name="ymix_on_air_now">%1$s 已開播。</string>
+    <string name="ymix_on_air_heading">正在播出</string>
+    <string name="ymix_off_air_heading">未在播出</string>
+    <string name="ymix_drafts_heading">草稿</string>
+    <string name="ymix_off_stopped">已停播</string>
+    <string name="ymix_off_admin">已被 ymix 停播</string>
+    <string name="ymix_off_unplayable">沒有可播放的影片</string>
+    <string name="ymix_off_limit">高級會員到期後已停播</string>
+    <string name="ymix_off_idle">已停播：30 天無人收聽</string>
+    <plurals name="ymix_likes_kept">
+        <item quantity="other">保留 %1$s 個喜歡</item>
+    </plurals>
+    <string name="ymix_videos_of">%1$d/%2$d 部影片</string>
+    <string name="ymix_edit">編輯</string>
+    <string name="ymix_mine_empty">你還沒有建立電台。</string>
+    <string name="ymix_mine_signed_out">登入後即可建立自己的電台。</string>
+    <string name="ymix_your_station_on_air">你的電台 · 正在播出</string>
+    <string name="ymix_your_station_off_air">你的電台 · 未在播出</string>
+    <plurals name="ymix_blocked_in">
+        <item quantity="other">在 %1$d 個國家遭到封鎖</item>
+    </plurals>
+    <string name="ymix_unavailable_skipped">無法使用 · 將略過</string>
+    <string name="ymix_not_music_skipped">不是音樂 · 將略過</string>
+    <string name="ymix_cd_play_now">立即播放 %1$s</string>
+    <string name="ymix_jump_title">要為所有人立即播放嗎？</string>
+    <plurals name="ymix_jump_body">
+        <item quantity="other">將立即為正在收聽的 %1$s 人播放，之後電台從這裡依播放清單順序繼續。</item>
+    </plurals>
+    <string name="ymix_play_now">立即播放</string>
+    <string name="ymix_just_for_me">僅為我播放</string>
+    <string name="ymix_stop_station">停播電台</string>
+    <string name="ymix_stop_title">要停播這個電台嗎？</string>
+    <string name="ymix_stop_body">%1$s 將在目前歌曲播完後停播。播放清單和喜歡數都會保留。</string>
+    <string name="ymix_stop">停播</string>
+    <string name="ymix_stopped">%1$s 已停播。</string>
+    <string name="ymix_delete_station">刪除電台</string>
+    <string name="ymix_delete_title">要刪除這個電台嗎？</string>
+    <string name="ymix_delete_body">%1$s 及其播放清單和喜歡數將永久刪除。此動作無法復原。</string>
+    <string name="ymix_delete">刪除</string>
+    <string name="ymix_deleted">電台已刪除。</string>
+    <string name="ymix_error_title_length">名稱須為 2 到 60 個字元。</string>
+    <string name="ymix_error_title_not_allowed">不能使用這個名稱，請換一個。</string>
+    <string name="ymix_error_station_too_fast">你最近建立了很多電台。請一小時後再試。</string>
+    <plurals name="ymix_error_too_few">
+        <item quantity="other">播出中的電台至少需要 %1$d 部可播放的影片。</item>
+    </plurals>
+    <plurals name="ymix_error_on_air_limit">
+        <item quantity="other">你最多可以同時播出 %1$d 個電台。</item>
+    </plurals>
+    <string name="ymix_error_stale">播放清單已在別處變更，這是最新版本。</string>
+    <string name="ymix_error_off_air">這個電台未在播出。</string>
+    <string name="ymix_error_video_unavailable">這部影片在任何地方都無法播放，電台會略過它。</string>
+    <string name="ymix_error_unknown_video">這部影片已不在播放清單中。</string>
+    <string name="ymix_error_unpublished">ymix 已將這個電台停播，暫時無法開播。</string>
+    <string name="ymix_error_station_refund_blocked">這個帳號有已退款的購買，因此無法開播電台。</string>
+    <string name="ymix_error_not_owner">只有電台的建立者才能變更它。</string>
+    <string name="ymix_host_on_air_until">持續播出，直到你停播或連續 30 天無人收聽</string>
+    <string name="ymix_go_live_stays">電台會持續播出，直到你停播，或連續 30 天無人收聽。</string>
+    <string name="ymix_go_live_listed">任何人都能在電台列表中找到它。</string>
+    <string name="ymix_going_live_free">開播免費</string>
+    <string name="ymix_going_live_ticket">開播需要 1 張票券</string>
+    <string name="ymix_station_live_rule">同一時間有一個電台播出是免費的。同時播出的其他每個電台開播需要 1 張票券。</string>
+    <string name="ymix_history_station">開播 · %1$s</string>
+    <string name="ymix_on_air_of">%1$d/%2$d 個正在播出</string>
+    <string name="ymix_on_air_count">%1$d 個正在播出</string>
+    <plurals name="ymix_on_air_free_line">
+        <item quantity="other">免費帳號可同時播出 %1$d 個電台。高級會員不限數量。</item>
+    </plurals>
+    <string name="ymix_on_air_premium_line">高級會員可同時播出任意數量的電台。</string>
+    <string name="ymix_get_premium">成為高級會員</string>
+    <string name="ymix_mine_free_note">建立電台和開播都是免費的。</string>
+    <plurals name="ymix_limit_title">
+        <item quantity="other">同時最多播出 %1$d 個電台</item>
+    </plurals>
+    <string name="ymix_on_air_label">正在播出</string>
+    <string name="ymix_limit_swap">停播它，%1$s 就會改為播出。停播的電台會保留播放清單和喜歡數。</string>
+    <string name="ymix_stop_and_go_live">停播它並開播</string>
+    <string name="ymix_premium_intro">支持 YMusic，盡享更多 ymix 功能。</string>
+    <string name="ymix_perk_chat">在電台裡聊天</string>
+    <string name="ymix_perk_chat_line">不只能看，還能發言。</string>
+    <string name="ymix_perk_on_air">播出電台數量不限</string>
+    <string name="ymix_perk_on_air_line">免費帳號僅限 %1$d 個。</string>
+    <string name="ymix_perk_badge">贊助者徽章</string>
+    <string name="ymix_perk_badge_line">在聊天中顯示在你的名稱旁。</string>
+    <string name="ymix_premium_fine_print">任何一次購買即可永久成為高級會員，退款除外。</string>
+    <string name="ymix_create_station_from_queue">用佇列建立電台</string>
+    <string name="ymix_sign_in_to_create_title">登入以建立電台</string>
+    <string name="ymix_sign_in_to_create_body">電台屬於帳號。登入或建立帳號後，電台編輯器會載入這個播放清單。</string>
+    <string name="ymix_sign_in_to_create_queue_body">電台屬於帳號。登入或建立帳號後，電台編輯器會載入你的佇列。</string>
+    <string name="ymix_made_from">來自 %1$s</string>
+    <string name="ymix_made_from_queue">你的佇列</string>
+    <plurals name="ymix_made_playlist_order">
+        <item quantity="other">%1$d 部影片，依播放清單順序</item>
+    </plurals>
+    <plurals name="ymix_made_queue_order">
+        <item quantity="other">%1$d 部影片，依佇列順序</item>
+    </plurals>
+    <string name="ymix_left_out">未加入：%1$s</string>
+    <plurals name="ymix_left_out_live">
+        <item quantity="other">%1$d 個直播</item>
+    </plurals>
+    <plurals name="ymix_left_out_not_youtube">
+        <item quantity="other">%1$d 首非 YouTube 歌曲</item>
+    </plurals>
+    <plurals name="ymix_left_out_past_limit">
+        <item quantity="other">%1$d 部超出 %2$d 部上限的影片</item>
+    </plurals>
+    <string name="ymix_list_two">%1$s和%2$s</string>
+    <string name="ymix_list_three">%1$s、%2$s和%3$s</string>
+    <plurals name="ymix_draft_rule">
+        <item quantity="other">電台需要 %1$d 部影片才能開播。再新增 %2$d 部，或先儲存為草稿。</item>
+    </plurals>
+    <plurals name="ymix_add_more_videos_to_go_live">
+        <item quantity="other">再新增 %1$d 部影片即可開播。</item>
+    </plurals>
+    <string name="ymix_save_as_yt_playlist">儲存為 YouTube 播放清單</string>
+    <string name="ymix_not_music_note">YouTube 不算作音樂的影片將略過。</string>
 </resources>

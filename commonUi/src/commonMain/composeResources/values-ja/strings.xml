@@ -685,7 +685,7 @@
     <string name="data_dir_unusable">YMusic はデータフォルダ（%1$s）を開けません。書き込み可能なフォルダであることを確認してから、YMusic をもう一度開いてください。(%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
     <string name="ymusic_account_title">ymusicアカウント</string>
-    <string name="ymusic_account_row_signed_out">ログインして ymix で投票</string>
+    <string name="ymusic_account_row_signed_out">ログインして自分のステーションを作成しましょう</string>
     <string name="ymusic_account_row_signed_in">%1$s としてログイン中</string>
     <string name="ymusic_account_nickname">ニックネーム</string>
     <string name="ymusic_account_nickname_hint">ymixで全員に表示される名前です。あとから変更できます。</string>
@@ -750,8 +750,8 @@
     <string name="ymusic_account_error_mail">今はメールを送信できませんでした。後でもう一度お試しください。</string>
     <string name="ymusic_account_error_signed_out">ログアウトされました。もう一度ログインしてください。</string>
     <string name="ymusic_account_signed_up_mail_failed">アカウントを作成しましたが、メールのコードを送信できませんでした。後でアカウントからメールアドレスを再度追加してください。</string>
-    <string name="ymusic_account_start_title">次に流れる曲を選びましょう</string>
-    <string name="ymusic_account_start_body">無料チケットは全員に配られます。使うのに必要なのはymusicアカウントだけです。</string>
+    <string name="ymusic_account_start_title">自分のステーションを作りましょう</string>
+    <string name="ymusic_account_start_body">選んだ曲がみんなに放送されます。必要なのはymusicアカウントだけです。</string>
     <string name="ymusic_account_start_note">無料・メールアドレス不要</string>
     <string name="ymusic_account_sign_in_subtitle">YouTubeではなく、ymusicアカウントでログインします。</string>
     <string name="ymusic_account_reset_note">パスワードのリセットは、アカウントにメールを追加している場合のみ使えます。</string>
@@ -779,6 +779,8 @@
     <string name="ymix_nothing_playing">このルームではまだ何も再生されていません</string>
     <string name="ymix_listen_live">ライブで聴く</string>
     <string name="ymix_back_to_live">ライブに戻る</string>
+    <string name="ymix_sync_with_everyone">みんなと同期</string>
+    <string name="ymix_sync">同期</string>
     <string name="ymix_nominate_song">曲をノミネート</string>
     <string name="ymix_nominate">ノミネート</string>
     <string name="ymix_up_next_locked_in">次に再生 · 確定済み</string>
@@ -794,11 +796,8 @@
     <string name="ymix_free_ticket_ready">無料チケットの準備完了</string>
     <string name="ymix_free_ticket_refill">+1 無料まで %1$s</string>
     <string name="ymix_history_tickets">チケット履歴</string>
-    <string name="ymix_history_tickets_sub">投票・購入・払い戻し</string>
     <string name="ymix_history_purchases">購入履歴</string>
     <string name="ymix_history_purchases_sub">Google Play の注文</string>
-    <string name="ymix_history_voted_in">%1$s で投票 · %2$s</string>
-    <string name="ymix_history_free">無料</string>
     <string name="ymix_history_bought">Google Play で購入 · %1$s</string>
     <string name="ymix_history_refund_purchase">Google Play が払い戻し</string>
     <string name="ymix_history_gift">ymix から</string>
@@ -852,7 +851,6 @@
     <string name="ymix_chat_days_ago">%1$d日</string>
     <string name="ymix_chat_muted">現在チャットに投稿できません。</string>
     <string name="ymix_error_unknown_room">このルームは存在しません。</string>
-    <string name="ymix_error_signed_out">ログアウトされました。投票するには、もう一度ログインしてください。</string>
     <string name="ymix_error_no_ticket">チケットがなくなりました。</string>
     <string name="ymix_error_room_not_allowed">このルームの投票は、その国にいる人のみ可能です。聴くことはできます。</string>
     <string name="ymix_error_vote_banned">現在、このアカウントでは投票できません。</string>
@@ -1008,4 +1006,203 @@
     <string name="ymix_store_app_title">Support Development</string>
     <string name="ymix_store_app_body">購入はGoogle PlayのアプリSupport Developmentを通して行います。有料アプリで、購入するとアカウントにプレミアムとymixのチケットも付きます。すでにお持ちの場合は、更新してください。</string>
     <string name="ymix_store_app_open">Google Playを開く</string>
+    <string name="ymix_my_stations">マイステーション</string>
+    <string name="ymix_search_stations">ステーションや曲を検索</string>
+    <string name="ymix_sort_recommended">おすすめ</string>
+    <string name="ymix_sort_recommended_hint">注目・人気・新着</string>
+    <string name="ymix_sort_listening">リスナーが多い順</string>
+    <string name="ymix_sort_listening_hint">今聴いている人の数</string>
+    <string name="ymix_sort_popular">人気順</string>
+    <string name="ymix_sort_popular_hint">これまでに聴いた人の数</string>
+    <string name="ymix_sort_liked">いいねが多い順</string>
+    <string name="ymix_sort_liked_hint">いいねの数</string>
+    <string name="ymix_sort_newest">新しい順</string>
+    <string name="ymix_sort_newest_hint">作成された日時</string>
+    <string name="ymix_all_countries">すべての国</string>
+    <string name="ymix_create_station">ステーションを作成</string>
+    <string name="ymix_station_by">作成者: %1$s</string>
+    <string name="ymix_stations_empty">ここではまだ放送中のステーションはありません。</string>
+    <string name="ymix_station_listened">%1$s人が視聴</string>
+    <string name="ymix_station_likes">%1$s いいね</string>
+    <string name="ymix_join">参加</string>
+    <string name="ymix_tab_up_next">次に再生</string>
+    <string name="ymix_like">いいね</string>
+    <string name="ymix_unlike">いいねを取り消す</string>
+    <string name="ymix_cant_play_here">ここでは再生できません</string>
+    <string name="ymix_live_now_for_everyone">現在、全員に再生中</string>
+    <string name="ymix_cant_play_title">この曲はここでは再生できません</string>
+    <string name="ymix_off_air">放送休止中</string>
+    <string name="ymix_off_air_body">このステーションは現在放送していません。</string>
+    <string name="ymix_chat_input_station">ステーションに一言どうぞ</string>
+    <string name="ymix_error_unknown_station">このステーションは存在しません。</string>
+    <string name="ymix_on_stations">ymix ステーションで再生中</string>
+    <string name="ymix_songs_heading">曲</string>
+    <string name="ymix_new_station">新しいステーション</string>
+    <string name="ymix_edit_station">ステーションを編集</string>
+    <string name="ymix_station_title_label">タイトル</string>
+    <string name="ymix_station_title_placeholder">ステーション名を入力</string>
+    <string name="ymix_station_title_hint">表示されるのはタイトルだけです。流れる曲がわかる名前にしましょう。</string>
+    <string name="ymix_station_country_label">国 · 任意</string>
+    <string name="ymix_choose_country">国を選択</string>
+    <string name="ymix_search_countries">国を検索</string>
+    <string name="ymix_cd_clear_country">国をクリア</string>
+    <string name="ymix_station_playlist_heading">プレイリスト</string>
+    <string name="ymix_station_playlist">プレイリスト</string>
+    <string name="ymix_playlist_empty">まだ動画がありません。このステーションで流す曲を追加しましょう。</string>
+    <plurals name="ymix_video_count">
+        <item quantity="other">動画 %1$d 本</item>
+    </plurals>
+    <string name="ymix_length_hours">%1$d時間%2$s分</string>
+    <string name="ymix_length_minutes">%1$d分</string>
+    <plurals name="ymix_add_more_to_go_live">
+        <item quantity="other">あと %1$d 本で放送開始できます</item>
+    </plurals>
+    <string name="ymix_ready_to_go_live">放送開始できます</string>
+    <string name="ymix_add_videos">動画を追加</string>
+    <string name="ymix_shuffle">シャッフル</string>
+    <string name="ymix_cd_remove_video">%1$sを削除</string>
+    <string name="ymix_go_live">放送開始</string>
+    <string name="ymix_save_draft">下書きを保存</string>
+    <string name="ymix_station_saved">ステーションを保存しました。</string>
+    <string name="ymix_discard_title">変更を破棄しますか？</string>
+    <string name="ymix_discard_body">このステーションの変更はまだ保存されていません。</string>
+    <string name="ymix_discard">破棄</string>
+    <string name="ymix_add_videos_search">検索</string>
+    <string name="ymix_add_videos_playlists">マイプレイリスト</string>
+    <string name="ymix_add_videos_link">リンク</string>
+    <string name="ymix_add_videos_search_empty">YouTube で曲を探してステーションに追加しましょう。</string>
+    <string name="ymix_live_cant_go_in">ライブ配信 · ステーションには追加できません</string>
+    <string name="ymix_cd_add_video">%1$sを追加</string>
+    <string name="ymix_cd_cant_add_live">ライブ配信は追加できません</string>
+    <string name="ymix_new_go_to_end">%1$s · 新しい動画は最後に追加されます</string>
+    <string name="ymix_playlists_signed_out">プレイリストから動画を追加するには YouTube にログインしてください。</string>
+    <string name="ymix_playlists_empty">YouTube にプレイリストがありません。</string>
+    <string name="ymix_add_all">すべて追加</string>
+    <string name="ymix_link_hint">YouTube の動画またはプレイリストのリンクを貼り付け</string>
+    <string name="ymix_link_unknown">YouTube の動画またはプレイリストのリンクではありません。</string>
+    <plurals name="ymix_live_removed">
+        <item quantity="other">ライブ配信 %1$d 本を削除しました。ライブ配信はステーションに追加できません。</item>
+    </plurals>
+    <plurals name="ymix_station_full">
+        <item quantity="other">1つのステーションに追加できる動画は最大 %1$d 本です。</item>
+    </plurals>
+    <string name="ymix_go_live_title">放送を開始しますか？</string>
+    <string name="ymix_go_live_body">%1$s が24時間、すべての人に向けて放送されます。</string>
+    <string name="ymix_on_air_now">%1$s が放送中です。</string>
+    <string name="ymix_on_air_heading">放送中</string>
+    <string name="ymix_off_air_heading">放送休止中</string>
+    <string name="ymix_drafts_heading">下書き</string>
+    <string name="ymix_off_stopped">停止済み</string>
+    <string name="ymix_off_admin">ymix により放送休止</string>
+    <string name="ymix_off_unplayable">再生できる動画がありません</string>
+    <string name="ymix_off_limit">プレミアムの終了により放送休止</string>
+    <string name="ymix_off_idle">放送休止：30日間だれも聴きませんでした</string>
+    <plurals name="ymix_likes_kept">
+        <item quantity="other">いいね %1$s 件を保持</item>
+    </plurals>
+    <string name="ymix_videos_of">動画 %1$d / %2$d 本</string>
+    <string name="ymix_edit">編集</string>
+    <string name="ymix_mine_empty">まだステーションを作成していません。</string>
+    <string name="ymix_mine_signed_out">ログインして自分のステーションを作成しましょう。</string>
+    <string name="ymix_your_station_on_air">あなたのステーション · 放送中</string>
+    <string name="ymix_your_station_off_air">あなたのステーション · 放送休止中</string>
+    <plurals name="ymix_blocked_in">
+        <item quantity="other">%1$d か国でブロック</item>
+    </plurals>
+    <string name="ymix_unavailable_skipped">利用不可 · スキップされます</string>
+    <string name="ymix_not_music_skipped">音楽ではありません · スキップされます</string>
+    <string name="ymix_cd_play_now">%1$sを今すぐ再生</string>
+    <string name="ymix_jump_title">全員に今すぐ再生しますか？</string>
+    <plurals name="ymix_jump_body">
+        <item quantity="other">聴いている %1$s 人に今すぐ再生され、その後はプレイリストの順番で続きます。</item>
+    </plurals>
+    <string name="ymix_play_now">今すぐ再生</string>
+    <string name="ymix_just_for_me">自分だけに再生</string>
+    <string name="ymix_stop_station">ステーションを停止</string>
+    <string name="ymix_stop_title">このステーションを停止しますか？</string>
+    <string name="ymix_stop_body">再生中の曲が終わると %1$s は放送休止になります。プレイリストといいねは残ります。</string>
+    <string name="ymix_stop">停止</string>
+    <string name="ymix_stopped">%1$s は放送休止中です。</string>
+    <string name="ymix_delete_station">ステーションを削除</string>
+    <string name="ymix_delete_title">このステーションを削除しますか？</string>
+    <string name="ymix_delete_body">%1$s とそのプレイリスト、いいねは完全に削除されます。この操作は元に戻せません。</string>
+    <string name="ymix_delete">削除</string>
+    <string name="ymix_deleted">ステーションを削除しました。</string>
+    <string name="ymix_error_title_length">タイトルは2〜60文字にしてください。</string>
+    <string name="ymix_error_title_not_allowed">このタイトルは使用できません。別のタイトルをお試しください。</string>
+    <string name="ymix_error_station_too_fast">最近ステーションを多く作成しています。1時間後にもう一度お試しください。</string>
+    <plurals name="ymix_error_too_few">
+        <item quantity="other">放送中のステーションには、再生可能な動画が %1$d 本以上必要です。</item>
+    </plurals>
+    <plurals name="ymix_error_on_air_limit">
+        <item quantity="other">同時に放送できるステーションは %1$d 局までです。</item>
+    </plurals>
+    <string name="ymix_error_stale">プレイリストが別の場所で変更されたため、再読み込みしました。</string>
+    <string name="ymix_error_off_air">このステーションは放送休止中です。</string>
+    <string name="ymix_error_video_unavailable">この動画はどこでも再生できないため、ステーションではスキップされます。</string>
+    <string name="ymix_error_unknown_video">この動画はもうプレイリストにありません。</string>
+    <string name="ymix_error_unpublished">このステーションは ymix によって放送休止になりました。現在は放送を開始できません。</string>
+    <string name="ymix_error_station_refund_blocked">返金された購入があるため、このアカウントではステーションの放送を開始できません。</string>
+    <string name="ymix_error_not_owner">ステーションを変更できるのは作成者だけです。</string>
+    <string name="ymix_host_on_air_until">停止するか、30日間だれも聴かなくなるまで放送します</string>
+    <string name="ymix_go_live_stays">停止するか、30日間だれも聴かなくなるまで放送が続きます。</string>
+    <string name="ymix_go_live_listed">ステーション一覧からだれでも見つけられます。</string>
+    <string name="ymix_going_live_free">放送開始は無料です</string>
+    <string name="ymix_going_live_ticket">放送開始にはチケットが 1 枚必要です</string>
+    <string name="ymix_station_live_rule">放送中のステーションは 1 つまで無料です。同時に放送する 2 つ目以降のステーションは、放送開始にチケットが 1 枚必要です。</string>
+    <string name="ymix_history_station">放送開始 · %1$s</string>
+    <string name="ymix_on_air_of">%1$d / %2$d 局が放送中</string>
+    <string name="ymix_on_air_count">%1$d 局が放送中</string>
+    <plurals name="ymix_on_air_free_line">
+        <item quantity="other">無料アカウントで放送できるステーションは %1$d 局です。プレミアムなら上限はありません。</item>
+    </plurals>
+    <string name="ymix_on_air_premium_line">プレミアムなら、好きなだけステーションを放送できます。</string>
+    <string name="ymix_get_premium">プレミアムを入手</string>
+    <string name="ymix_mine_free_note">ステーションの作成も放送開始も無料です。</string>
+    <plurals name="ymix_limit_title">
+        <item quantity="other">同時に放送できるのは %1$d 局まで</item>
+    </plurals>
+    <string name="ymix_on_air_label">放送中</string>
+    <string name="ymix_limit_swap">このステーションを停止すると、代わりに %1$s が放送されます。停止したステーションのプレイリストといいねは残ります。</string>
+    <string name="ymix_stop_and_go_live">停止して放送開始</string>
+    <string name="ymix_premium_intro">YMusic を応援して、ymix をもっと楽しもう。</string>
+    <string name="ymix_perk_chat">ステーションでチャット</string>
+    <string name="ymix_perk_chat_line">読むだけでなく、書き込めます。</string>
+    <string name="ymix_perk_on_air">放送できるステーション数が無制限</string>
+    <string name="ymix_perk_on_air_line">無料アカウントは %1$d 局まで。</string>
+    <string name="ymix_perk_badge">サポーターバッジ</string>
+    <string name="ymix_perk_badge_line">チャットで名前の横に表示されます。</string>
+    <string name="ymix_premium_fine_print">一度でも購入すれば、返金されない限りずっとプレミアムです。</string>
+    <string name="ymix_create_station_from_queue">キューからステーションを作成</string>
+    <string name="ymix_sign_in_to_create_title">ログインしてステーションを作成</string>
+    <string name="ymix_sign_in_to_create_body">ステーションはアカウントに属します。ログインするかアカウントを作成すると、このプレイリストでステーションエディタが開きます。</string>
+    <string name="ymix_sign_in_to_create_queue_body">ステーションはアカウントに属します。ログインするかアカウントを作成すると、あなたのキューでステーションエディタが開きます。</string>
+    <string name="ymix_made_from">%1$s から作成</string>
+    <string name="ymix_made_from_queue">あなたのキュー</string>
+    <plurals name="ymix_made_playlist_order">
+        <item quantity="other">動画 %1$d 本、プレイリストの順番どおり</item>
+    </plurals>
+    <plurals name="ymix_made_queue_order">
+        <item quantity="other">動画 %1$d 本、キューの順番どおり</item>
+    </plurals>
+    <string name="ymix_left_out">除外：%1$s</string>
+    <plurals name="ymix_left_out_live">
+        <item quantity="other">ライブ配信 %1$d 本</item>
+    </plurals>
+    <plurals name="ymix_left_out_not_youtube">
+        <item quantity="other">YouTube 以外の曲 %1$d 曲</item>
+    </plurals>
+    <plurals name="ymix_left_out_past_limit">
+        <item quantity="other">上限 %2$d 本を超えた動画 %1$d 本</item>
+    </plurals>
+    <string name="ymix_list_two">%1$s、%2$s</string>
+    <string name="ymix_list_three">%1$s、%2$s、%3$s</string>
+    <plurals name="ymix_draft_rule">
+        <item quantity="other">ステーションの放送開始には動画が %1$d 本必要です。あと %2$d 本追加するか、今は下書きとして保存しましょう。</item>
+    </plurals>
+    <plurals name="ymix_add_more_videos_to_go_live">
+        <item quantity="other">あと %1$d 本追加すると放送開始できます。</item>
+    </plurals>
+    <string name="ymix_save_as_yt_playlist">YouTube プレイリストとして保存</string>
+    <string name="ymix_not_music_note">YouTube で音楽と見なされない動画はスキップされます。</string>
 </resources>

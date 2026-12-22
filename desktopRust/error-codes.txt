@@ -59,6 +59,8 @@ R33006 D a ymix live channel message is not JSON or lacks what the contract prom
 R33008 D ymix billing: a /v1/billing answer (products, a verified Google purchase) lacks what the contract promises (HttpYmixApi parse; the JVM E94008)
 R33009 D ymix: the ymix.enabled setting could not be saved to app.db (logged; the answer holds for this run, the next launch asks again)
 R33010 D ymix room: the live channel stopped on a failure that is neither the network (an I/O failure, a gateway answering for the service) nor one of the session's own refusals, and carries no code of its own, or on a panic; the room shows it with Try again (YmixRoom::connection; Kotlin E94012)
+R33011 - ymix stations: a /v1/ymix/stations answer lacks what the contract promises (HttpYmixApi parse; Kotlin E94015)
+R33012 - ymix: the ymix.stations setting could not be saved to app.db (logged; the answer holds for this run, the next launch asks again)
 R40001 D ffmpeg: no ffmpeg binary found (YMUSIC_FFMPEG, beside the executable, the dev build)
 R40002 D ffmpeg: the ffmpeg binary could not be started
 R40003 D ffmpeg: a metadata or image run passed its timeout and was killed

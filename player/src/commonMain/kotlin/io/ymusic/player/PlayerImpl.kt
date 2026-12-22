@@ -114,8 +114,8 @@ internal class PlayerImpl(
     private val _rateLocked = MutableStateFlow(false)
     override val rateLocked: StateFlow<Boolean> = _rateLocked.asStateFlow()
 
-    private val _orderLocked = MutableStateFlow(false)
-    override val orderLocked: StateFlow<Boolean> = _orderLocked.asStateFlow()
+    private val _orderLock = MutableStateFlow<LoopMode?>(null)
+    override val orderLock: StateFlow<LoopMode?> = _orderLock.asStateFlow()
 
     private val _queueLocked = MutableStateFlow(false)
     override val queueLocked: StateFlow<Boolean> = _queueLocked.asStateFlow()
@@ -189,6 +189,12 @@ internal class PlayerImpl(
     override fun add(items: List<PlayableItem>, at: Int?, owner: Boolean) {
         if (released || (_queueLocked.value && !owner)) return
         controller.add(items, at)
+        publishQueue()
+    }
+
+    override fun replaceAround(items: List<PlayableItem>, currentIndex: Int) {
+        if (released) return
+        controller.replaceAround(items, currentIndex)
         publishQueue()
     }
 
@@ -384,10 +390,10 @@ internal class PlayerImpl(
         publishQueue()
     }
 
-    override fun setOrderLocked(locked: Boolean) {
-        if (_orderLocked.value == locked) return
-        _orderLocked.value = locked
-        controller.orderLocked = locked
+    override fun setOrderLock(loopMode: LoopMode?) {
+        if (_orderLock.value == loopMode) return
+        _orderLock.value = loopMode
+        controller.orderLock = loopMode
         syncEngineLoop()
         publishQueue()
     }

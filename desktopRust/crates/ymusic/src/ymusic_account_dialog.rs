@@ -6,7 +6,6 @@
 //! solved.
 
 use std::cell::Cell;
-use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -22,10 +21,9 @@ use tokio::runtime::Handle;
 use tokio::sync::watch;
 use ym_common::log::Logger;
 use ym_i18n::{Plural, Str, plural, t, tf};
-use ym_image_loader::async_image::async_image_of;
 use ym_ymix::{
-    GLOBAL_ROOM, YmixError, YmixMe, YmixPage, YmixProductGroup, YmixProductKind, YmixPurchaseEntry, YmixPurchaseState,
-    YmixRoom, YmixStore, YmixTicketEntry, YmixTicketKind,
+    YmixError, YmixMe, YmixPage, YmixProductGroup, YmixProductKind, YmixPurchaseEntry, YmixPurchaseState, YmixRoom,
+    YmixStore, YmixTicketEntry, YmixTicketKind,
 };
 use ym_ymusic_account::{
     REFUSAL_PREFIX, YmusicAccount, YmusicAccountError, YmusicAccountState, YmusicAccounts,
@@ -41,10 +39,9 @@ use crate::lazy_rows::LazyRows;
 use crate::mini_player::clock;
 use crate::spinner::Spinner;
 use crate::ymix_badges::{badge_chip, badge_colors, highlighted_label};
-use crate::ymix_brand::ymix_mark_in;
-use crate::ymix_live::ymix_thumbnail_url;
+use crate::ymix_brand::{chip_text, ymix_mark_in};
+use crate::ymix_station_parts::{CARD_CORNER, CHIP_ICON, THUMB_CORNER, station_card_ground};
 use crate::ymusic_captcha_dialog::{CaptchaOutcome, YmusicCaptchaDialog};
-use crate::youtube_thumbnails::art_request_sources;
 
 /// Runs `future` on the core runtime from a view's task; `None` when the runtime is shutting down.
 fn on_tokio<F>(tokio: &Handle, future: F) -> impl Future<Output = Option<F::Output>> + use<F>
@@ -94,7 +91,6 @@ mod metrics {
     pub const PANEL_CORNER: f32 = 16.;
     /// In a screen: the pages keep a phone's width, centred, on a wide window.
     pub const SCREEN_MAX_WIDTH: f32 = 560.;
-    pub const TOP_BAR_HEIGHT: f32 = 56.;
     pub const FIELD_HEIGHT: f32 = 52.;
     pub const FIELD_CORNER: f32 = 12.;
     pub const BUTTON_HEIGHT: f32 = 52.;
@@ -130,14 +126,7 @@ mod metrics {
     pub const PICTURE_FADE_FROM: f32 = 0.45;
     pub const PICTURE_TOP: f32 = 8.;
     pub const PICTURE_INSET: f32 = 10.;
-    pub const PICTURE_ROW_HEIGHT: f32 = 66.;
-    pub const PICTURE_LEADER_HEIGHT: f32 = 72.;
-    pub const PICTURE_LEADER_GAP: f32 = 8.;
-    pub const PICTURE_RANK: f32 = 18.;
-    pub const PICTURE_THUMB_WIDTH: f32 = 64.;
-    pub const PICTURE_THUMB_HEIGHT: f32 = 36.;
-    pub const PICTURE_VOTE_WIDTH: f32 = 48.;
-    pub const PICTURE_VOTE_HEIGHT: f32 = 52.;
+    pub const PICTURE_THUMB: f32 = 56.;
 }
 
 const CODE_LENGTH: usize = 6;
@@ -200,26 +189,15 @@ impl Tones {
 }
 
 /// What the account pages show of ymix when opened from a room (the JVM `AccountYmix`): the badge and
-/// the tickets from `room`'s account and clock, the store, and the history.
+/// the tickets from `room`'s account, the store, and the history.
 #[derive(Clone)]
 pub struct AccountYmix {
     pub room: Arc<YmixRoom>,
     pub on_get_more: Option<OnGetMore>,
     pub store: Option<Arc<YmixStore>>,
-    /// Country names by code, for the room a vote went to.
-    pub region_names: HashMap<String, String>,
 }
 
 pub type OnGetMore = Rc<dyn Fn(&mut Window, &mut App)>;
-
-impl AccountYmix {
-    fn room_name(&self, room_id: Option<&str>) -> String {
-        match room_id {
-            None | Some(GLOBAL_ROOM) => t(Str::YmixGlobal).to_owned(),
-            Some(code) => self.region_names.get(&code.to_uppercase()).cloned().unwrap_or_else(|| code.to_owned()),
-        }
-    }
-}
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum AccountPage {
@@ -1833,8 +1811,8 @@ impl Builder<'_> {
             .aria_label(text.clone())
             .flex_shrink_0()
             .rounded(px(6.))
-            .py_2()
-            .px(px(2.))
+            .mx(px(-6.))
+            .p_2()
             .text_size(px(14.))
             .font_medium()
             .text_color(if enabled { tones.accent } else { tones.ink_soft })
@@ -2027,15 +2005,7 @@ impl Builder<'_> {
 
     /// The tickets held, when the free one is back, and Get more (the JVM `TicketsRow`).
     fn tickets_row(&mut self, ymix: &AccountYmix, get_more: bool, cx: &App) -> Option<AnyElement> {
-        let me = ymix.room.state().me.clone()?;
-        let now = ymix.room.server_now();
-        let free_ready = me.free_ticket_ready(now);
-        let total = me.paid_tickets + i32::from(free_ready);
-        let subtitle = if free_ready {
-            t(Str::YmixFreeTicketReady).to_owned()
-        } else {
-            tf(Str::YmixFreeTicketRefill, &[&clock((me.free_ticket_at - now).max(0))])
-        };
+        let total = ymix.room.state().me.as_ref()?.paid_tickets;
         let on_get_more = ymix.on_get_more.clone().filter(|_| get_more);
         let trailing = on_get_more.as_ref().map(|_| {
             div()
@@ -2053,7 +2023,7 @@ impl Builder<'_> {
             "ymusic-account-tickets",
             MaterialIcon::ConfirmationNumberOutlined,
             tickets,
-            Some(subtitle),
+            None,
             false,
             Some(accent),
             false,
@@ -2075,7 +2045,7 @@ fn local_date(epoch_ms: i64) -> Option<chrono::NaiveDate> {
     Some(chrono::Local.timestamp_millis_opt(epoch_ms).single()?.date_naive())
 }
 
-fn time_of_day(epoch_ms: i64) -> String {
+pub(crate) fn time_of_day(epoch_ms: i64) -> String {
     use chrono::TimeZone;
     chrono::Local.timestamp_millis_opt(epoch_ms).single().map(|at| at.format("%H:%M").to_string()).unwrap_or_default()
 }
@@ -2146,137 +2116,112 @@ fn premium_line(tones: Tones) -> AnyElement {
         .into_any_element()
 }
 
-fn tag(text: String, fill: Hsla, ink: Hsla) -> Div {
-    div()
-        .flex_shrink_0()
-        .rounded(px(4.))
-        .bg(fill)
-        .px(px(6.))
-        .py(px(2.))
-        .text_size(px(10.))
-        .font_weight(FontWeight::EXTRA_BOLD)
-        .text_color(ink)
-        .child(text)
-}
-
 fn tabular() -> FontFeatures {
     FontFeatures(Arc::new(vec![("tnum".into(), 1)]))
 }
 
-/// A row of [`ranking_picture`]: its votes, its thumbnail's hue, and the widths of the bars for its title
-/// and artist.
-struct PictureSong {
-    votes: i32,
+/// A card of [`stations_picture`]: its listeners, its picture's hue, and the widths of the bars for its title, creator
+/// and song.
+struct PictureStation {
+    listeners: i32,
     hue: f32,
     title: f32,
-    artist: f32,
+    creator: f32,
+    song: f32,
 }
 
-const PICTURE_SONGS: [PictureSong; 5] = [
-    PictureSong { votes: 187, hue: 205., title: 0.66, artist: 0.40 },
-    PictureSong { votes: 152, hue: 28., title: 0.52, artist: 0.34 },
-    PictureSong { votes: 97, hue: 160., title: 0.60, artist: 0.50 },
-    PictureSong { votes: 64, hue: 320., title: 0.40, artist: 0.30 },
-    PictureSong { votes: 41, hue: 45., title: 0.48, artist: 0.36 },
+const PICTURE_STATIONS: [PictureStation; 5] = [
+    PictureStation { listeners: 187, hue: 205., title: 0.62, creator: 0.34, song: 0.86 },
+    PictureStation { listeners: 152, hue: 28., title: 0.48, creator: 0.40, song: 0.70 },
+    PictureStation { listeners: 97, hue: 160., title: 0.58, creator: 0.30, song: 0.92 },
+    PictureStation { listeners: 64, hue: 320., title: 0.40, creator: 0.36, song: 0.64 },
+    PictureStation { listeners: 41, hue: 45., title: 0.52, creator: 0.28, song: 0.78 },
 ];
 
-/// A decoration: a ranking like a room's, fading out at its foot, in the height the rest of the page
-/// leaves (the JVM `RankingPicture`).
-fn ranking_picture(tones: Tones) -> AnyElement {
-    let picture = container_query(move |size, _, _| {
+/// A decoration: a station list like ymix's, its first one the visitor's own to be, fading out at its foot, in the
+/// height the rest of the page leaves (the JVM `StationsPicture`).
+fn stations_picture() -> AnyElement {
+    let picture = container_query(move |size, _, cx| {
+        let tones = crate::ymix_view::Tones::of(cx);
         let height = f32::from(size.height);
         if height < metrics::PICTURE_MIN {
             return div();
         }
-        let rows_height = metrics::PICTURE_TOP
-            + metrics::PICTURE_LEADER_HEIGHT
-            + metrics::PICTURE_LEADER_GAP
-            + (PICTURE_SONGS.len() - 1) as f32 * metrics::PICTURE_ROW_HEIGHT;
+        let card_height = metrics::PICTURE_THUMB + 2. * metrics::PICTURE_INSET;
+        let cards = PICTURE_STATIONS.len() as f32;
+        let cards_height = metrics::PICTURE_TOP + cards * card_height + (cards - 1.) * metrics::PICTURE_INSET;
         let fade = linear_gradient(
             180.,
             linear_color_stop(tones.surface.opacity(0.), metrics::PICTURE_FADE_FROM),
             linear_color_stop(tones.surface, 1.),
         );
-        let rows = PICTURE_SONGS.iter().enumerate().map(|(index, song)| picture_row(index + 1, song, tones));
+        let cards = PICTURE_STATIONS
+            .iter()
+            .enumerate()
+            .map(|(index, station)| picture_card(station, index == 0, tones, cx).h(px(card_height)));
         div()
             .size_full()
             .relative()
             .overflow_hidden()
-            .child(v_flex().absolute().top_0().left_0().w_full().pt(px(metrics::PICTURE_TOP)).children(rows))
-            .child(div().absolute().top_0().left_0().w_full().h(px(rows_height.min(height))).bg(fade))
+            .child(
+                v_flex()
+                    .absolute()
+                    .top_0()
+                    .left_0()
+                    .w_full()
+                    .pt(px(metrics::PICTURE_TOP))
+                    .px_4()
+                    .gap(px(metrics::PICTURE_INSET))
+                    .children(cards),
+            )
+            .child(div().absolute().top_0().left_0().w_full().h(px(cards_height.min(height))).bg(fade))
     });
     div().relative().flex_1().min_h_0().w_full().child(picture.absolute().inset_0()).into_any_element()
 }
 
-fn picture_row(rank: usize, song: &PictureSong, tones: Tones) -> Div {
-    let leader = rank == 1;
+fn picture_card(station: &PictureStation, first: bool, tones: crate::ymix_view::Tones, cx: &App) -> Div {
     let bar = |width: f32, height: f32, ink: Hsla| div().w(relative(width)).h(px(height)).rounded_full().bg(ink);
-    let (title, artist) = (bar(song.title, 10., tones.ink_soft), bar(song.artist, 8., tones.outline));
-    let bars = v_flex().flex_1().min_w_0().gap_2().child(title).child(artist);
+    let bars = v_flex()
+        .flex_1()
+        .min_w_0()
+        .gap_2()
+        .child(bar(station.title, 10., tones.ink_soft))
+        .child(bar(station.creator, 8., tones.outline))
+        .child(bar(station.song, 8., tones.outline));
     let thumb = linear_gradient(
         135.,
-        linear_color_stop(hsla(song.hue / 360., 0.75, 0.62, 1.), 0.),
-        linear_color_stop(hsla((song.hue + 45.) % 360. / 360., 0.60, 0.30, 1.), 1.),
+        linear_color_stop(hsla(station.hue / 360., 0.75, 0.62, 1.), 0.),
+        linear_color_stop(hsla((station.hue + 45.) % 360. / 360., 0.60, 0.30, 1.), 1.),
     );
-    let (vote_fill, vote_edge, vote_ink) = if leader {
-        (tones.accent, tones.accent, tones.on_accent)
-    } else {
-        (transparent_black(), tones.outline, tones.ink_strong)
-    };
-    let vote = v_flex()
-        .w(px(metrics::PICTURE_VOTE_WIDTH))
-        .h(px(metrics::PICTURE_VOTE_HEIGHT))
+    let ink = if first { tones.accent_ink } else { tones.ink_secondary };
+    let listeners = h_flex()
         .flex_shrink_0()
-        .rounded(px(12.))
-        .bg(vote_fill)
-        .border(px(metrics::PILL_OUTLINE))
-        .border_color(vote_edge)
+        .gap_1()
         .items_center()
-        .justify_center()
-        .text_size(px(13.))
-        .font_bold()
-        .font_features(tabular())
-        .text_color(vote_ink)
-        .child(Icon::new(MaterialIcon::KeyboardArrowUp).size(px(22.)).text_color(vote_ink))
-        .child(crate::ymix_view::format_count(song.votes));
-    h_flex()
+        .child(Icon::new(MaterialIcon::HeadphonesOutlined).size(px(CHIP_ICON)).text_color(ink))
+        .child(
+            chip_text(crate::ymix_view::format_count(station.listeners), 13., cx)
+                .font_bold()
+                .font_features(tabular())
+                .text_color(ink),
+        );
+    let card = h_flex()
+        .w_full()
         .flex_shrink_0()
+        .items_center()
         .gap_3()
-        .items_center()
-        .mx(px(metrics::PICTURE_INSET))
-        .map(|row| {
-            if leader {
-                row.h(px(metrics::PICTURE_LEADER_HEIGHT))
-                    .mb(px(metrics::PICTURE_LEADER_GAP))
-                    .px(px(metrics::PICTURE_INSET - metrics::PILL_OUTLINE))
-                    .rounded(px(metrics::CARD_CORNER))
-                    .bg(tones.accent_soft)
-                    .border(px(metrics::PILL_OUTLINE))
-                    .border_color(tones.accent.opacity(0.45))
-            } else {
-                row.h(px(metrics::PICTURE_ROW_HEIGHT)).px(px(metrics::PICTURE_INSET))
-            }
-        })
-        .child(
-            div()
-                .w(px(metrics::PICTURE_RANK))
-                .flex_shrink_0()
-                .text_center()
-                .text_size(px(14.))
-                .font_weight(FontWeight::EXTRA_BOLD)
-                .text_color(if leader { tones.accent } else { tones.ink_secondary })
-                .child(rank.to_string()),
-        )
-        .child(
-            div()
-                .w(px(metrics::PICTURE_THUMB_WIDTH))
-                .h(px(metrics::PICTURE_THUMB_HEIGHT))
-                .flex_shrink_0()
-                .rounded(px(6.))
-                .bg(thumb),
-        )
+        .child(div().size(px(metrics::PICTURE_THUMB)).flex_shrink_0().rounded(px(THUMB_CORNER)).bg(thumb))
         .child(bars)
-        .child(vote)
+        .child(listeners);
+    if first {
+        card.px(px(metrics::PICTURE_INSET - metrics::PILL_OUTLINE))
+            .rounded(px(CARD_CORNER))
+            .bg(tones.accent_soft)
+            .border(px(metrics::PILL_OUTLINE))
+            .border_color(tones.accent.opacity(0.45))
+    } else {
+        station_card_ground(card, tones).px(px(metrics::PICTURE_INSET - 1.))
+    }
 }
 
 impl YmusicAccountPages {
@@ -2284,7 +2229,7 @@ impl YmusicAccountPages {
     fn start_page(&self, builder: &mut Builder, cx: &App) -> PageFrame {
         let mut frame = PageFrame::new(None);
         let tones = builder.tones;
-        frame.content.push(ranking_picture(tones));
+        frame.content.push(stations_picture());
         let create = builder.pill(
             "ymusic-account-start-sign-up",
             Str::YmusicAccountSignUp,
@@ -2701,7 +2646,7 @@ impl YmusicAccountPages {
                     "ymusic-account-ticket-history",
                     MaterialIcon::HistoryOutlined,
                     t(Str::YmixHistoryTickets).to_owned(),
-                    Some(t(Str::YmixHistoryTicketsSub).to_owned()),
+                    None,
                     false,
                     None,
                     true,
@@ -2872,7 +2817,7 @@ impl YmusicAccountPages {
         let tones = builder.tones;
         let list = self.history_rows.render(rows.len(), 0., [], window, |row| match &rows[row] {
             TicketRow::Day(text) => builder.section_label(("ymusic-account-day", row), text),
-            TicketRow::Entry(index) => ticket_entry_row(*index, &pager.items[*index], &ymix, tones),
+            TicketRow::Entry(index) => ticket_entry_row(*index, &pager.items[*index], tones),
         });
         let end = self.history_end(builder, pager, |pages, cx| pages.load_tickets(cx), cx);
         frame.content.push(self.history_scroll(list, end));
@@ -2948,24 +2893,16 @@ impl YmusicAccountPages {
                 })
                 .children(end)
                 .into_any_element(),
-            Host::Dialog => h_flex()
+            Host::Dialog => crate::shell::bar_row()
                 .w_full()
-                .h(px(metrics::TOP_BAR_HEIGHT))
-                .px_2()
                 .gap_1()
                 .items_center()
                 .child(
                     self.focus.button(
                         BACK_STOP,
-                        sized_action_icon(
-                            "ymusic-account-back",
-                            auto_mirrored(MaterialIcon::ArrowBack),
-                            t(Str::CdBack),
-                            24.,
-                            metrics::HIT,
-                        )
-                        .text_color(tones.ink)
-                        .on_click(back),
+                        action_icon("ymusic-account-back", auto_mirrored(MaterialIcon::ArrowBack), t(Str::CdBack))
+                            .text_color(tones.ink)
+                            .on_click(back),
                         cx,
                     ),
                 )
@@ -3061,63 +2998,39 @@ impl YmusicAccountPages {
 }
 
 /// A ticket coming or going (the JVM `TicketEntryRow`).
-fn ticket_entry_row(index: usize, entry: &YmixTicketEntry, ymix: &AccountYmix, tones: Tones) -> AnyElement {
+fn ticket_entry_row(index: usize, entry: &YmixTicketEntry, tones: Tones) -> AnyElement {
     let time = time_of_day(entry.at);
-    let video_id = entry.video_id.as_deref();
+    let delta = entry.delta.unwrap_or(0);
     let (title, meta) = match entry.kind {
-        YmixTicketKind::Vote => (
-            entry.title.clone().unwrap_or_else(|| video_id.unwrap_or_default().to_owned()),
-            tf(Str::YmixHistoryVotedIn, &[&ymix.room_name(entry.room_id.as_deref()), &time]),
+        YmixTicketKind::Purchase => (
+            plural(Plural::YmixTicketCount, i64::from(delta), &[&crate::ymix_view::format_count(delta)]),
+            tf(Str::YmixHistoryBought, &[&time]),
         ),
-        YmixTicketKind::Purchase => {
-            let delta = entry.delta.unwrap_or(0);
-            (
-                plural(Plural::YmixTicketCount, i64::from(delta), &[&crate::ymix_view::format_count(delta)]),
-                tf(Str::YmixHistoryBought, &[&time]),
-            )
-        }
         YmixTicketKind::Refund => (t(Str::YmixHistoryRefundPurchase).to_owned(), time),
         YmixTicketKind::Admin => (t(Str::YmixHistoryGift).to_owned(), time),
+        YmixTicketKind::Station => (
+            entry.title.clone().unwrap_or_else(|| t(Str::YmixNewStation).to_owned()),
+            tf(Str::YmixHistoryStation, &[&time]),
+        ),
     };
-    let vote = entry.kind == YmixTicketKind::Vote;
-    let art = match (vote, video_id) {
-        (true, Some(video_id)) => async_image_of(Some(art_request_sources(&ymix_thumbnail_url(video_id))))
-            .size_full()
-            .object_fit(ObjectFit::Cover)
-            .into_any_element(),
-        _ => {
-            let icon = match entry.kind {
-                YmixTicketKind::Purchase => MaterialIcon::ConfirmationNumberOutlined,
-                YmixTicketKind::Refund => MaterialIcon::UndoOutlined,
-                _ => MaterialIcon::CardGiftcardOutlined,
-            };
-            let ink = if entry.kind == YmixTicketKind::Purchase { tones.accent } else { tones.ink_muted };
-            Icon::new(icon).size(px(20.)).text_color(ink).into_any_element()
-        }
+    let icon = match entry.kind {
+        YmixTicketKind::Purchase => MaterialIcon::ConfirmationNumberOutlined,
+        YmixTicketKind::Refund => MaterialIcon::UndoOutlined,
+        YmixTicketKind::Admin => MaterialIcon::CardGiftcardOutlined,
+        YmixTicketKind::Station => MaterialIcon::SensorsOutlined,
     };
-    let free = vote && !entry.paid;
-    let delta = if vote { -entry.tickets } else { entry.delta.unwrap_or(0) };
+    let ink = if entry.kind == YmixTicketKind::Purchase { tones.accent } else { tones.ink_muted };
     let amount = if delta > 0 { format!("+{delta}") } else { format!("−{}", -delta) };
-    let trailing = if free {
-        tag(t(Str::YmixHistoryFree).to_uppercase(), tones.settings_card, tones.ink_muted).into_any_element()
-    } else {
-        div()
-            .flex_shrink_0()
-            .min_w(px(metrics::HISTORY_AMOUNT))
-            .text_right()
-            .text_size(px(15.))
-            .font_bold()
-            .font_features(tabular())
-            .text_color(if delta > 0 { tones.accent } else { tones.ink_strong })
-            .child(amount.clone())
-            .into_any_element()
-    };
-    let spoken =
-        [Some(title.clone()), Some(meta.clone()), Some(if free { t(Str::YmixHistoryFree).to_owned() } else { amount })]
-            .into_iter()
-            .flatten()
-            .collect::<Vec<_>>()
-            .join(", ");
+    let spoken = [title.as_str(), meta.as_str(), amount.as_str()].join(", ");
+    let trailing = div()
+        .flex_shrink_0()
+        .min_w(px(metrics::HISTORY_AMOUNT))
+        .text_right()
+        .text_size(px(15.))
+        .font_bold()
+        .font_features(tabular())
+        .text_color(if delta > 0 { tones.accent } else { tones.ink_strong })
+        .child(amount);
     div()
         .id(("ymusic-account-ticket", index))
         .role(Role::Label)
@@ -3139,7 +3052,7 @@ fn ticket_entry_row(index: usize, entry: &YmixTicketEntry, ymix: &AccountYmix, t
                 .flex()
                 .items_center()
                 .justify_center()
-                .child(art),
+                .child(Icon::new(icon).size(px(20.)).text_color(ink)),
         )
         .child(
             v_flex()

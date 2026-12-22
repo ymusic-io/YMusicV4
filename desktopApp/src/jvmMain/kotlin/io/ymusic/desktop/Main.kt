@@ -509,13 +509,13 @@ fun main(args: Array<String>) {
             transparent = true,
             onPreviewKeyEvent = preview@{ event ->
                 if (event.type != KeyEventType.KeyDown) return@preview false
-                if (handleGlobalShortcut(event, graph?.player, graph?.ymixFollowing?.value == true, graph?.pip?.nowPlayingOpen, frame)) return@preview true
+                if (handleGlobalShortcut(event, graph?.transport, graph?.pip?.nowPlayingOpen, frame)) return@preview true
                 val refresh = event.key == Key.F5 ||
                     ((event.isMetaPressed || event.isCtrlPressed) && event.key == Key.R)
                 if (refresh) graph?.requestRefresh()
                 refresh
             },
-            onKeyEvent = { event -> handleArrowShortcut(event, graph?.player, graph?.ymixFollowing?.value == true, showVolume) },
+            onKeyEvent = { event -> handleArrowShortcut(event, graph?.transport, showVolume) },
         ) {
             if (isWindows) followRendererTransparency() else paintWindowGround(Color.Transparent)
             LaunchedEffect(window) { window.minimumSize = minimumWindowSize() }
@@ -1270,8 +1270,8 @@ private suspend fun buildGraph(
     if (DevInstance.usesMediaSession) {
         connectMediaSession(
             player,
+            graph.transport,
             CoroutineScope(Dispatchers.Main),
-            liveLocked = graph.ymixFollowing,
             imageLoader = imageLoader,
             logger = rootLogger.fork("now-playing"),
         ) {

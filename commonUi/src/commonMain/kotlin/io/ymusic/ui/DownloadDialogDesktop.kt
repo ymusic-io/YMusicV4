@@ -33,15 +33,12 @@ import androidx.compose.material.icons.outlined.Subtitles
 import androidx.compose.material.icons.outlined.ViewAgenda
 import androidx.compose.material.icons.outlined.VolumeUp
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -316,7 +313,7 @@ internal fun DropdownField(value: String, menu: @Composable ColumnScope.(close: 
             Modifier
                 .fillMaxWidth()
                 .height(36.dp)
-                .clip(RoundedCornerShape(9.dp))
+                .focusClip(RoundedCornerShape(9.dp))
                 .border(1.dp, DesignColors.Outline, RoundedCornerShape(9.dp))
                 .clickable(role = Role.DropdownList) { open = true }
                 .padding(horizontal = DesignSpacing.Space8),
@@ -343,7 +340,7 @@ private fun ContainerToggle(state: DownloadOptionsState) {
                 Modifier
                     .width(96.dp)
                     .height(30.dp)
-                    .clip(RoundedCornerShape(7.dp))
+                    .focusClip(RoundedCornerShape(7.dp))
                     .background(if (selected) DesignColors.Surface else Color.Transparent)
                     .selectable(selected = selected, role = Role.RadioButton) { state.container = container },
                 contentAlignment = Alignment.Center,

@@ -806,7 +806,7 @@
     <string name="data_dir_unusable">YMusic không thể mở thư mục dữ liệu của ứng dụng, %1$s. Hãy đảm bảo đó là thư mục bạn có thể ghi vào, rồi mở lại YMusic. (%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
     <string name="ymusic_account_title">tài khoản ymusic</string>
-    <string name="ymusic_account_row_signed_out">Đăng nhập để bình chọn trong ymix</string>
+    <string name="ymusic_account_row_signed_out">Đăng nhập để tạo đài của riêng bạn</string>
     <string name="ymusic_account_row_signed_in">Đã đăng nhập với tên %1$s</string>
     <string name="ymusic_account_nickname">Biệt danh</string>
     <string name="ymusic_account_nickname_hint">Tên mọi người thấy trong ymix. Bạn có thể đổi sau.</string>
@@ -871,8 +871,8 @@
     <string name="ymusic_account_error_mail">Hiện chưa gửi được email. Hãy thử lại sau.</string>
     <string name="ymusic_account_error_signed_out">Bạn đã bị đăng xuất. Hãy đăng nhập lại.</string>
     <string name="ymusic_account_signed_up_mail_failed">Đã tạo tài khoản, nhưng chưa gửi được mã qua email. Hãy thêm lại email trong tài khoản sau.</string>
-    <string name="ymusic_account_start_title">Chọn bài phát tiếp theo</string>
-    <string name="ymusic_account_start_body">Mọi người đều nhận vé miễn phí. Bạn chỉ cần tài khoản ymusic để dùng vé.</string>
+    <string name="ymusic_account_start_title">Tạo đài của riêng bạn</string>
+    <string name="ymusic_account_start_body">Những bài bạn chọn, phát sóng cho mọi người. Bạn chỉ cần tài khoản ymusic.</string>
     <string name="ymusic_account_start_note">Miễn phí, không cần email</string>
     <string name="ymusic_account_sign_in_subtitle">Bằng tài khoản ymusic, không phải tài khoản YouTube.</string>
     <string name="ymusic_account_reset_note">Chỉ đặt lại mật khẩu được nếu bạn đã thêm email vào tài khoản.</string>
@@ -900,6 +900,8 @@
     <string name="ymix_nothing_playing">Phòng này chưa phát bài nào</string>
     <string name="ymix_listen_live">Nghe trực tiếp</string>
     <string name="ymix_back_to_live">Quay lại trực tiếp</string>
+    <string name="ymix_sync_with_everyone">Đồng bộ với mọi người</string>
+    <string name="ymix_sync">đồng bộ</string>
     <string name="ymix_nominate_song">Đề cử bài hát</string>
     <string name="ymix_nominate">Đề cử</string>
     <string name="ymix_up_next_locked_in">TIẾP THEO · ĐÃ KHÓA</string>
@@ -915,11 +917,8 @@
     <string name="ymix_free_ticket_ready">Vé miễn phí đã sẵn sàng</string>
     <string name="ymix_free_ticket_refill">+1 miễn phí sau %1$s</string>
     <string name="ymix_history_tickets">Lịch sử vé</string>
-    <string name="ymix_history_tickets_sub">Bình chọn, mua và hoàn tiền</string>
     <string name="ymix_history_purchases">Giao dịch mua</string>
     <string name="ymix_history_purchases_sub">Đơn hàng Google Play của bạn</string>
-    <string name="ymix_history_voted_in">Đã bình chọn ở %1$s · %2$s</string>
-    <string name="ymix_history_free">Miễn phí</string>
     <string name="ymix_history_bought">Đã mua trên Google Play · %1$s</string>
     <string name="ymix_history_refund_purchase">Google Play đã hoàn tiền</string>
     <string name="ymix_history_gift">Từ ymix</string>
@@ -973,7 +972,6 @@
     <string name="ymix_chat_days_ago">%1$d ngày</string>
     <string name="ymix_chat_muted">Hiện bạn không thể đăng tin trong cuộc trò chuyện.</string>
     <string name="ymix_error_unknown_room">Phòng này không tồn tại.</string>
-    <string name="ymix_error_signed_out">Bạn đã bị đăng xuất. Hãy đăng nhập lại để bầu chọn.</string>
     <string name="ymix_error_no_ticket">Bạn đã hết vé.</string>
     <string name="ymix_error_room_not_allowed">Phiếu bầu trong phòng này chỉ dành cho người ở quốc gia của phòng. Bạn vẫn có thể nghe.</string>
     <string name="ymix_error_vote_banned">Tài khoản của bạn hiện không thể bầu chọn.</string>
@@ -1129,4 +1127,203 @@
     <string name="ymix_store_app_title">Support Development</string>
     <string name="ymix_store_app_body">Việc mua được thực hiện qua ứng dụng Support Development của chúng tôi trên Google Play. Đây là ứng dụng trả phí: khi mua, tài khoản của bạn cũng được Premium và vé ymix. Nếu bạn đã có, hãy cập nhật.</string>
     <string name="ymix_store_app_open">Mở Google Play</string>
+    <string name="ymix_my_stations">Đài của tôi</string>
+    <string name="ymix_search_stations">Tìm đài hoặc bài hát</string>
+    <string name="ymix_sort_recommended">Đề xuất</string>
+    <string name="ymix_sort_recommended_hint">Nổi bật, phổ biến và mới</string>
+    <string name="ymix_sort_listening">Nhiều người nghe nhất</string>
+    <string name="ymix_sort_listening_hint">Số người đang nghe</string>
+    <string name="ymix_sort_popular">Phổ biến</string>
+    <string name="ymix_sort_popular_hint">Số người đã nghe từ trước đến nay</string>
+    <string name="ymix_sort_liked">Nhiều lượt thích nhất</string>
+    <string name="ymix_sort_liked_hint">Lượt thích</string>
+    <string name="ymix_sort_newest">Mới nhất</string>
+    <string name="ymix_sort_newest_hint">Đài mới tạo gần đây</string>
+    <string name="ymix_all_countries">Tất cả quốc gia</string>
+    <string name="ymix_create_station">Tạo đài</string>
+    <string name="ymix_station_by">của %1$s</string>
+    <string name="ymix_stations_empty">Chưa có đài nào phát sóng ở đây.</string>
+    <string name="ymix_station_listened">%1$s người đã nghe</string>
+    <string name="ymix_station_likes">%1$s lượt thích</string>
+    <string name="ymix_join">Tham gia</string>
+    <string name="ymix_tab_up_next">Tiếp theo</string>
+    <string name="ymix_like">Thích</string>
+    <string name="ymix_unlike">Bỏ thích</string>
+    <string name="ymix_cant_play_here">Không phát được ở đây</string>
+    <string name="ymix_live_now_for_everyone">bây giờ, cho mọi người</string>
+    <string name="ymix_cant_play_title">Không phát được bài này ở đây</string>
+    <string name="ymix_off_air">Ngừng phát sóng</string>
+    <string name="ymix_off_air_body">Đài này hiện không phát sóng.</string>
+    <string name="ymix_chat_input_station">Nói gì đó với cả đài</string>
+    <string name="ymix_error_unknown_station">Đài này không tồn tại.</string>
+    <string name="ymix_on_stations">TRÊN CÁC ĐÀI YMIX</string>
+    <string name="ymix_songs_heading">BÀI HÁT</string>
+    <string name="ymix_new_station">Đài mới</string>
+    <string name="ymix_edit_station">Chỉnh sửa đài</string>
+    <string name="ymix_station_title_label">TÊN ĐÀI</string>
+    <string name="ymix_station_title_placeholder">Đặt tên cho đài của bạn</string>
+    <string name="ymix_station_title_hint">Mọi người chỉ thấy tên đài: hãy cho biết đài phát gì.</string>
+    <string name="ymix_station_country_label">QUỐC GIA · KHÔNG BẮT BUỘC</string>
+    <string name="ymix_choose_country">Chọn quốc gia</string>
+    <string name="ymix_search_countries">Tìm quốc gia</string>
+    <string name="ymix_cd_clear_country">Xóa quốc gia</string>
+    <string name="ymix_station_playlist_heading">DANH SÁCH PHÁT</string>
+    <string name="ymix_station_playlist">Danh sách phát</string>
+    <string name="ymix_playlist_empty">Chưa có video nào. Hãy thêm các bài hát mà đài này sẽ phát.</string>
+    <plurals name="ymix_video_count">
+        <item quantity="other">%1$d video</item>
+    </plurals>
+    <string name="ymix_length_hours">%1$d giờ %2$s phút</string>
+    <string name="ymix_length_minutes">%1$d phút</string>
+    <plurals name="ymix_add_more_to_go_live">
+        <item quantity="other">thêm %1$d video nữa để phát sóng</item>
+    </plurals>
+    <string name="ymix_ready_to_go_live">sẵn sàng phát sóng</string>
+    <string name="ymix_add_videos">Thêm video</string>
+    <string name="ymix_shuffle">Xáo trộn</string>
+    <string name="ymix_cd_remove_video">Xóa %1$s</string>
+    <string name="ymix_go_live">Phát sóng</string>
+    <string name="ymix_save_draft">Lưu bản nháp</string>
+    <string name="ymix_station_saved">Đã lưu đài.</string>
+    <string name="ymix_discard_title">Bỏ các thay đổi?</string>
+    <string name="ymix_discard_body">Các thay đổi của bạn cho đài này chưa được lưu.</string>
+    <string name="ymix_discard">Bỏ</string>
+    <string name="ymix_add_videos_search">Tìm kiếm</string>
+    <string name="ymix_add_videos_playlists">Danh sách phát của tôi</string>
+    <string name="ymix_add_videos_link">Liên kết</string>
+    <string name="ymix_add_videos_search_empty">Tìm bài hát trên YouTube để đưa vào đài.</string>
+    <string name="ymix_live_cant_go_in">Luồng trực tiếp · không thể đưa vào đài</string>
+    <string name="ymix_cd_add_video">Thêm %1$s</string>
+    <string name="ymix_cd_cant_add_live">Không thể thêm luồng trực tiếp</string>
+    <string name="ymix_new_go_to_end">%1$s · video mới sẽ nằm ở cuối</string>
+    <string name="ymix_playlists_signed_out">Đăng nhập YouTube để thêm video từ danh sách phát của bạn.</string>
+    <string name="ymix_playlists_empty">Bạn chưa có danh sách phát nào trên YouTube.</string>
+    <string name="ymix_add_all">Thêm tất cả</string>
+    <string name="ymix_link_hint">Dán liên kết video hoặc danh sách phát YouTube</string>
+    <string name="ymix_link_unknown">Đây không phải liên kết video hoặc danh sách phát YouTube.</string>
+    <plurals name="ymix_live_removed">
+        <item quantity="other">Đã bỏ %1$d luồng trực tiếp: không thể đưa luồng trực tiếp vào đài.</item>
+    </plurals>
+    <plurals name="ymix_station_full">
+        <item quantity="other">Mỗi đài chứa tối đa %1$d video.</item>
+    </plurals>
+    <string name="ymix_go_live_title">Bắt đầu phát sóng?</string>
+    <string name="ymix_go_live_body">%1$s sẽ phát sóng cho mọi người, suốt ngày đêm.</string>
+    <string name="ymix_on_air_now">%1$s đang phát sóng.</string>
+    <string name="ymix_on_air_heading">ĐANG PHÁT SÓNG</string>
+    <string name="ymix_off_air_heading">NGỪNG PHÁT SÓNG</string>
+    <string name="ymix_drafts_heading">BẢN NHÁP</string>
+    <string name="ymix_off_stopped">Đã dừng</string>
+    <string name="ymix_off_admin">Bị ymix ngừng phát sóng</string>
+    <string name="ymix_off_unplayable">Không phát được video nào</string>
+    <string name="ymix_off_limit">Ngừng phát sóng khi Premium của bạn hết hạn</string>
+    <string name="ymix_off_idle">Ngừng phát sóng: không ai nghe trong 30 ngày</string>
+    <plurals name="ymix_likes_kept">
+        <item quantity="other">Vẫn giữ %1$s lượt thích</item>
+    </plurals>
+    <string name="ymix_videos_of">%1$d/%2$d video</string>
+    <string name="ymix_edit">Chỉnh sửa</string>
+    <string name="ymix_mine_empty">Bạn chưa tạo đài nào.</string>
+    <string name="ymix_mine_signed_out">Đăng nhập để tạo đài của riêng bạn.</string>
+    <string name="ymix_your_station_on_air">Đài của bạn · đang phát sóng</string>
+    <string name="ymix_your_station_off_air">Đài của bạn · ngừng phát sóng</string>
+    <plurals name="ymix_blocked_in">
+        <item quantity="other">Bị chặn ở %1$d quốc gia</item>
+    </plurals>
+    <string name="ymix_unavailable_skipped">Không khả dụng · sẽ bị bỏ qua</string>
+    <string name="ymix_not_music_skipped">Không phải nhạc · sẽ bị bỏ qua</string>
+    <string name="ymix_cd_play_now">Phát %1$s ngay</string>
+    <string name="ymix_jump_title">Phát ngay cho mọi người?</string>
+    <plurals name="ymix_jump_body">
+        <item quantity="other">Bài này sẽ bắt đầu ngay cho %1$s người đang nghe, rồi đài phát tiếp từ đó theo thứ tự danh sách phát.</item>
+    </plurals>
+    <string name="ymix_play_now">Phát ngay</string>
+    <string name="ymix_just_for_me">Chỉ phát cho tôi</string>
+    <string name="ymix_stop_station">Dừng đài</string>
+    <string name="ymix_stop_title">Dừng đài này?</string>
+    <string name="ymix_stop_body">%1$s sẽ ngừng phát sóng khi bài đang phát kết thúc. Danh sách phát và lượt thích vẫn được giữ.</string>
+    <string name="ymix_stop">Dừng</string>
+    <string name="ymix_stopped">%1$s đã ngừng phát sóng.</string>
+    <string name="ymix_delete_station">Xóa đài</string>
+    <string name="ymix_delete_title">Xóa đài này?</string>
+    <string name="ymix_delete_body">%1$s, danh sách phát và lượt thích của đài sẽ bị xóa vĩnh viễn. Không thể hoàn tác.</string>
+    <string name="ymix_delete">Xóa</string>
+    <string name="ymix_deleted">Đã xóa đài.</string>
+    <string name="ymix_error_title_length">Tên đài phải dài từ 2 đến 60 ký tự.</string>
+    <string name="ymix_error_title_not_allowed">Tên này không được phép. Hãy thử tên khác.</string>
+    <string name="ymix_error_station_too_fast">Gần đây bạn đã tạo nhiều đài. Hãy thử lại sau một giờ.</string>
+    <plurals name="ymix_error_too_few">
+        <item quantity="other">Đài phát sóng cần ít nhất %1$d video phát được.</item>
+    </plurals>
+    <plurals name="ymix_error_on_air_limit">
+        <item quantity="other">Bạn có thể có tối đa %1$d đài phát sóng cùng lúc.</item>
+    </plurals>
+    <string name="ymix_error_stale">Danh sách phát đã thay đổi ở nơi khác, đây là bản mới nhất.</string>
+    <string name="ymix_error_off_air">Đài đang ngừng phát sóng.</string>
+    <string name="ymix_error_video_unavailable">Video này không phát được ở đâu cả, nên đài sẽ bỏ qua.</string>
+    <string name="ymix_error_unknown_video">Video này không còn trong danh sách phát.</string>
+    <string name="ymix_error_unpublished">ymix đã ngừng phát sóng đài này. Hiện đài chưa thể phát sóng lại.</string>
+    <string name="ymix_error_station_refund_blocked">Tài khoản này không thể phát sóng đài sau khi có giao dịch mua được hoàn tiền.</string>
+    <string name="ymix_error_not_owner">Chỉ người tạo đài mới có thể thay đổi đài.</string>
+    <string name="ymix_host_on_air_until">Phát sóng cho đến khi bạn dừng, hoặc không ai nghe trong 30 ngày</string>
+    <string name="ymix_go_live_stays">Đài sẽ phát sóng cho đến khi bạn dừng, hoặc cho đến khi không ai nghe trong 30 ngày.</string>
+    <string name="ymix_go_live_listed">Ai cũng có thể tìm thấy đài trong danh sách đài.</string>
+    <string name="ymix_going_live_free">Phát sóng miễn phí</string>
+    <string name="ymix_going_live_ticket">Phát sóng tốn 1 vé</string>
+    <string name="ymix_station_live_rule">Một đài đang phát sóng là miễn phí. Mỗi đài khác phát sóng cùng lúc tốn 1 vé để phát sóng.</string>
+    <string name="ymix_history_station">Đã phát sóng · %1$s</string>
+    <string name="ymix_on_air_of">%1$d/%2$d đang phát sóng</string>
+    <string name="ymix_on_air_count">%1$d đang phát sóng</string>
+    <plurals name="ymix_on_air_free_line">
+        <item quantity="other">Tài khoản miễn phí được phát sóng %1$d đài. Premium không giới hạn.</item>
+    </plurals>
+    <string name="ymix_on_air_premium_line">Với Premium, bạn phát sóng bao nhiêu đài cũng được.</string>
+    <string name="ymix_get_premium">Nhận Premium</string>
+    <string name="ymix_mine_free_note">Tạo đài và phát sóng đều miễn phí.</string>
+    <plurals name="ymix_limit_title">
+        <item quantity="other">Tối đa %1$d đài phát sóng cùng lúc</item>
+    </plurals>
+    <string name="ymix_on_air_label">Đang phát sóng</string>
+    <string name="ymix_limit_swap">Dừng đài này, %1$s sẽ phát sóng thay thế. Đài đã dừng vẫn giữ danh sách phát và lượt thích.</string>
+    <string name="ymix_stop_and_go_live">Dừng đài này và phát sóng</string>
+    <string name="ymix_premium_intro">Ủng hộ YMusic và tận hưởng ymix trọn vẹn hơn.</string>
+    <string name="ymix_perk_chat">Trò chuyện trong đài</string>
+    <string name="ymix_perk_chat_line">Được viết, không chỉ đọc.</string>
+    <string name="ymix_perk_on_air">Không giới hạn số đài phát sóng</string>
+    <string name="ymix_perk_on_air_line">Tài khoản miễn phí được %1$d đài.</string>
+    <string name="ymix_perk_badge">Huy hiệu nhà tài trợ</string>
+    <string name="ymix_perk_badge_line">Hiển thị cạnh tên bạn trong trò chuyện.</string>
+    <string name="ymix_premium_fine_print">Mua bất kỳ thứ gì là có Premium vĩnh viễn, trừ khi được hoàn tiền.</string>
+    <string name="ymix_create_station_from_queue">Tạo đài từ hàng đợi</string>
+    <string name="ymix_sign_in_to_create_title">Đăng nhập để tạo đài</string>
+    <string name="ymix_sign_in_to_create_body">Đài thuộc về một tài khoản. Đăng nhập hoặc tạo tài khoản, trình chỉnh sửa đài sẽ mở với danh sách phát này.</string>
+    <string name="ymix_sign_in_to_create_queue_body">Đài thuộc về một tài khoản. Đăng nhập hoặc tạo tài khoản, trình chỉnh sửa đài sẽ mở với hàng đợi của bạn.</string>
+    <string name="ymix_made_from">Tạo từ %1$s</string>
+    <string name="ymix_made_from_queue">hàng đợi của bạn</string>
+    <plurals name="ymix_made_playlist_order">
+        <item quantity="other">%1$d video, theo thứ tự trong danh sách phát</item>
+    </plurals>
+    <plurals name="ymix_made_queue_order">
+        <item quantity="other">%1$d video, theo thứ tự trong hàng đợi</item>
+    </plurals>
+    <string name="ymix_left_out">Không đưa vào: %1$s</string>
+    <plurals name="ymix_left_out_live">
+        <item quantity="other">%1$d luồng trực tiếp</item>
+    </plurals>
+    <plurals name="ymix_left_out_not_youtube">
+        <item quantity="other">%1$d bài hát không phải từ YouTube</item>
+    </plurals>
+    <plurals name="ymix_left_out_past_limit">
+        <item quantity="other">%1$d video vượt giới hạn %2$d</item>
+    </plurals>
+    <string name="ymix_list_two">%1$s và %2$s</string>
+    <string name="ymix_list_three">%1$s, %2$s và %3$s</string>
+    <plurals name="ymix_draft_rule">
+        <item quantity="other">Đài cần %1$d video để phát sóng. Thêm %2$d video nữa, hoặc tạm lưu thành bản nháp.</item>
+    </plurals>
+    <plurals name="ymix_add_more_videos_to_go_live">
+        <item quantity="other">Thêm %1$d video nữa để phát sóng.</item>
+    </plurals>
+    <string name="ymix_save_as_yt_playlist">Lưu thành danh sách phát YouTube</string>
+    <string name="ymix_not_music_note">Video mà YouTube không tính là nhạc sẽ bị bỏ qua.</string>
 </resources>

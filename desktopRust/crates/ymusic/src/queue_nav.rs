@@ -46,9 +46,9 @@ impl LoopMode {
 pub struct QueueNav {
     pub loop_mode: LoopMode,
     pub shuffle: bool,
-    /// [`crate::playback::Playback::set_order_locked`]; `loop_mode` and `shuffle` stay the user's (the JVM
-    /// QueueController.orderLocked).
-    pub order_locked: bool,
+    /// [`crate::playback::Playback::set_order_lock`]; `loop_mode` and `shuffle` stay the user's (the JVM
+    /// QueueController.orderLock).
+    pub order_lock: Option<LoopMode>,
     /// Indices in the order they played; the last is the current item.
     played: Vec<usize>,
     /// Indices queued by Play next, played in order before any shuffle pick; a jump, previous, move
@@ -58,18 +58,17 @@ pub struct QueueNav {
 
 impl QueueNav {
     pub fn new(loop_mode: LoopMode, shuffle: bool) -> Self {
-        Self { loop_mode, shuffle, order_locked: false, played: Vec::new(), up_next: Vec::new() }
+        Self { loop_mode, shuffle, order_lock: None, played: Vec::new(), up_next: Vec::new() }
     }
 
-    /// The loop mode next and previous follow: `loop_mode`, `None` while `order_locked` (the JVM
-    /// effectiveLoopMode).
+    /// The loop mode next and previous follow: the `order_lock`'s, else `loop_mode` (the JVM effectiveLoopMode).
     pub fn effective_loop_mode(&self) -> LoopMode {
-        if self.order_locked { LoopMode::None } else { self.loop_mode }
+        self.order_lock.unwrap_or(self.loop_mode)
     }
 
-    /// Whether next and previous shuffle: `shuffle`, off while `order_locked` (the JVM effectiveShuffle).
+    /// Whether next and previous shuffle: `shuffle`, off under an `order_lock` (the JVM effectiveShuffle).
     pub fn effective_shuffle(&self) -> bool {
-        self.shuffle && !self.order_locked
+        self.shuffle && self.order_lock.is_none()
     }
 
     /// A new queue starts its history at `index`.

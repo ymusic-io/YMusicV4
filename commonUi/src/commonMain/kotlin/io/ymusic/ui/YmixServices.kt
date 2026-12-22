@@ -4,6 +4,7 @@ import io.ymusic.player.Player
 import io.ymusic.settings.SettingsStore
 import io.ymusic.ymix.YmixApi
 import io.ymusic.ymix.YmixRoom
+import io.ymusic.ymix.YmixStations
 import io.ymusic.ymix.YmixStore
 import io.ymusic.ymusicaccount.YmusicAccountApi
 import io.ymusic.ymusicaccount.YmusicAccounts
@@ -11,8 +12,15 @@ import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import projectcommon.log.captureUnlessEnvironmental
@@ -33,7 +41,7 @@ class YmixServices internal constructor(
     settings: SettingsStore,
     storeBilling: StoreBilling?,
     parent: CoroutineScope,
-    logger: Logger?,
+    private val logger: Logger?,
 ) {
     /** A main one: [live] calls the player. */
     private val scope = CoroutineScope(parent.coroutineContext + SupervisorJob(parent.coroutineContext.job))
@@ -41,11 +49,22 @@ class YmixServices internal constructor(
     /** The ymusic account (ymix voting). */
     val accounts = YmusicAccounts(clients.accounts, settings, scope, logger)
 
-    /** The watched ymix room. */
+    /** The played ymix room or station: the one [live] follows, the mini player and Now Playing show. */
     val room = YmixRoom(clients.ymix, accounts, settings, scope, logger, leaves)
+
+    /**
+     * A station on screen that [room] doesn't have ([holdPreview]): watched without listening, never played, and
+     * nothing of it kept in the settings.
+     */
+    val preview = YmixRoom(clients.ymix, accounts, settings = null, scope, logger?.fork("ymix-preview"), leaves).apply { listen(false) }
+
+    private val previewHolds = MutableStateFlow(0)
 
     /** The ymix store's service half. */
     val store = YmixStore(clients.ymix, accounts, room)
+
+    /** ymix stations: browsing, likes and the creator's own; listening is [room]. */
+    val stations = YmixStations(clients.ymix, accounts, room)
 
     /** Play purchases handed to the service; null without [StoreBilling]. */
     val purchases: YmixPurchases? = storeBilling?.let { billing ->
@@ -61,7 +80,18 @@ class YmixServices internal constructor(
     /** The votes cast on [room], shared by every place that shows its ranking. */
     internal val votes: YmixVotes by lazy { YmixVotes(room, scope) }
 
+    /** The ymix section's station list and the pages opened over it. */
+    internal val stationsUi: YmixStationsUi by lazy { YmixStationsUi(stations, accounts, scope, logger?.fork("ymix-stations")) }
+
     init {
+        scope.launch {
+            previewHolds.map { it > 0 }.distinctUntilChanged().collectLatest { held ->
+                if (held) return@collectLatest
+                val station = preview.state.value.roomId ?: return@collectLatest
+                if (room.state.value.roomId != station) delay(PREVIEW_LEAVE_AFTER_MS)
+                if (previewHolds.value == 0) preview.leave()
+            }
+        }
         scope.launch {
             try {
                 room.checkEnabled()
@@ -73,9 +103,26 @@ class YmixServices internal constructor(
         }
     }
 
+    /**
+     * [preview] watches [stationId] for a screen showing it, until cancelled. It leaves once no screen holds it: at once
+     * when [room] has the station, else [PREVIEW_LEAVE_AFTER_MS] later, so a quick trip away keeps its socket. Main thread.
+     */
+    internal suspend fun holdPreview(stationId: String): Nothing {
+        previewHolds.update { it + 1 }
+        try {
+            preview.join(stationId)
+            awaitCancellation()
+        } finally {
+            previewHolds.update { it - 1 }
+        }
+    }
+
     /** Main thread. */
     internal fun close() {
         live.stop()
         scope.cancel()
     }
 }
+
+/** As long as the played room is kept after its screen goes. */
+private const val PREVIEW_LEAVE_AFTER_MS = 60_000L

@@ -205,7 +205,7 @@ private fun HeaderLink(text: String, highlighted: Boolean = false, onClick: () -
             color = if (highlighted) DesignColors.Accent else DesignColors.InkSecondary,
         ),
         modifier = Modifier
-            .clip(RoundedCornerShape(DesignSpacing.Space4))
+            .focusClip(RoundedCornerShape(DesignSpacing.Space4))
             .clickable(onClick = onClick)
             .padding(DesignSpacing.Space4),
     )

@@ -38,7 +38,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
@@ -75,6 +74,8 @@ import io.ymusic.ui.resources.voice_search_listening
 import io.ymusic.ui.resources.voice_search_missed
 import io.ymusic.ui.resources.voice_search_press_ok
 import io.ymusic.ui.resources.ytmusic_search_hint
+import io.ymusic.ymix.YmixStation
+import io.ymusic.ymix.YmixStationSongs
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -96,6 +97,7 @@ private const val TypedHistoryMatches = 5
  * Engine-agnostic: the actual search + suggest calls are injected ([youtube] = YouTube via
  * `yt/search`, [music] = YouTube Music via `ytmusic/search`), so the whole search UI — history,
  * live suggestions, the filter dialog — is shared across both surfaces. [hint] labels the input box.
+ * [onStationSongs] finds the ymix stations about to play a song the query matches, null where ymix is off.
  */
 class SearchSession(
     scope: CoroutineScope,
@@ -103,6 +105,7 @@ class SearchSession(
     internal val log: Logger? = null,
     private val onSuggest: suspend (String) -> List<String>,
     private val onSearch: suspend (query: String?, params: String?, continuation: String?) -> YtFeedPage,
+    onStationSongs: (suspend (query: String) -> List<YmixStationSongs>?)? = null,
 ) {
     var field by mutableStateOf(TextFieldValue(""))
     var submitted by mutableStateOf<String?>(null)
@@ -119,11 +122,13 @@ class SearchSession(
             continuation,
         )
     }
+    internal val stationSongs = SearchStationSongs(scope, pager, log?.fork("ymix-station-songs"), query = { submitted }, ask = onStationSongs)
 
     suspend fun suggest(query: String): List<String> = onSuggest(query)
 
     fun close() {
         pager.close()
+        stationSongs.close()
     }
 
     companion object {
@@ -136,6 +141,7 @@ class SearchSession(
                 log = log,
                 onSuggest = { graph.engines.searchSuggestions(it, logger = log) },
                 onSearch = { q, p, c -> graph.engines.search(query = q, params = p, continuation = c, logger = log) },
+                onStationSongs = stationSongsOf(graph),
             )
         }
 
@@ -148,7 +154,13 @@ class SearchSession(
                 log = log,
                 onSuggest = { graph.engines.musicSearchSuggestions(it, logger = log) },
                 onSearch = { q, p, c -> graph.engines.musicSearch(query = q, params = p, continuation = c, logger = log) },
+                onStationSongs = stationSongsOf(graph),
             )
+        }
+
+        /** Asks [graph]'s ymix while it is on. */
+        private fun stationSongsOf(graph: AppGraph): suspend (String) -> List<YmixStationSongs>? = { query ->
+            graph.ymix.value?.takeIf { it.room.enabled.value }?.stations?.searchSongs(query)
         }
     }
 }
@@ -170,6 +182,7 @@ fun SearchScreen(
     onOpen: ((io.ymusic.dynamicengine.yt.YtFeedItem) -> Unit)? = null,
     session: SearchSession? = null,
     onDeeplink: ((link: String, title: String?) -> Unit)? = null,
+    onJoinStation: ((YmixStation) -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val s = session ?: remember { SearchSession.youtube(graph, scope) }
@@ -302,6 +315,7 @@ fun SearchScreen(
                 onOpen = onOpen,
                 listState = s.listState,
                 onDeeplink = onDeeplink,
+                inserts = if (onJoinStation != null) rememberStationInserts(graph, s, onJoinStation) else emptyMap(),
             )
             if (filterOpen) {
                 FilterDialog(filterGroups, onDismiss = { filterOpen = false }) { option ->
@@ -447,7 +461,7 @@ private fun FilterPill(option: YtFilterOption, onClick: () -> Unit) {
             ),
             maxLines = 1,
             modifier = Modifier
-                .clip(shape)
+                .focusClip(shape)
                 .background(if (option.selected) DesignColors.Accent else Color.Transparent)
                 .border(
                     1.dp,

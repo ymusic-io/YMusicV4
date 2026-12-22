@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -379,13 +378,16 @@ private fun TabLabelText(text: String, weight: FontWeight, color: Color, shown: 
  *  pill carry no inset — shaving the bottom made non-icon content sit visibly low in the bar. */
 
 /** [ActionIcon]'s default hit box: the height of an app bar row's content. */
-private val AppBarIconHitSize = 40.dp
+internal val AppBarIconHitSize = 40.dp
+
+/** Every page bar's box. The height is fixed, so no content (a text button's 48dp touch target) makes one bar taller than the next. */
+internal fun Modifier.appBarRow(): Modifier =
+    fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 6.dp, bottom = 7.dp).height(AppBarIconHitSize)
 
 @Composable
 internal fun AppBarRow(content: @Composable RowScope.() -> Unit) {
     Row(
-        // A bar without icon buttons (Settings, Downloads in rail mode) keeps their height.
-        Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 6.dp, bottom = 7.dp).heightIn(min = AppBarIconHitSize),
+        Modifier.appBarRow(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
@@ -439,10 +441,8 @@ internal fun DesignAppBar(
     }
 }
 
-/** The search input bar: back · pill field (`.sfield`: 40dp gray pill, 15sp text, clear ✕ while
- *  non-empty, else the [onVoice] mic). [voiceFirst] (TV) moves the mic before the pill, focuses it
- *  instead of the field, and shows [voiceHint] under the row. [autoFocus] off for showcase hosting
- *  (the catalogue). */
+/** The search input bar: [SearchInputRow] in its own elevated bar, with [voiceHint] under the row while
+ *  [voiceFirst] (TV) leads with the mic. */
 @Composable
 internal fun SearchInputBar(
     value: TextFieldValue,
@@ -457,6 +457,33 @@ internal fun SearchInputBar(
     voiceLevel: () -> Float = { 0f },
     voiceHint: String? = null,
 ) = ElevatedBarColumn {
+    SearchInputRow(value, onValue, onSubmit, onBack, autoFocus, placeholder, onVoice, voiceFirst, voiceListening, voiceLevel)
+    if (voiceFirst && onVoice != null && voiceHint != null) {
+        Text(
+            voiceHint,
+            style = TextStyle(fontSize = 13.sp, color = DesignColors.InkSecondary),
+            modifier = Modifier.padding(start = VoiceHintInset, end = DesignSpacing.Space16, bottom = DesignSpacing.Space8),
+        )
+    }
+}
+
+/** The search input row: back · pill field (`.sfield`: 40dp gray pill, 15sp text, clear ✕ while
+ *  non-empty, else the [onVoice] mic), for a bar that is already elevated (the shell's [AppBarSlot]).
+ *  [voiceFirst] (TV) moves the mic before the pill and focuses it instead of the field. [autoFocus]
+ *  off for showcase hosting (the catalogue) and for a page coming back with its results. */
+@Composable
+internal fun SearchInputRow(
+    value: TextFieldValue,
+    onValue: (TextFieldValue) -> Unit,
+    onSubmit: (String) -> Unit,
+    onBack: () -> Unit,
+    autoFocus: Boolean = true,
+    placeholder: String = stringResource(Res.string.search_youtube),
+    onVoice: (() -> Unit)? = null,
+    voiceFirst: Boolean = false,
+    voiceListening: Boolean = false,
+    voiceLevel: () -> Float = { 0f },
+) {
     val focusRequester = remember { FocusRequester() }
     val leadingMic = voiceFirst && onVoice != null
     val inlineMic = onVoice.takeUnless { leadingMic }
@@ -520,13 +547,6 @@ internal fun SearchInputBar(
                 )
             }
         }
-    }
-    if (leadingMic && voiceHint != null) {
-        Text(
-            voiceHint,
-            style = TextStyle(fontSize = 13.sp, color = DesignColors.InkSecondary),
-            modifier = Modifier.padding(start = VoiceHintInset, end = DesignSpacing.Space16, bottom = DesignSpacing.Space8),
-        )
     }
     if (autoFocus) {
         LaunchedEffect(Unit) { focusRequester.requestFocus() }

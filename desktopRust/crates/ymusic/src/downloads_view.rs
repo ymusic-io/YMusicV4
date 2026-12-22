@@ -612,25 +612,27 @@ fn retry_dialog(
     crate::elevated_dialog::ConfirmDialog::new(title, message, action).open(window, cx, on_action);
 }
 
+/// "Jan" … "Dec", by `month0`.
+pub(crate) const MONTH_ABBR: [Str; 12] = [
+    Str::MonthAbbr0,
+    Str::MonthAbbr1,
+    Str::MonthAbbr2,
+    Str::MonthAbbr3,
+    Str::MonthAbbr4,
+    Str::MonthAbbr5,
+    Str::MonthAbbr6,
+    Str::MonthAbbr7,
+    Str::MonthAbbr8,
+    Str::MonthAbbr9,
+    Str::MonthAbbr10,
+    Str::MonthAbbr11,
+];
+
 /// "Jul 31, 2026", in the local time zone.
 pub fn short_date(epoch_ms: i64) -> Option<String> {
     use chrono::{Datelike, TimeZone};
-    const MONTHS: [Str; 12] = [
-        Str::MonthAbbr0,
-        Str::MonthAbbr1,
-        Str::MonthAbbr2,
-        Str::MonthAbbr3,
-        Str::MonthAbbr4,
-        Str::MonthAbbr5,
-        Str::MonthAbbr6,
-        Str::MonthAbbr7,
-        Str::MonthAbbr8,
-        Str::MonthAbbr9,
-        Str::MonthAbbr10,
-        Str::MonthAbbr11,
-    ];
     let date = chrono::Local.timestamp_millis_opt(epoch_ms).single()?;
-    Some(tf(Str::DownloadsCompletedDate, &[&t(MONTHS[date.month0() as usize]), &date.day(), &date.year()]))
+    Some(tf(Str::DownloadsCompletedDate, &[&t(MONTH_ABBR[date.month0() as usize]), &date.day(), &date.year()]))
 }
 
 pub fn size_label(bytes: i64) -> String {

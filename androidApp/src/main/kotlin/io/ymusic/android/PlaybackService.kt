@@ -100,13 +100,14 @@ import androidx.media3.session.R as Media3R
  * position ([io.ymusic.ui.PlaybackCoordinator.playLocal]).
  */
 class PlaybackService : MediaLibraryService() {
+    /** The app's player, its seeks and skips through [io.ymusic.ui.PlayerTransport]. */
     private var player: Player? = null
     private var session: MediaLibrarySession? = null
     private var tree: MediaBrowseTree? = null
     private var coordinator: io.ymusic.ui.PlaybackCoordinator? = null
     private var playAgain: PlayAgainStore? = null
 
-    /** The app's ymix live lock (`LocalLiveLocked`): no seek or skip while true. */
+    /** Following a ymix voting room ([AppGraph.ymixLocked]): the session offers no seek or skip. */
     private var liveLocked: StateFlow<Boolean> = MutableStateFlow(false)
     private val ready = CompletableDeferred<Unit>()
     /** [ready] for Guava callers (the deferred bitmap loader). */
@@ -175,11 +176,11 @@ class PlaybackService : MediaLibraryService() {
 
     @OptIn(UnstableApi::class)
     private fun init(graph: AppGraph) {
-        val player = graph.player.also { this.player = it }
+        val player = graph.transport.asPlayer().also { this.player = it }
         tree = MediaBrowseTree(this, graph)
         coordinator = graph.playback
         playAgain = graph.playHistory?.playAgain
-        liveLocked = graph.ymixFollowing
+        liveLocked = graph.ymixLocked
         val adapter = Media3PlayerAdapter(
             player,
             describe = { item -> item.toMediaMetadata(this) },
@@ -208,8 +209,8 @@ class PlaybackService : MediaLibraryService() {
             }
         }
         serviceScope.launch {
-            combine(player.status, player.queue, player.orderLocked) { status, queue, orderLocked ->
-                ButtonState(queue.shuffle, queue.loopMode, isPlaying(status, queue), orderLocked)
+            combine(player.status, player.queue, player.orderLock) { status, queue, orderLock ->
+                ButtonState(queue.shuffle, queue.loopMode, isPlaying(status, queue), orderLock != null)
             }.distinctUntilChanged().collect { session?.setMediaButtonPreferences(customButtons(it)) }
         }
         serviceScope.launch {
@@ -232,7 +233,7 @@ class PlaybackService : MediaLibraryService() {
 
     /** Auto shows custom actions only (a legacy controller sees no shuffle/repeat otherwise). Android 13+
      *  media controls show two custom actions, so a paused session trades repeat for close. No shuffle or
-     *  repeat while [Player.orderLocked]. */
+     *  repeat under a [Player.orderLock]. */
     private suspend fun customButtons(state: ButtonState): ImmutableList<CommandButton> {
         val (shuffle, loop, playing, orderLocked) = state
         val closeButton = CommandButton.Builder(CommandButton.ICON_UNDEFINED)
@@ -301,8 +302,8 @@ class PlaybackService : MediaLibraryService() {
         when (action) {
             ACTION_WIDGET_PLAY -> playOrResume()
             ACTION_WIDGET_PAUSE -> player.pause()
-            ACTION_WIDGET_NEXT -> if (!liveLocked.value) player.skipNext()
-            ACTION_WIDGET_PREV -> if (!liveLocked.value) player.skipPrev()
+            ACTION_WIDGET_NEXT -> player.skipNext()
+            ACTION_WIDGET_PREV -> player.skipPrev()
         }
         // Nothing to play: no (playing × item) transition will demote the start's foreground.
         if (player.queue.value.currentItem == null) updateNotification()
@@ -416,8 +417,8 @@ class PlaybackService : MediaLibraryService() {
             val player = this@PlaybackService.player ?: return@launch
             when {
                 clicks == 1 -> if (player.queue.value.currentItem == null) resumeWhenReady() else player.togglePlay()
-                clicks == 2 -> if (!liveLocked.value) player.skipNext()
-                clicks > 2 -> if (!liveLocked.value) player.skipPrev()
+                clicks == 2 -> player.skipNext()
+                clicks > 2 -> player.skipPrev()
             }
         }
     }
@@ -459,7 +460,7 @@ class PlaybackService : MediaLibraryService() {
             val queue = player.queue.value
             val orderCommand = customCommand.customAction == COMMAND_SHUFFLE.customAction ||
                 customCommand.customAction == COMMAND_REPEAT.customAction
-            if (orderCommand && player.orderLocked.value) {
+            if (orderCommand && player.orderLock.value != null) {
                 return Futures.immediateFuture(SessionResult(SessionError.ERROR_INVALID_STATE))
             }
             when (customCommand.customAction) {

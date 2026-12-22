@@ -165,6 +165,9 @@ object AppSettings {
     /** The ymix service's last answer to whether ymix is on; false until it first answers. */
     val ymixEnabled = BoolSetting("ymix.enabled", false)
 
+    /** The ymix service's last answer to whether it has stations; false until it first answers. */
+    val ymixStations = BoolSetting("ymix.stations", false)
+
     /** The ymix room last picked (`global` or a country code); empty = global. */
     val ymixRoom = StringSetting("ymix.room", "")
 

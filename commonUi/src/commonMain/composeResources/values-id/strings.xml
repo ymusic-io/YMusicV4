@@ -685,7 +685,7 @@
     <string name="data_dir_unusable">YMusic tidak dapat membuka folder datanya, %1$s. Pastikan itu folder yang dapat Anda tulisi, lalu buka YMusic lagi. (%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
     <string name="ymusic_account_title">akun ymusic</string>
-    <string name="ymusic_account_row_signed_out">Masuk untuk memberi suara di ymix</string>
+    <string name="ymusic_account_row_signed_out">Masuk untuk membuat stasiun sendiri</string>
     <string name="ymusic_account_row_signed_in">Masuk sebagai %1$s</string>
     <string name="ymusic_account_nickname">Nama panggilan</string>
     <string name="ymusic_account_nickname_hint">Yang dilihat semua orang di ymix. Anda bisa mengubahnya nanti.</string>
@@ -750,8 +750,8 @@
     <string name="ymusic_account_error_mail">Kami tidak bisa mengirim email sekarang. Coba lagi nanti.</string>
     <string name="ymusic_account_error_signed_out">Anda telah keluar. Masuk lagi.</string>
     <string name="ymusic_account_signed_up_mail_failed">Akun dibuat, tetapi kami tidak bisa mengirim kode email. Tambahkan email lagi dari akun Anda nanti.</string>
-    <string name="ymusic_account_start_title">Pilih apa yang diputar berikutnya</string>
-    <string name="ymusic_account_start_body">Semua orang mendapat tiket gratis. Anda hanya perlu akun ymusic untuk memakainya.</string>
+    <string name="ymusic_account_start_title">Buat stasiun Anda sendiri</string>
+    <string name="ymusic_account_start_body">Lagu-lagu Anda, mengudara untuk semua orang. Anda hanya perlu akun ymusic.</string>
     <string name="ymusic_account_start_note">Gratis, tanpa email</string>
     <string name="ymusic_account_sign_in_subtitle">Dengan akun ymusic, bukan akun YouTube.</string>
     <string name="ymusic_account_reset_note">Reset kata sandi hanya bisa jika kamu sudah menambahkan email ke akun.</string>
@@ -779,6 +779,8 @@
     <string name="ymix_nothing_playing">Belum ada yang diputar di ruangan ini</string>
     <string name="ymix_listen_live">Dengarkan langsung</string>
     <string name="ymix_back_to_live">Kembali ke langsung</string>
+    <string name="ymix_sync_with_everyone">Sinkronkan dengan semua</string>
+    <string name="ymix_sync">sinkronkan</string>
     <string name="ymix_nominate_song">Nominasikan lagu</string>
     <string name="ymix_nominate">Nominasikan</string>
     <string name="ymix_up_next_locked_in">BERIKUTNYA · TERKUNCI</string>
@@ -794,11 +796,8 @@
     <string name="ymix_free_ticket_ready">Tiket gratis siap</string>
     <string name="ymix_free_ticket_refill">+1 gratis dalam %1$s</string>
     <string name="ymix_history_tickets">Riwayat tiket</string>
-    <string name="ymix_history_tickets_sub">Vote, pembelian, dan refund</string>
     <string name="ymix_history_purchases">Pembelian</string>
     <string name="ymix_history_purchases_sub">Pesanan Google Play kamu</string>
-    <string name="ymix_history_voted_in">Vote di %1$s · %2$s</string>
-    <string name="ymix_history_free">Gratis</string>
     <string name="ymix_history_bought">Dibeli di Google Play · %1$s</string>
     <string name="ymix_history_refund_purchase">Di-refund oleh Google Play</string>
     <string name="ymix_history_gift">Dari ymix</string>
@@ -852,7 +851,6 @@
     <string name="ymix_chat_days_ago">%1$d h</string>
     <string name="ymix_chat_muted">Anda tidak dapat mengirim pesan di obrolan saat ini.</string>
     <string name="ymix_error_unknown_room">Ruangan ini tidak ada.</string>
-    <string name="ymix_error_signed_out">Anda telah keluar. Masuk lagi untuk memilih.</string>
     <string name="ymix_error_no_ticket">Tiket Anda habis.</string>
     <string name="ymix_error_room_not_allowed">Suara di ruangan ini hanya untuk orang di negaranya. Anda tetap bisa mendengarkan.</string>
     <string name="ymix_error_vote_banned">Akun Anda tidak dapat memilih saat ini.</string>
@@ -1008,4 +1006,203 @@
     <string name="ymix_store_app_title">Support Development</string>
     <string name="ymix_store_app_body">Pembelian dilakukan lewat aplikasi kami, Support Development, di Google Play. Aplikasinya berbayar: dengan membelinya, akunmu juga mendapat Premium dan tiket ymix. Kalau sudah punya, perbarui aplikasinya.</string>
     <string name="ymix_store_app_open">Buka Google Play</string>
+    <string name="ymix_my_stations">Stasiun saya</string>
+    <string name="ymix_search_stations">Cari stasiun atau lagu</string>
+    <string name="ymix_sort_recommended">Rekomendasi</string>
+    <string name="ymix_sort_recommended_hint">Pilihan, populer, dan baru</string>
+    <string name="ymix_sort_listening">Pendengar terbanyak</string>
+    <string name="ymix_sort_listening_hint">Orang yang sedang mendengarkan</string>
+    <string name="ymix_sort_popular">Populer</string>
+    <string name="ymix_sort_popular_hint">Orang yang pernah mendengarkan, sepanjang masa</string>
+    <string name="ymix_sort_liked">Paling disukai</string>
+    <string name="ymix_sort_liked_hint">Suka</string>
+    <string name="ymix_sort_newest">Terbaru</string>
+    <string name="ymix_sort_newest_hint">Yang paling baru dibuat</string>
+    <string name="ymix_all_countries">Semua negara</string>
+    <string name="ymix_create_station">Buat stasiun</string>
+    <string name="ymix_station_by">oleh %1$s</string>
+    <string name="ymix_stations_empty">Belum ada stasiun yang mengudara di sini.</string>
+    <string name="ymix_station_listened">%1$s pernah mendengarkan</string>
+    <string name="ymix_station_likes">%1$s suka</string>
+    <string name="ymix_join">Gabung</string>
+    <string name="ymix_tab_up_next">Berikutnya</string>
+    <string name="ymix_like">Suka</string>
+    <string name="ymix_unlike">Batal suka</string>
+    <string name="ymix_cant_play_here">Tidak bisa diputar di sini</string>
+    <string name="ymix_live_now_for_everyone">sekarang, untuk semua</string>
+    <string name="ymix_cant_play_title">Lagu ini tidak bisa diputar di sini</string>
+    <string name="ymix_off_air">Tidak mengudara</string>
+    <string name="ymix_off_air_body">Stasiun ini sedang tidak memutar apa pun.</string>
+    <string name="ymix_chat_input_station">Katakan sesuatu ke stasiun</string>
+    <string name="ymix_error_unknown_station">Stasiun ini tidak ada.</string>
+    <string name="ymix_on_stations">DI STASIUN YMIX</string>
+    <string name="ymix_songs_heading">LAGU</string>
+    <string name="ymix_new_station">Stasiun baru</string>
+    <string name="ymix_edit_station">Edit stasiun</string>
+    <string name="ymix_station_title_label">JUDUL</string>
+    <string name="ymix_station_title_placeholder">Beri nama stasiun Anda</string>
+    <string name="ymix_station_title_hint">Orang hanya melihat judulnya: sebutkan apa yang diputar.</string>
+    <string name="ymix_station_country_label">NEGARA · OPSIONAL</string>
+    <string name="ymix_choose_country">Pilih negara</string>
+    <string name="ymix_search_countries">Cari negara</string>
+    <string name="ymix_cd_clear_country">Hapus negara</string>
+    <string name="ymix_station_playlist_heading">DAFTAR PUTAR</string>
+    <string name="ymix_station_playlist">Daftar putar</string>
+    <string name="ymix_playlist_empty">Belum ada video. Tambahkan lagu yang diputar stasiun ini.</string>
+    <plurals name="ymix_video_count">
+        <item quantity="other">%1$d video</item>
+    </plurals>
+    <string name="ymix_length_hours">%1$d j %2$s mnt</string>
+    <string name="ymix_length_minutes">%1$d mnt</string>
+    <plurals name="ymix_add_more_to_go_live">
+        <item quantity="other">tambah %1$d lagi untuk mengudara</item>
+    </plurals>
+    <string name="ymix_ready_to_go_live">siap mengudara</string>
+    <string name="ymix_add_videos">Tambah video</string>
+    <string name="ymix_shuffle">Acak</string>
+    <string name="ymix_cd_remove_video">Hapus %1$s</string>
+    <string name="ymix_go_live">Mulai mengudara</string>
+    <string name="ymix_save_draft">Simpan draf</string>
+    <string name="ymix_station_saved">Stasiun disimpan.</string>
+    <string name="ymix_discard_title">Buang perubahan?</string>
+    <string name="ymix_discard_body">Perubahan Anda pada stasiun ini belum disimpan.</string>
+    <string name="ymix_discard">Buang</string>
+    <string name="ymix_add_videos_search">Cari</string>
+    <string name="ymix_add_videos_playlists">Daftar putar saya</string>
+    <string name="ymix_add_videos_link">Tautan</string>
+    <string name="ymix_add_videos_search_empty">Cari lagu di YouTube untuk dimasukkan ke stasiun.</string>
+    <string name="ymix_live_cant_go_in">Siaran langsung · tidak bisa masuk stasiun</string>
+    <string name="ymix_cd_add_video">Tambah %1$s</string>
+    <string name="ymix_cd_cant_add_live">Tidak bisa menambahkan siaran langsung</string>
+    <string name="ymix_new_go_to_end">%1$s · yang baru masuk di akhir</string>
+    <string name="ymix_playlists_signed_out">Masuk ke YouTube untuk menambahkan video dari daftar putar Anda.</string>
+    <string name="ymix_playlists_empty">Anda tidak punya daftar putar di YouTube.</string>
+    <string name="ymix_add_all">Tambah semua</string>
+    <string name="ymix_link_hint">Tempel tautan video atau daftar putar YouTube</string>
+    <string name="ymix_link_unknown">Itu bukan tautan video atau daftar putar YouTube.</string>
+    <plurals name="ymix_live_removed">
+        <item quantity="other">%1$d siaran langsung dihapus: siaran langsung tidak bisa masuk stasiun.</item>
+    </plurals>
+    <plurals name="ymix_station_full">
+        <item quantity="other">Satu stasiun bisa berisi hingga %1$d video.</item>
+    </plurals>
+    <string name="ymix_go_live_title">Mulai mengudara?</string>
+    <string name="ymix_go_live_body">%1$s akan mengudara untuk semua orang, nonstop 24 jam.</string>
+    <string name="ymix_on_air_now">%1$s sedang mengudara.</string>
+    <string name="ymix_on_air_heading">MENGUDARA</string>
+    <string name="ymix_off_air_heading">TIDAK MENGUDARA</string>
+    <string name="ymix_drafts_heading">DRAF</string>
+    <string name="ymix_off_stopped">Dihentikan</string>
+    <string name="ymix_off_admin">Diturunkan oleh ymix</string>
+    <string name="ymix_off_unplayable">Tidak ada video yang bisa diputar</string>
+    <string name="ymix_off_limit">Diturunkan saat Premium Anda berakhir</string>
+    <string name="ymix_off_idle">Tidak mengudara: tidak ada yang mendengarkan selama 30 hari</string>
+    <plurals name="ymix_likes_kept">
+        <item quantity="other">%1$s suka tetap tersimpan</item>
+    </plurals>
+    <string name="ymix_videos_of">%1$d dari %2$d video</string>
+    <string name="ymix_edit">Edit</string>
+    <string name="ymix_mine_empty">Anda belum membuat stasiun.</string>
+    <string name="ymix_mine_signed_out">Masuk untuk membuat stasiun sendiri.</string>
+    <string name="ymix_your_station_on_air">Stasiun Anda · mengudara</string>
+    <string name="ymix_your_station_off_air">Stasiun Anda · tidak mengudara</string>
+    <plurals name="ymix_blocked_in">
+        <item quantity="other">Diblokir di %1$d negara</item>
+    </plurals>
+    <string name="ymix_unavailable_skipped">Tidak tersedia · akan dilewati</string>
+    <string name="ymix_not_music_skipped">Bukan musik · akan dilewati</string>
+    <string name="ymix_cd_play_now">Putar %1$s sekarang</string>
+    <string name="ymix_jump_title">Putar sekarang untuk semua?</string>
+    <plurals name="ymix_jump_body">
+        <item quantity="other">Video ini langsung diputar untuk %1$s pendengar, lalu stasiun berlanjut dari sana sesuai urutan daftar putar.</item>
+    </plurals>
+    <string name="ymix_play_now">Putar sekarang</string>
+    <string name="ymix_just_for_me">Hanya untuk saya</string>
+    <string name="ymix_stop_station">Hentikan stasiun</string>
+    <string name="ymix_stop_title">Hentikan stasiun ini?</string>
+    <string name="ymix_stop_body">%1$s berhenti mengudara setelah lagu yang sedang diputar selesai. Daftar putar dan sukanya tetap ada.</string>
+    <string name="ymix_stop">Hentikan</string>
+    <string name="ymix_stopped">%1$s tidak lagi mengudara.</string>
+    <string name="ymix_delete_station">Hapus stasiun</string>
+    <string name="ymix_delete_title">Hapus stasiun ini?</string>
+    <string name="ymix_delete_body">%1$s, daftar putarnya, dan sukanya akan hilang selamanya. Ini tidak bisa diurungkan.</string>
+    <string name="ymix_delete">Hapus</string>
+    <string name="ymix_deleted">Stasiun dihapus.</string>
+    <string name="ymix_error_title_length">Judul harus 2 sampai 60 karakter.</string>
+    <string name="ymix_error_title_not_allowed">Judul itu tidak diizinkan. Coba yang lain.</string>
+    <string name="ymix_error_station_too_fast">Anda baru saja membuat banyak stasiun. Coba lagi dalam satu jam.</string>
+    <plurals name="ymix_error_too_few">
+        <item quantity="other">Stasiun yang mengudara perlu setidaknya %1$d video yang bisa diputar.</item>
+    </plurals>
+    <plurals name="ymix_error_on_air_limit">
+        <item quantity="other">Anda dapat memiliki %1$d stasiun yang mengudara sekaligus.</item>
+    </plurals>
+    <string name="ymix_error_stale">Daftar putar berubah di tempat lain, jadi dimuat ulang di sini.</string>
+    <string name="ymix_error_off_air">Stasiun sedang tidak mengudara.</string>
+    <string name="ymix_error_video_unavailable">Video itu tidak bisa diputar di mana pun, jadi stasiun melewatinya.</string>
+    <string name="ymix_error_unknown_video">Video itu sudah tidak ada di daftar putar.</string>
+    <string name="ymix_error_unpublished">ymix menurunkan stasiun ini dari udara. Untuk sementara stasiun ini tidak bisa mengudara.</string>
+    <string name="ymix_error_station_refund_blocked">Stasiun tidak bisa mengudara di akun ini setelah ada pembelian yang dananya dikembalikan.</string>
+    <string name="ymix_error_not_owner">Hanya pembuat stasiun yang bisa mengubahnya.</string>
+    <string name="ymix_host_on_air_until">Mengudara sampai Anda menghentikannya, atau tidak ada yang mendengarkan selama 30 hari</string>
+    <string name="ymix_go_live_stays">Stasiun tetap mengudara sampai Anda menghentikannya, atau sampai tidak ada yang mendengarkan selama 30 hari.</string>
+    <string name="ymix_go_live_listed">Siapa pun bisa menemukannya di daftar stasiun.</string>
+    <string name="ymix_going_live_free">Mulai mengudara itu gratis</string>
+    <string name="ymix_going_live_ticket">Mulai mengudara memerlukan 1 tiket</string>
+    <string name="ymix_station_live_rule">Satu stasiun yang mengudara gratis. Setiap stasiun lain yang mengudara pada waktu yang sama memerlukan 1 tiket untuk mulai mengudara.</string>
+    <string name="ymix_history_station">Mulai mengudara · %1$s</string>
+    <string name="ymix_on_air_of">%1$d dari %2$d mengudara</string>
+    <string name="ymix_on_air_count">%1$d mengudara</string>
+    <plurals name="ymix_on_air_free_line">
+        <item quantity="other">Akun gratis bisa membuat %1$d stasiun mengudara. Premium tanpa batas.</item>
+    </plurals>
+    <string name="ymix_on_air_premium_line">Dengan Premium, stasiun Anda bisa mengudara sebanyak yang Anda mau.</string>
+    <string name="ymix_get_premium">Dapatkan Premium</string>
+    <string name="ymix_mine_free_note">Membuat stasiun dan mulai mengudara itu gratis.</string>
+    <plurals name="ymix_limit_title">
+        <item quantity="other">%1$d stasiun mengudara sekaligus</item>
+    </plurals>
+    <string name="ymix_on_air_label">Mengudara</string>
+    <string name="ymix_limit_swap">Hentikan stasiun ini, dan %1$s akan mengudara sebagai gantinya. Stasiun yang dihentikan tetap menyimpan daftar putar dan sukanya.</string>
+    <string name="ymix_stop_and_go_live">Hentikan dan mulai mengudara</string>
+    <string name="ymix_premium_intro">Dukung YMusic dan nikmati lebih banyak dari ymix.</string>
+    <string name="ymix_perk_chat">Mengobrol di stasiun</string>
+    <string name="ymix_perk_chat_line">Ikut menulis, bukan hanya membaca.</string>
+    <string name="ymix_perk_on_air">Stasiun mengudara tanpa batas</string>
+    <string name="ymix_perk_on_air_line">Akun gratis hanya %1$d.</string>
+    <string name="ymix_perk_badge">Lencana donatur</string>
+    <string name="ymix_perk_badge_line">Ditampilkan di samping nama Anda di obrolan.</string>
+    <string name="ymix_premium_fine_print">Pembelian apa pun membuat Anda Premium selamanya, kecuali dananya dikembalikan.</string>
+    <string name="ymix_create_station_from_queue">Buat stasiun dari antrean</string>
+    <string name="ymix_sign_in_to_create_title">Masuk untuk membuat stasiun</string>
+    <string name="ymix_sign_in_to_create_body">Stasiun dimiliki oleh akun. Masuk atau buat akun, lalu editor stasiun terbuka dengan daftar putar ini.</string>
+    <string name="ymix_sign_in_to_create_queue_body">Stasiun dimiliki oleh akun. Masuk atau buat akun, lalu editor stasiun terbuka dengan antrean Anda.</string>
+    <string name="ymix_made_from">Dibuat dari %1$s</string>
+    <string name="ymix_made_from_queue">antrean Anda</string>
+    <plurals name="ymix_made_playlist_order">
+        <item quantity="other">%1$d video, sesuai urutan daftar putar</item>
+    </plurals>
+    <plurals name="ymix_made_queue_order">
+        <item quantity="other">%1$d video, sesuai urutan antrean</item>
+    </plurals>
+    <string name="ymix_left_out">Tidak dimasukkan: %1$s</string>
+    <plurals name="ymix_left_out_live">
+        <item quantity="other">%1$d siaran langsung</item>
+    </plurals>
+    <plurals name="ymix_left_out_not_youtube">
+        <item quantity="other">%1$d lagu yang bukan dari YouTube</item>
+    </plurals>
+    <plurals name="ymix_left_out_past_limit">
+        <item quantity="other">%1$d video melebihi batas %2$d</item>
+    </plurals>
+    <string name="ymix_list_two">%1$s dan %2$s</string>
+    <string name="ymix_list_three">%1$s, %2$s, dan %3$s</string>
+    <plurals name="ymix_draft_rule">
+        <item quantity="other">Stasiun bisa mengudara dengan %1$d video. Tambah %2$d lagi, atau simpan sebagai draf dulu.</item>
+    </plurals>
+    <plurals name="ymix_add_more_videos_to_go_live">
+        <item quantity="other">Tambah %1$d video lagi untuk mengudara.</item>
+    </plurals>
+    <string name="ymix_save_as_yt_playlist">Simpan sebagai daftar putar YouTube</string>
+    <string name="ymix_not_music_note">Video yang tidak dianggap musik oleh YouTube akan dilewati.</string>
 </resources>

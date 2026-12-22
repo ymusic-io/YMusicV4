@@ -17,7 +17,8 @@ the slider captcha the service guards sign-up / log-in with. Server side: `ymusi
   account in `SettingsStore` (`ymusicAccount.*` keys), `state` as a `StateFlow`, and every call made
   with the token. A call answered `unauthorized` signs out; so does a stored token whose cached account can't be read
   (captured, its session ended on the service best effort), so the UI and the calls never disagree on who is signed in. Sign-up / log-in send `x-install-id`, a
-  per-install UUID that is deliberately not the telemetry device id.
+  per-install UUID that is deliberately not the telemetry device id; `installId()` hands it to ymix, whose station
+  `join` counts a signed-out listener by it.
 - **`PasswordHash`** — what `HttpYmusicAccountApi` sends in place of every password, so the password never leaves the
   device: PBKDF2-HMAC-SHA256 (200,000 rounds, one fixed salt), lowercase hex. The service stores a scrypt hash of that.
   The Rust app and the web deletion page must compute the same value.

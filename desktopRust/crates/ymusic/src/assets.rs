@@ -134,6 +134,8 @@ material_icons! {
     SelectAll => "filled/select_all",
     /// `Icons.Default.GpsFixed`.
     GpsFixed => "filled/gps_fixed",
+    /// `Icons.Default.Sync`.
+    Sync => "filled/sync",
     /// `Icons.Outlined.OndemandVideo`.
     OndemandVideoOutlined => "outlined/ondemand_video",
     /// `Icons.Outlined.LibraryMusic`.
@@ -288,8 +290,30 @@ material_icons! {
     CardGiftcardOutlined => "outlined/card_giftcard",
     /// `Icons.Outlined.LocalCafe`.
     LocalCafeOutlined => "outlined/local_cafe",
+    /// `Icons.Outlined.FavoriteBorder`.
+    FavoriteBorderOutlined => "outlined/favorite_border",
+    /// `Icons.Outlined.People`.
+    PeopleOutlined => "outlined/people",
+    /// `Icons.Outlined.Block`.
+    BlockOutlined => "outlined/block",
+    /// `Icons.Outlined.SensorsOff`.
+    SensorsOffOutlined => "outlined/sensors_off",
+    /// `Icons.Default.SwapVert`.
+    SwapVert => "filled/swap_vert",
+    /// `Icons.Default.GraphicEq`.
+    GraphicEq => "filled/graphic_eq",
     /// The JVM app's `ic_sleep_timer`: Material Symbols "snooze", rounded.
     SleepTimer => "symbols_rounded/snooze",
+    /// `Icons.Outlined.ReportProblem`.
+    ReportProblemOutlined => "outlined/report_problem",
+    /// `Icons.Default.DragIndicator`.
+    DragIndicator => "filled/drag_indicator",
+    /// `Icons.Outlined.Link`.
+    LinkOutlined => "outlined/link",
+    /// `Icons.Default.Edit`.
+    Edit => "filled/edit",
+    /// `Icons.Outlined.MusicOff`.
+    MusicOffOutlined => "outlined/music_off",
 }
 
 impl IconNamed for MaterialIcon {

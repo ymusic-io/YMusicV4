@@ -46,9 +46,9 @@ import androidx.compose.ui.window.ApplicationScope
 import androidx.compose.ui.window.Window
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.ymusic.imageloader.AsyncImage
-import io.ymusic.player.Player
 import io.ymusic.player.isPlaying
 import io.ymusic.ui.AppGraph
+import io.ymusic.ui.PlayerTransport
 import io.ymusic.ui.SlimSeekBar
 import io.ymusic.ui.a11yActionLabel
 import io.ymusic.ui.resources.Res
@@ -177,7 +177,8 @@ private fun MiniPlayerContent(graph: AppGraph, onOpenApp: () -> Unit, onClose: (
     val queue by player.queue.collectAsStateWithLifecycle()
     val item = queue.currentItem
     val playing = status.state.isPlaying()
-    val liveLocked by graph.ymixFollowing.collectAsStateWithLifecycle()
+    val transport = graph.transport
+    val liveLocked by graph.ymixLocked.collectAsStateWithLifecycle()
 
     Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -227,7 +228,7 @@ private fun MiniPlayerContent(graph: AppGraph, onOpenApp: () -> Unit, onClose: (
 
         Spacer(Modifier.height(6.dp))
 
-        TrayProgressRow(player, liveLocked)
+        TrayProgressRow(transport, liveLocked)
 
         Spacer(Modifier.height(2.dp))
 
@@ -237,7 +238,7 @@ private fun MiniPlayerContent(graph: AppGraph, onOpenApp: () -> Unit, onClose: (
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(
-                onClick = { player.skipPrev() },
+                onClick = { transport.skipPrev() },
                 enabled = !liveLocked,
                 modifier = Modifier.size(32.dp).a11yActionLabel(stringResource(Res.string.cd_previous)),
             ) {
@@ -250,7 +251,7 @@ private fun MiniPlayerContent(graph: AppGraph, onOpenApp: () -> Unit, onClose: (
                 Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, null, Modifier.size(26.dp))
             }
             IconButton(
-                onClick = { player.skipNext() },
+                onClick = { transport.skipNext() },
                 enabled = !liveLocked,
                 modifier = Modifier.size(32.dp).a11yActionLabel(stringResource(Res.string.cd_next)),
             ) {
@@ -262,7 +263,8 @@ private fun MiniPlayerContent(graph: AppGraph, onOpenApp: () -> Unit, onClose: (
 
 /** The position row, its own scope: the playhead ticks several times a second while playing. */
 @Composable
-private fun TrayProgressRow(player: Player, liveLocked: Boolean) {
+private fun TrayProgressRow(transport: PlayerTransport, liveLocked: Boolean) {
+    val player = transport.player
     val progress by player.progress.collectAsStateWithLifecycle()
     val skipSegments by player.skipSegments.collectAsStateWithLifecycle()
     val durationMs = progress.durationMs
@@ -277,7 +279,7 @@ private fun TrayProgressRow(player: Player, liveLocked: Boolean) {
         SlimSeekBar(
             fraction = if (durationMs > 0) (progress.positionMs.toFloat() / durationMs) else 0f,
             enabled = progress.seekable && durationMs > 0 && !liveLocked,
-            onSeek = { f -> player.seekTo((f * durationMs).toLong()) },
+            onSeek = { f -> transport.seekTo((f * durationMs).toLong()) },
             trackColor = MaterialTheme.colorScheme.surfaceVariant,
             skipFractions = skipFractions,
             modifier = Modifier.weight(1f).padding(horizontal = 8.dp),

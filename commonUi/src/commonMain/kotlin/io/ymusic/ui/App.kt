@@ -83,7 +83,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
@@ -162,6 +161,8 @@ import io.ymusic.ui.resources.yt_playlist_sign_in
 import kmpcommon.log.Logger
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
@@ -254,15 +255,38 @@ fun App(
             YMusicTheme(palette) {
                 val platformUriHandler = LocalUriHandler.current
                 val uriHandler = remember(platformUriHandler) { SafeUriHandler(platformUriHandler, graph.logger?.fork("uri-handler")) }
-                val liveLocked by graph.ymixFollowing.collectAsStateWithLifecycle()
+                val liveFollowing by graph.ymixFollowing.collectAsStateWithLifecycle()
+                val liveLocked by graph.ymixLocked.collectAsStateWithLifecycle()
                 val ymix by graph.ymix.collectAsStateWithLifecycle()
                 val livePlay by remember(ymix) { ymix?.live?.livePlay ?: MutableStateFlow(null) }.collectAsStateWithLifecycle()
+                val outOfSync by remember(ymix) { ymix?.live?.outOfSync ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
+                val syncWithEveryone = remember(ymix) { ymix?.live?.let { live -> { live.syncWithEveryone() } } }
+                val liveStation by remember(ymix) {
+                    ymix?.room?.state
+                        ?.map { state -> state.station?.takeIf { it.id == state.roomId }?.let { LiveStation(it.id, it.title, it.creator.nickname) } }
+                        ?.distinctUntilChanged() ?: emptyFlow()
+                }.collectAsStateWithLifecycle(null)
+                val liveHead by remember(ymix) {
+                    ymix?.room?.state?.map { state -> state.now?.videoId?.takeIf { state.station?.id == state.roomId } }?.distinctUntilChanged() ?: emptyFlow()
+                }.collectAsStateWithLifecycle(null)
+                val liveCantPlay by remember(ymix) {
+                    ymix?.let { services ->
+                        services.live.failed.combine(services.room.state) { failed, state ->
+                            failed?.takeIf { it.roomId == state.roomId && it.seq == state.now?.seq && state.station?.id == state.roomId }?.error
+                        }.distinctUntilChanged()
+                    } ?: emptyFlow()
+                }.collectAsStateWithLifecycle(null)
                 CompositionLocalProvider(
                     LocalImageLoader provides graph.imageLoader,
                     LocalRefreshRequests provides graph.refreshRequests,
                     LocalUriHandler provides uriHandler,
+                    LocalLiveFollowing provides liveFollowing,
                     LocalLiveLocked provides liveLocked,
+                    LocalLiveSync provides syncWithEveryone?.takeIf { liveFollowing && outOfSync },
                     LocalLivePlay provides livePlay,
+                    LocalLiveStation provides liveStation?.takeIf { liveFollowing },
+                    LocalLiveHead provides liveHead?.takeIf { liveFollowing },
+                    LocalLiveCantPlay provides liveCantPlay?.takeIf { liveFollowing },
                 ) {
                     AppRoot(graph, section, catalogue, uriFailures = uriHandler.failures, onSection = { section = it })
                 }
@@ -271,8 +295,17 @@ fun App(
     }
 }
 
-/** The player follows a ymix room: seek, skip and rewind controls are off. */
+/** The player follows a ymix room or station: its rules hold (no shuffle, repeat or speed, the room's queue, the ymix tag). */
+internal val LocalLiveFollowing = compositionLocalOf { false }
+
+/** The player follows a voting room: seek, skip and rewind controls are off. */
 internal val LocalLiveLocked = compositionLocalOf { false }
+
+/** Out of sync with the followed station: "ymix sync" calls it. Null otherwise. */
+internal val LocalLiveSync = compositionLocalOf<(() -> Unit)?> { null }
+
+/** The video the followed station plays for everyone now, marked in the player's queue. Null otherwise. */
+internal val LocalLiveHead = compositionLocalOf<String?> { null }
 
 /** [this] dimmed while [locked]. */
 internal fun Color.lockedAlpha(locked: Boolean): Color = if (locked) copy(alpha = alpha * 0.38f) else this
@@ -921,6 +954,15 @@ private fun AppRoot(
         val ymixEnabled by remember(ymix) { ymix?.room?.enabled ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
         val showYmix = ymix != null && ymixEnabled
         val showCoffee = coffeeListed(graph, ymix)
+        val openYmix by rememberUpdatedState {
+            graph.pip.nowPlayingOpen.value = false
+            nowPlayingPeeking = false
+            openSection(AppSection.Ymix)
+        }
+        val stationCreator = ymix?.takeIf { showYmix }?.let { services -> remember(services) { StationCreator(graph, services) { openYmix() } } }
+        LaunchedEffect(section, ymix) {
+            if (section != AppSection.Ymix) ymix?.stationsUi?.forgetReturns()
+        }
         if (!showYmix || !showCoffee) {
             LaunchedEffect(section, showYmix, showCoffee) {
                 if (section == AppSection.Ymix && !showYmix || section == AppSection.Coffee && !showCoffee) onSection(AppSection.Discover)
@@ -967,6 +1009,7 @@ private fun AppRoot(
         val quality by graph.player.videoQuality.collectAsStateWithLifecycle()
         val needsSurface = queue.currentItem is PlayableItem.YtMedia ||
             (queue.currentItem != null && showsVideo(playbackConfig, quality))
+        val miniSurface = if (needsSurface && !nowPlayingOpen) graph.playerSurface else null
         // Every mini player shows the cover over the hosted surface: only Now Playing (or PiP, above) shows the picture.
         PictureHidden(graph, hidden = !nowPlayingOpen)
 
@@ -1056,7 +1099,7 @@ private fun AppRoot(
                                     scope.launch { graph.settings.put(AppSettings.railExpanded, expanded.toString()) }
                                 },
                                 coordinator = coordinator,
-                                surface = if (needsSurface && !nowPlayingOpen) graph.playerSurface else null,
+                                surface = miniSurface,
                                 onExpandPlayer = {
                                     graph.pip.nowPlayingOpen.value = true
                                 },
@@ -1099,7 +1142,7 @@ private fun AppRoot(
                                     DisposableEffect(Unit) { onDispose { miniHeightPx = 0 } }
                                     DesktopPlayerBar(
                                         coordinator,
-                                        surface = if (needsSurface && !nowPlayingOpen) graph.playerSurface else null,
+                                        surface = miniSurface,
                                         background = chromeTone(scrollHost.scrolled),
                                         onExpand = { graph.pip.nowPlayingOpen.value = true },
                                         modifier = Modifier.onSizeChanged { miniHeightPx = it.height },
@@ -1140,6 +1183,7 @@ private fun AppRoot(
                             LocalOpenNavDrawer provides if (railWindow) null else { { scope.launch { drawer.open() } } },
                             LocalDownloadLauncher provides downloadLauncher,
                             LocalYtPlaylistActions provides ytPlaylistActions,
+                            LocalStationCreator provides stationCreator,
                             LocalAvailableOffline provides availableOffline,
                             LocalNavigateToSection provides { openSection(it) },
                             LocalLibraryFolderReveal provides libraryReveal,
@@ -1213,6 +1257,13 @@ private fun AppRoot(
                                                 onOpen = openItem,
                                                 session = top.session,
                                                 onDeeplink = openDeeplink,
+                                                onJoinStation = ymix?.takeIf { showYmix }?.let { services ->
+                                                    { station ->
+                                                        val from = section
+                                                        services.stationsUi.openStation(station.id, station, returnTo = { onSection(from) })
+                                                        openSection(AppSection.Ymix)
+                                                    }
+                                                },
                                             )
                                         }
                                         is AppLayer.LibrarySearch -> key(top) {
@@ -1330,7 +1381,7 @@ private fun AppRoot(
                                                     onDeeplink = openDeeplink,
                                                 )
                                                 AppSection.Library -> LibraryScreen(graph, coordinator)
-                                                AppSection.Ymix -> ymix?.let { services -> key(services) { YmixScreen(graph, services) } }
+                                                AppSection.Ymix -> ymix?.let { services -> key(services) { YmixStationsSection(graph, services, onDownload = openPlaylistDownload) } }
                                                 AppSection.PlayAgain -> PlayAgainScreen(graph, coordinator)
                                                 AppSection.Downloads -> DownloadsScreen(graph, coordinator)
                                                 AppSection.Settings -> SettingsScreen(
@@ -1353,7 +1404,7 @@ private fun AppRoot(
                                     DisposableEffect(Unit) { onDispose { miniHeightPx = 0 } }
                                     MiniPlayer(
                                         coordinator,
-                                        surface = if (needsSurface && !nowPlayingOpen) graph.playerSurface else null,
+                                        surface = miniSurface,
                                         onExpand = { graph.pip.nowPlayingOpen.value = true },
                                         modifier = mod.onSizeChanged { miniHeightPx = it.height }.hidden(miniHidden),
                                     )
@@ -1414,6 +1465,7 @@ private fun AppRoot(
                 LocalDownloadLauncher provides downloadLauncher,
                 LocalAvailableOffline provides availableOffline,
                 LocalYtPlaylistActions provides ytPlaylistActions,
+                LocalStationCreator provides stationCreator,
                 LocalCaptchaResolver provides captchaResolver,
                 LocalSignInResolver provides signInResolver,
                 *songActions.provided(),
@@ -1431,6 +1483,14 @@ private fun AppRoot(
                             graph.pip.nowPlayingOpen.value = false
                             nowPlayingPeeking = false
                             openLogin()
+                        },
+                        onOpenStation = ymix?.takeIf { showYmix }?.let { services ->
+                            { stationId ->
+                                graph.pip.nowPlayingOpen.value = false
+                                nowPlayingPeeking = false
+                                services.stationsUi.openStation(stationId, null)
+                                openSection(AppSection.Ymix)
+                            }
                         },
                         onOpenChannel = { url, title ->
                             graph.pip.nowPlayingOpen.value = false
@@ -1452,6 +1512,7 @@ private fun AppRoot(
                 QuickDownloadHost(graph, pendingQuickDownload) { pendingQuickDownload = null }
                 QuickDownloadHost(graph, pendingFormatDownload?.first, pendingFormatDownload?.second) { pendingFormatDownload = null }
                 YtPlaylistHost(graph, ytPlaylistRequest) { ytPlaylistRequest = null }
+                stationCreator?.let { StationSignInDialog(it) }
             }
             // Last, so messages land over everything — the shell, Now Playing — whichever screen is up.
             Box(Modifier.fillMaxSize()) {
@@ -1534,7 +1595,7 @@ internal fun DiscoverTabRow(
                                 val x = if (rtl && parent != null) parent.size.width - center else center
                                 bounds[t] = with(density) { x.toDp() to c.size.width.toDp() }
                             }
-                            .then(if (inline) Modifier.clip(RoundedCornerShape(10.dp)) else Modifier)
+                            .then(if (inline) Modifier.focusClip(RoundedCornerShape(10.dp)) else Modifier)
                             .then(if (active) Modifier.focusRequester(activeTabFocus) else Modifier)
                             .a11yActionLabel(label)
                             .semantics {

@@ -16,6 +16,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.ymusic.player.Player
 import io.ymusic.ui.GlobalShortcutActions
+import io.ymusic.ui.PlayerTransport
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.awt.Toolkit
 import kotlin.math.roundToInt
@@ -30,21 +31,19 @@ private fun digitIndex(key: Key): Int? = digitKeys.indexOf(key).takeIf { it >= 0
 
 /**
  * App-wide hot keys for every desktop OS. The command modifier accepts either Ctrl (Win/Linux) or
- * Meta/Cmd (macOS) so the same binding works everywhere without an OS switch. The seek keys do
- * nothing while [liveLocked].
+ * Meta/Cmd (macOS) so the same binding works everywhere without an OS switch. The seek keys go
+ * through [transport], which drops them in a voting room.
  */
 internal fun handleGlobalShortcut(
     event: KeyEvent,
-    player: Player?,
-    liveLocked: Boolean,
+    transport: PlayerTransport?,
     nowPlayingOpen: MutableStateFlow<Boolean>?,
     frame: DesktopFrame,
 ): Boolean {
     if (event.type != KeyEventType.KeyDown) return false
     val cmd = event.isMetaPressed || event.isCtrlPressed
-    val transport = player?.takeUnless { liveLocked }
     return when {
-        event.key == Key.F8 -> { player?.togglePlay(); true }
+        event.key == Key.F8 -> { transport?.player?.togglePlay(); true }
         event.key == Key.F7 -> { transport?.let { seekBy(it, -SEEK_STEP_MS) }; true }
         event.key == Key.F9 -> { transport?.let { seekBy(it, SEEK_STEP_MS) }; true }
         event.key == Key.F11 -> { frame.toggleFullscreen(); true }
@@ -66,14 +65,14 @@ internal fun handleGlobalShortcut(
 }
 
 /**
- * Cmd/Ctrl + arrows: ←/→ previous/next, with Shift rewind/forward (nothing while [liveLocked]); ↑/↓
+ * Cmd/Ctrl + arrows: ←/→ previous/next, with Shift rewind/forward (through [transport]); ↑/↓
  * volume. For the window's onKeyEvent, not [handleGlobalShortcut]: a focused text field gets them
  * first for word moves and selection. [onVolume] gets the new volume, for the on-screen message.
  */
-internal fun handleArrowShortcut(event: KeyEvent, player: Player?, liveLocked: Boolean, onVolume: (Float) -> Unit): Boolean {
+internal fun handleArrowShortcut(event: KeyEvent, transport: PlayerTransport?, onVolume: (Float) -> Unit): Boolean {
     if (event.type != KeyEventType.KeyDown || event.isAltPressed || !(event.isMetaPressed || event.isCtrlPressed)) return false
     val shift = event.isShiftPressed
-    val transport = player?.takeUnless { liveLocked }
+    val player = transport?.player
     when {
         event.key == Key.DirectionLeft -> if (shift) transport?.let { seekBy(it, -SEEK_STEP_MS) } else transport?.skipPrev()
         event.key == Key.DirectionRight -> if (shift) transport?.let { seekBy(it, SEEK_STEP_MS) } else transport?.skipNext()
@@ -84,10 +83,10 @@ internal fun handleArrowShortcut(event: KeyEvent, player: Player?, liveLocked: B
     return true
 }
 
-private fun seekBy(player: Player, deltaMs: Long) {
-    val dur = player.progress.value.durationMs
-    val cap = if (dur > 0) dur else Long.MAX_VALUE
-    player.seekTo((player.progress.value.positionMs + deltaMs).coerceIn(0, cap))
+private fun seekBy(transport: PlayerTransport, deltaMs: Long) {
+    val progress = transport.player.progress.value
+    val cap = if (progress.durationMs > 0) progress.durationMs else Long.MAX_VALUE
+    transport.seekTo((progress.positionMs + deltaMs).coerceIn(0, cap))
 }
 
 /** Snapped to the step so repeated presses land on whole percents. Returns the new volume. */

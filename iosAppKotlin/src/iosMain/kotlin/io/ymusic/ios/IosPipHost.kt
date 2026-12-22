@@ -5,6 +5,7 @@ import io.ymusic.player.Progress
 import io.ymusic.player.isPlaying
 import io.ymusic.player.mse.MsePlayer
 import io.ymusic.ui.PipCoordinator
+import io.ymusic.ui.PlayerTransport
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.flow.StateFlow
 import platform.AVFoundation.AVSampleBufferDisplayLayer
@@ -13,6 +14,7 @@ internal object IosPipHost {
     var hole: IosMseHole? = null
     var pip: PipCoordinator? = null
     var player: Player? = null
+    var transport: PlayerTransport? = null
     var mse: MsePlayer? = null
     var liveLocked: StateFlow<Boolean>? = null
     var onPrepare: (() -> Unit)? = null
@@ -74,18 +76,18 @@ fun iosPipPositionSeconds(): Double {
     return ms.coerceAtLeast(0L) / 1000.0
 }
 
-/** A followed ymix room: PiP offers no skip, and [iosPipSeekBySeconds] does not seek. */
+/** A followed ymix voting room: PiP offers no skip, and [iosPipSeekBySeconds] does not seek. */
 fun iosPipLiveLocked(): Boolean = IosPipHost.liveLocked?.value == true
 
 /** Seeks by [delta] seconds and returns the target position so the PiP timebase can update first. */
 fun iosPipSeekBySeconds(delta: Double): Double {
     if (iosPipLiveLocked()) return iosPipPositionSeconds()
-    val player = IosPipHost.player ?: return 0.0
-    val p = player.progress.value
+    val transport = IosPipHost.transport ?: return 0.0
+    val p = transport.player.progress.value
     val next = (p.positionMs + (delta * 1000.0).toLong()).coerceAtLeast(0L).let { ms ->
         if (p.durationMs > 0L) ms.coerceAtMost(p.durationMs) else ms
     }
-    player.seekTo(next)
+    transport.seekTo(next)
     return next / 1000.0
 }
 

@@ -34,7 +34,7 @@ Each module has a one-line summary here; deeper detail lives in the module's own
 - **`:androidApp`** — the Android product shell (plain AGP 9 application module) booting the shared `App` over ExoPlayer + MSE YouTube (WebView is login + cookie store); its `res/values-*` strings follow the same every-locale rule as `:commonUi`. → [`androidApp/README.md`](androidApp/README.md)
 - **`iosApp`** *(not a Gradle module — the Xcode shell)* — the iOS product shell: SwiftUI `@main` hosting the same shared Compose `App` from the `:commonUi` framework, over AVFoundation local + MSE YouTube engines. → [`iosApp/README.md`](iosApp/README.md)
 - **`:log-store`** — the app log: one SQLite table (`logs.db`) every layer writes through `DbLogger`, read by the feedback export and by the lines an error event takes to Sentry. → [`log-store/README.md`](log-store/README.md)
-- **`:ymix`** — the ymix live-room client: REST calls, the live web socket and `YmixRoom`, the one watched room's state, clock and votes. → [`ymix/README.md`](ymix/README.md)
+- **`:ymix`** — the ymix client (stations and live rooms): REST calls, the live web socket and `YmixRoom`, the one watched station's or room's state, clock and votes. → [`ymix/README.md`](ymix/README.md)
 - **`:ymusic-account`** — the app's own username/password account for ymix voting (service client, signed-in state, form rules, slider-captcha protocol). → [`ymusic-account/README.md`](ymusic-account/README.md)
 - **`:settings`** — typed key-value `SettingsStore` (StateFlow reads, per-key distinct), in-memory + JVM Properties-file impls, `AppSettings` descriptors (hl/gl/theme accent/uiLanguage — hl/gl is InnerTube content language/region, uiLanguage is the app chrome; kept independent). Android persistence = the shell's SharedPreferences-backed store (`androidApp/PrefsSettingsStore`).
 - **`:playground`** — Compose MP MSE YouTube lab (`YtMsePlayerScreen` + native blit hole) on JVM, iOS, and Android (`:playground-android`). → [`playground/README.md`](playground/README.md)
@@ -92,6 +92,10 @@ When an on-disk location (app dir, cache dir, database file, prefs file) moves f
 
 ### Common mistakes
 - Don't use `Char.isLetterOrDigit` to check for `[a-zA-Z0-9]` — it includes non-ASCII letters like `'β'.isLetterOrDigit() == true`.
+
+### UI
+- **A clickable region never has zero padding.** Its hover and focus highlight must not touch the content: pad inside the `clickable` on every side. To keep the content on its grid line, let the region reach past its layout room with `Modifier.bleed` (`commonUi/Chip.kt`) rather than dropping the padding.
+- **A focusable control clipped to a shape declares that shape for the TV focus ring**: `Modifier.focusClip(shape)` in place of `clip(shape)` (`focusShape(shape)` when nothing is clipped), on the box the `clickable` sits on. Material buttons and menu items come from `commonUi/MaterialButtons.kt`, never from `androidx.compose.material3`: Material's own draw no ring on a TV.
 
 ### Comments
 **Default to no comment.** The code shows *what* it does; a comment earns its place only when it states something the code *cannot* — a genuine **hack**, or a **non-obvious constraint/invariant** the next reader would otherwise miss. When unsure, delete it.

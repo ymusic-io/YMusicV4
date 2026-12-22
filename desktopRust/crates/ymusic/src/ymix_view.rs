@@ -6,7 +6,7 @@ use std::borrow::Cow;
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
-use std::sync::{Arc, LazyLock};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use futures::FutureExt;
@@ -15,41 +15,43 @@ use futures::future::LocalBoxFuture;
 use gpui_kit::base::actions::Confirm;
 use gpui_kit::base::slider::{SliderEvent, SliderState};
 use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants};
-use gpui_kit::component::input::{InputEvent, InputState, Textarea, TextareaState};
-use gpui_kit::component::menu::PopupMenuItem;
+use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::slider::Slider;
 use gpui_kit::component::{ActiveTheme, Disableable, Icon, StyledExt, WindowExt, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use regex::Regex;
 use ym_common::log::Logger;
 use ym_engine::yt::YtFeedItem;
 use ym_engine::{DynamicEngine, EngineError};
 use ym_i18n::{Plural, Str, plural, t, tf};
 use ym_image_loader::async_image::async_image_of;
 use ym_ymix::{
-    GLOBAL_ROOM, REFUSAL_PREFIX, YmixCandidate, YmixChatMessage, YmixConnection, YmixError, YmixMe, YmixMyVotes,
-    YmixPlay, YmixRefusal, YmixRoom, YmixRoomInfo, YmixRoomState, YmixStore, YmixVideoMeta, YmixViewer, filter,
+    GLOBAL_ROOM, REFUSAL_PREFIX, YmixCandidate, YmixConnection, YmixError, YmixMe, YmixMyVotes, YmixPlay, YmixRefusal,
+    YmixResult, YmixRoom, YmixRoomInfo, YmixRoomState, YmixStation, YmixStore, YmixVideoMeta, YmixViewer, filter,
 };
 use ym_ymusic_account::{YmusicAccount, YmusicAccountState, YmusicAccounts};
 
 use crate::a11y::{FocusList, SliderStop, alert, announced, heading, is_menu_key, label, list_item};
-use crate::action_icon::{action_icon, auto_mirrored, sized_action_icon};
+use crate::action_icon::{HIT, action_icon, auto_mirrored};
 use crate::assets::MaterialIcon;
 use crate::elevated_dialog::{
     DEFAULT_WIDTH, ROW_HORIZONTAL, button_bar, chrome, press, scroll_body, text_button, title_bar,
 };
 use crate::graph::{AppGraph, on_core};
-use crate::item_menu::{ItemMenu, on_right_click};
 use crate::lazy_rows::LazyRows;
 use crate::mini_player::clock;
+use crate::playlist_download::PlaylistDownload;
 use crate::reorder::Reorder;
 use crate::spinner::Spinner;
 use crate::spring::Spring;
 use crate::ymix_ambience::{PHONE_STRENGTH, YmixAmbience, ambience_art};
-use crate::ymix_badges::{badge_chip, badge_colors, badge_donor_name};
-use crate::ymix_brand::{chip_text, live_dot, ymix_brand_green, ymix_mark_in, ymix_mark_pulsing};
+use crate::ymix_brand::{
+    SYNC_STACKED_CORNER, chip_text, live_dot, live_tag_beside, stacked_sync_label, sync_label, ymix_brand_green,
+    ymix_green_on_picture, ymix_green_soft, ymix_mark_in, ymix_mark_pulsing,
+};
+use crate::ymix_chat::{ChatHost, YmixChat};
 use crate::ymix_live::{YmixLive, ymix_thumbnail_url};
+use crate::ymix_station_editor::MyStations;
 use crate::ymusic_account_dialog::{AccountPagesEvent, AccountYmix, YmusicAccountDialog, YmusicAccountPages, follow};
 use crate::ymusic_captcha_dialog::{CaptchaOutcome, YmusicCaptchaDialog};
 use crate::youtube_thumbnails::{art_request_sources, thumb_request_sources};
@@ -61,23 +63,7 @@ const VOTE_HINT_KEY: &str = "ymix.voteHintShown";
 const NO_CODE: &str = "R97101";
 const CLOCK_TICK: Duration = Duration::from_millis(1_000);
 /// Text runs at Compose's natural line height, as the JVM app's does, not gpui's default of 1.618.
-const NATURAL_LINE: f32 = 1.2;
-/// The service counts a message's code points, as `chars` does.
-const CHAT_MAX_CHARS: usize = 200;
-const CHAT_MAX_LINES: usize = 4;
-/// The composer counts down the characters left from here.
-const CHAT_CHARS_LEFT_SHOWN: usize = 20;
-/// What the service takes out of a message.
-static CHAT_LINK: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-        r"(?i)(?:https?://|www\.)\S|\b[a-z0-9-]+\.(?:com|net|org|io|me|ly|gg|xyz|co|tv|app|link|site|info|biz|ru|id|in|br|vn|to|cc|us|uk|be|ws|top|live|shop|club)\b",
-    )
-    .expect("CHAT_LINK")
-});
-/// How many of the plays seen the chat keeps among its messages.
-const MAX_CHAT_PLAYS: usize = 20;
-/// The shortest run of plays, with no message between them, that the chat folds into one line.
-const MIN_FOLDED_PLAYS: usize = 3;
+pub(crate) const NATURAL_LINE: f32 = 1.2;
 
 const ROW_THUMB: (f32, f32) = (56., 32.);
 const COMPACT_THUMB: (f32, f32) = (48., 28.);
@@ -153,8 +139,6 @@ const JOIN_BUTTON: f32 = 64.;
 const JOIN_ICON: f32 = 36.;
 /// The scrim over the player card before the room plays here.
 const JOIN_SCRIM: f32 = 0.35;
-/// The chat list this close to its end still counts as at its newest line.
-const CHAT_END_SLACK: f32 = 1.;
 /// Landscape's player side narrower than this drops the radio card's art and what's next's caption.
 const LANDSCAPE_ART_FROM: f32 = 345.;
 /// The smallest the player column's radio art gets.
@@ -175,19 +159,6 @@ const LEAD_URGENT_MS: i64 = 30_000;
 const QUEUE_INSET: f32 = 20.;
 const RANKING_LABEL_TOP: f32 = 18.;
 const PLAYING_LINE_HEIGHT: f32 = 44.;
-const CHAT_ROW_ESTIMATE: f32 = 52.;
-const CHAT_AVATAR: f32 = 32.;
-/// Under the chat: the composer's pill with the send button in it, and the bar inviting who can't write
-/// (the JVM `YmixMetrics`).
-const COMPOSER_HEIGHT: f32 = 44.;
-const CHAT_BAR_INSET: f32 = 12.;
-const SEND_BUTTON: f32 = 36.;
-const SEND_ICON: f32 = 18.;
-/// The paper plane's weight sits left of its middle.
-const SEND_ICON_SHIFT: f32 = 2.;
-const INVITE_CORNER: f32 = 18.;
-const INVITE_PLATE: f32 = 36.;
-const INVITE_ICON: f32 = 19.;
 const SEARCH_ROW_ESTIMATE: f32 = 72.;
 const AVATAR_COLORS: [u32; 7] = [0x5B6CB8, 0xB8456B, 0x2F8A6B, 0x9A5B2F, 0x6B6B6B, 0x7A4FB0, 0x2F6F9A];
 
@@ -200,11 +171,8 @@ const STOP_TAB_RANKING: usize = 2;
 const STOP_TAB_CHAT: usize = 3;
 const STOP_FIND: usize = 4;
 const STOP_SIGN_IN: usize = 5;
-const STOP_CHAT_FIELD: usize = 6;
-const STOP_CHAT_SEND: usize = 7;
-const STOP_GET_MORE: usize = 8;
-const STOP_CHAT_INVITE: usize = 9;
-const STOP_RETRY: usize = 10;
+const STOP_GET_MORE: usize = 6;
+const STOP_RETRY: usize = 7;
 
 /// How the room lays out, by the window's size (F-*.dc.html; the JVM `YmixLayout`).
 #[derive(Clone, Copy, PartialEq)]
@@ -232,40 +200,43 @@ fn ymix_layout(window: &Window) -> YmixLayout {
 /// What the shell does for the screen.
 pub enum YmixEvent {
     OpenDrawer,
+    /// The playlist download page over a station's videos (the JVM `onDownload`).
+    OpenPlaylistDownload(Entity<PlaylistDownload>),
 }
 
 /// The screen's own colors (the JVM `YmixGreen` and friends) and the palette inks it uses.
 #[derive(Clone, Copy)]
 /// The ymix screen's colours: it follows the app's accent; only the ymix mark keeps the brand green.
-struct Tones {
-    accent: Hsla,
-    on_accent: Hsla,
-    accent_soft: Hsla,
-    refusal_ink: Hsla,
-    accent_ink: Hsla,
-    accent_on_picture: Hsla,
-    tab_selected: Hsla,
-    video_ground: Hsla,
-    field_pill: Hsla,
-    ink_strong: Hsla,
-    ink: Hsla,
-    ink_muted: Hsla,
-    ink_soft: Hsla,
-    ink_faint: Hsla,
-    warn_ink: Hsla,
-    warn_soft: Hsla,
-    settings_card: Hsla,
-    surface: Hsla,
-    surface_dim: Hsla,
-    surface_elevated: Hsla,
-    divider: Hsla,
-    outline: Hsla,
-    placeholder: Hsla,
-    badge_scrim: Hsla,
+pub(crate) struct Tones {
+    pub(crate) accent: Hsla,
+    pub(crate) on_accent: Hsla,
+    pub(crate) accent_soft: Hsla,
+    pub(crate) refusal_ink: Hsla,
+    pub(crate) accent_ink: Hsla,
+    pub(crate) accent_on_picture: Hsla,
+    pub(crate) tab_selected: Hsla,
+    pub(crate) video_ground: Hsla,
+    pub(crate) field_pill: Hsla,
+    pub(crate) ink_strong: Hsla,
+    pub(crate) ink: Hsla,
+    pub(crate) ink_muted: Hsla,
+    pub(crate) ink_soft: Hsla,
+    pub(crate) ink_secondary: Hsla,
+    pub(crate) ink_faint: Hsla,
+    pub(crate) warn_ink: Hsla,
+    pub(crate) warn_soft: Hsla,
+    pub(crate) settings_card: Hsla,
+    pub(crate) surface: Hsla,
+    pub(crate) surface_dim: Hsla,
+    pub(crate) surface_elevated: Hsla,
+    pub(crate) divider: Hsla,
+    pub(crate) outline: Hsla,
+    pub(crate) placeholder: Hsla,
+    pub(crate) badge_scrim: Hsla,
 }
 
 impl Tones {
-    fn of(cx: &App) -> Self {
+    pub(crate) fn of(cx: &App) -> Self {
         let theme = cx.theme();
         let dark = theme.mode.is_dark();
         let hex =
@@ -284,6 +255,7 @@ impl Tones {
             ink: hex(0xE2E2E2, 0x333333),
             ink_muted: hex(0xC6C6C6, 0x555555),
             ink_soft: hex(0xB2B2B2, 0x666666),
+            ink_secondary: theme.muted_foreground,
             ink_faint: hex(0x7E7E7E, 0x9A9A9A),
             warn_ink: hex(0xF6C9A6, 0x6B2F0A),
             warn_soft: hex(0x3D261A, 0xFCEBDD),
@@ -301,6 +273,11 @@ impl Tones {
 
 /// A failure for the user: a refusal as its own sentence, otherwise network / "Something went wrong
 /// (R…)" (the JVM `ymixErrorText`).
+/// The generic message with the code of a failure that carries none of its own.
+pub(crate) fn no_code_text() -> String {
+    tf(Str::ErrorGeneric, &[&NO_CODE])
+}
+
 pub(crate) fn ymix_error_text(error: &YmixError, chat: bool) -> String {
     let code = error.code().unwrap_or_else(|| NO_CODE.to_owned());
     match code.strip_prefix(REFUSAL_PREFIX).and_then(|reason| refusal_text(reason, chat)) {
@@ -324,7 +301,8 @@ fn vote_error_text(error: &YmixError, server_now: i64) -> String {
 fn refusal_text(reason: &str, chat: bool) -> Option<Str> {
     Some(match reason {
         "unknown_room" => Str::YmixErrorUnknownRoom,
-        "unauthorized" => Str::YmixErrorSignedOut,
+        "unknown_station" => Str::YmixErrorUnknownStation,
+        "unauthorized" => Str::YmusicAccountErrorSignedOut,
         "no_ticket" => Str::YmixErrorNoTicket,
         "refund_blocked" => Str::YmixErrorRefundBlocked,
         "room_not_allowed" => Str::YmixErrorRoomNotAllowed,
@@ -361,7 +339,7 @@ pub(crate) fn capture_unless_environmental(log: &Logger, error: &YmixError, mess
 }
 
 /// Redraws the view every `CLOCK_TICK`, for the room's clock; dropping the task stops it.
-fn clock_tick<V: 'static>(cx: &mut Context<V>) -> Task<()> {
+pub(crate) fn clock_tick<V: 'static>(cx: &mut Context<V>) -> Task<()> {
     cx.spawn(async move |this, cx| {
         loop {
             cx.background_executor().timer(CLOCK_TICK).await;
@@ -401,12 +379,12 @@ fn avatar_color(name: &str) -> Hsla {
     rgb(AVATAR_COLORS[((java_hash(name) & i32::MAX) as usize) % AVATAR_COLORS.len()]).into()
 }
 
-fn avatar(name: &str, size: f32) -> Div {
+pub(crate) fn avatar(name: &str, size: f32) -> Div {
     badge_avatar(name, size, avatar_color(name), white())
 }
 
 /// A name's initial on a round plate; a badge holder's in its badge's colour.
-fn badge_avatar(name: &str, size: f32, plate: Hsla, ink: Hsla) -> Div {
+pub(crate) fn badge_avatar(name: &str, size: f32, plate: Hsla, ink: Hsla) -> Div {
     let initial = name.chars().next().map(|first| first.to_uppercase().collect::<String>()).unwrap_or_default();
     div()
         .size(px(size))
@@ -421,78 +399,6 @@ fn badge_avatar(name: &str, size: f32, plate: Hsla, ink: Hsla) -> Div {
         .text_color(ink)
         .child(initial)
 }
-
-/// How long ago a message was: by the minute under an hour, then hours, then days.
-fn chat_age(age_ms: i64) -> String {
-    let minutes = age_ms / 60_000;
-    match minutes {
-        ..1 => t(Str::YmixChatNow).to_owned(),
-        1..60 => tf(Str::YmixChatMinutesAgo, &[&minutes]),
-        60..1440 => tf(Str::YmixChatHoursAgo, &[&(minutes / 60)]),
-        _ => tf(Str::YmixChatDaysAgo, &[&(minutes / 1440)]),
-    }
-}
-
-/// One line of the chat: a message, or an ended play that began between messages.
-#[derive(Clone)]
-enum ChatEntry {
-    Message(Arc<YmixChatMessage>),
-    Played(YmixPlay),
-    /// Ended plays in a row, shown as one line until the reader opens it.
-    FoldedPlays(Vec<YmixPlay>),
-}
-
-impl ChatEntry {
-    fn at(&self) -> i64 {
-        match self {
-            Self::Message(message) => message.at,
-            Self::Played(play) => play.starts_at,
-            Self::FoldedPlays(plays) => plays[0].starts_at,
-        }
-    }
-}
-
-/// The room's messages with the ended plays this screen saw start, in time order (a play before messages of its own
-/// time); the current play is not a line.
-fn chat_entries(chat: &[Arc<YmixChatMessage>], now_seq: Option<i64>, seen: &[YmixPlay]) -> Vec<ChatEntry> {
-    let oldest = chat.first().map_or(i64::MIN, |message| message.at);
-    let mut entries: Vec<ChatEntry> = seen
-        .iter()
-        .filter(|play| play.starts_at >= oldest && Some(play.seq) != now_seq)
-        .map(|play| ChatEntry::Played(play.clone()))
-        .chain(chat.iter().cloned().map(ChatEntry::Message))
-        .collect();
-    entries.sort_by_key(|entry| (entry.at(), matches!(entry, ChatEntry::Message(_))));
-    entries
-}
-
-/// `entries` with each run of `MIN_FOLDED_PLAYS` or more plays, no message between them, as one
-/// [`ChatEntry::FoldedPlays`], unless `opened` holds the run's first seq.
-fn fold_plays(entries: Vec<ChatEntry>, opened: &HashSet<i64>) -> Vec<ChatEntry> {
-    let mut lines = Vec::with_capacity(entries.len());
-    let mut run: Vec<YmixPlay> = Vec::new();
-    let end_run = |run: &mut Vec<YmixPlay>, lines: &mut Vec<ChatEntry>| {
-        if run.len() >= MIN_FOLDED_PLAYS && !opened.contains(&run[0].seq) {
-            lines.push(ChatEntry::FoldedPlays(std::mem::take(run)));
-        } else {
-            lines.extend(run.drain(..).map(ChatEntry::Played));
-        }
-    };
-    for entry in entries {
-        match entry {
-            ChatEntry::Played(play) => run.push(play),
-            entry => {
-                end_run(&mut run, &mut lines);
-                lines.push(entry);
-            }
-        }
-    }
-    end_run(&mut run, &mut lines);
-    lines
-}
-
-/// What the chat's lines are built from: they are rebuilt only when it changes.
-type ChatKey = (usize, Option<i64>, Option<i64>, Option<i64>, usize, Option<i64>, usize);
 
 fn duration_tag(text: String, tones: Tones) -> Div {
     div()
@@ -847,13 +753,17 @@ fn vote_box_static(
 
 /// A button drawn in `fill` with `ink`, `hover` and `active` as given: gpui-component's custom variant alone draws
 /// its color at a fifth of its alpha.
-fn solid_button(id: impl Into<ElementId>, (fill, ink, hover, active): (Hsla, Hsla, Hsla, Hsla), cx: &App) -> Button {
+pub(crate) fn solid_button(
+    id: impl Into<ElementId>,
+    (fill, ink, hover, active): (Hsla, Hsla, Hsla, Hsla),
+    cx: &App,
+) -> Button {
     Button::new(id)
         .custom(ButtonCustomVariant::new(cx).color(fill).foreground(ink).hover(hover).active(active))
         .bg(fill)
 }
 
-fn green_button(id: impl Into<ElementId>, text: &'static str, tones: Tones, cx: &App) -> Button {
+pub(crate) fn green_button(id: impl Into<ElementId>, text: &'static str, tones: Tones, cx: &App) -> Button {
     solid_button(id, (tones.accent, tones.on_accent, tones.accent.opacity(0.9), tones.accent.opacity(0.8)), cx)
         .rounded_full()
         .h(px(BUTTON_HEIGHT))
@@ -1470,10 +1380,6 @@ impl YmixVoting {
         }
     }
 
-    fn region_names(&self) -> HashMap<String, String> {
-        self.region_names.borrow().clone()
-    }
-
     fn account(&self) -> Option<YmusicAccount> {
         match self.accounts.as_ref()?.state() {
             YmusicAccountState::SignedIn(account) => Some(account),
@@ -1481,17 +1387,20 @@ impl YmixVoting {
         }
     }
 
-    /// What the account pages show of the room (the JVM `accountYmix`).
-    fn account_ymix(&self) -> AccountYmix {
-        AccountYmix {
-            room: self.room.clone(),
-            on_get_more: self.on_store(),
-            store: self.store.clone(),
-            region_names: self.region_names(),
-        }
+    pub(crate) fn signed_in(&self) -> bool {
+        self.account().is_some()
     }
 
-    fn show_account(&self, window: &mut Window, cx: &mut App) {
+    pub(crate) fn room(&self) -> &Arc<YmixRoom> {
+        &self.room
+    }
+
+    /// What the account pages show of the room (the JVM `accountYmix`).
+    pub(crate) fn account_ymix(&self) -> AccountYmix {
+        AccountYmix { room: self.room.clone(), on_get_more: self.on_store(), store: self.store.clone() }
+    }
+
+    pub(crate) fn show_account(&self, window: &mut Window, cx: &mut App) {
         match (&self.account_in_screen, &self.accounts) {
             (Some(open), _) => open(window, cx),
             (None, Some(accounts)) => {
@@ -1502,7 +1411,7 @@ impl YmixVoting {
     }
 
     /// Opens the store, where there is one (the JVM `onStore`).
-    fn on_store(&self) -> Option<OnStore> {
+    pub(crate) fn on_store(&self) -> Option<OnStore> {
         self.store.is_some().then(|| {
             let voting = self.clone();
             Rc::new(move |window: &mut Window, cx: &mut App| voting.open_store(window, cx)) as OnStore
@@ -1511,13 +1420,63 @@ impl YmixVoting {
 
     /// The ticket shop, which on desktop only says to buy in the Android app; signed out, the account
     /// instead.
-    fn open_store(&self, window: &mut Window, cx: &mut App) {
+    pub(crate) fn has_store(&self) -> bool {
+        self.store.is_some()
+    }
+
+    pub(crate) fn open_store(&self, window: &mut Window, cx: &mut App) {
         if self.store.is_none() {
             return;
         }
         match self.account() {
-            Some(_) => BuyOnAndroidDialog::open(window, cx),
+            Some(_) => BuyOnAndroidDialog::open(false, window, cx),
             None => self.show_account(window, cx),
+        }
+    }
+
+    /// A Go live tap on `station_id` (`None`: a station not yet created): what going live takes is read again, since
+    /// the account's other stations going on and off air change it, so Go live? says it as it is now. True to ask Go
+    /// live?; with fewer bought tickets than it takes, the ticket store opens instead. `None`: the app went away
+    /// mid-call.
+    pub(crate) async fn can_ask_go_live(
+        &self,
+        mine: &Entity<MyStations>,
+        station_id: Option<String>,
+        cx: &mut AsyncWindowContext,
+    ) -> Option<YmixResult<bool>> {
+        let live_cost = match MyStations::fresh_live_cost(mine, station_id, cx).await? {
+            Ok(live_cost) => live_cost,
+            Err(error) => return Some(Err(error)),
+        };
+        if !self.lacks_live_tickets(live_cost) {
+            return Some(Ok(true));
+        }
+        cx.update(|window, cx| self.open_store_for_live(window, cx)).ok()?;
+        Some(Ok(false))
+    }
+
+    /// True when the account is known to hold fewer bought tickets than the `live_cost` a station takes to go live.
+    fn lacks_live_tickets(&self, live_cost: i32) -> bool {
+        let bought = self.room.me().map(|me| me.paid_tickets);
+        live_cost > 0 && bought.is_some_and(|bought| bought < live_cost)
+    }
+
+    /// A go live refused for want of a ticket opens the ticket store; true when `refusal` was that.
+    pub(crate) fn go_live_refused(&self, refusal: &YmixRefusal, window: &mut Window, cx: &mut App) -> bool {
+        if refusal.reason != "no_ticket" {
+            return false;
+        }
+        self.open_store_for_live(window, cx);
+        true
+    }
+
+    /// Without Play's billing the store is the buy-on-Android dialog, which a shell that offers no shop shows here
+    /// too.
+    fn open_store_for_live(&self, window: &mut Window, cx: &mut App) {
+        if self.signed_in() {
+            BuyOnAndroidDialog::open(true, window, cx);
+        } else {
+            self.show_account(window, cx);
         }
     }
 
@@ -1744,15 +1703,19 @@ impl YmixVoting {
 }
 
 /// The room the player follows, as Now Playing shows it (the JVM `LiveRoomView`): its listeners over the
-/// picture, its ranking for the queue, voted on as on the ymix screen. Now Playing holds one while it shows
-/// and the player follows the room; the room's chart keeps coming meanwhile.
+/// picture, and a voting room's ranking for the queue, voted on as on the ymix screen; a station's playlist is the
+/// player's own queue. Now Playing holds one while it shows and the player follows the room in sync; the room's
+/// chart and listener count keep coming meanwhile.
 pub(crate) struct LiveRoomView {
     room: Arc<YmixRoom>,
     viewer: YmixViewer,
     voting: YmixVoting,
     ranking: RankingList,
-    /// The window is in sight ([`YmixView::set_started`]): the chart is viewed and the clock ticks only then.
+    /// The window is in sight ([`YmixView::set_started`]): the chart (a station's playlist) is viewed and the clock
+    /// ticks only then.
     started: bool,
+    /// The view last told to the room: the chart, the playlist.
+    viewed: (bool, bool),
     _tick: Option<Task<()>>,
 }
 
@@ -1760,11 +1723,36 @@ impl LiveRoomView {
     /// `V` (Now Playing) redraws with the clock.
     pub(crate) fn new<V: 'static>(room: Arc<YmixRoom>, started: bool, cx: &mut Context<V>) -> Self {
         let viewer = room.viewer();
-        room.view(viewer, started, false);
         let log = cx.global::<AppGraph>().log.fork("now-playing-ymix");
         let voting = YmixVoting::new(log, None, cx);
         let tick = started.then(|| clock_tick(cx));
-        Self { room, viewer, voting, ranking: RankingList::new(ScrollHandle::new()), started, _tick: tick }
+        let mut view = Self {
+            room,
+            viewer,
+            voting,
+            ranking: RankingList::new(ScrollHandle::new()),
+            started,
+            viewed: (false, false),
+            _tick: tick,
+        };
+        view.tell_view();
+        view
+    }
+
+    /// The room watches a station: the player's queue stands in for the ranking.
+    pub(crate) fn is_station(&self) -> bool {
+        self.room.state().room_id.as_deref().is_some_and(YmixStation::is_station_id)
+    }
+
+    /// Tells the room what the view shows while in sight: the chart for a room, the playlist for a station (its
+    /// listener count comes with it). Called again as the room changes.
+    pub(crate) fn tell_view(&mut self) {
+        let station = self.is_station();
+        let viewed = (self.started && !station, self.started && station);
+        if viewed != self.viewed {
+            self.viewed = viewed;
+            self.room.view(self.viewer, viewed.0, false, viewed.1, None);
+        }
     }
 
     pub(crate) fn room(&self) -> &Arc<YmixRoom> {
@@ -1776,7 +1764,7 @@ impl LiveRoomView {
             return;
         }
         self.started = started;
-        self.room.view(self.viewer, started, false);
+        self.tell_view();
         self._tick = started.then(|| clock_tick(cx));
     }
 
@@ -1786,10 +1774,11 @@ impl LiveRoomView {
         state.loaded.then(|| listening_badge(state.listeners, Tones::of(cx), cx))
     }
 
-    /// The followed room's name after the ymix mark, where the queue header names the queue (the JVM
+    /// The followed voting room's name after the ymix mark, where the queue header names the queue (the JVM
     /// `LiveRoomTitle`).
     pub(crate) fn title(&self, cx: &App) -> Stateful<Div> {
-        let name = format!("· {}", self.voting.room_name(self.room.state().room_id.as_deref()));
+        let state = self.room.state();
+        let name = format!("· {}", self.voting.room_name(state.room_id.as_deref()));
         let tones = Tones::of(cx);
         h_flex()
             .id("np-ymix-room")
@@ -1803,8 +1792,8 @@ impl LiveRoomView {
             .child(div().truncate().text_size(px(15.)).font_bold().text_color(tones.ink).child(name))
     }
 
-    /// Now Playing's queue while following (the JVM `liveRankingItems`): the playing card, the RANKING label,
-    /// then the ranking to vote on, in its own scroll container.
+    /// Now Playing's queue while following a voting room (the JVM `liveRankingItems`): the playing card, the
+    /// RANKING label, then the ranking to vote on, in its own scroll container.
     pub(crate) fn render_queue<V: 'static>(&self, window: &mut Window, cx: &mut Context<V>) -> Stateful<Div> {
         let state = self.room.state();
         let tones = Tones::of(cx);
@@ -1816,6 +1805,13 @@ impl LiveRoomView {
             .text_size(px(11.))
             .font_bold()
             .text_color(tones.ink_muted);
+        let queue = div()
+            .id("np-ymix-queue")
+            .flex_1()
+            .min_h_0()
+            .line_height(relative(NATURAL_LINE))
+            .overflow_y_scroll()
+            .track_scroll(&self.ranking.scroll);
         let top = self.voting.displayed(&state.top, cx);
         let input = RankingInput {
             top: &top,
@@ -1828,20 +1824,13 @@ impl LiveRoomView {
             server_now,
         };
         let ranking = self.ranking.render(input, self.voting.votes(), tones, window, cx);
-        div()
-            .id("np-ymix-queue")
-            .flex_1()
-            .min_h_0()
-            .line_height(relative(NATURAL_LINE))
-            .overflow_y_scroll()
-            .track_scroll(&self.ranking.scroll)
-            .child(v_flex().w_full().children(card).child(ranking_label).child(ranking))
+        queue.child(v_flex().w_full().children(card).child(ranking_label).child(ranking))
     }
 }
 
 impl Drop for LiveRoomView {
     fn drop(&mut self) {
-        self.room.view(self.viewer, false, false);
+        self.room.view(self.viewer, false, false, false, None);
     }
 }
 
@@ -1936,23 +1925,23 @@ fn playing_line(
 /// One of the screen's lists (the ranking, the chat) as a view of its own, drawn from its last frame until the
 /// screen notifies: gpui builds every view above a notified one again, so without it the ambience's frames (30 a
 /// second, a child of the screen) would build the lists again with the rest of the screen.
-struct ScreenList {
-    screen: WeakEntity<YmixView>,
-    build: fn(&mut YmixView, &mut Window, &mut Context<YmixView>) -> AnyElement,
+pub(crate) struct ScreenList<V: 'static> {
+    screen: WeakEntity<V>,
+    build: fn(&mut V, &mut Window, &mut Context<V>) -> AnyElement,
     _redraw: Subscription,
 }
 
-impl ScreenList {
-    fn new(
-        screen: &Entity<YmixView>,
-        build: fn(&mut YmixView, &mut Window, &mut Context<YmixView>) -> AnyElement,
+impl<V: 'static> ScreenList<V> {
+    pub(crate) fn new(
+        screen: &Entity<V>,
+        build: fn(&mut V, &mut Window, &mut Context<V>) -> AnyElement,
         cx: &mut Context<Self>,
     ) -> Self {
         Self { screen: screen.downgrade(), build, _redraw: cx.observe(screen, |_, _, cx| cx.notify()) }
     }
 }
 
-impl Render for ScreenList {
+impl<V: 'static> Render for ScreenList<V> {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let build = self.build;
         self.screen.update(cx, |screen, cx| build(screen, window, cx)).unwrap_or_else(|_| div().into_any_element())
@@ -1960,7 +1949,7 @@ impl Render for ScreenList {
 }
 
 /// A [`ScreenList`]'s box: the whole area (`fill`), or the rest of a column.
-fn list_box(fill: bool) -> StyleRefinement {
+pub(crate) fn list_box(fill: bool) -> StyleRefinement {
     let mut frame = if fill { div().size_full() } else { div().flex_1().min_h_0().w_full() };
     frame.style().clone()
 }
@@ -1982,8 +1971,6 @@ pub struct YmixView {
     viewer: YmixViewer,
     /// The view last told to the room: the chart, the chat.
     viewed: Cell<(bool, bool)>,
-    /// A chat list was drawn in the frame being rendered (the JVM `ChatOnScreen`).
-    chat_drawn: Cell<bool>,
     /// A ranking list, or the search page (its results show their chart rank), was drawn in the frame being
     /// rendered (the JVM `RankingOnScreen`).
     ranking_drawn: Cell<bool>,
@@ -2014,35 +2001,19 @@ pub struct YmixView {
     nominate_failure: Option<String>,
     nominate_refusals: HashMap<String, String>,
     focus_nominate_input: bool,
-    chat_input: Option<Entity<TextareaState>>,
-    sending: bool,
-    /// Since when the live channel has been reconnecting after the room loaded.
-    reconnecting_since: Option<Instant>,
-    _reconnecting: Option<Task<()>>,
-    /// The reader sits at the chat's newest line (the JVM `FollowChat`'s `atEnd`): new lines keep the list there.
-    chat_following: Cell<bool>,
-    /// The plays this screen saw start in `plays_room`, oldest first: the chat shows each where it began.
-    plays: Vec<YmixPlay>,
-    plays_room: Option<String>,
-    /// The folded runs of plays the reader opened, by their first play's seq.
-    opened_plays: HashSet<i64>,
-    chat_entries: RefCell<Option<(ChatKey, Rc<Vec<ChatEntry>>)>>,
-    /// A chat list was drawn in the last frame: one drawn anew opens at its newest line.
-    chat_was_drawn: Cell<bool>,
+    reconnecting: Reconnecting,
+    chat: YmixChat,
     /// Votes and what they open: the account (this screen's own pages), a captcha, no ticket, the store.
     voting: YmixVoting,
     bar_focus: FocusList,
     focus: FocusList,
-    chat_focus: FocusList,
     nominate_focus: FocusList,
-    chat_scroll: ScrollHandle,
     nominate_scroll: ScrollHandle,
     /// The ranking list, shared by every layout (one is drawn at a time).
     ranking: RankingList,
     /// The ranking's and the chat's scroll containers as views of their own ([`ScreenList`]).
-    ranking_view: Entity<ScreenList>,
-    chat_view: Entity<ScreenList>,
-    chat_rows: LazyRows,
+    ranking_view: Entity<ScreenList<Self>>,
+    chat_view: Entity<ScreenList<Self>>,
     nominate_rows: LazyRows,
     /// The account pages, shown in the room's place while open (the JVM `YmusicAccountInScreen`).
     account: Option<(Entity<YmusicAccountPages>, Subscription)>,
@@ -2052,6 +2023,12 @@ pub struct YmixView {
 }
 
 impl EventEmitter<YmixEvent> for YmixView {}
+
+impl ChatHost for YmixView {
+    fn chat(&mut self) -> &mut YmixChat {
+        &mut self.chat
+    }
+}
 
 impl YmixView {
     pub fn new(
@@ -2069,8 +2046,7 @@ impl YmixView {
             follow(accounts.subscribe(), cx, |_: &mut Self, _, cx| cx.notify());
         }
         let observe = cx.observe(&live, |_, _, cx| cx.notify());
-        let (rank_scroll, chat_scroll, nominate_scroll) =
-            (ScrollHandle::new(), ScrollHandle::new(), ScrollHandle::new());
+        let (rank_scroll, nominate_scroll) = (ScrollHandle::new(), ScrollHandle::new());
         let ambience = cx.new(|cx| YmixAmbience::new(playback.clone(), cx));
         let this = cx.entity();
         let ranking_view = cx.new(|cx| ScreenList::new(&this, Self::build_ranking, cx));
@@ -2085,6 +2061,7 @@ impl YmixView {
             });
         });
         let voting = YmixVoting::new(log.clone(), Some(account_in_screen), cx);
+        let chat = YmixChat::new(room.clone(), voting.clone(), log.clone(), Str::YmixChatInput, cx);
         Self {
             room,
             live,
@@ -2096,7 +2073,6 @@ impl YmixView {
             started: true,
             viewer,
             viewed: Cell::new((false, false)),
-            chat_drawn: Cell::new(false),
             ranking_drawn: Cell::new(false),
             width: Rc::new(Cell::new(0.)),
             layout: Cell::new(YmixLayout::Portrait),
@@ -2117,27 +2093,16 @@ impl YmixView {
             nominate_failure: None,
             nominate_refusals: HashMap::new(),
             focus_nominate_input: false,
-            chat_input: None,
-            sending: false,
-            reconnecting_since: None,
-            _reconnecting: None,
-            chat_following: Cell::new(true),
-            plays: Vec::new(),
-            plays_room: None,
-            opened_plays: HashSet::new(),
-            chat_entries: RefCell::default(),
-            chat_was_drawn: Cell::new(false),
+            reconnecting: Reconnecting::default(),
+            chat,
             voting,
             bar_focus: FocusList::new(None),
             focus: FocusList::new(None),
-            chat_focus: FocusList::new(Some(chat_scroll.clone())),
             nominate_focus: FocusList::new(Some(nominate_scroll.clone())),
             ranking: RankingList::new(rank_scroll),
             ranking_view,
             chat_view,
-            chat_rows: LazyRows::new(chat_scroll.clone(), CHAT_ROW_ESTIMATE),
             nominate_rows: LazyRows::new(nominate_scroll.clone(), SEARCH_ROW_ESTIMATE),
-            chat_scroll,
             nominate_scroll,
             account: None,
             _tick: None,
@@ -2203,8 +2168,7 @@ impl YmixView {
         self.shown = false;
         self.sync_hold(cx);
         self.sync_tick(cx);
-        self.plays.clear();
-        self.opened_plays.clear();
+        self.chat.forget_plays();
         self.tell_view(false, false);
     }
 
@@ -2212,40 +2176,14 @@ impl YmixView {
     /// page is drawn, the chat while a chat list is.
     fn tell_view(&self, chart: bool, chat: bool) {
         if self.viewed.replace((chart, chat)) != (chart, chat) {
-            self.room.view(self.viewer, chart, chat);
+            self.room.view(self.viewer, chart, chat, false, None);
         }
     }
 
     fn room_changed(&mut self, state: &YmixRoomState, cx: &mut Context<Self>) {
-        self.note_play(state);
-        let reconnecting = state.loaded && state.connection == YmixConnection::Reconnecting;
-        if reconnecting != self.reconnecting_since.is_some() {
-            self.reconnecting_since = reconnecting.then(Instant::now);
-            self._reconnecting = reconnecting.then(|| {
-                cx.spawn(async move |this, cx| {
-                    cx.background_executor().timer(RECONNECTING_BAR_DELAY).await;
-                    this.update(cx, |_, cx| cx.notify()).ok();
-                })
-            });
-        }
+        self.chat.note_play(state, self.shown);
+        self.reconnecting.update(state.loaded && state.connection == YmixConnection::Reconnecting, cx);
         cx.notify();
-    }
-
-    /// The chat's scroll (the JVM `FollowChat`): a chat list drawn anew opens at its newest line; while the reader
-    /// sits at the end it stays there as lines come and rows are measured, and once they scroll back new lines
-    /// leave their place alone until they scroll to the end again. Only the reader moves the list off its end,
-    /// so the offset as last laid out tells where they left it. The list keeps to its end as it is built
-    /// ([`Self::build_chat`]).
-    fn follow_chat(&self) {
-        if !self.chat_drawn.get() {
-            return;
-        }
-        let at_end = self.chat_scroll.offset().y <= -self.chat_scroll.max_offset().y + px(CHAT_END_SLACK);
-        if !self.chat_was_drawn.get() {
-            self.chat_following.set(true);
-        } else if self.chat_following.get() != at_end {
-            self.chat_following.set(at_end);
-        }
     }
 
     /// The ranking's scroll container and list, as `ranking_view` draws it: compact with room for the floating
@@ -2265,67 +2203,8 @@ impl YmixView {
 
     /// The chat's scroll container and lines, as `chat_view` draws it.
     fn build_chat(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        // gpui scrolls at the container's next layout: asked from here, it is this one's, not a later frame's
-        // after the reader scrolled away.
-        if self.chat_following.get() {
-            self.chat_scroll.scroll_to_bottom();
-        }
         let state = self.room.state();
-        let rows = self.chat_rows(&state, self.room.server_now(), Tones::of(cx), window, cx);
-        div()
-            .id("ymix-chat-scroll")
-            .size_full()
-            .overflow_y_scroll()
-            .track_scroll(&self.chat_scroll)
-            .child(v_flex().w_full().min_h_full().justify_end().child(rows))
-            .into_any_element()
-    }
-
-    /// Keeps the play that started for the chat (the last `MAX_CHAT_PLAYS` of the room shown).
-    fn note_play(&mut self, state: &YmixRoomState) {
-        if self.plays_room != state.room_id {
-            self.plays_room = state.room_id.clone();
-            self.plays.clear();
-            self.opened_plays.clear();
-        }
-        let Some(now) = &state.now else { return };
-        if self.shown && !self.plays.iter().any(|play| play.seq == now.seq) {
-            self.plays.push(now.clone());
-            if self.plays.len() > MAX_CHAT_PLAYS {
-                self.plays.remove(0);
-            }
-        }
-    }
-
-    /// The chat's lines, built again only when the chat, the current play, the plays seen or the runs opened
-    /// changed.
-    fn chat_lines(&self, state: &YmixRoomState) -> Rc<Vec<ChatEntry>> {
-        let now_seq = state.now.as_ref().map(|now| now.seq);
-        let key: ChatKey = (
-            state.chat.len(),
-            state.chat.first().map(|message| message.id),
-            state.chat.last().map(|message| message.id),
-            now_seq,
-            self.plays.len(),
-            self.plays.last().map(|play| play.seq),
-            self.opened_plays.len(),
-        );
-        let mut cached = self.chat_entries.borrow_mut();
-        if let Some((cached_key, entries)) = cached.as_ref()
-            && *cached_key == key
-        {
-            return entries.clone();
-        }
-        let entries = Rc::new(fold_plays(chat_entries(&state.chat, now_seq, &self.plays), &self.opened_plays));
-        *cached = Some((key, entries.clone()));
-        entries
-    }
-
-    /// Opens the folded run of plays that starts at `seq`, for as long as the plays seen are kept.
-    fn open_plays(&mut self, seq: i64, cx: &mut Context<Self>) {
-        if self.opened_plays.insert(seq) {
-            cx.notify();
-        }
+        self.chat.list("ymix-chat-scroll", &state, &state.reported, self.room.server_now(), window, cx)
     }
 
     /// Ranking | Chat. In phone portrait the chat opening on a short screen collapses the card.
@@ -2549,94 +2428,6 @@ impl YmixView {
         SendVote { holds_order: false, send }
     }
 
-    /// Posts the composer's text; it is cleared once it went out.
-    fn send_chat(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(input) = self.chat_input.clone() else { return };
-        let text = input.read(cx).value().trim().to_owned();
-        if text.is_empty() || self.sending {
-            return;
-        }
-        self.sending = true;
-        cx.notify();
-        let (room, log, accounts) = (self.room.clone(), self.log.clone(), self.accounts.clone());
-        cx.spawn_in(window, async move |this, cx| {
-            let mut captcha_token: Option<String> = None;
-            let sent = loop {
-                let (chatting, message, token) = (room.clone(), text.clone(), captcha_token.clone());
-                let Some(result) = core(cx, async move { chatting.chat(&message, token.as_deref()).await }).await
-                else {
-                    break false;
-                };
-                match result {
-                    Ok(_) => break true,
-                    Err(YmixError::CaptchaRequired(ticket)) => {
-                        captcha_token = match solve_captcha(accounts.clone(), cx, ticket).await {
-                            CaptchaOutcome::Passed(token) => Some(token),
-                            CaptchaOutcome::Renew => None,
-                            CaptchaOutcome::Cancelled => break false,
-                        };
-                    }
-                    Err(error @ YmixError::Refusal(_)) => {
-                        say(cx, ymix_error_text(&error, true));
-                        break false;
-                    }
-                    Err(error) => {
-                        capture_unless_environmental(&log, &error, "ymix: chat failed");
-                        say(cx, ymix_error_text(&error, false));
-                        break false;
-                    }
-                }
-            };
-            this.update_in(cx, |view, window, cx| {
-                if sent && let Some(input) = &view.chat_input {
-                    input.update(cx, |input, cx| input.set_value("", window, cx));
-                }
-                view.sending = false;
-                cx.notify();
-            })
-            .ok();
-        })
-        .detach();
-    }
-
-    fn report(&mut self, message: Arc<YmixChatMessage>, window: &mut Window, cx: &mut Context<Self>) {
-        let (room, log) = (self.room.clone(), self.log.clone());
-        cx.spawn_in(window, async move |_, cx| {
-            let result = core(cx, async move { room.report_message(&message).await }).await;
-            match result {
-                Some(Ok(())) => say(cx, t(Str::YmixReported).to_owned()),
-                Some(Err(error)) => attempt_failed(cx, &log, &error, "report message"),
-                None => {}
-            }
-        })
-        .detach();
-    }
-
-    fn delete_message(&mut self, message: Arc<YmixChatMessage>, window: &mut Window, cx: &mut Context<Self>) {
-        let (room, log) = (self.room.clone(), self.log.clone());
-        cx.spawn_in(window, async move |_, cx| {
-            let result = core(cx, async move { room.delete_message(&message).await }).await;
-            if let Some(Err(error)) = result {
-                attempt_failed(cx, &log, &error, "delete message");
-            }
-        })
-        .detach();
-    }
-
-    fn block(&mut self, message: Arc<YmixChatMessage>, window: &mut Window, cx: &mut Context<Self>) {
-        let (room, log) = (self.room.clone(), self.log.clone());
-        let user = message.nickname.clone();
-        cx.spawn_in(window, async move |_, cx| {
-            let result = core(cx, async move { room.block(&message).await }).await;
-            match result {
-                Some(Ok(())) => say(cx, tf(Str::YmixBlocked, &[&user])),
-                Some(Err(error)) => attempt_failed(cx, &log, &error, "block"),
-                None => {}
-            }
-        })
-        .detach();
-    }
-
     fn ensure_inputs(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.nominate_input.is_none() {
             let input = cx.new(|cx| InputState::new(window, cx).placeholder(t(Str::YmixNominateSearch)));
@@ -2648,33 +2439,7 @@ impl YmixView {
             self._subscriptions.push(subscription);
             self.nominate_input = Some(input);
         }
-        if self.chat_input.is_none() {
-            let input = cx.new(|cx| {
-                TextareaState::new(window, cx)
-                    .placeholder(t(Str::YmixChatInput))
-                    .auto_grow(1, CHAT_MAX_LINES)
-                    .submit_on_enter(true)
-            });
-            let subscription =
-                cx.subscribe_in(&input, window, |view, input, event: &InputEvent, window, cx| match event {
-                    InputEvent::Change => {
-                        let value = input.read(cx).value().to_string();
-                        let kept: String = value.replace(['\r', '\n'], " ").chars().take(CHAT_MAX_CHARS).collect();
-                        if kept != value {
-                            input.update(cx, |input, cx| {
-                                let caret = input.cursor().min(kept.len());
-                                input.set_value(kept, window, cx);
-                                input.set_selected_range(caret..caret, cx);
-                            });
-                        }
-                        cx.notify();
-                    }
-                    InputEvent::PressEnter { .. } => view.send_chat(window, cx),
-                    _ => {}
-                });
-            self._subscriptions.push(subscription);
-            self.chat_input = Some(input);
-        }
+        self.chat.ensure_input(window, cx);
     }
 }
 
@@ -2696,7 +2461,7 @@ async fn video_claim(engine: &DynamicEngine, video_id: &str, log: &Logger) -> Re
 }
 
 /// Runs `future` on the core runtime from a window task; `None` when the window or runtime is gone.
-async fn core<T: Send + 'static>(
+pub(crate) async fn core<T: Send + 'static>(
     cx: &mut AsyncWindowContext,
     future: impl Future<Output = T> + Send + 'static,
 ) -> Option<T> {
@@ -2704,18 +2469,18 @@ async fn core<T: Send + 'static>(
     task.await
 }
 
-fn say(cx: &mut AsyncWindowContext, text: String) {
+pub(crate) fn say(cx: &mut AsyncWindowContext, text: String) {
     cx.update(|window, cx| window.push_notification(text, cx)).ok();
 }
 
-fn attempt_failed(cx: &mut AsyncWindowContext, log: &Logger, error: &YmixError, what: &str) {
+pub(crate) fn attempt_failed(cx: &mut AsyncWindowContext, log: &Logger, error: &YmixError, what: &str) {
     if error.refusal().is_none() {
         capture_unless_environmental(log, error, &format!("ymix: {what} failed"));
     }
     say(cx, ymix_error_text(error, false));
 }
 
-async fn solve_captcha(
+pub(crate) async fn solve_captcha(
     accounts: Option<Arc<YmusicAccounts>>,
     cx: &mut AsyncWindowContext,
     ticket: String,
@@ -2796,38 +2561,9 @@ impl YmixView {
         ]
     }
 
-    /// Sign in, or the account's avatar (the JVM `AccountButton`).
     fn account_button(&self, avatar_size: f32, tones: Tones, cx: &mut Context<Self>) -> AnyElement {
-        match self.account() {
-            None => self
-                .bar_focus
-                .button(
-                    BAR_ACCOUNT,
-                    Button::new("ymix-sign-in")
-                        .ghost()
-                        .rounded_full()
-                        .px_4()
-                        .text_size(px(15.))
-                        .font_medium()
-                        .text_color(tones.accent)
-                        .label(t(Str::YmixSignIn))
-                        .on_click(cx.listener(|view, _, window, cx| view.open_account(window, cx))),
-                    cx,
-                )
-                .into_any_element(),
-            Some(account) => {
-                let button = Button::new("ymix-account")
-                    .ghost()
-                    .rounded_full()
-                    .size(px(avatar_size + BLOCK_GAP))
-                    .p_0()
-                    .accessibility_label(t(Str::YmixYourAccount))
-                    .tooltip(t(Str::YmixYourAccount))
-                    .child(avatar(&account.nickname, avatar_size))
-                    .on_click(cx.listener(|view, _, window, cx| view.open_account(window, cx)));
-                self.bar_focus.button(BAR_ACCOUNT, button, cx).into_any_element()
-            }
-        }
+        let nickname = self.account().map(|account| account.nickname);
+        account_button(nickname.as_deref(), (&self.bar_focus, BAR_ACCOUNT), avatar_size, tones, Self::open_account, cx)
     }
 
     /// The app's search bar over the search page (the JVM `NominateBar` over `SearchInputBar`).
@@ -2845,14 +2581,46 @@ impl YmixView {
     }
 }
 
+/// Sign in, or the account's avatar (the JVM `AccountButton`); `open` opens the account pages.
+pub(crate) fn account_button<V: 'static>(
+    nickname: Option<&str>,
+    (focus, stop): Stop,
+    avatar_size: f32,
+    tones: Tones,
+    open: fn(&mut V, &mut Window, &mut Context<V>),
+    cx: &mut Context<V>,
+) -> AnyElement {
+    let button = match nickname {
+        None => Button::new("ymix-sign-in")
+            .ghost()
+            .rounded_full()
+            .px_4()
+            .text_size(px(15.))
+            .font_medium()
+            .text_color(tones.accent)
+            .label(t(Str::YmixSignIn)),
+        Some(nickname) => Button::new("ymix-account")
+            .ghost()
+            .rounded_full()
+            .size(px(HIT))
+            .p_0()
+            .accessibility_label(t(Str::YmixYourAccount))
+            .tooltip(t(Str::YmixYourAccount))
+            .child(avatar(nickname, avatar_size)),
+    };
+    focus
+        .button(stop, button.on_click(cx.listener(move |view, _, window, cx| open(view, window, cx))), cx)
+        .into_any_element()
+}
+
 /// The shell shows its rail, whose menu opens the drawer: the bar has no menu button of its own.
-fn rail_mode(window: &Window) -> bool {
+pub(crate) fn rail_mode(window: &Window) -> bool {
     let viewport = window.viewport_size();
     f32::from(viewport.width) >= 750. && f32::from(viewport.height) >= 480.
 }
 
 /// A flex child taking `weight` shares of the row (Compose's `Modifier.weight`).
-fn weighted(weight: f32) -> Div {
+pub(crate) fn weighted(weight: f32) -> Div {
     let mut cell = div().min_w_0().flex_basis(relative(0.));
     cell.style().flex_grow = Some(weight);
     cell.style().flex_shrink = Some(1.);
@@ -2993,43 +2761,18 @@ impl YmixView {
         )
     }
 
-    /// Ranking | Chat, a segmented control (the JVM `Tabs`).
+    /// Ranking | Chat (the JVM `Tabs`).
     fn render_tabs(&self, compact: bool, tones: Tones, cx: &mut Context<Self>) -> Stateful<Div> {
-        let track = if compact { 10. } else { 12. };
-        let gap = if compact { 3. } else { 4. };
-        let mut row = h_flex()
-            .id("ymix-tabs")
-            .role(Role::TabList)
-            .w_full()
-            .gap(px(gap))
-            .rounded(px(track))
-            .bg(tones.field_pill)
-            .p(px(gap));
-        for (chat, text, stop) in
-            [(false, Str::YmixTabRanking, STOP_TAB_RANKING), (true, Str::YmixTabChat, STOP_TAB_CHAT)]
-        {
-            let selected = self.chat_tab == chat;
-            let tab = div().id(("ymix-tab", stop)).role(Role::Tab).aria_label(t(text)).aria_selected(selected);
-            row = row.child(
-                self.focus
-                    .item(stop, tab, cx)
-                    .flex_1()
-                    .h(px(if compact { COMPACT_TAB_HEIGHT } else { TAB_HEIGHT }))
-                    .rounded(px(track - gap + 1.))
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .cursor_pointer()
-                    .when(selected, |tab| tab.bg(tones.tab_selected))
-                    .text_size(px(if compact { 13. } else { 14. }))
-                    .when(selected, |tab| tab.font_semibold())
-                    .when(!selected, |tab| tab.font_medium())
-                    .text_color(if selected { tones.ink_strong } else { tones.ink_muted })
-                    .child(t(text))
-                    .on_click(cx.listener(move |view, _, _, cx| view.select_tab(chat, cx))),
-            );
-        }
-        row
+        let labels = (Str::YmixTabRanking, Str::YmixTabChat);
+        tabs(
+            self.chat_tab,
+            labels,
+            compact,
+            (&self.focus, STOP_TAB_RANKING, STOP_TAB_CHAT),
+            tones,
+            Self::select_tab,
+            cx,
+        )
     }
 
     /// The account's tickets over the ranking (the JVM `TicketsLine`): the votes it can cast now (bought ones
@@ -3220,7 +2963,7 @@ impl YmixView {
     /// A panel's chat: the messages kept at the newest, then the composer or why one can't write (the JVM
     /// `ChatPanel`).
     fn render_chat(&self, state: &YmixRoomState, tones: Tones, window: &mut Window, cx: &mut Context<Self>) -> Div {
-        self.chat_drawn.set(true);
+        self.chat.mark_drawn();
         if !state.loaded {
             return status_box(state.connection, tones);
         }
@@ -3229,309 +2972,7 @@ impl YmixView {
             .min_h_0()
             .w_full()
             .child(crate::a11y::cached_view(self.chat_view.clone(), list_box(false), window))
-            .child(self.chat_footer(state, tones, window, cx))
-    }
-
-    /// The empty state and the chat's lines, oldest first; a play shows as a line where it began (the JVM
-    /// `chatItems`).
-    fn chat_rows(
-        &self,
-        state: &YmixRoomState,
-        server_now: i64,
-        tones: Tones,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> Div {
-        let account_id = self.account().map(|account| account.id);
-        let signed_in = account_id.is_some();
-        let entries = self.chat_lines(state);
-        let reported = state.reported.clone();
-        let stops = self.chat_focus.list_stops(0..entries.len(), window, cx);
-        let kept = stops.kept();
-        let view = cx.entity().downgrade();
-        let rows = self.chat_rows.render(entries.len(), 0., kept, window, |index| {
-            let message = match &entries[index] {
-                ChatEntry::Message(message) => message,
-                ChatEntry::Played(play) => {
-                    let line = played_line(play);
-                    let row = list_item(div().id(("ymix-chat-played", index)), index + 1).aria_label(line.clone());
-                    return self
-                        .chat_focus
-                        .item(index, row, cx)
-                        .w_full()
-                        .px_4()
-                        .py_1()
-                        .child(
-                            div()
-                                .w_full()
-                                .rounded(px(8.))
-                                .bg(tones.accent_soft)
-                                .p_2()
-                                .line_clamp(2)
-                                .text_center()
-                                .text_size(px(12.))
-                                .text_color(tones.accent)
-                                .child(line),
-                        )
-                        .into_any_element();
-                }
-                ChatEntry::FoldedPlays(plays) => {
-                    let line =
-                        tf(Str::YmixChatPlayedSongs, &[&format_count(i32::try_from(plays.len()).unwrap_or(i32::MAX))]);
-                    let seq = plays[0].seq;
-                    let open = {
-                        let view = view.clone();
-                        Rc::new(move |cx: &mut App| {
-                            view.update(cx, |view, cx| view.open_plays(seq, cx)).ok();
-                        })
-                    };
-                    let on_enter = open.clone();
-                    let row = div().id(("ymix-chat-plays", index)).role(Role::Button).aria_label(line.clone());
-                    return self
-                        .chat_focus
-                        .item(index, row, cx)
-                        .w_full()
-                        .px_4()
-                        .py_1()
-                        .child(
-                            h_flex()
-                                .w_full()
-                                .justify_center()
-                                .rounded(px(8.))
-                                .bg(tones.accent_soft)
-                                .p_2()
-                                .cursor_pointer()
-                                .text_size(px(12.))
-                                .text_color(tones.accent)
-                                .child(line)
-                                .child(Icon::new(MaterialIcon::ExpandMore).size(px(16.)).text_color(tones.accent)),
-                        )
-                        .on_click(move |_, _, cx| open(cx))
-                        .on_action(move |_: &Confirm, _, cx| on_enter(cx))
-                        .into_any_element();
-                }
-            };
-            let is_reported = reported.contains(&message.id);
-            let mine = account_id.is_some() && message.user_id == account_id;
-            let can_menu = signed_in && !is_reported;
-            let age = chat_age(server_now - message.at);
-            let text = if is_reported { t(Str::YmixChatReported).to_owned() } else { message.text.clone() };
-            let badge = message.badge;
-            let spoken = [
-                Some(message.nickname.clone()),
-                badge.map(|badge| badge_donor_name(badge).to_owned()),
-                Some(age.clone()),
-                Some(text.clone()),
-            ]
-            .into_iter()
-            .flatten()
-            .collect::<Vec<_>>()
-            .join(", ");
-            let menu = can_menu.then(|| {
-                let (view, message) = (view.clone(), message.clone());
-                ItemMenu::new(move |menu, _, _| {
-                    if mine {
-                        let (view, message) = (view.clone(), message.clone());
-                        return menu.item(
-                            PopupMenuItem::new(t(Str::YmixChatDelete))
-                                .icon(Icon::new(MaterialIcon::DeleteOutlined))
-                                .on_click(move |_, window, cx| {
-                                    view.update(cx, |view, cx| view.delete_message(message.clone(), window, cx)).ok();
-                                }),
-                        );
-                    }
-                    let (report_view, report_message) = (view.clone(), message.clone());
-                    let menu = menu.item(
-                        PopupMenuItem::new(t(Str::YmixChatReport))
-                            .icon(Icon::new(MaterialIcon::FlagOutlined))
-                            .on_click(move |_, window, cx| {
-                                report_view.update(cx, |view, cx| view.report(report_message.clone(), window, cx)).ok();
-                            }),
-                    );
-                    if message.user_id.is_none() {
-                        return menu;
-                    }
-                    let (block_view, block_message) = (view.clone(), message.clone());
-                    menu.item(
-                        PopupMenuItem::new(tf(Str::YmixChatBlock, &[&message.nickname]))
-                            .icon(Icon::new(MaterialIcon::Close))
-                            .on_click(move |_, window, cx| {
-                                block_view.update(cx, |view, cx| view.block(block_message.clone(), window, cx)).ok();
-                            }),
-                    )
-                })
-            });
-            let more = menu.as_ref().map(|menu| {
-                let button = sized_action_icon(
-                    ("ymix-chat-more", index),
-                    MaterialIcon::MoreVert,
-                    t(Str::YmixChatOptions),
-                    18.,
-                    36.,
-                );
-                menu.dropdown(self.chat_focus.menu_button(index, button, cx), Anchor::TopRight)
-            });
-            let row = list_item(h_flex().id(("ymix-chat", index)), index + 1).aria_label(spoken);
-            let row = self
-                .chat_focus
-                .item(index, row, cx)
-                .w_full()
-                .pl_4()
-                .pr_2()
-                .py_1()
-                .gap_2()
-                .items_start()
-                .child(match badge {
-                    Some(badge) => {
-                        badge_avatar(&message.nickname, CHAT_AVATAR, badge_colors(badge, cx).ink, tones.surface)
-                    }
-                    None => avatar(&message.nickname, CHAT_AVATAR),
-                })
-                .child(
-                    v_flex()
-                        .flex_1()
-                        .min_w_0()
-                        .child(
-                            h_flex()
-                                .gap(px(6.))
-                                .items_center()
-                                .child(
-                                    div()
-                                        .min_w_0()
-                                        .truncate()
-                                        .text_size(px(14.))
-                                        .font_bold()
-                                        .text_color(tones.ink_strong)
-                                        .child(message.nickname.clone()),
-                                )
-                                .when_some(badge, |line, badge| {
-                                    line.child(badge_chip(("ymix-chat-badge", index), badge, false, cx))
-                                })
-                                .child(div().text_size(px(12.)).text_color(tones.ink_soft).child(age)),
-                        )
-                        .child(
-                            div()
-                                .text_size(px(14.))
-                                .text_color(if is_reported { tones.ink_soft } else { tones.ink_strong })
-                                .when(is_reported, |line| line.italic())
-                                .child(text),
-                        ),
-                )
-                .children(more);
-            on_right_click(row, menu.as_ref()).into_any_element()
-        });
-        let empty = state.chat.is_empty().then(|| {
-            announced("ymix-chat-empty", t(Str::YmixChatEmpty))
-                .w_full()
-                .p_6()
-                .text_center()
-                .text_size(px(13.))
-                .text_color(tones.ink_soft)
-        });
-        let list = stops.wrap(div().id("ymix-chat-list").w_full().child(rows), Some(t(Str::YmixTabChat).into()), cx);
-        v_flex().w_full().children(empty).child(list)
-    }
-
-    /// Under the chat: the composer, the muted line for a Premium account, or for the rest the bar
-    /// inviting them in (the JVM `ChatFooter`).
-    fn chat_footer(&self, state: &YmixRoomState, tones: Tones, window: &Window, cx: &mut Context<Self>) -> Div {
-        let me = state.me.as_ref();
-        let signed_in = self.account().is_some();
-        let footer: AnyElement = if me.is_some_and(|me| me.can_chat) {
-            self.render_composer(tones, window, cx).into_any_element()
-        } else if signed_in && me.is_some_and(|me| me.premium) {
-            muted_line(tones).into_any_element()
-        } else {
-            chat_invite(tones, self.invite_button(signed_in, tones, cx)).into_any_element()
-        };
-        div().w_full().px(px(CHAT_BAR_INSET)).py_2().child(footer)
-    }
-
-    /// The way into the chat: sign-in while signed out, then the ticket shop, where there is a store.
-    fn invite_button(&self, signed_in: bool, tones: Tones, cx: &mut Context<Self>) -> Option<Div> {
-        let button = if signed_in {
-            self.store.as_ref()?;
-            green_button("ymix-get-tickets", t(Str::YmixStoreGetTickets), tones, cx)
-                .on_click(cx.listener(|view, _, window, cx| view.voting.open_store(window, cx)))
-        } else {
-            green_button("ymix-chat-sign-in", t(Str::YmixSignIn), tones, cx)
-                .on_click(cx.listener(|view, _, window, cx| view.open_account(window, cx)))
-        };
-        Some(self.focus.button(STOP_CHAT_INVITE, button, cx))
-    }
-
-    /// The chat's field, a pill that grows with the message and sends it; Enter sends too (the JVM
-    /// `ChatComposer`).
-    fn render_composer(&self, tones: Tones, window: &Window, cx: &mut Context<Self>) -> Div {
-        let Some(input) = self.chat_input.clone() else { return div() };
-        let draft = input.read(cx).value();
-        let ready = !draft.trim().is_empty() && !self.sending;
-        let left = CHAT_MAX_CHARS.saturating_sub(draft.chars().count());
-        let focused = input.focus_handle(cx).is_focused(window);
-        let fill = if ready { tones.accent } else { transparent_black() };
-        let shift = if ym_i18n::is_rtl() { -SEND_ICON_SHIFT } else { SEND_ICON_SHIFT };
-        let icon = auto_mirrored(MaterialIcon::Send).size(px(SEND_ICON)).text_color(if ready {
-            tones.on_accent
-        } else {
-            tones.ink_faint
-        });
-        let send = solid_button(
-            "ymix-chat-send",
-            (fill, tones.on_accent, tones.accent.opacity(0.9), tones.accent.opacity(0.8)),
-            cx,
-        )
-        .rounded_full()
-        .size(px(SEND_BUTTON))
-        .p_0()
-        .accessibility_label(t(Str::YmixChatSend))
-        .tooltip(t(Str::YmixChatSend))
-        .disabled(!ready)
-        .child(div().relative().left(px(shift)).child(icon))
-        .on_click(cx.listener(|view, _, window, cx| view.send_chat(window, cx)));
-        let field = Textarea::new(&input).appearance(false).text_size(px(15.));
-        v_flex()
-            .w_full()
-            .gap_1()
-            .when(CHAT_LINK.is_match(&draft), |composer| {
-                composer.child(
-                    label("ymix-chat-links", t(Str::YmixChatLinks))
-                        .px_4()
-                        .text_size(px(12.))
-                        .text_color(tones.ink_soft),
-                )
-            })
-            .child(
-                h_flex()
-                    .w_full()
-                    .min_h(px(COMPOSER_HEIGHT))
-                    .rounded(px(COMPOSER_HEIGHT / 2.))
-                    .border_1()
-                    .border_color(if focused { tones.accent } else { transparent_black() })
-                    .bg(tones.field_pill)
-                    .pl(px(6.))
-                    .pr(px(3.))
-                    .items_end()
-                    .child(
-                        self.focus
-                            .field(STOP_CHAT_FIELD, &input.focus_handle(cx), field, cx)
-                            .flex_1()
-                            .min_w_0()
-                            .py(px(3.)),
-                    )
-                    .when(left <= CHAT_CHARS_LEFT_SHOWN, |pill| {
-                        pill.child(
-                            h_flex()
-                                .h(px(COMPOSER_HEIGHT - 2.))
-                                .px_2()
-                                .items_center()
-                                .text_size(px(12.))
-                                .font_bold()
-                                .text_color(tones.accent)
-                                .child(left.to_string()),
-                        )
-                    })
-                    .child(self.focus.button(STOP_CHAT_SEND, send, cx).mb(px(3.))),
-            )
+            .child(self.chat.footer(state.me.as_ref(), window, cx))
     }
 
     /// The search results: vote for a video; one the room's filter would refuse says why up front.
@@ -3862,107 +3303,31 @@ fn nominate_header(state: &YmixRoomState, room_name: &str, server_now: i64, tone
 }
 
 /// An ended play in the chat: "title · won with N votes".
-fn played_line(play: &YmixPlay) -> String {
-    [
-        Some(play.title.clone()),
-        play.score.map(|score| plural(Plural::YmixWonWith, i64::from(score), &[&format_count(score)])),
-    ]
-    .into_iter()
-    .flatten()
-    .collect::<Vec<_>>()
-    .join(" · ")
-}
-
-/// The composer's pill for an account that may not write now.
-fn muted_line(tones: Tones) -> Div {
-    h_flex()
-        .w_full()
-        .min_h(px(COMPOSER_HEIGHT))
-        .rounded(px(COMPOSER_HEIGHT / 2.))
-        .bg(tones.settings_card)
-        .px_4()
-        .py_2()
-        .gap_2()
-        .items_center()
-        .text_color(tones.ink_soft)
-        .child(Icon::new(MaterialIcon::SpeakerNotesOffOutlined).size(px(SEND_ICON)))
-        .child(label("ymix-chat-muted", t(Str::YmixChatMuted)).flex_1().min_w_0().text_size(px(14.)))
-}
-
-/// Under the chat for an account that isn't Premium: what opens the chat, and `button`, the way there
-/// (the JVM `ChatInvite`).
-fn chat_invite(tones: Tones, button: Option<Div>) -> Div {
-    h_flex()
-        .w_full()
-        .rounded(px(INVITE_CORNER))
-        .bg(tones.settings_card)
-        .border_1()
-        .border_color(tones.divider)
-        .px(px(CHAT_BAR_INSET))
-        .py_2()
-        .gap(px(CHAT_BAR_INSET))
-        .items_center()
-        .child(
-            div()
-                .flex_shrink_0()
-                .size(px(INVITE_PLATE))
-                .rounded_full()
-                .bg(tones.accent_soft)
-                .flex()
-                .items_center()
-                .justify_center()
-                .child(auto_mirrored(MaterialIcon::ChatOutlined).size(px(INVITE_ICON)).text_color(tones.accent)),
-        )
-        .child(
-            v_flex()
-                .flex_1()
-                .min_w_0()
-                .child(
-                    heading("ymix-chat-join-title", 3, t(Str::YmixChatJoinTitle))
-                        .text_size(px(15.))
-                        .font_weight(FontWeight::EXTRA_BOLD)
-                        .text_color(tones.ink_strong),
-                )
-                .child(
-                    label("ymix-chat-join", t(Str::YmixChatJoinBody))
-                        .text_size(px(12.))
-                        .line_height(px(16.))
-                        .text_color(tones.ink_muted),
-                ),
-        )
-        .children(button)
-}
-
 /// "y" + green "mix", the brand mark, at `size`.
 pub(crate) fn ymix_mark(size: f32, cx: &App) -> Div {
     ymix_mark_in(size, Tones::of(cx).ink_strong, cx)
 }
 
-/// A ymix room in a seek bar's duration slot: the live dot and the mark; ymix itself means live (the
-/// JVM `YmixLiveTag`).
-pub(crate) fn live_tag(size: f32, cx: &App) -> Div {
-    h_flex().gap_1().items_center().child(live_dot(ymix_brand_green(cx))).child(ymix_mark(size, cx))
-}
-
-/// A player's artist line; while following a ymix room the ymix tag comes first, unless `tag` is false (the tag
-/// is elsewhere) (the JVM `PlayerArtistLine`).
+/// A player's artist line; while following a ymix room the ymix tag comes first, standing on the text's baseline,
+/// unless `tag` is false (the tag is elsewhere) (the JVM `PlayerArtistLine`).
 pub(crate) fn player_artist_line(text: Option<String>, size: f32, color: Hsla, tag: bool, cx: &App) -> Div {
     let line = |text: String| div().min_w_0().overflow_hidden().whitespace_nowrap().text_ellipsis().child(text);
-    if !tag || !crate::ymix_live::live_locked(cx) {
+    if !tag || !crate::ymix_live::live_following(cx) {
         return h_flex().min_w_0().text_size(px(size)).text_color(color).children(text.map(line));
     }
+    let text = text.map(|text| format!("· {text}"));
     h_flex()
         .min_w_0()
         .gap_1()
         .items_center()
         .text_size(px(size))
         .text_color(color)
-        .child(live_tag(size, cx))
-        .children(text.map(|text| line(format!("· {text}"))))
+        .child(live_tag_beside(size, text.clone().unwrap_or_default(), cx))
+        .children(text.map(line))
 }
 
 /// "• 1,204 listening" over the room's picture (the JVM `ListeningBadge`).
-fn listening_badge(listeners: i32, tones: Tones, cx: &App) -> Div {
+pub(crate) fn listening_badge(listeners: i32, tones: Tones, cx: &App) -> Div {
     h_flex()
         .line_height(relative(NATURAL_LINE))
         .gap_1()
@@ -4013,13 +3378,13 @@ fn is_live(state: &YmixRoomState) -> bool {
     state.loaded && state.connection == YmixConnection::Live
 }
 
-fn played_fraction(now: &YmixPlay, server_now: i64) -> f32 {
+pub(crate) fn played_fraction(now: &YmixPlay, server_now: i64) -> f32 {
     ((server_now - now.starts_at) as f32 / now.playable_ms().max(1) as f32).clamp(0., 1.)
 }
 
 /// A list's place before the room's first `state` (the JVM `RoomStatusMark`): a spinner while it connects, the
 /// offline mark once it can't, the error mark after a fault.
-fn status_mark(connection: YmixConnection, tones: Tones) -> AnyElement {
+pub(crate) fn status_mark(connection: YmixConnection, tones: Tones) -> AnyElement {
     match connection {
         YmixConnection::Offline => div()
             .id("ymix-offline-mark")
@@ -4036,7 +3401,7 @@ fn status_mark(connection: YmixConnection, tones: Tones) -> AnyElement {
 }
 
 /// `status_mark` centred in the place of a list.
-fn status_box(connection: YmixConnection, tones: Tones) -> Div {
+pub(crate) fn status_box(connection: YmixConnection, tones: Tones) -> Div {
     div().flex_1().min_h_0().w_full().flex().items_center().justify_center().child(status_mark(connection, tones))
 }
 
@@ -4081,113 +3446,281 @@ fn join_button() -> Div {
         .child(Icon::new(MaterialIcon::PlayArrow).size(px(JOIN_ICON)).text_color(white()))
 }
 
-impl YmixView {
-    /// The room's picture before it plays (the JVM `RoomPictureStatus`): joining it, offline with Try again, the
-    /// fault with Try again, or nothing playing yet.
-    fn picture_status(
-        &self,
-        state: &YmixRoomState,
-        server_now: i64,
-        tones: Tones,
-        cx: &mut Context<Self>,
-    ) -> AnyElement {
-        let column = v_flex().items_center().text_center();
-        match (state.connection, &state.failure) {
-            (YmixConnection::Failed, Some(code)) => column
-                .p_6()
-                .gap_2()
-                .child(
-                    Icon::new(MaterialIcon::ErrorOutlineOutlined)
-                        .size(px(OFFLINE_ICON))
-                        .text_color(white().opacity(0.55)),
-                )
-                .child(
-                    alert("ymix-failed", crate::queue_source::error_text(code))
-                        .text_size(px(15.))
-                        .font_semibold()
-                        .text_color(white()),
-                )
-                .child(self.retry_button(tones, cx))
-                .into_any_element(),
-            (YmixConnection::Offline, _) => {
-                let note = match state.retry_at {
-                    Some(at) => tf(Str::YmixRetryingIn, &[&clock((at - server_now).max(0))]),
-                    None => t(Str::YmixConnecting).to_owned(),
-                };
-                column
-                    .p_6()
-                    .gap_1()
-                    .child(
-                        Icon::new(MaterialIcon::CloudOffOutlined)
-                            .size(px(OFFLINE_ICON))
-                            .text_color(white().opacity(0.55)),
-                    )
-                    .child(
-                        announced("ymix-offline-title", t(Str::YmixOfflineTitle))
-                            .pt_1()
-                            .text_size(px(17.))
-                            .font_bold()
-                            .text_color(white()),
-                    )
-                    .child(
-                        label("ymix-offline-body", t(Str::YmixOfflineBody))
-                            .text_size(px(13.))
-                            .text_color(white().opacity(0.7)),
-                    )
-                    .child(self.retry_button(tones, cx))
-                    .child(
-                        label("ymix-retrying", note)
-                            .layout_direction(LayoutDirection::Ltr)
-                            .text_size(px(12.))
-                            .text_color(white().opacity(0.5)),
-                    )
-                    .into_any_element()
-            }
-            _ if !state.loaded => {
-                let joining = tf(Str::YmixJoining, &[&self.room_name(state.room_id.as_deref())]);
-                column
-                    .id("ymix-joining")
-                    .role(Role::ProgressIndicator)
-                    .aria_label(joining.clone())
-                    .p_4()
-                    .gap_2()
-                    .child(ymix_mark_pulsing(34., white(), cx))
-                    .child(div().text_size(px(13.)).text_color(white().opacity(0.7)).child(joining))
-                    .child(joining_bar(tones))
-                    .into_any_element()
-            }
-            _ => column
-                .p_4()
-                .child(
-                    label("ymix-nothing-playing", t(Str::YmixNothingPlaying))
-                        .text_size(px(13.))
-                        .text_color(white().opacity(0.7)),
-                )
-                .into_any_element(),
-        }
-    }
+/// A focus list and the stop a control takes in it.
+pub(crate) type Stop<'a> = (&'a FocusList, usize);
 
-    /// Try again over the room's picture: the live channel tries now.
-    fn retry_button(&self, tones: Tones, cx: &mut Context<Self>) -> Div {
-        let green = tones.accent_on_picture;
-        let button =
-            solid_button("ymix-retry", (green.opacity(0.12), green, green.opacity(0.2), green.opacity(0.28)), cx)
-                .rounded_full()
-                .h(px(RETRY_BUTTON_HEIGHT))
-                .px_6()
-                .border_1()
-                .border_color(green.opacity(0.35))
-                .text_size(px(14.))
+/// Two tabs as a segmented control, `labels` for the first and the second, the second selected while `second`
+/// (the JVM `Tabs`); `select` picks one, true for the second.
+pub(crate) fn tabs<V: 'static>(
+    second: bool,
+    labels: (Str, Str),
+    compact: bool,
+    (focus, first_stop, second_stop): (&FocusList, usize, usize),
+    tones: Tones,
+    select: fn(&mut V, bool, &mut Context<V>),
+    cx: &mut Context<V>,
+) -> Stateful<Div> {
+    let track = if compact { 10. } else { 12. };
+    let gap = if compact { 3. } else { 4. };
+    let mut row = h_flex()
+        .id("ymix-tabs")
+        .role(Role::TabList)
+        .w_full()
+        .gap(px(gap))
+        .rounded(px(track))
+        .bg(tones.field_pill)
+        .p(px(gap));
+    for (is_second, text, stop) in [(false, labels.0, first_stop), (true, labels.1, second_stop)] {
+        let selected = second == is_second;
+        let tab = div().id(("ymix-tab", stop)).role(Role::Tab).aria_label(t(text)).aria_selected(selected);
+        row = row.child(
+            focus
+                .item(stop, tab, cx)
+                .flex_1()
+                .h(px(if compact { COMPACT_TAB_HEIGHT } else { TAB_HEIGHT }))
+                .rounded(px(track - gap + 1.))
+                .flex()
+                .items_center()
+                .justify_center()
+                .cursor_pointer()
+                .when(selected, |tab| tab.bg(tones.tab_selected))
+                .text_size(px(if compact { 13. } else { 14. }))
+                .when(selected, |tab| tab.font_semibold())
+                .when(!selected, |tab| tab.font_medium())
+                .text_color(if selected { tones.ink_strong } else { tones.ink_muted })
+                .child(t(text))
+                .on_click(cx.listener(move |view, _, _, cx| select(view, is_second, cx))),
+        );
+    }
+    row
+}
+
+/// The fault that stopped the live channel, with Try again (the JVM `FailedStatus`).
+pub(crate) fn failed_status(code: &str, retry: Div) -> AnyElement {
+    v_flex()
+        .items_center()
+        .text_center()
+        .p_6()
+        .gap_2()
+        .child(Icon::new(MaterialIcon::ErrorOutlineOutlined).size(px(OFFLINE_ICON)).text_color(white().opacity(0.55)))
+        .child(
+            alert("ymix-failed", crate::queue_source::error_text(code))
+                .text_size(px(15.))
+                .font_semibold()
+                .text_color(white()),
+        )
+        .child(retry)
+        .into_any_element()
+}
+
+/// Offline, with Try again and when the channel tries next (the JVM `OfflineStatus`).
+pub(crate) fn offline_status(retry_at: Option<i64>, server_now: i64, retry: Div) -> AnyElement {
+    let note = match retry_at {
+        Some(at) => tf(Str::YmixRetryingIn, &[&clock((at - server_now).max(0))]),
+        None => t(Str::YmixConnecting).to_owned(),
+    };
+    v_flex()
+        .items_center()
+        .text_center()
+        .p_6()
+        .gap_1()
+        .child(Icon::new(MaterialIcon::CloudOffOutlined).size(px(OFFLINE_ICON)).text_color(white().opacity(0.55)))
+        .child(
+            announced("ymix-offline-title", t(Str::YmixOfflineTitle))
+                .pt_1()
+                .text_size(px(17.))
                 .font_bold()
-                .label(t(Str::YmixTryAgain))
-                .on_click(cx.listener(|view, _, _, _| view.room.retry_now()));
-        div().pt_1().child(self.focus.button(STOP_RETRY, button, cx))
+                .text_color(white()),
+        )
+        .child(label("ymix-offline-body", t(Str::YmixOfflineBody)).text_size(px(13.)).text_color(white().opacity(0.7)))
+        .child(retry)
+        .child(
+            label("ymix-retrying", note)
+                .layout_direction(LayoutDirection::Ltr)
+                .text_size(px(12.))
+                .text_color(white().opacity(0.5)),
+        )
+        .into_any_element()
+}
+
+/// "Joining `name`…" with the mark pulsing over the running bar (the JVM `JoiningStatus`).
+pub(crate) fn joining_status(name: &str, tones: Tones, cx: &App) -> AnyElement {
+    let joining = tf(Str::YmixJoining, &[&name]);
+    v_flex()
+        .id("ymix-joining")
+        .role(Role::ProgressIndicator)
+        .aria_label(joining.clone())
+        .items_center()
+        .text_center()
+        .p_4()
+        .gap_2()
+        .child(ymix_mark_pulsing(34., white(), cx))
+        .child(div().text_size(px(13.)).text_color(white().opacity(0.7)).child(joining))
+        .child(joining_bar(tones))
+        .into_any_element()
+}
+
+/// Try again over the room's picture: the live channel tries now.
+pub(crate) fn retry_button(room: &Arc<YmixRoom>, (focus, stop): Stop, tones: Tones, cx: &App) -> Div {
+    let green = tones.accent_on_picture;
+    let room = room.clone();
+    let button = solid_button("ymix-retry", (green.opacity(0.12), green, green.opacity(0.2), green.opacity(0.28)), cx)
+        .rounded_full()
+        .h(px(RETRY_BUTTON_HEIGHT))
+        .px_6()
+        .border_1()
+        .border_color(green.opacity(0.35))
+        .text_size(px(14.))
+        .font_bold()
+        .label(t(Str::YmixTryAgain))
+        .on_click(move |_, _, _| room.retry_now());
+    div().pt_1().child(focus.button(stop, button, cx))
+}
+
+/// Before the room plays here: the play button on the scrim, in its middle or over the art `art_beside` wide at the
+/// card's start; a tap anywhere tunes in, `on_start` (the JVM `JoinOverlay`).
+pub(crate) fn join_overlay(
+    on_start: impl Fn(&mut App) + 'static,
+    (focus, stop): Stop,
+    corner: f32,
+    art_beside: Option<f32>,
+    cx: &App,
+) -> Stateful<Div> {
+    let overlay = div().id("ymix-join").role(Role::Button).aria_label(t(Str::YmixListenLive));
+    let overlay = focus
+        .item(stop, overlay, cx)
+        .absolute()
+        .inset_0()
+        .rounded(px(corner))
+        .bg(black().opacity(JOIN_SCRIM))
+        .flex()
+        .items_center()
+        .cursor_pointer()
+        .on_click(move |_, _, cx| on_start(cx));
+    place_on_card(overlay, art_beside, join_button())
+}
+
+/// `button` on a card's `overlay`: in its middle, or over the card's art `art_beside` wide at its start, reaching a
+/// few pixels into the card's padding rather than be cut (the JVM `CardOverlay`'s `place`).
+fn place_on_card(overlay: Stateful<Div>, art_beside: Option<f32>, button: impl IntoElement) -> Stateful<Div> {
+    match art_beside {
+        None => overlay.justify_center().child(button),
+        Some(art) => overlay
+            .justify_start()
+            .child(div().ml(px(4.)).w(px(art + (16. - 4.) * 2.)).flex().items_center().justify_center().child(button)),
+    }
+}
+
+/// Paused off live: the scrim with "Back to live", a tap anywhere going back to it.
+pub(crate) fn back_to_live_overlay(live: &Entity<YmixLive>, stop: Stop, corner: f32, cx: &App) -> Stateful<Div> {
+    let button = live_button(cx)
+        .text_size(px(15.))
+        .font_medium()
+        .icon(Icon::new(MaterialIcon::PlayArrow).size(px(20.)))
+        .label(t(Str::YmixBackToLive));
+    live_overlay(live, button, YmixLive::back_to_live, stop, (corner, None), cx)
+}
+
+/// A station out of sync: the scrim with "⟳ ymix sync" (the JVM `YmixSyncButton`), a tap anywhere syncing. Over
+/// the art `art_beside` wide at the card's start the button is stacked, the word under the mark.
+pub(crate) fn sync_overlay(
+    live: &Entity<YmixLive>,
+    stop: Stop,
+    corner: f32,
+    art_beside: Option<f32>,
+    cx: &App,
+) -> Stateful<Div> {
+    let button = live_button(cx).accessibility_label(t(Str::YmixSyncWithEveryone));
+    let button = match art_beside {
+        Some(_) => button.rounded(px(SYNC_STACKED_CORNER)).px_2().py_2().child(stacked_sync_label(cx)),
+        None => button.child(sync_label(15., (20., 8.), white(), ymix_green_on_picture(), cx)),
+    };
+    live_overlay(live, button, YmixLive::sync_with_everyone, stop, (corner, art_beside), cx)
+}
+
+/// The dark pill over a live picture.
+fn live_button(cx: &App) -> Button {
+    solid_button("ymix-live-button", (black().opacity(0.7), white(), black().opacity(0.8), black().opacity(0.9)), cx)
+        .rounded_full()
+        .px_4()
+        .py_2()
+        .h_auto()
+}
+
+/// The scrim with `button` over a live picture: a click anywhere acts, but only the button is a focus stop and named.
+fn live_overlay(
+    live: &Entity<YmixLive>,
+    button: Button,
+    action: fn(&mut YmixLive, &mut Context<YmixLive>),
+    (focus, stop): Stop,
+    (corner, art_beside): (f32, Option<f32>),
+    cx: &App,
+) -> Stateful<Div> {
+    let act = {
+        let live = live.clone();
+        move |_: &ClickEvent, _: &mut Window, cx: &mut App| live.update(cx, action)
+    };
+    let overlay = div()
+        .id("ymix-behind")
+        .absolute()
+        .inset_0()
+        .rounded(px(corner))
+        .bg(black().opacity(JOIN_SCRIM))
+        .flex()
+        .items_center()
+        .on_click(act.clone());
+    place_on_card(overlay, art_beside, focus.button(stop, button.on_click(act), cx))
+}
+
+/// "⟳ ymix sync" as a pill where a player names the artist, at `size` (the JVM `YmixSyncChip`). It shrinks with its
+/// word cut short.
+pub(crate) fn sync_chip(live: &Entity<YmixLive>, size: f32, (focus, stop): Stop, cx: &App) -> Stateful<Div> {
+    let tones = Tones::of(cx);
+    let (green, ground) = (ymix_brand_green(cx), ymix_green_soft(cx));
+    let live = live.clone();
+    let chip = div().id("ymix-sync").role(Role::Button).aria_label(t(Str::YmixSyncWithEveryone));
+    focus
+        .item(stop, chip, cx)
+        .flex()
+        .items_center()
+        .min_w_0()
+        .px(px(8.))
+        .py(px(2.))
+        .rounded_full()
+        .bg(ground)
+        .hover(|style| style.bg(ground.blend(green.opacity(0.08))))
+        .cursor_pointer()
+        .on_click(move |_, _, cx| {
+            cx.stop_propagation();
+            live.update(cx, |live, cx| live.sync_with_everyone(cx));
+        })
+        .child(sync_label(size, (size + 2., 4.), tones.ink_strong, green, cx))
+}
+
+/// The live channel dropped after the room loaded (the JVM `ReconnectingBar`): a bar under the app bar once it has
+/// been away a moment.
+#[derive(Default)]
+pub(crate) struct Reconnecting {
+    since: Option<Instant>,
+    _shown: Option<Task<()>>,
+}
+
+impl Reconnecting {
+    pub(crate) fn update<V: 'static>(&mut self, reconnecting: bool, cx: &mut Context<V>) {
+        if reconnecting == self.since.is_some() {
+            return;
+        }
+        self.since = reconnecting.then(Instant::now);
+        self._shown = reconnecting.then(|| {
+            cx.spawn(async move |this, cx| {
+                cx.background_executor().timer(RECONNECTING_BAR_DELAY).await;
+                this.update(cx, |_, cx| cx.notify()).ok();
+            })
+        });
     }
 
-    /// The live channel dropped after the room loaded (the JVM `ReconnectingBar`): a bar under the app bar once
-    /// it has been away a moment.
-    fn reconnecting_bar(&self, tones: Tones) -> Option<Div> {
-        self.reconnecting_since.filter(|since| since.elapsed() >= RECONNECTING_BAR_DELAY)?;
+    pub(crate) fn bar(&self, tones: Tones) -> Option<Div> {
+        self.since.filter(|since| since.elapsed() >= RECONNECTING_BAR_DELAY)?;
         Some(
             h_flex()
                 .w_full()
@@ -4208,46 +3741,45 @@ impl YmixView {
                 ),
         )
     }
+}
+
+impl YmixView {
+    /// The room's picture before it plays (the JVM `RoomPictureStatus`): joining it, offline with Try again, the
+    /// fault with Try again, or nothing playing yet.
+    fn picture_status(
+        &self,
+        state: &YmixRoomState,
+        server_now: i64,
+        tones: Tones,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let retry = || retry_button(&self.room, (&self.focus, STOP_RETRY), tones, cx);
+        match (state.connection, &state.failure) {
+            (YmixConnection::Failed, Some(code)) => failed_status(code, retry()),
+            (YmixConnection::Offline, _) => offline_status(state.retry_at, server_now, retry()),
+            _ if !state.loaded => joining_status(&self.room_name(state.room_id.as_deref()), tones, cx),
+            _ => v_flex()
+                .items_center()
+                .text_center()
+                .p_4()
+                .child(
+                    label("ymix-nothing-playing", t(Str::YmixNothingPlaying))
+                        .text_size(px(13.))
+                        .text_color(white().opacity(0.7)),
+                )
+                .into_any_element(),
+        }
+    }
 
     /// A scrim over the whole player card before the room plays here (play) or while paused off live ("Back
     /// to live"), a tap anywhere doing what its button says (the JVM `CardOverlay`).
     fn card_overlay(&self, media: &Media, corner: f32, cx: &mut Context<Self>) -> Option<AnyElement> {
         if !media.following {
-            return Some(self.join_overlay(corner, cx).into_any_element());
+            let live = self.live.clone();
+            let on_start = move |cx: &mut App| live.update(cx, |live, cx| live.start(cx));
+            return Some(join_overlay(on_start, (&self.focus, STOP_JOIN), corner, None, cx).into_any_element());
         }
-        if !media.behind {
-            return None;
-        }
-        let back_to_live =
-            |view: &mut Self, cx: &mut Context<Self>| view.live.update(cx, |live, cx| live.back_to_live(cx));
-        let button = solid_button(
-            "ymix-live-button",
-            (black().opacity(0.7), white(), black().opacity(0.8), black().opacity(0.9)),
-            cx,
-        )
-        .rounded_full()
-        .px_4()
-        .py_2()
-        .h_auto()
-        .text_size(px(15.))
-        .font_medium()
-        .icon(Icon::new(MaterialIcon::PlayArrow).size(px(20.)))
-        .label(t(Str::YmixBackToLive))
-        .on_click(cx.listener(move |view, _, _, cx| back_to_live(view, cx)));
-        Some(
-            div()
-                .id("ymix-behind")
-                .absolute()
-                .inset_0()
-                .rounded(px(corner))
-                .bg(black().opacity(JOIN_SCRIM))
-                .flex()
-                .items_center()
-                .justify_center()
-                .on_click(cx.listener(move |view, _, _, cx| back_to_live(view, cx)))
-                .child(self.focus.button(STOP_LIVE, button, cx))
-                .into_any_element(),
-        )
+        media.behind.then(|| back_to_live_overlay(&self.live, (&self.focus, STOP_LIVE), corner, cx).into_any_element())
     }
 
     /// Behind the art: the thumbnail dimmed, with the ambience over it while the room plays here (the JVM
@@ -4439,24 +3971,6 @@ impl YmixView {
             .children(self.card_overlay(media, RADIO_CORNER, cx))
     }
 
-    /// Before the room plays here: the play button in the middle of the scrim; a tap anywhere tunes in (the JVM
-    /// `JoinOverlay`).
-    fn join_overlay(&self, corner: f32, cx: &mut Context<Self>) -> Stateful<Div> {
-        let overlay = div().id("ymix-join").role(Role::Button).aria_label(t(Str::YmixListenLive));
-        self.focus
-            .item(STOP_JOIN, overlay, cx)
-            .absolute()
-            .inset_0()
-            .rounded(px(corner))
-            .bg(black().opacity(JOIN_SCRIM))
-            .flex()
-            .items_center()
-            .justify_center()
-            .cursor_pointer()
-            .on_click(cx.listener(|view, _, _, cx| view.live.update(cx, |live, cx| live.start(cx))))
-            .child(join_button())
-    }
-
     /// The player column (the JVM `RadioColumn`): the listener count in its corner, the radio art centred, the
     /// title under it and what plays next at the bottom.
     fn radio_column(
@@ -4590,7 +4104,7 @@ impl YmixView {
         let list: AnyElement = if !state.loaded {
             status_box(state.connection, tones).size_full().into_any_element()
         } else if self.chat_tab {
-            self.chat_drawn.set(true);
+            self.chat.mark_drawn();
             crate::a11y::cached_view(self.chat_view.clone(), list_box(true), window)
         } else {
             crate::a11y::cached_view(self.ranking_view.clone(), list_box(true), window)
@@ -4605,7 +4119,7 @@ impl YmixView {
             .when(pinned, |area| area.child(crate::shell::elevation_shadow(false)))
             .child(canvas(move |bounds, _, _| list_bounds.set(bounds), |_, _, _, _| {}).absolute().inset_0());
         let footer = if self.chat_tab {
-            state.loaded.then(|| self.chat_footer(state, tones, window, cx))
+            state.loaded.then(|| self.chat.footer(state.me.as_ref(), window, cx))
         } else {
             Some(self.ranking_footer(is_live(state), tones, cx))
         };
@@ -4658,7 +4172,7 @@ impl YmixView {
         self.collapse = next;
         let rest = delta - (held - next);
         if over_list && rest != 0. {
-            let scroll = if self.chat_tab { &self.chat_scroll } else { &self.ranking.scroll };
+            let scroll = if self.chat_tab { self.chat.scroll() } else { &self.ranking.scroll };
             let offset = scroll.offset();
             let lowest = -scroll.max_offset().y;
             scroll.set_offset(point(offset.x, (offset.y + px(rest)).clamp(lowest, px(0.))));
@@ -4669,7 +4183,7 @@ impl YmixView {
     /// Phone portrait's chat just opened: with less than `PORTRAIT_CHAT_MIN_SHOWN` of chat under it, the card
     /// collapses.
     fn collapse_if_short(&mut self, cx: &mut Context<Self>) {
-        if !self.chat_tab || f32::from(self.chat_scroll.bounds().size.height) >= PORTRAIT_CHAT_MIN_SHOWN {
+        if !self.chat_tab || f32::from(self.chat.scroll().bounds().size.height) >= PORTRAIT_CHAT_MIN_SHOWN {
             return;
         }
         let target = self.radio_height.get();
@@ -4903,7 +4417,7 @@ impl Render for YmixView {
         }
         let layout = ymix_layout(window);
         self.layout.set(layout);
-        self.chat_drawn.set(false);
+        self.chat.begin_frame();
         self.ranking_drawn.set(false);
         let bar = if self.nominating {
             Some(self.render_nominate_bar(window, cx))
@@ -4924,14 +4438,13 @@ impl Render for YmixView {
             };
             v_flex()
                 .size_full()
-                .children(self.reconnecting_bar(tones))
+                .children(self.reconnecting.bar(tones))
                 .child(div().flex_1().min_h_0().w_full().child(room))
                 .into_any_element()
         };
         let viewing = self.shown && self.started;
-        self.tell_view(viewing && self.ranking_drawn.get(), viewing && self.chat_drawn.get());
-        self.follow_chat();
-        self.chat_was_drawn.set(self.chat_drawn.get());
+        self.tell_view(viewing && self.ranking_drawn.get(), viewing && self.chat.drawn());
+        self.chat.end_frame();
         let measured = self.width.clone();
         let view = cx.entity().downgrade();
         v_flex()
@@ -5191,7 +4704,7 @@ pub struct NoTicketDialog {
     _tick: Task<()>,
 }
 
-type OnStore = Rc<dyn Fn(&mut Window, &mut App)>;
+pub(crate) type OnStore = Rc<dyn Fn(&mut Window, &mut App)>;
 
 impl NoTicketDialog {
     fn open(voting: YmixVoting, video_id: String, send: SendVote, window: &mut Window, cx: &mut App) {
@@ -5575,14 +5088,15 @@ impl Render for VoteDialog {
 }
 
 /// Get more where Play can't sell (the JVM `BuyOnAndroidDialog`, DK-desktop): only that purchases
-/// happen in the Android app.
+/// happen in the Android app; `for_live`, opened by a Go live that needs a bought ticket, it says so first.
 pub struct BuyOnAndroidDialog {
+    for_live: bool,
     focus: FocusList,
 }
 
 impl BuyOnAndroidDialog {
-    fn open(window: &mut Window, cx: &mut App) {
-        let view = cx.new(|cx| Self { focus: FocusList::modal(None, cx) });
+    fn open(for_live: bool, window: &mut Window, cx: &mut App) {
+        let view = cx.new(|cx| Self { for_live, focus: FocusList::modal(None, cx) });
         window
             .open_dialog(cx, move |dialog, window, _| chrome(dialog, BUY_ON_ANDROID_WIDTH, window).child(view.clone()));
     }
@@ -5591,10 +5105,11 @@ impl BuyOnAndroidDialog {
 impl Render for BuyOnAndroidDialog {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let tones = Tones::of(cx);
-        let body = h_flex()
+        let need = self.for_live.then(|| {
+            label("ymix-buy-on-android-need", t(Str::YmixGoingLiveTicket)).text_size(px(15.)).text_color(tones.ink)
+        });
+        let buy = h_flex()
             .w_full()
-            .px(px(ROW_HORIZONTAL))
-            .py_6()
             .gap_3()
             .items_center()
             .child(Icon::new(MaterialIcon::PhoneAndroidOutlined).size(px(24.)).text_color(tones.ink_muted))
@@ -5605,6 +5120,7 @@ impl Render for BuyOnAndroidDialog {
                     .text_size(px(15.))
                     .text_color(tones.ink),
             );
+        let body = v_flex().w_full().px(px(ROW_HORIZONTAL)).py_6().gap_4().children(need).child(buy);
         let close = press(
             &self.focus,
             0,
@@ -5616,7 +5132,7 @@ impl Render for BuyOnAndroidDialog {
         let column = v_flex()
             .w_full()
             .line_height(relative(NATURAL_LINE))
-            .child(title_bar(t(Str::YmixShopSupportTitle), cx))
+            .child(title_bar(t(if self.for_live { Str::YmixNoTicketTitle } else { Str::YmixShopSupportTitle }), cx))
             .child(body)
             .child(button_bar(close, cx));
         self.focus.container(column, 0..1, cx)

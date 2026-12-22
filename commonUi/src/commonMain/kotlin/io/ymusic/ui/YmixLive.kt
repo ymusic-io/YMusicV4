@@ -3,10 +3,13 @@ package io.ymusic.ui
 import io.ymusic.player.PlayableItem
 import io.ymusic.player.PlaybackState
 import io.ymusic.player.Player
+import io.ymusic.player.PlayerError
 import io.ymusic.player.QueueOrigin
 import io.ymusic.player.SkipSegment
 import io.ymusic.ymix.YmixPlay
 import io.ymusic.ymix.YmixRoom
+import io.ymusic.ymix.YmixStation
+import io.ymusic.ymix.YmixTrack
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -14,6 +17,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -22,6 +26,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -33,8 +38,9 @@ import kotlin.time.TimeSource
 internal const val YMIX_QUEUE_PREFIX = "ymix:"
 
 /**
- * The player's live mode for the watched [room]: while [following], the queue is the room's track at
- * the live position (`serverNow - startsAt`, then its prefetched next).
+ * The player's live mode for the watched [room]: while [following], the player is on the room's track at the live
+ * position (`serverNow - startsAt`). A station's queue is its whole playlist in its own order, wherever the live track
+ * is in it ([arrange]); a voting room's is the track, then its prefetched next.
  *
  * [YmixLiveSync] reads how far off live the player is and decides what that is worth; a steady song a little off
  * beats one that keeps cutting out. Every jump is aimed ahead of live by how long such jumps take this device.
@@ -52,11 +58,23 @@ internal const val YMIX_QUEUE_PREFIX = "ymix:"
  * player's own copy of a play ends, wherever the room is, and stays down through the switch, the intro skip and the
  * alignment of the next, which fades it back in: the one its `now` starts, or, when that comes [NOW_GRACE_MS] late,
  * the one the player's own switch to it starts.
- * Pausing leaves live ([behind], "Back to live"). Playing anything else ends live mode.
- * A live track the player fails on is reported once.
+ * A live track the player fails on is reported once, and is [failed] until the room plays a later one.
+ *
+ * A voting room is [locked]: no seek or skip, and pausing leaves live ([behind], "Back to live"). A station plays in
+ * sync until the listener goes their own way: a pause, or a seek, skip or pick through [seekTo], [skipNext], [skipPrev],
+ * [playAt] or [playOwn], leaves sync ([outOfSync]) until [syncWithEveryone]. Out of sync the room's plays are not
+ * followed and nothing is corrected: the playlist plays on from the listener's song and loops. A song that is not the
+ * live one plays as it would outside ymix, the listener's SponsorBlock included; picking the live track goes back in
+ * sync. Playing anything else ends live mode. In sync or
+ * not, a station's queue is its playlist from the live song on ([liveFirst]), turning over as that song changes.
+ *
+ * Following ends, the player keeping what it plays as a queue of its own, when the player's queue becomes another one,
+ * when the room is gone (`unknown_room`: a deleted station), when a station goes off air, and [START_TIMEOUT_MS] after
+ * [start] when no play of the room has loaded.
  *
  * The room is held while a ymix screen is on screen ([holdOnScreen]) or live mode follows it, and left
- * [LEAVE_AFTER_MS] after neither does.
+ * [LEAVE_AFTER_MS] after neither does. It counts this listener ([YmixRoom.listen]) exactly while [following], in sync
+ * or not.
  *
  * Player calls are main-thread only: [scope] must be a main one.
  */
@@ -69,19 +87,39 @@ class YmixLive(
     private val log = logger?.fork("ymix-live")
     private val mutableFollowing = MutableStateFlow(false)
     private val mutableBehind = MutableStateFlow(false)
+    private val mutableOutOfSync = MutableStateFlow(false)
 
-    /** The player plays the room. Seeking and skipping are off while true. */
+    /** The player plays the room: its rules (speed, order, queue) hold, in sync or not. */
     val following: StateFlow<Boolean> = mutableFollowing.asStateFlow()
+
+    /** Following a voting room: seeking and skipping are off. */
+    val locked: StateFlow<Boolean> = combine(mutableFollowing, room.state.map { it.roomId }.distinctUntilChanged()) { following, roomId ->
+        following && roomId != null && !YmixStation.isStationId(roomId)
+    }.stateIn(scope, SharingStarted.Eagerly, false)
 
     private val screensShown = MutableStateFlow(0)
 
-    /** Following, but paused off the live position. */
+    /** Following a voting room, but paused off the live position. */
     val behind: StateFlow<Boolean> = mutableBehind.asStateFlow()
+
+    /** Following a station on the listener's own way through its playlist, off everyone's. */
+    val outOfSync: StateFlow<Boolean> = mutableOutOfSync.asStateFlow()
+
+    /** The play the player was on when it left sync: its trim is known. */
+    private var ownPlay: YmixPlay? = null
 
     private val mutableLivePlay = MutableStateFlow<YmixPlay?>(null)
 
-    /** The room's play the player is on while following: its trim is what the UI's progress leaves out. */
+    /**
+     * The room's play the player is on while following: its trim is the track's skip segments and what the UI's
+     * progress leaves out. Null on a song that is not the room's play.
+     */
     val livePlay: StateFlow<YmixPlay?> = mutableLivePlay.asStateFlow()
+
+    private val mutableFailed = MutableStateFlow<LiveFailure?>(null)
+
+    /** The room's play the player failed on while following, until the room plays a later one. */
+    val failed: StateFlow<LiveFailure?> = mutableFailed.asStateFlow()
     private var fadeOutJob: Job? = null
 
     private val startedAt = TimeSource.Monotonic.markNow()
@@ -90,6 +128,7 @@ class YmixLive(
     private var loadedAtMs = 0L
     private var reportedSeq: Long? = null
     private var alignJob: Job? = null
+    private var startTimeout: Job? = null
 
     /** The volume is faded out for an alignment; whichever alignment runs next fades it back in. */
     private var silenced = false
@@ -98,6 +137,7 @@ class YmixLive(
     private var waiting: Wait? = null
 
     init {
+        room.listen(false)
         scope.launch {
             combine(screensShown, mutableFollowing) { screens, following -> screens > 0 || following }.distinctUntilChanged().collectLatest { held ->
                 if (!held) {
@@ -107,19 +147,37 @@ class YmixLive(
             }
         }
         scope.launch {
-            room.state.map { it.roomId to it.now }.distinctUntilChanged().collect { (_, now) ->
-                if (mutableFollowing.value && !mutableBehind.value) now?.let { load(it, force = false) }
+            room.state.map { it.roomId to it.now }.distinctUntilChanged().collect { (roomId, now) ->
+                mutableFailed.update { failed -> failed?.takeIf { it.roomId == roomId && now != null && now.seq <= it.seq } }
+                if (mutableFollowing.value && !mutableBehind.value && !mutableOutOfSync.value) now?.let { load(it, force = false) }
+                if (mutableFollowing.value) arrange()
             }
         }
         scope.launch {
-            room.state.map { it.next }.distinctUntilChanged().collect { next -> if (mutableFollowing.value && next != null) queueNext(next) }
+            room.state.map { it.next }.distinctUntilChanged().collect { next ->
+                if (mutableFollowing.value) arrange()
+                if (mutableFollowing.value && !mutableOutOfSync.value && next != null) queueNext(next)
+            }
         }
         scope.launch {
             // The prefetched next becomes current before its `now` comes: its trim applies from its first moment.
             player.queue.map { (it.currentItem as? PlayableItem.YtMedia)?.videoId }.distinctUntilChanged().collect { videoId ->
                 if (!mutableFollowing.value || !currentIsLive() || videoId == null) return@collect
+                arrange()
+                if (mutableOutOfSync.value) return@collect armOwn(videoId)
                 val state = room.state.value
-                val play = listOfNotNull(state.now, state.next).firstOrNull { it.videoId == videoId } ?: return@collect
+                val play = listOfNotNull(state.now, state.next).firstOrNull { it.videoId == videoId }
+                if (play == null) {
+                    // The creator changed the order after the next play was picked. A next already over is left
+                    // alone: its `now` was missed, and a load there lands on its end.
+                    state.next?.takeIf { room.serverNow() < it.endsAt }?.let { return@collect load(it, force = true) }
+                    armOwn(videoId)
+                    if (silenced) {
+                        alignJob?.cancel()
+                        alignJob = scope.launch { fadeIn() }
+                    }
+                    return@collect
+                }
                 track(videoId)
                 armTrim(play)
                 if (play.seq == state.now?.seq) loadedSeq = play.seq
@@ -130,19 +188,38 @@ class YmixLive(
             }
         }
         scope.launch {
-            var previous: String? = null
-            player.queue.map { it.queueId }.distinctUntilChanged().collect { queueId ->
-                val left = previous?.startsWith(YMIX_QUEUE_PREFIX) == true && queueId?.startsWith(YMIX_QUEUE_PREFIX) != true
-                previous = queueId
-                if (mutableFollowing.value && left) stopFollowing()
+            player.queue.map { it.queueId }.distinctUntilChanged().drop(1).collect { queueId ->
+                if (mutableFollowing.value && queueId?.startsWith(YMIX_QUEUE_PREFIX) != true) stopFollowing()
             }
         }
         scope.launch {
+            combine(mutableFollowing, room.state.map { it.error }.distinctUntilChanged()) { following, error -> following && error == UNKNOWN_ROOM }
+                .collect { gone ->
+                    if (!gone) return@collect
+                    log?.log(Logger.Level.INFO, "ymix: ${room.state.value.roomId} is gone, not following")
+                    stopFollowing()
+                }
+        }
+        scope.launch {
+            combine(mutableFollowing, room.state.map { it.station?.onAir == false }.distinctUntilChanged()) { following, offAir -> following && offAir }
+                .collect { offAir ->
+                    if (!offAir) return@collect
+                    log?.log(Logger.Level.INFO, "ymix: ${room.state.value.roomId} is off air, not following")
+                    stopFollowing()
+                }
+        }
+        scope.launch {
+            room.state.map { it.playlist }.distinctUntilChanged().collect { if (mutableFollowing.value) arrange() }
+        }
+        scope.launch {
             player.status.collect { status ->
-                if (!mutableFollowing.value) return@collect
+                if (!mutableFollowing.value || mutableOutOfSync.value) return@collect
                 val prepared = status.state as? PlaybackState.Prepared
                 if (prepared == null || prepared.buffering || prepared.ended || !prepared.playWhenReady) sync.interrupted()
-                if (prepared != null && !prepared.ended && !prepared.buffering) {
+                if (isStation()) {
+                    // The user's intent, not the engine's state: a load reports the last track's pause until it plays.
+                    if (!status.playWhenReady && currentIsLive() && player.queue.value.currentItem != null) return@collect leaveSync()
+                } else if (prepared != null && !prepared.ended && !prepared.buffering) {
                     val resumed = mutableBehind.value && prepared.playWhenReady
                     mutableBehind.value = !prepared.playWhenReady
                     if (resumed) resumeLive()
@@ -153,6 +230,7 @@ class YmixLive(
                 val failed = (player.queue.value.currentItem as? PlayableItem.YtMedia)?.videoId ?: return@collect
                 val state = room.state.value
                 val seq = (state.now?.takeIf { it.videoId == failed } ?: state.next?.takeIf { it.videoId == failed })?.seq
+                if (seq != null) state.roomId?.let { mutableFailed.value = LiveFailure(it, seq, error) }
                 if (seq != null && seq != reportedSeq) {
                     reportedSeq = seq
                     log?.log(Logger.Level.WARN, "ymix: live track seq=$seq failed to play: ${error.code}")
@@ -180,11 +258,78 @@ class YmixLive(
         }
     }
 
-    /** Plays the room from its live position. */
+    /**
+     * Plays the room from its live position: now, or once its `state` brings a play. Following ends again when none has
+     * loaded [START_TIMEOUT_MS] later.
+     */
     fun start() {
-        mutableFollowing.value = true
+        mutableOutOfSync.value = false
+        ownPlay = null
+        follow(true)
         mutableBehind.value = false
-        room.state.value.now?.let { load(it, force = true) }
+        room.state.value.playingAt(room.serverNow())?.let { load(it, force = true) }
+        startTimeout?.cancel()
+        startTimeout = scope.launch {
+            delay(START_TIMEOUT_MS)
+            if (!mutableFollowing.value || onRoomQueue()) return@launch
+            log?.log(Logger.Level.INFO, "ymix: no play of ${room.state.value.roomId} loaded in ${START_TIMEOUT_MS / 1000} s, not following")
+            stopFollowing()
+        }
+    }
+
+    /** Out of sync: back to the station's live play at its live position, in sync again. */
+    fun syncWithEveryone() = start()
+
+    /** A seek from any control; false when it isn't live mode's (the player takes it). */
+    fun seekTo(positionMs: Long): Boolean = onOwnWay { player.seekTo(positionMs) }
+
+    /** The next song from any control; false when it isn't live mode's. */
+    fun skipNext(): Boolean = onOwnWay { player.skipNext() }
+
+    /** The previous song from any control, or the start of this one; false when it isn't live mode's. */
+    fun skipPrev(): Boolean = onOwnWay { player.skipPrev() }
+
+    /**
+     * A jump to the player's queue item [index], in sync when it is the live track, which does nothing while that is
+     * [failed]; false when it isn't live mode's.
+     */
+    fun playAt(index: Int): Boolean {
+        val picked = (player.queue.value.items.getOrNull(index) as? PlayableItem.YtMedia)?.videoId
+        val state = room.state.value
+        val live = state.playingAt(room.serverNow())
+        if (mutableFollowing.value && isStation() && picked != null && picked == live?.videoId) {
+            val failed = mutableFailed.value?.let { it.roomId == state.roomId && it.seq == live?.seq } == true
+            if (mutableOutOfSync.value && !failed) start()
+            return true
+        }
+        return onOwnWay { player.playAt(index) }
+    }
+
+    /** [control] takes a followed station out of sync; a voting room ignores it. False when nothing is followed. */
+    private fun onOwnWay(control: () -> Unit): Boolean {
+        if (!mutableFollowing.value) return false
+        if (isStation()) {
+            leaveSync()
+            control()
+        }
+        return true
+    }
+
+    /**
+     * [track] of the joined station plays for this listener alone, from its start and out of sync, the playlist going on
+     * from it. Follows the station when the player doesn't.
+     */
+    fun playOwn(track: YmixTrack) {
+        val roomId = room.state.value.roomId?.takeIf(YmixStation::isStationId) ?: return
+        follow(true)
+        mutableBehind.value = false
+        leaveSync()
+        val queue = player.queue.value
+        val held = if (queue.queueId == queueIdOf(roomId)) queue.items.indexOfFirst { it.videoId() == track.videoId } else -1
+        if (held >= 0) return player.playAt(held)
+        val (items, index) = playlistAround(track.toItem(), at = 0)
+        player.setQueue(items, index, queueId = queueIdOf(roomId), origin = QueueOrigin.Single)
+        armOwn(track.videoId)
     }
 
     /** Back to the live position after a pause. */
@@ -210,23 +355,34 @@ class YmixLive(
         if (mutableFollowing.value) stopFollowing()
     }
 
+    private fun follow(on: Boolean) {
+        mutableFollowing.value = on
+        room.listen(on)
+    }
+
     private fun stopFollowing() {
-        mutableFollowing.value = false
+        follow(false)
+        mutableOutOfSync.value = false
+        ownPlay = null
         mutableBehind.value = false
         loadedSeq = null
+        startTimeout?.cancel()
+        startTimeout = null
         alignJob?.cancel()
         alignJob = null
         fadeOutJob?.cancel()
         fadeOutJob = null
+        // Skips armed off a play are this class's to clear; a song's own belong to SponsorBlockCoordinator.
+        if (mutableLivePlay.value != null) player.clearSkipSegments()
         mutableLivePlay.value = null
+        mutableFailed.value = null
         silenced = false
         track(null)
         player.setFadeGain(1f)
-        player.clearSkipSegments()
     }
 
     private fun load(play: YmixPlay, force: Boolean) {
-        if (!force && currentIsLive()) {
+        if (!force && onRoomQueue()) {
             // The prefetched next became current on its own: aligned while it is still silent, else by [correctDrift].
             if (currentVideoId() == play.videoId) {
                 loadedSeq = play.seq
@@ -240,34 +396,38 @@ class YmixLive(
         val roomId = room.state.value.roomId ?: return
         loadedSeq = play.seq
         loadedAtMs = nowMs()
-        val items = buildList {
-            add(play.toItem())
-            room.state.value.next?.takeIf { it.seq > play.seq }?.let { add(it.toItem()) }
-        }
+        val (items, index) = playlistAround(play.toItem(), at = 0)
         silence()
         val live = livePositionMs(play)
         val target = (live + sync.loadLatency.ms).coerceAtMost(play.mediaEndMs).coerceAtLeast(play.skipStartMs)
         log?.log(Logger.Level.INFO, "ymix sync: seq=${play.seq} load at ${target}ms, live $live + ${target - live}")
+        // A load with no YouTube media ready also starts the engine's session, seconds that no later load takes.
+        val warm = player.queue.value.currentItem is PlayableItem.YtMedia && (player.status.value.state as? PlaybackState.Prepared)?.buffering == false
         track(play.videoId)
         player.setQueue(
             items,
+            playIndex = index,
             startPositionMs = target,
-            queueId = "$YMIX_QUEUE_PREFIX$roomId",
+            queueId = queueIdOf(roomId),
             origin = QueueOrigin.Single,
         )
-        sync.jumped(nowMs(), fromMs = null, toMs = target, leadMs = target - live, latency = sync.loadLatency)
-        if (items.size > 1) player.preloadNext()
+        sync.jumped(nowMs(), fromMs = null, toMs = target, leadMs = target - live, latency = sync.loadLatency, learns = warm)
+        if (room.state.value.next != null) player.preloadNext()
         armTrim(play)
         align(play)
     }
 
-    /** The room is on [play] and the player, a little late, on the last seconds before it, with [play] queued next. */
+    /**
+     * The room is on [play] and the player, a little late, on the last seconds before it, with [play] queued next. Not
+     * when [play] started before those seconds were due: the room cut the song short.
+     */
     private fun playingOut(play: YmixPlay): Boolean {
         val queue = player.queue.value
-        val next = queue.items.getOrNull(queue.currentIndex + 1) as? PlayableItem.YtMedia
-        val endMs = mutableLivePlay.value?.takeIf { it.videoId == currentVideoId() }?.mediaEndMs ?: return false
-        val leftMs = endMs - (sync.positionMs(nowMs()) ?: return false)
-        return next?.videoId == play.videoId && leftMs <= YmixLiveSync.FAR_MS && room.serverNow() - play.startsAt <= 2 * YmixLiveSync.FAR_MS
+        val next = queue.items.getOrNull(queue.currentIndex + 1) ?: queue.items.firstOrNull()
+        val ending = mutableLivePlay.value?.takeIf { it.videoId == currentVideoId() } ?: return false
+        if (play.startsAt < ending.endsAt) return false
+        val leftMs = ending.mediaEndMs - (sync.positionMs(nowMs()) ?: return false)
+        return next?.videoId() == play.videoId && leftMs <= YmixLiveSync.FAR_MS && room.serverNow() - play.startsAt <= 2 * YmixLiveSync.FAR_MS
     }
 
     /**
@@ -275,25 +435,42 @@ class YmixLive(
      * shows its trim, and the volume is set to fade out [FADE_OUT_LEAD_MS] before the player's own copy of it ends.
      */
     private fun armTrim(play: YmixPlay) {
-        val item = player.queue.value.currentItem as? PlayableItem.YtMedia ?: return
-        if (item.videoId != play.videoId) return
-        mutableLivePlay.value = play
-        val segments = listOfNotNull(
-            SkipSegment(0, play.skipStartMs).takeIf { play.skipStartMs > 0 },
-            SkipSegment(play.mediaEndMs, play.skipEndMs).takeIf { play.skipEndMs > 0 },
-        )
-        if (segments.isEmpty()) player.clearSkipSegments() else player.setSkipSegments(item, segments)
+        if (!armSegments(play)) return
         fadeOutJob?.cancel()
         fadeOutJob = scope.launch {
             awaitOutro(play)
             val playing = (player.queue.value.currentItem as? PlayableItem.YtMedia)?.videoId
-            if (!mutableFollowing.value || playing != play.videoId || alignJob?.isActive == true) return@launch
+            if (!mutableFollowing.value || mutableOutOfSync.value || playing != play.videoId || alignJob?.isActive == true) return@launch
             silenced = true
             for (step in FADE_STEPS - 1 downTo 0) {
                 player.setFadeGain(step.toFloat() / FADE_STEPS)
                 delay(FADE_OUT_MS / FADE_STEPS)
             }
         }
+    }
+
+    /** [play]'s skipped intro and outro become the current track's skip segments, and [livePlay] shows its trim. */
+    private fun armSegments(play: YmixPlay): Boolean {
+        val item = player.queue.value.currentItem as? PlayableItem.YtMedia ?: return false
+        if (item.videoId != play.videoId) return false
+        mutableLivePlay.value = play
+        val segments = listOfNotNull(
+            SkipSegment(0, play.skipStartMs).takeIf { play.skipStartMs > 0 },
+            SkipSegment(play.mediaEndMs, play.skipEndMs).takeIf { play.skipEndMs > 0 },
+        )
+        if (segments.isEmpty()) player.clearSkipSegments() else player.setSkipSegments(item, segments)
+        return true
+    }
+
+    /**
+     * Off the room's plays, [videoId] keeps its play's trim while it is the live song or the one sync was left on. Any
+     * other song is the listener's own: [livePlay] is null and SponsorBlockCoordinator arms it like any playback.
+     */
+    private fun armOwn(videoId: String) {
+        if (ownPlay?.videoId != videoId) ownPlay = null
+        val play = listOfNotNull(ownPlay, room.state.value.now).firstOrNull { it.videoId == videoId }
+        if (play != null && armSegments(play)) return
+        mutableLivePlay.value = null
     }
 
     /**
@@ -387,6 +564,7 @@ class YmixLive(
     }
 
     private fun reported(positionMs: Long) {
+        if (mutableOutOfSync.value) return
         val play = mutableLivePlay.value ?: return
         // Before the intro's skip is done the position says nothing.
         if (!playing() || currentVideoId() != play.videoId || positionMs < play.skipStartMs) return
@@ -408,7 +586,7 @@ class YmixLive(
         return prepared.playWhenReady && !prepared.buffering && !prepared.ended
     }
 
-    private fun currentVideoId(): String? = (player.queue.value.currentItem as? PlayableItem.YtMedia)?.videoId
+    private fun currentVideoId(): String? = player.queue.value.currentItem?.videoId()
 
     private fun nowMs(): Long = startedAt.elapsedNow().inWholeMilliseconds
 
@@ -435,19 +613,77 @@ class YmixLive(
     private fun queueNext(next: YmixPlay) {
         if (!currentIsLive()) return
         val queue = player.queue.value
-        if (queue.items.drop(queue.currentIndex + 1).none { (it as? PlayableItem.YtMedia)?.videoId == next.videoId }) {
+        if (room.state.value.playlist == null && queue.items.drop(queue.currentIndex + 1).none { it.videoId() == next.videoId }) {
             player.add(listOf(next.toItem()), owner = true)
         }
         player.preloadNext()
     }
 
+    /** The joined station's playlist from its live song on becomes the queue around the player's song, which plays on. */
+    private fun arrange() {
+        val state = room.state.value
+        val queue = player.queue.value
+        if (state.playlist == null || queue.queueId != state.roomId?.let(::queueIdOf)) return
+        val current = queue.currentItem as? PlayableItem.YtMedia ?: return
+        if (mutableOutOfSync.value && moveOnFrom(current)) return
+        val (items, index) = playlistAround(current, at = queue.currentIndex)
+        if (index != queue.currentIndex || items != queue.items) player.replaceAround(items, index)
+    }
+
+    /**
+     * Out of sync on [song], which the station's playlist no longer holds: the song that followed it plays from its
+     * start, or waits there when the player is paused, as when a queue loses its current item; after the last one, the
+     * first. False while the playlist holds [song]. In sync the room's next `now` moves on instead.
+     */
+    private fun moveOnFrom(song: PlayableItem.YtMedia): Boolean {
+        val state = room.state.value
+        val roomId = state.roomId ?: return false
+        val playlist = state.playlist?.items?.takeIf { it.isNotEmpty() } ?: return false
+        if (playlist.any { it.videoId == song.videoId }) return false
+        val queue = player.queue.value
+        val held = playlist.mapTo(HashSet()) { it.videoId }
+        val follower = (queue.items.drop(queue.currentIndex + 1) + queue.items.take(queue.currentIndex)).firstOrNull { it.videoId() in held }?.videoId()
+        val items = playlist.liveFirst(state.now?.videoId, state.next?.videoId) { it.videoId }
+        log?.log(Logger.Level.INFO, "ymix: ${song.videoId} left the playlist while it played out of sync, on to $follower")
+        player.setQueue(
+            items.map { it.toItem() },
+            playIndex = items.indexOfFirst { it.videoId == follower }.coerceAtLeast(0),
+            playWhenReady = player.status.value.playWhenReady,
+            queueId = queueIdOf(roomId),
+            origin = QueueOrigin.Single,
+        )
+        return true
+    }
+
+    /**
+     * The joined station's playlist as the player's queue, the song on for everyone first ([liveFirst]), with [song] in
+     * its place: one the playlist doesn't hold (its creator took it out while it plays for everyone) goes [at]. Without
+     * a playlist, [song] and the room's next.
+     */
+    private fun playlistAround(song: PlayableItem.YtMedia, at: Int): Pair<List<PlayableItem>, Int> {
+        val state = room.state.value
+        val playlist = state.playlist?.items?.liveFirst(state.now?.videoId, state.next?.videoId) { it.videoId }
+            ?: return listOfNotNull(song, state.next?.takeIf { it.videoId != song.videoId }?.toItem()) to 0
+        val items = playlist.mapTo(ArrayList<PlayableItem>(playlist.size + 1)) { it.toItem() }
+        val place = playlist.indexOfFirst { it.videoId == song.videoId }
+        if (place >= 0) {
+            items[place] = song
+            return items to place
+        }
+        val index = at.coerceIn(0, items.size)
+        items.add(index, song)
+        return items to index
+    }
+
     /** Brings a playing track back to live with what [sync] finds it worth; returns when to look again. */
     private fun correctDrift(): Long {
-        if (!mutableFollowing.value || mutableBehind.value || !currentIsLive() || alignJob?.isActive == true) return DRIFT_CHECK_MS
+        if (!mutableFollowing.value || mutableBehind.value || mutableOutOfSync.value || !currentIsLive() || alignJob?.isActive == true) return DRIFT_CHECK_MS
         val state = room.state.value
         val now = state.now ?: return DRIFT_CHECK_MS
         val current = currentVideoId()
         if (current != now.videoId) {
+            // The room's play is over and its next one unknown (reconnecting): the player goes on in the playlist by itself.
+            if (isStation() && room.serverNow() >= now.endsAt) return DRIFT_CHECK_MS
             // A player ahead of the room reaches the locked-in next before its `now` comes; one behind it ends the last track.
             val early = current == state.next?.videoId && now.endsAt - room.serverNow() <= YmixLiveSync.FAR_MS
             if (early || playingOut(now) || nowMs() - loadedAtMs < TRACK_SETTLE_MS) return DRIFT_CHECK_MS
@@ -500,6 +736,26 @@ class YmixLive(
 
     private fun currentIsLive(): Boolean = player.queue.value.queueId?.startsWith(YMIX_QUEUE_PREFIX) == true
 
+    /** The player's queue is the joined room's, not another room's. */
+    private fun onRoomQueue(): Boolean = room.state.value.roomId?.let { player.queue.value.queueId == queueIdOf(it) } == true
+
+    private fun isStation(): Boolean = room.state.value.roomId?.let(YmixStation::isStationId) == true
+
+    /** Stops following the room's plays, the track, its trim and a pause kept as they are. */
+    private fun leaveSync() {
+        if (mutableOutOfSync.value) return
+        mutableOutOfSync.value = true
+        ownPlay = mutableLivePlay.value?.takeIf { it.videoId == currentVideoId() }
+        alignJob?.cancel()
+        alignJob = null
+        fadeOutJob?.cancel()
+        fadeOutJob = null
+        silenced = false
+        track(null)
+        player.setFadeGain(1f)
+        log?.log(Logger.Level.INFO, "ymix: out of sync on ${room.state.value.roomId}")
+    }
+
     /** The media position the room is at, past the skipped intro; before it while [play] has not started. */
     private fun livePositionMs(play: YmixPlay): Long = room.serverNow() - play.startsAt + play.skipStartMs
 
@@ -520,8 +776,28 @@ class YmixLive(
 
         /** Long enough that a quick trip away keeps the room's socket and state. */
         const val LEAVE_AFTER_MS = 60_000L
+
+        /** How long [start] waits for the room's first play: a join over a slow network, a station between two plays. */
+        const val START_TIMEOUT_MS = 20_000L
+        const val UNKNOWN_ROOM = "unknown_room"
     }
 }
+
+internal fun queueIdOf(roomId: String): String = "$YMIX_QUEUE_PREFIX$roomId"
+
+/**
+ * A station's playlist as it plays on from now: the song on for everyone ([live]) first, the songs before it last.
+ * While that song is off the playlist (its creator took it out as it plays), the one to play [next] is first.
+ */
+internal fun <T> List<T>.liveFirst(live: String?, next: String?, videoId: (T) -> String): List<T> {
+    val start = indexOfFirst { videoId(it) == live }.takeIf { it >= 0 } ?: indexOfFirst { videoId(it) == next }
+    return if (start <= 0) this else subList(start, size) + subList(0, start)
+}
+
+internal fun PlayableItem.videoId(): String? = (this as? PlayableItem.YtMedia)?.videoId
+
+/** The player failed on play [seq] of [roomId] with [error]. */
+data class LiveFailure(val roomId: String, val seq: Long, val error: PlayerError)
 
 internal fun YmixPlay.toItem(): PlayableItem.YtMedia = PlayableItem.YtMedia(
     videoId = videoId,
@@ -529,6 +805,15 @@ internal fun YmixPlay.toItem(): PlayableItem.YtMedia = PlayableItem.YtMedia(
     artist = channel,
     thumbnailUrl = ymixThumbnailUrl(videoId),
     duration = clockLabel(playableMs),
+    durationMs = durationMs,
+)
+
+internal fun YmixTrack.toItem(): PlayableItem.YtMedia = PlayableItem.YtMedia(
+    videoId = videoId,
+    title = title,
+    artist = channel,
+    thumbnailUrl = ymixThumbnailUrl(videoId),
+    duration = clockLabel(durationMs),
     durationMs = durationMs,
 )
 

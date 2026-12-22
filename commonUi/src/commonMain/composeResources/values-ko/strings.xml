@@ -685,7 +685,7 @@
     <string name="data_dir_unusable">YMusic이 데이터 폴더(%1$s)를 열 수 없습니다. 쓰기 가능한 폴더인지 확인한 후 YMusic을 다시 여세요. (%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
     <string name="ymusic_account_title">ymusic 계정</string>
-    <string name="ymusic_account_row_signed_out">로그인하고 ymix에서 투표하세요</string>
+    <string name="ymusic_account_row_signed_out">나만의 스테이션을 만들려면 로그인하세요</string>
     <string name="ymusic_account_row_signed_in">%1$s(으)로 로그인됨</string>
     <string name="ymusic_account_nickname">닉네임</string>
     <string name="ymusic_account_nickname_hint">ymix에서 모두에게 보이는 이름이에요. 나중에 바꿀 수 있어요.</string>
@@ -750,8 +750,8 @@
     <string name="ymusic_account_error_mail">지금은 이메일을 보낼 수 없었어요. 나중에 다시 시도하세요.</string>
     <string name="ymusic_account_error_signed_out">로그아웃되었어요. 다시 로그인하세요.</string>
     <string name="ymusic_account_signed_up_mail_failed">계정은 만들어졌지만 이메일 코드를 보내지 못했어요. 나중에 계정에서 이메일을 다시 추가하세요.</string>
-    <string name="ymusic_account_start_title">다음에 재생할 곡을 골라 보세요</string>
-    <string name="ymusic_account_start_body">모두에게 무료 티켓이 지급돼요. 사용하려면 ymusic 계정만 있으면 돼요.</string>
+    <string name="ymusic_account_start_title">나만의 스테이션을 만들어 보세요</string>
+    <string name="ymusic_account_start_body">내가 고른 곡이 모두에게 방송돼요. ymusic 계정만 있으면 돼요.</string>
     <string name="ymusic_account_start_note">무료, 이메일 필요 없음</string>
     <string name="ymusic_account_sign_in_subtitle">YouTube 계정이 아니라 ymusic 계정으로 로그인해요.</string>
     <string name="ymusic_account_reset_note">계정에 이메일을 추가한 경우에만 비밀번호를 재설정할 수 있어요.</string>
@@ -779,6 +779,8 @@
     <string name="ymix_nothing_playing">이 방에서는 아직 재생 중인 곡이 없어요</string>
     <string name="ymix_listen_live">실시간으로 듣기</string>
     <string name="ymix_back_to_live">실시간으로 돌아가기</string>
+    <string name="ymix_sync_with_everyone">모두와 동기화</string>
+    <string name="ymix_sync">동기화</string>
     <string name="ymix_nominate_song">곡 추천하기</string>
     <string name="ymix_nominate">추천</string>
     <string name="ymix_up_next_locked_in">다음 재생 · 확정됨</string>
@@ -794,11 +796,8 @@
     <string name="ymix_free_ticket_ready">무료 티켓 준비 완료</string>
     <string name="ymix_free_ticket_refill">%1$s 후 무료 +1</string>
     <string name="ymix_history_tickets">티켓 내역</string>
-    <string name="ymix_history_tickets_sub">투표, 구매, 환불</string>
     <string name="ymix_history_purchases">구매 내역</string>
     <string name="ymix_history_purchases_sub">Google Play 주문</string>
-    <string name="ymix_history_voted_in">%1$s에서 투표 · %2$s</string>
-    <string name="ymix_history_free">무료</string>
     <string name="ymix_history_bought">Google Play에서 구매 · %1$s</string>
     <string name="ymix_history_refund_purchase">Google Play에서 환불됨</string>
     <string name="ymix_history_gift">ymix 지급</string>
@@ -852,7 +851,6 @@
     <string name="ymix_chat_days_ago">%1$d일</string>
     <string name="ymix_chat_muted">지금은 채팅에 글을 올릴 수 없어요.</string>
     <string name="ymix_error_unknown_room">이 방은 존재하지 않아요.</string>
-    <string name="ymix_error_signed_out">로그아웃되었어요. 투표하려면 다시 로그인하세요.</string>
     <string name="ymix_error_no_ticket">티켓을 모두 사용했어요.</string>
     <string name="ymix_error_room_not_allowed">이 방의 투표는 해당 국가에 있는 사람만 할 수 있어요. 듣기는 계속할 수 있어요.</string>
     <string name="ymix_error_vote_banned">지금은 이 계정으로 투표할 수 없어요.</string>
@@ -1008,4 +1006,203 @@
     <string name="ymix_store_app_title">Support Development</string>
     <string name="ymix_store_app_body">구매는 Google Play의 Support Development 앱을 통해 이루어져요. 유료 앱이며, 구매하면 계정에 프리미엄과 ymix 티켓도 드려요. 이미 설치되어 있다면 업데이트해 주세요.</string>
     <string name="ymix_store_app_open">Google Play 열기</string>
+    <string name="ymix_my_stations">내 스테이션</string>
+    <string name="ymix_search_stations">스테이션 또는 노래 검색</string>
+    <string name="ymix_sort_recommended">추천</string>
+    <string name="ymix_sort_recommended_hint">추천, 인기, 신규</string>
+    <string name="ymix_sort_listening">청취자 많은 순</string>
+    <string name="ymix_sort_listening_hint">지금 듣고 있는 사람 수</string>
+    <string name="ymix_sort_popular">인기순</string>
+    <string name="ymix_sort_popular_hint">지금까지 들은 사람 수</string>
+    <string name="ymix_sort_liked">좋아요 많은 순</string>
+    <string name="ymix_sort_liked_hint">좋아요 수</string>
+    <string name="ymix_sort_newest">최신순</string>
+    <string name="ymix_sort_newest_hint">만들어진 날짜</string>
+    <string name="ymix_all_countries">모든 국가</string>
+    <string name="ymix_create_station">스테이션 만들기</string>
+    <string name="ymix_station_by">%1$s 님</string>
+    <string name="ymix_stations_empty">이곳에는 아직 방송 중인 스테이션이 없어요.</string>
+    <string name="ymix_station_listened">%1$s명 청취</string>
+    <string name="ymix_station_likes">좋아요 %1$s개</string>
+    <string name="ymix_join">참여</string>
+    <string name="ymix_tab_up_next">다음 재생</string>
+    <string name="ymix_like">좋아요</string>
+    <string name="ymix_unlike">좋아요 취소</string>
+    <string name="ymix_cant_play_here">여기서 재생할 수 없음</string>
+    <string name="ymix_live_now_for_everyone">지금, 모두에게</string>
+    <string name="ymix_cant_play_title">이 곡은 여기서 재생할 수 없어요</string>
+    <string name="ymix_off_air">방송 중 아님</string>
+    <string name="ymix_off_air_body">이 스테이션은 지금 방송하지 않아요.</string>
+    <string name="ymix_chat_input_station">스테이션에 한마디 남겨 보세요</string>
+    <string name="ymix_error_unknown_station">이 스테이션은 존재하지 않아요.</string>
+    <string name="ymix_on_stations">ymix 스테이션에서 재생 중</string>
+    <string name="ymix_songs_heading">노래</string>
+    <string name="ymix_new_station">새 스테이션</string>
+    <string name="ymix_edit_station">스테이션 수정</string>
+    <string name="ymix_station_title_label">제목</string>
+    <string name="ymix_station_title_placeholder">스테이션 이름을 지어 주세요</string>
+    <string name="ymix_station_title_hint">사람들에게는 제목만 보여요. 어떤 음악이 나오는지 알려 주세요.</string>
+    <string name="ymix_station_country_label">국가 · 선택 사항</string>
+    <string name="ymix_choose_country">국가 선택</string>
+    <string name="ymix_search_countries">국가 검색</string>
+    <string name="ymix_cd_clear_country">국가 지우기</string>
+    <string name="ymix_station_playlist_heading">재생목록</string>
+    <string name="ymix_station_playlist">재생목록</string>
+    <string name="ymix_playlist_empty">아직 동영상이 없어요. 이 스테이션에서 틀 노래를 추가하세요.</string>
+    <plurals name="ymix_video_count">
+        <item quantity="other">동영상 %1$d개</item>
+    </plurals>
+    <string name="ymix_length_hours">%1$d시간 %2$s분</string>
+    <string name="ymix_length_minutes">%1$d분</string>
+    <plurals name="ymix_add_more_to_go_live">
+        <item quantity="other">%1$d개 더 추가하면 방송 가능</item>
+    </plurals>
+    <string name="ymix_ready_to_go_live">방송 준비 완료</string>
+    <string name="ymix_add_videos">동영상 추가</string>
+    <string name="ymix_shuffle">셔플</string>
+    <string name="ymix_cd_remove_video">%1$s 삭제</string>
+    <string name="ymix_go_live">방송 시작</string>
+    <string name="ymix_save_draft">임시 저장</string>
+    <string name="ymix_station_saved">스테이션을 저장했어요.</string>
+    <string name="ymix_discard_title">변경사항을 삭제할까요?</string>
+    <string name="ymix_discard_body">이 스테이션의 변경사항이 아직 저장되지 않았어요.</string>
+    <string name="ymix_discard">삭제</string>
+    <string name="ymix_add_videos_search">검색</string>
+    <string name="ymix_add_videos_playlists">내 재생목록</string>
+    <string name="ymix_add_videos_link">링크</string>
+    <string name="ymix_add_videos_search_empty">YouTube에서 스테이션에 넣을 노래를 찾아보세요.</string>
+    <string name="ymix_live_cant_go_in">실시간 스트림 · 스테이션에 넣을 수 없음</string>
+    <string name="ymix_cd_add_video">%1$s 추가</string>
+    <string name="ymix_cd_cant_add_live">실시간 스트림은 추가할 수 없어요</string>
+    <string name="ymix_new_go_to_end">%1$s · 새 동영상은 맨 뒤에 추가돼요</string>
+    <string name="ymix_playlists_signed_out">재생목록의 동영상을 추가하려면 YouTube에 로그인하세요.</string>
+    <string name="ymix_playlists_empty">YouTube 재생목록이 없어요.</string>
+    <string name="ymix_add_all">모두 추가</string>
+    <string name="ymix_link_hint">YouTube 동영상 또는 재생목록 링크 붙여넣기</string>
+    <string name="ymix_link_unknown">YouTube 동영상이나 재생목록 링크가 아니에요.</string>
+    <plurals name="ymix_live_removed">
+        <item quantity="other">실시간 스트림 %1$d개를 삭제했어요. 스테이션에 넣을 수 없어요.</item>
+    </plurals>
+    <plurals name="ymix_station_full">
+        <item quantity="other">스테이션에는 동영상을 최대 %1$d개까지 넣을 수 있어요.</item>
+    </plurals>
+    <string name="ymix_go_live_title">방송을 시작할까요?</string>
+    <string name="ymix_go_live_body">%1$s(이)가 모두에게 24시간 방송돼요.</string>
+    <string name="ymix_on_air_now">%1$s, 방송 중이에요.</string>
+    <string name="ymix_on_air_heading">방송 중</string>
+    <string name="ymix_off_air_heading">방송 중 아님</string>
+    <string name="ymix_drafts_heading">임시 저장</string>
+    <string name="ymix_off_stopped">중지됨</string>
+    <string name="ymix_off_admin">ymix에서 방송 중지함</string>
+    <string name="ymix_off_unplayable">재생 가능한 동영상 없음</string>
+    <string name="ymix_off_limit">프리미엄이 끝나서 방송 중지됨</string>
+    <string name="ymix_off_idle">방송 중 아님: 30일 동안 아무도 듣지 않음</string>
+    <plurals name="ymix_likes_kept">
+        <item quantity="other">좋아요 %1$s개 유지</item>
+    </plurals>
+    <string name="ymix_videos_of">동영상 %1$d/%2$d개</string>
+    <string name="ymix_edit">수정</string>
+    <string name="ymix_mine_empty">아직 만든 스테이션이 없어요.</string>
+    <string name="ymix_mine_signed_out">나만의 스테이션을 만들려면 로그인하세요.</string>
+    <string name="ymix_your_station_on_air">내 스테이션 · 방송 중</string>
+    <string name="ymix_your_station_off_air">내 스테이션 · 방송 중 아님</string>
+    <plurals name="ymix_blocked_in">
+        <item quantity="other">%1$d개 국가에서 차단됨</item>
+    </plurals>
+    <string name="ymix_unavailable_skipped">재생 불가 · 건너뜀</string>
+    <string name="ymix_not_music_skipped">음악 아님 · 건너뜀</string>
+    <string name="ymix_cd_play_now">지금 %1$s 재생</string>
+    <string name="ymix_jump_title">지금 모두에게 재생할까요?</string>
+    <plurals name="ymix_jump_body">
+        <item quantity="other">지금 듣고 있는 %1$s명에게 바로 재생되고, 이후 스테이션은 재생목록 순서대로 이어져요.</item>
+    </plurals>
+    <string name="ymix_play_now">지금 재생</string>
+    <string name="ymix_just_for_me">나에게만 재생</string>
+    <string name="ymix_stop_station">스테이션 중지</string>
+    <string name="ymix_stop_title">이 스테이션을 중지할까요?</string>
+    <string name="ymix_stop_body">지금 나오는 노래가 끝나면 %1$s 방송이 중지돼요. 재생목록과 좋아요는 남아요.</string>
+    <string name="ymix_stop">중지</string>
+    <string name="ymix_stopped">%1$s 방송이 중지됐어요.</string>
+    <string name="ymix_delete_station">스테이션 삭제</string>
+    <string name="ymix_delete_title">이 스테이션을 삭제할까요?</string>
+    <string name="ymix_delete_body">%1$s, 재생목록, 좋아요가 영구적으로 삭제돼요. 되돌릴 수 없어요.</string>
+    <string name="ymix_delete">삭제</string>
+    <string name="ymix_deleted">스테이션을 삭제했어요.</string>
+    <string name="ymix_error_title_length">제목은 2~60자로 입력해 주세요.</string>
+    <string name="ymix_error_title_not_allowed">사용할 수 없는 제목이에요. 다른 제목을 입력해 주세요.</string>
+    <string name="ymix_error_station_too_fast">최근에 스테이션을 너무 많이 만들었어요. 1시간 후에 다시 시도해 주세요.</string>
+    <plurals name="ymix_error_too_few">
+        <item quantity="other">방송 중인 스테이션에는 재생 가능한 동영상이 %1$d개 이상 필요해요.</item>
+    </plurals>
+    <plurals name="ymix_error_on_air_limit">
+        <item quantity="other">한 번에 스테이션 %1$d개까지 방송할 수 있어요.</item>
+    </plurals>
+    <string name="ymix_error_stale">다른 곳에서 재생목록이 변경되어 다시 불러왔어요.</string>
+    <string name="ymix_error_off_air">스테이션이 방송 중이 아니에요.</string>
+    <string name="ymix_error_video_unavailable">이 동영상은 어디에서도 재생할 수 없어서 스테이션에서 건너뛰어요.</string>
+    <string name="ymix_error_unknown_video">이 동영상은 더 이상 재생목록에 없어요.</string>
+    <string name="ymix_error_unpublished">ymix에서 이 스테이션의 방송을 중지했어요. 당분간 방송을 시작할 수 없어요.</string>
+    <string name="ymix_error_station_refund_blocked">환불된 구매가 있어 이 계정에서는 스테이션 방송을 시작할 수 없어요.</string>
+    <string name="ymix_error_not_owner">스테이션을 만든 사람만 수정할 수 있어요.</string>
+    <string name="ymix_host_on_air_until">중지하거나 30일 동안 아무도 듣지 않을 때까지 방송 중</string>
+    <string name="ymix_go_live_stays">중지하거나 30일 동안 아무도 듣지 않을 때까지 계속 방송돼요.</string>
+    <string name="ymix_go_live_listed">누구나 스테이션 목록에서 찾을 수 있어요.</string>
+    <string name="ymix_going_live_free">방송 시작은 무료예요</string>
+    <string name="ymix_going_live_ticket">방송 시작에는 티켓 1장이 필요해요</string>
+    <string name="ymix_station_live_rule">방송 중인 스테이션 1개는 무료예요. 동시에 방송하는 다른 스테이션은 방송을 시작할 때마다 티켓 1장이 필요해요.</string>
+    <string name="ymix_history_station">방송 시작 · %1$s</string>
+    <string name="ymix_on_air_of">%2$d개 중 %1$d개 방송 중</string>
+    <string name="ymix_on_air_count">%1$d개 방송 중</string>
+    <plurals name="ymix_on_air_free_line">
+        <item quantity="other">무료 계정은 스테이션 %1$d개를 방송할 수 있어요. 프리미엄은 제한이 없어요.</item>
+    </plurals>
+    <string name="ymix_on_air_premium_line">프리미엄은 원하는 만큼 스테이션을 방송할 수 있어요.</string>
+    <string name="ymix_get_premium">프리미엄 받기</string>
+    <string name="ymix_mine_free_note">스테이션 만들기와 방송 시작은 무료예요.</string>
+    <plurals name="ymix_limit_title">
+        <item quantity="other">한 번에 스테이션 %1$d개까지 방송 가능</item>
+    </plurals>
+    <string name="ymix_on_air_label">방송 중</string>
+    <string name="ymix_limit_swap">이 스테이션을 중지하면 대신 %1$s 방송이 시작돼요. 중지한 스테이션의 재생목록과 좋아요는 남아요.</string>
+    <string name="ymix_stop_and_go_live">중지하고 방송 시작</string>
+    <string name="ymix_premium_intro">YMusic을 응원하고 ymix를 더 즐겨 보세요.</string>
+    <string name="ymix_perk_chat">스테이션에서 채팅</string>
+    <string name="ymix_perk_chat_line">읽기만 하지 않고 직접 쓸 수 있어요.</string>
+    <string name="ymix_perk_on_air">방송 스테이션 수 제한 없음</string>
+    <string name="ymix_perk_on_air_line">무료 계정은 %1$d개까지예요.</string>
+    <string name="ymix_perk_badge">후원자 배지</string>
+    <string name="ymix_perk_badge_line">채팅에서 이름 옆에 표시돼요.</string>
+    <string name="ymix_premium_fine_print">한 번이라도 구매하면 환불되지 않는 한 계속 프리미엄이에요.</string>
+    <string name="ymix_create_station_from_queue">대기열로 스테이션 만들기</string>
+    <string name="ymix_sign_in_to_create_title">로그인하고 스테이션 만들기</string>
+    <string name="ymix_sign_in_to_create_body">스테이션은 계정에 속해요. 로그인하거나 계정을 만들면 이 재생목록으로 스테이션 편집기가 열려요.</string>
+    <string name="ymix_sign_in_to_create_queue_body">스테이션은 계정에 속해요. 로그인하거나 계정을 만들면 내 대기열로 스테이션 편집기가 열려요.</string>
+    <string name="ymix_made_from">%1$s(으)로 만듦</string>
+    <string name="ymix_made_from_queue">내 대기열</string>
+    <plurals name="ymix_made_playlist_order">
+        <item quantity="other">동영상 %1$d개, 재생목록 순서대로</item>
+    </plurals>
+    <plurals name="ymix_made_queue_order">
+        <item quantity="other">동영상 %1$d개, 대기열 순서대로</item>
+    </plurals>
+    <string name="ymix_left_out">제외됨: %1$s</string>
+    <plurals name="ymix_left_out_live">
+        <item quantity="other">실시간 스트림 %1$d개</item>
+    </plurals>
+    <plurals name="ymix_left_out_not_youtube">
+        <item quantity="other">YouTube 노래가 아닌 곡 %1$d개</item>
+    </plurals>
+    <plurals name="ymix_left_out_past_limit">
+        <item quantity="other">%2$d개 한도를 넘은 동영상 %1$d개</item>
+    </plurals>
+    <string name="ymix_list_two">%1$s, %2$s</string>
+    <string name="ymix_list_three">%1$s, %2$s, %3$s</string>
+    <plurals name="ymix_draft_rule">
+        <item quantity="other">스테이션은 동영상 %1$d개부터 방송할 수 있어요. %2$d개 더 추가하거나 지금은 임시 저장하세요.</item>
+    </plurals>
+    <plurals name="ymix_add_more_videos_to_go_live">
+        <item quantity="other">동영상을 %1$d개 더 추가하면 방송할 수 있어요.</item>
+    </plurals>
+    <string name="ymix_save_as_yt_playlist">YouTube 재생목록으로 저장</string>
+    <string name="ymix_not_music_note">YouTube에서 음악으로 보지 않는 동영상은 건너뛰어요.</string>
 </resources>

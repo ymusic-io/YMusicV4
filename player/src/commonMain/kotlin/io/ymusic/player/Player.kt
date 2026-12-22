@@ -58,9 +58,9 @@ interface Player {
     /** [setRateLocked]: the engines play at speed 1 and pitch 1, whatever [config] holds. */
     val rateLocked: StateFlow<Boolean>
 
-    /** [setOrderLocked]: the queue plays in order and once through, whatever [QueueState.loopMode] and
-     *  [QueueState.shuffle] hold. */
-    val orderLocked: StateFlow<Boolean>
+    /** [setOrderLock]: the queue plays in order with this loop mode, whatever [QueueState.loopMode] and
+     *  [QueueState.shuffle] hold. Null while unlocked. */
+    val orderLock: StateFlow<LoopMode?>
 
     /** [setQueueLocked]: only the queue's owner changes the queue. */
     val queueLocked: StateFlow<Boolean>
@@ -84,6 +84,10 @@ interface Player {
     /** Append (or insert at [at]) without interrupting playback. Dropped while [queueLocked], unless by the
      *  lock's [owner]: a followed room extending its own queue. */
     fun add(items: List<PlayableItem>, at: Int? = null, owner: Boolean = false)
+
+    /** The queue becomes [items] without interrupting playback: the current item stays as it is, at
+     *  [currentIndex]. For the queue's owner, [queueLocked] or not. */
+    fun replaceAround(items: List<PlayableItem>, currentIndex: Int)
 
     /** Prepares the item an auto-advance plays now, not only near the current item's end: for a next
      *  item known well ahead. Holds until the current item changes, the next item changing included. */
@@ -149,9 +153,9 @@ interface Player {
 
     fun setShuffle(enabled: Boolean)
 
-    /** While [locked], the queue plays in order and once through without touching [QueueState]: its
-     *  [QueueState.loopMode] and [QueueState.shuffle] apply again once unlocked. */
-    fun setOrderLocked(locked: Boolean)
+    /** With a [loopMode], the queue plays in order with it without touching [QueueState]: its
+     *  [QueueState.loopMode] and [QueueState.shuffle] apply again once unlocked (null). */
+    fun setOrderLock(loopMode: LoopMode?)
 
     /** While [locked], the queue is its owner's (a followed room): [add] but the owner's, [addToPlayNext],
      *  [moveToPlayNext], [move], [removeAt] and [remove] are dropped. [setQueue] still replaces it. */

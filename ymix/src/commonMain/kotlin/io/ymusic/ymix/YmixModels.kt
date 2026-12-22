@@ -154,8 +154,12 @@ data class YmixRules(
 
         private val GLOBAL = YmixRules(120_000, 600_000, 20_000, listOf("ID", "IN", "BR", "MX", "US"))
 
-        /** The service's defaults for [roomId]: Global needs its top audience countries, a country room its own. */
-        fun fallback(roomId: String?): YmixRules = if (roomId == null || roomId == GLOBAL_ROOM) GLOBAL else GLOBAL.copy(regions = listOf(roomId))
+        /** The service's defaults for [roomId]: Global needs its top audience countries, a country room its own, a station none. */
+        fun fallback(roomId: String?): YmixRules = when {
+            roomId == null || roomId == GLOBAL_ROOM -> GLOBAL
+            YmixStation.isStationId(roomId) -> GLOBAL.copy(regions = emptyList())
+            else -> GLOBAL.copy(regions = listOf(roomId))
+        }
     }
 }
 
@@ -169,8 +173,8 @@ data class YmixRoomInfo(
     val canVote: Boolean,
 )
 
-/** [enabled] false: the service has ymix switched off, and [rooms] is empty. */
-data class YmixRoomList(val rooms: List<YmixRoomInfo>, val enabled: Boolean = true)
+/** [enabled] false: the service has ymix switched off, and [rooms] is empty. [stations]: the service has stations. */
+data class YmixRoomList(val rooms: List<YmixRoomInfo>, val enabled: Boolean = true, val stations: Boolean = false)
 
 /** A short-lived pass for the live channel's upgrade (`Authorization: Ticket …`); [expiresAt] is server clock. */
 data class YmixLiveTicket(val ticket: String, val expiresAt: Long)
@@ -198,23 +202,12 @@ const val GLOBAL_ROOM = "global"
 class YmixPage<T>(val items: List<T>, val next: String?)
 
 /**
- * A ticket coming or going ([at], server clock). [Kind.VOTE]: one run of taps on [videoId] in [roomId] (the service groups
- * taps a minute apart at most), [tickets] its total and [at] its last tap; [paid] false when the free ticket alone paid
- * for it. [Kind.PURCHASE]: [delta] tickets bought. [Kind.REFUND]: -tickets when Google refunded a purchase.
- * [Kind.ADMIN]: tickets given or taken by ymix.
+ * [delta] tickets coming or going ([at], server clock). [Kind.PURCHASE]: bought. [Kind.REFUND]: taken back when Google
+ * refunded a purchase. [Kind.ADMIN]: given or taken by ymix. [Kind.STATION]: the ticket a station took to go
+ * live, [title] the station's (kept after the station is deleted).
  */
-data class YmixTicketEntry(
-    val kind: Kind,
-    val at: Long,
-    val delta: Int?,
-    val roomId: String?,
-    val videoId: String?,
-    val title: String?,
-    val channel: String?,
-    val paid: Boolean,
-    val tickets: Int,
-) {
-    enum class Kind(val wire: String) { VOTE("vote"), PURCHASE("purchase"), REFUND("refund"), ADMIN("admin") }
+data class YmixTicketEntry(val kind: Kind, val at: Long, val delta: Int?, val title: String? = null) {
+    enum class Kind(val wire: String) { PURCHASE("purchase"), REFUND("refund"), ADMIN("admin"), STATION("station") }
 }
 
 /** A Google Play purchase: a ticket bundle or a coffee, one-time or monthly (renewing until [expiresAt]), bought [at]. */

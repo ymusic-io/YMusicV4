@@ -27,7 +27,6 @@ import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,7 +38,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalUriHandler
@@ -280,7 +278,7 @@ private fun SentryLink(sent: Boolean, onClick: () -> Unit) {
             Text(
                 stringResource(Res.string.feedback_sentry_link),
                 style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Accent),
-                modifier = Modifier.clip(RoundedCornerShape(DesignSpacing.Space4)).clickable(onClick = onClick).padding(DesignSpacing.Space8),
+                modifier = Modifier.focusClip(RoundedCornerShape(DesignSpacing.Space4)).clickable(onClick = onClick).padding(DesignSpacing.Space8),
             )
         }
     }
@@ -387,7 +385,7 @@ private fun ContactRow(icon: ImageVector, title: String, hint: String, onClick: 
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(shape)
+            .focusClip(shape)
             .border(1.dp, DesignColors.OutlineSoft, shape)
             .background(DesignColors.Surface)
             .clickable(onClick = onClick)

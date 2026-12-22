@@ -56,8 +56,8 @@ class ShareActivity : ComponentActivity() {
         val settings = PrefsSettingsStore.open(this)
         val following = (application as YMusicApplication).graphIfBuilt()?.ymixFollowing
         setContent {
-            val liveLocked = following?.collectAsState()?.value == true
-            LinkPlayChooser(settings, liveLocked) { picked ->
+            val queueLocked = following?.collectAsState()?.value == true
+            LinkPlayChooser(settings, queueLocked) { picked ->
                 if (picked != null) forward(url, picked) else finish()
             }
         }

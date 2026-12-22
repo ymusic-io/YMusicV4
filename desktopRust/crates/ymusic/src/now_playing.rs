@@ -32,6 +32,7 @@ use crate::mini_player::{PlayClock, clock, locked_alpha};
 use crate::playback::{
     AUTO_TRANSLATE_KIND, CaptionTrack, Playback, PlaybackState, QUALITY_AUDIO_ONLY, QUALITY_AUTO, QueueItem, Source,
 };
+use crate::player_transport::PlayerTransport;
 use crate::queue_nav::LoopMode;
 use crate::recent_captions::{in_recent_languages, recent_caption_languages, record_caption_language};
 use crate::reorder::{Reorder, ReorderEvent};
@@ -42,7 +43,9 @@ use crate::sponsor_block::SponsorBlock;
 use crate::video_layer::VideoLayer;
 #[cfg(target_os = "windows")]
 use crate::win_video_layer::VideoLayer;
+use crate::ymix_live::LiveStation;
 use crate::ymix_services::YmixServicesHandle;
+use crate::ymix_station_create::StationCreator;
 use crate::ymix_view::LiveRoomView;
 use crate::ymusic_account_dialog::follow;
 use crate::youtube_thumbnails::art_request_sources;
@@ -65,6 +68,8 @@ const STOP_CHANNEL: usize = 8;
 const STOP_CHANNEL_OVERLAY: usize = 9;
 const STOP_QUEUE_MORE: usize = 10;
 const STOP_LOCATE: usize = 11;
+const STOP_SYNC: usize = 12;
+const STOP_STATION: usize = 13;
 /// The video controls, as arrow stops of their own list, in their rows' order: transport, the time row,
 /// the seek bar, video-only full screen's actions row, the failure's actions.
 const OVERLAY_REWIND: usize = 0;
@@ -122,6 +127,8 @@ pub enum NowPlayingEvent {
         album: bool,
         name: Option<String>,
     },
+    /// Open the screen of the followed station with this id.
+    OpenStation(String),
 }
 
 pub struct NowPlaying {
@@ -139,6 +146,8 @@ pub struct NowPlaying {
     queue_rows: LazyRows,
     /// The queue header drew its scroll-to-playing button: the playing row was off screen.
     locate_shown: Rc<Cell<bool>>,
+    /// The queue is scrolled under its header, as last painted.
+    queue_scrolled: Rc<Cell<bool>>,
     video_layer: Option<Rc<VideoLayer>>,
     /// The video box as last painted, to report viewport changes to the player.
     video_box: Rc<Cell<(i32, i32)>>,
@@ -395,11 +404,7 @@ impl NowPlaying {
                 view.was_playing = playing;
                 if !view.dragging_seek {
                     let playback = playback.read(cx);
-                    let fraction = if playback.duration_ms > 0 {
-                        (playback.position_ms as f32 / playback.duration_ms as f32).clamp(0., 1.)
-                    } else {
-                        0.
-                    };
+                    let fraction = crate::ymix_live::live_fraction(playback.position_ms, playback.duration_ms, cx);
                     view.seek.update(cx, |slider, cx| slider.set_value(fraction, window, cx));
                 }
                 cx.notify();
@@ -407,17 +412,16 @@ impl NowPlaying {
             cx.subscribe(&seek, |view, _, event: &SliderEvent, cx| match event {
                 SliderEvent::Change(value) => {
                     view.dragging_seek = true;
-                    view.scrub_ms = Some((view.playback.read(cx).duration_ms as f32 * value.end()) as i64);
+                    let duration = view.playback.read(cx).duration_ms;
+                    view.scrub_ms = Some(crate::ymix_live::live_seek_position(value.end(), duration, cx));
                     view.show_controls(cx);
                 }
                 SliderEvent::Release(value) => {
                     view.dragging_seek = false;
                     view.scrub_ms = None;
-                    let fraction = value.end();
-                    view.playback.update(cx, |playback, cx| {
-                        let target = (playback.duration_ms as f32 * fraction) as i64;
-                        playback.seek(target, cx);
-                    });
+                    let target =
+                        crate::ymix_live::live_seek_position(value.end(), view.playback.read(cx).duration_ms, cx);
+                    PlayerTransport::of(&view.playback).seek_to(target, cx);
                 }
             }),
         ];
@@ -451,6 +455,7 @@ impl NowPlaying {
             reorder: Reorder::new(queue_scroll.clone()),
             queue_rows: LazyRows::new(queue_scroll, QUEUE_ROW_ESTIMATE),
             locate_shown: Rc::default(),
+            queue_scrolled: Rc::default(),
             video_layer: None,
             video_box,
             audio_only_art,
@@ -559,9 +564,10 @@ impl NowPlaying {
         }
     }
 
-    /// Holds the followed room's view while shown and following; dropping it stops viewing the chart.
+    /// Holds the followed room's view while shown and following in sync (out of sync the player's own queue shows);
+    /// dropping it stops viewing the chart.
     fn sync_live_room(&mut self, cx: &mut Context<Self>) {
-        let wanted = self.shown && crate::ymix_live::live_locked(cx);
+        let wanted = self.shown && crate::ymix_live::live_following(cx) && crate::ymix_live::live_sync(cx).is_none();
         let room = crate::ymix_services::current(cx).map(|ymix| ymix.room.clone()).filter(|_| wanted);
         let held = self.live_room.as_ref().map(LiveRoomView::room);
         if room.as_ref().map(Arc::as_ptr) == held.map(Arc::as_ptr) {
@@ -570,11 +576,23 @@ impl NowPlaying {
         self.live_room = room.map(|room| LiveRoomView::new(room, self.ymix_started, cx));
     }
 
+    /// The followed voting room, whose ranking Now Playing lists for the queue (the JVM `ranking`); a station's
+    /// playlist is the player's own queue.
+    fn ranking(&self) -> Option<&LiveRoomView> {
+        self.live_room.as_ref().filter(|live| !live.is_station())
+    }
+
+    /// Landscape's queue pane lifts its top bar and queue header off the queue scrolled under them.
+    fn queue_lifted(&self) -> bool {
+        self.landscape && self.ranking().is_none() && self.queue_scrolled.get()
+    }
+
     /// Redraws the followed room's view with its room's state, for the room of ymix's current service.
     fn follow_ymix_room(cx: &mut Context<Self>) {
         let Some(ymix) = crate::ymix_services::current(cx) else { return };
         follow(ymix.room.subscribe(), cx, |view: &mut Self, _, cx| {
-            if view.live_room.is_some() {
+            if let Some(live_room) = &mut view.live_room {
+                live_room.tell_view();
                 cx.notify();
             }
         });
@@ -842,32 +860,32 @@ impl NowPlaying {
                 .items_center()
                 .child(self.overlay_focus.button(
                     OVERLAY_REWIND,
-                    locked_icon("np-rewind", MaterialIcon::FastRewind, t(Str::CdRewind10), cx).on_click(cx.listener(
-                        |view, _, _, cx| view.playback.update(cx, |playback, cx| playback.seek_by(-SKIP_MS, cx)),
-                    )),
-                    cx,
-                ))
-                .child(self.overlay_focus.button(
-                    OVERLAY_PREVIOUS,
-                    locked_icon("np-previous", MaterialIcon::SkipPrevious, t(Str::CdPrevious), cx).on_click(
-                        cx.listener(|view, _, _, cx| view.playback.update(cx, |playback, cx| playback.previous(cx))),
+                    locked_icon("np-rewind", MaterialIcon::FastRewind, t(Str::CdRewind10), cx).on_click(
+                        cx.listener(|view, _, _, cx| PlayerTransport::of(&view.playback).seek_by(-SKIP_MS, cx)),
                     ),
                     cx,
                 ))
+                .child(
+                    self.overlay_focus.button(
+                        OVERLAY_PREVIOUS,
+                        locked_icon("np-previous", MaterialIcon::SkipPrevious, t(Str::CdPrevious), cx)
+                            .on_click(cx.listener(|view, _, _, cx| PlayerTransport::of(&view.playback).skip_prev(cx))),
+                        cx,
+                    ),
+                )
                 .child(self.render_play_button(playing, buffering, scale, cx))
-                .child(self.overlay_focus.button(
-                    OVERLAY_NEXT,
-                    locked_icon("np-next", MaterialIcon::SkipNext, t(Str::CdNext), cx).on_click(
-                        cx.listener(|view, _, _, cx| view.playback.update(cx, |playback, cx| playback.next(cx))),
+                .child(
+                    self.overlay_focus.button(
+                        OVERLAY_NEXT,
+                        locked_icon("np-next", MaterialIcon::SkipNext, t(Str::CdNext), cx)
+                            .on_click(cx.listener(|view, _, _, cx| PlayerTransport::of(&view.playback).skip_next(cx))),
+                        cx,
                     ),
-                    cx,
-                ))
+                )
                 .child(self.overlay_focus.button(
                     OVERLAY_FORWARD,
                     locked_icon("np-forward", MaterialIcon::FastForward, t(Str::CdForward10), cx).on_click(
-                        cx.listener(|view, _, _, cx| {
-                            view.playback.update(cx, |playback, cx| playback.seek_by(SKIP_MS, cx))
-                        }),
+                        cx.listener(|view, _, _, cx| PlayerTransport::of(&view.playback).seek_by(SKIP_MS, cx)),
                     ),
                     cx,
                 ));
@@ -876,14 +894,24 @@ impl NowPlaying {
         let elapsed = play_clock.elapsed.as_ref().map(|elapsed| format!("{elapsed} / "));
         let total_color = play_clock.total_color(cx.theme().primary, rgb(OVERLAY_INK).into());
         let total = match play_clock.live_button("np-live", seekable, &self.playback) {
-            _ if live_locked => crate::ymix_view::live_tag(10. * scale, cx).into_any_element(),
+            _ if crate::ymix_live::live_tag_shown(Some(current), cx) => crate::mini_player::live_duration_tag(
+                10. * scale,
+                white().opacity(0.15),
+                (&self.overlay_focus, OVERLAY_LIVE),
+                cx,
+            )
+            .into_any_element(),
             Some(button) => self
                 .overlay_focus
                 .button(
                     OVERLAY_LIVE,
                     button
-                        .h(px(20. * scale))
-                        .px(px(4. * scale))
+                        .h_auto()
+                        .mx(px(-8.))
+                        .my(px(-4.))
+                        .px_2()
+                        .py_1()
+                        .rounded_full()
                         .text_size(time_size)
                         .font_bold()
                         .text_color(total_color),
@@ -974,16 +1002,16 @@ impl NowPlaying {
         let seek_stop = SliderStop {
             value_text: Some(play_clock.spoken.clone().into()),
             on_step: Some(Rc::new(move |delta, _, cx| {
-                if !live_locked {
-                    playback.update(cx, |playback, cx| playback.seek_by(delta as i64 * SEEK_KEY_STEP_MS, cx))
-                }
+                PlayerTransport::of(&playback).seek_by(delta as i64 * SEEK_KEY_STEP_MS, cx)
             })),
             ..SliderStop::new("np-seek", t(Str::A11yPlaybackPosition))
         };
-        let live_fraction = {
+        let (live_fraction, buffered) = {
             let playback = self.playback.read(cx);
-            let (position, duration) = crate::ymix_live::live_shown(playback.position_ms, playback.duration_ms, cx);
-            position as f32 / duration.max(1) as f32
+            (
+                crate::ymix_live::live_fraction(playback.position_ms, playback.duration_ms, cx),
+                crate::ymix_live::live_fraction(playback.buffered_ms, playback.duration_ms, cx),
+            )
         };
         let seek = self
             .overlay_focus
@@ -996,18 +1024,19 @@ impl NowPlaying {
                 } else {
                     div()
                         .relative()
-                        .child(crate::playback::buffered_band(
-                            self.playback.read(cx).buffered_fraction(),
-                            cx.theme().primary,
-                        ))
+                        .child(crate::playback::buffered_band(buffered, cx.theme().primary))
                         .child(
                             Slider::new(&self.seek)
                                 .h(px(20.))
                                 .accessibility_label(t(Str::A11yPlaybackPosition))
-                                .disabled(!seekable || duration <= 0 || live_locked),
+                                .disabled(!seekable || duration <= 0),
                         )
                         .child(crate::sponsor_block::skip_marks(
-                            self.playback.read(cx).skip_segments(),
+                            if crate::ymix_live::live_trimmed(cx) {
+                                &[]
+                            } else {
+                                self.playback.read(cx).skip_segments()
+                            },
                             duration,
                             self.seek.read(cx).percentage().end,
                         ))
@@ -1059,11 +1088,12 @@ impl NowPlaying {
                     )
                     .when_some(artist, |column, artist| {
                         column.child(
-                            artist
+                            div()
                                 .max_w_full()
                                 .pt(px(3. * scale))
                                 .text_size(px(11. * scale))
-                                .text_color(rgb(OVERLAY_ARTIST)),
+                                .text_color(rgb(OVERLAY_ARTIST))
+                                .child(artist),
                         )
                     }),
             );
@@ -1168,9 +1198,15 @@ impl NowPlaying {
     }
 
     /// The failure on a dark panel at the picture's bottom, above the controls strip while it shows:
-    /// the message, then Sign in and Retry when they apply.
+    /// the message, then Sign in and Retry when they apply. A followed station's live song that can't play
+    /// here says so across the picture instead (the JVM `PlaybackFailure`).
     fn failure_panel(&self, controls: bool, cx: &mut Context<Self>) -> Option<Div> {
         let PlaybackState::Error(failure) = &self.playback.read(cx).state else { return None };
+        if let Some(cant_play) =
+            crate::ymix_live::live_cant_play(cx).filter(|_| crate::ymix_live::live_sync(cx).is_none())
+        {
+            return Some(crate::ymix_station_view::cant_play_overlay(&cant_play, 0.));
+        }
         let failure = failure.clone();
         let accent = cx.theme().primary;
         let action = |id: &'static str, label: &'static str| {
@@ -1305,6 +1341,11 @@ impl NowPlaying {
         Some(
             self.bar_focus
                 .item(stop, line.role(Role::Link).aria_label(text.clone()), cx)
+                .mx(px(-8.))
+                .my(px(-4.))
+                .px_2()
+                .py_1()
+                .rounded(px(6.))
                 .cursor_pointer()
                 .block_mouse_except_scroll()
                 .on_click(cx.listener(move |_, _, _, cx| {
@@ -1388,7 +1429,7 @@ impl NowPlaying {
             .on_click(cx.listener(move |_, _, _, cx| cx.emit(NowPlayingEvent::Details(video_id.clone()))));
             actions.push(self.overlay_focus.button(OVERLAY_DETAILS, details, cx).into_any_element());
         }
-        if !crate::ymix_live::live_locked(cx) {
+        if !crate::ymix_live::live_following(cx) {
             let speed = self.playback.read(cx).effects.speed;
             let speed_value = (speed != 1.).then(|| format!("{}×", (speed * 100.).round() / 100.));
             let label = match &speed_value {
@@ -1453,9 +1494,9 @@ impl NowPlaying {
         .on_click(cx.listener(move |_, _, _, cx| cx.emit(NowPlayingEvent::Download(target.clone()))))
     }
 
-    /// SponsorBlock's toggle for the current video, None while SponsorBlock has nothing for it or a
-    /// room plays: the mark in the accent while its segments are skipped, in `excluded_ink` while it
-    /// is whitelisted.
+    /// SponsorBlock's toggle for the current video, None while SponsorBlock has nothing for it or the
+    /// track is a room's play, which the room trims: the mark in the accent while its segments are
+    /// skipped, in `excluded_ink` while it is whitelisted.
     fn sponsor_block_button(
         &self,
         id: &'static str,
@@ -1465,7 +1506,7 @@ impl NowPlaying {
         over_video: bool,
         cx: &mut Context<Self>,
     ) -> Option<Button> {
-        if crate::ymix_live::live_locked(cx) {
+        if crate::ymix_live::room_trims(cx) {
             return None;
         }
         let whitelisted = self.sponsor_block.read(cx).current.as_ref().map(|(_, whitelisted)| *whitelisted)?;
@@ -1576,6 +1617,21 @@ impl NowPlaying {
                             }
                         }),
                 );
+                if let Some(creator) = StationCreator::current(cx) {
+                    let queue = queue_playback.clone();
+                    menu = menu.item(
+                        PopupMenuItem::new(t(Str::YmixCreateStationFromQueue))
+                            .icon(icon(MaterialIcon::SensorsOutlined))
+                            .on_click(move |_, window, cx| {
+                                let queue = queue.read(cx).queue.clone();
+                                if queue.iter().all(|item| item.video_id().or(item.youtube_vid.as_deref()).is_none()) {
+                                    window.push_notification(t(Str::YtPlaylistQueueEmpty), cx);
+                                } else {
+                                    creator.update(cx, |creator, cx| creator.from_queue(queue, window, cx));
+                                }
+                            }),
+                    );
+                }
                 let query = lyrics_query.clone();
                 menu = menu.item(
                     PopupMenuItem::new(t(Str::MenuSearchLyrics)).icon(icon(MaterialIcon::LyricsOutlined)).on_click(
@@ -1587,7 +1643,7 @@ impl NowPlaying {
                 );
                 menu = menu.separator();
                 let effects = queue_playback.read(cx).effects;
-                if !crate::ymix_live::live_locked(cx) {
+                if !crate::ymix_live::live_following(cx) {
                     let speed = format!("{}×", crate::speed_pitch::trimmed(effects.speed));
                     let speed_pitch = view.clone();
                     menu = menu.item(
@@ -1679,8 +1735,8 @@ impl NowPlaying {
             .into_any_element()
     }
 
-    /// "Up next", n of total, scroll to the playing song while it is off screen, then repeat and
-    /// shuffle.
+    /// "Up next", n of total, scroll to the playing song while it is off screen, or the followed room or station;
+    /// then repeat and shuffle, or "ymix sync".
     fn render_queue_header(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let playback = self.playback.read(cx);
         let locate = playing_row_off_screen(&self.queue_rows, playback.index, playback.queue.len(), window);
@@ -1693,71 +1749,148 @@ impl NowPlaying {
             .and_then(|more| more.total_count)
             .map_or(playback.queue.len(), |total| (total.max(0) as usize).max(playback.queue.len()));
         let position = tf(Str::A11yXOfY, &[&(playback.index + 1), &total]);
-        let live_title = self.live_room.as_ref().map(|live| live.title(cx));
-        let locked = crate::ymix_live::live_locked(cx);
+        let live_title = self.ranking().map(|live| live.title(cx));
+        let station_title = crate::ymix_live::live_station(cx).map(|station| self.station_queue_title(station, cx));
+        let station_shown = station_title.is_some();
+        let following = crate::ymix_live::live_following(cx);
+        let sync = crate::ymix_live::live_sync(cx);
+        let lifted = self.queue_lifted();
+        let surface_elevated = crate::ymix_view::Tones::of(cx).surface_elevated;
         let theme = cx.theme();
         let (accent, repeating) = (theme.primary, loop_mode != LoopMode::None);
-        h_flex()
-            .px(px(20.))
-            .py(px(6.))
+        // The action buttons' height, kept while the sync chip stands in for them: the list under it stays put.
+        let header = h_flex()
+            .min_h(px(HIT))
             .gap_2()
             .items_center()
+            .map(|header| match (station_title, live_title) {
+                (Some(station_title), _) => header.child(station_title),
+                (None, Some(title)) => header.child(title).child(div().flex_1()),
+                (None, None) => header
+                    .child(heading("np-up-next", 2, t(Str::UpNext)).font_semibold())
+                    .child(div().text_sm().text_color(theme.muted_foreground).child(position))
+                    .when(locate, |header| {
+                        header.child(
+                            self.bar_focus.button(
+                                STOP_LOCATE,
+                                sized_action_icon(
+                                    "np-locate",
+                                    MaterialIcon::GpsFixed,
+                                    t(Str::CdScrollToNowPlaying),
+                                    ICON,
+                                    HIT,
+                                )
+                                .on_click(cx.listener(|view, _, window, cx| view.locate_current(window, cx))),
+                                cx,
+                            ),
+                        )
+                    })
+                    .child(div().flex_1()),
+            })
+            .map(|header| match &sync {
+                Some(live) => header.child(crate::ymix_view::sync_chip(live, 13., (&self.bar_focus, STOP_SYNC), cx)),
+                None if station_shown => header,
+                None => header
+                    .child(
+                        self.bar_focus.button(
+                            STOP_REPEAT,
+                            sized_action_icon(
+                                "np-repeat",
+                                if loop_mode == LoopMode::One { MaterialIcon::RepeatOne } else { MaterialIcon::Repeat },
+                                t(match loop_mode {
+                                    LoopMode::None => Str::CdRepeatOff,
+                                    LoopMode::All => Str::CdRepeatAll,
+                                    LoopMode::One => Str::CdRepeatOne,
+                                }),
+                                ICON,
+                                HIT,
+                            )
+                            .toggled(repeating)
+                            .when(repeating, |button| button.text_color(locked_alpha(accent, following)))
+                            .disabled(following)
+                            .on_click(cx.listener(move |view, _, _, cx| {
+                                view.playback.update(cx, |playback, cx| playback.set_loop_mode(loop_mode.cycled(), cx))
+                            })),
+                            cx,
+                        ),
+                    )
+                    .child(
+                        self.bar_focus.button(
+                            STOP_SHUFFLE,
+                            sized_action_icon("np-shuffle", MaterialIcon::Shuffle, t(Str::CdShuffle), ICON, HIT)
+                                .toggled(shuffle)
+                                .when(shuffle, |button| button.text_color(locked_alpha(accent, following)))
+                                .disabled(following)
+                                .on_click(cx.listener(move |view, _, _, cx| {
+                                    view.playback.update(cx, |playback, cx| playback.set_shuffle(!shuffle, cx))
+                                })),
+                            cx,
+                        ),
+                    ),
+            });
+        // A station's title starts where the headings of its list do.
+        div()
+            .pl(px(if station_shown { 16. } else { 20. }))
+            .pr(px(20.))
+            .py(px(6.))
             .border_b_1()
             .border_color(theme.border)
-            .map(|header| match live_title {
-                Some(title) => header.child(title),
-                None => header
-                    .child(heading("np-up-next", 2, t(Str::UpNext)).font_semibold())
-                    .child(div().text_sm().text_color(theme.muted_foreground).child(position)),
-            })
-            .when(locate && self.live_room.is_none(), |header| {
-                header.child(
-                    self.bar_focus.button(
-                        STOP_LOCATE,
-                        sized_action_icon("np-locate", MaterialIcon::GpsFixed, t(Str::CdScrollToNowPlaying), ICON, HIT)
-                            .on_click(cx.listener(|view, _, window, cx| view.locate_current(window, cx))),
-                        cx,
-                    ),
-                )
-            })
-            .child(div().flex_1())
-            .child(
-                self.bar_focus.button(
-                    STOP_REPEAT,
-                    sized_action_icon(
-                        "np-repeat",
-                        if loop_mode == LoopMode::One { MaterialIcon::RepeatOne } else { MaterialIcon::Repeat },
-                        t(match loop_mode {
-                            LoopMode::None => Str::CdRepeatOff,
-                            LoopMode::All => Str::CdRepeatAll,
-                            LoopMode::One => Str::CdRepeatOne,
-                        }),
-                        ICON,
-                        HIT,
-                    )
-                    .toggled(repeating)
-                    .when(repeating, |button| button.text_color(locked_alpha(accent, locked)))
-                    .disabled(locked)
-                    .on_click(cx.listener(move |view, _, _, cx| {
-                        view.playback.update(cx, |playback, cx| playback.set_loop_mode(loop_mode.cycled(), cx))
-                    })),
-                    cx,
-                ),
-            )
-            .child(
-                self.bar_focus.button(
-                    STOP_SHUFFLE,
-                    sized_action_icon("np-shuffle", MaterialIcon::Shuffle, t(Str::CdShuffle), ICON, HIT)
-                        .toggled(shuffle)
-                        .when(shuffle, |button| button.text_color(locked_alpha(accent, locked)))
-                        .disabled(locked)
-                        .on_click(cx.listener(move |view, _, _, cx| {
-                            view.playback.update(cx, |playback, cx| playback.set_shuffle(!shuffle, cx))
-                        })),
-                    cx,
-                ),
-            )
+            .when(lifted, |header| header.bg(surface_elevated))
+            .child(header)
             .into_any_element()
+    }
+
+    /// The followed `station` as the queue's header: its title over the mark and its creator; a click opens its
+    /// screen where ymix is shown (the JVM `StationQueueTitle`).
+    fn station_queue_title(&self, station: LiveStation, cx: &mut Context<Self>) -> AnyElement {
+        let tones = crate::ymix_view::Tones::of(cx);
+        let opens = crate::shell::Shell::show_ymix(cx);
+        let by = tf(Str::YmixStationBy, &[&station.creator]);
+        let label = format!("{}, {by}", station.title);
+        let by = format!("· {by}");
+        let title = h_flex()
+            .min_w_0()
+            .items_center()
+            .child(div().min_w_0().truncate().text_size(px(15.)).font_bold().text_color(tones.ink).child(station.title))
+            .when(opens, |row| {
+                row.child(
+                    Icon::new(auto_mirrored(MaterialIcon::KeyboardArrowRight))
+                        .with_size(px(18.))
+                        .flex_shrink_0()
+                        .text_color(tones.ink_soft),
+                )
+            });
+        let creator = h_flex()
+            .min_w_0()
+            .gap_1()
+            .items_center()
+            .text_size(px(12.))
+            .text_color(tones.ink_soft)
+            .child(crate::ymix_brand::ymix_mark_beside(
+                11.,
+                tones.ink_strong,
+                crate::ymix_brand::ymix_brand_green(cx),
+                by.clone(),
+            ))
+            .child(div().min_w_0().truncate().child(by));
+        let column = v_flex().id("np-station-title").min_w_0().child(title).child(creator);
+        let column = if opens {
+            let station_id = station.id;
+            let hover = cx.theme().primary.opacity(crate::settings_view::HOVER_ALPHA);
+            self.bar_focus
+                .item(STOP_STATION, column.role(Role::Button).aria_label(label), cx)
+                .mx(px(-8.))
+                .my(px(-4.))
+                .px_2()
+                .py_1()
+                .rounded(px(6.))
+                .cursor_pointer()
+                .hover(move |style| style.bg(hover))
+                .on_click(cx.listener(move |_, _, _, cx| cx.emit(NowPlayingEvent::OpenStation(station_id.clone()))))
+        } else {
+            column.role(Role::Heading).aria_level(2).aria_label(label)
+        };
+        div().flex_1().min_w_0().child(column).into_any_element()
     }
 
     /// Scrolls the queue so the playing row lands mid-viewport, as the JVM `rememberLocateCurrent`.
@@ -1775,6 +1908,7 @@ impl NowPlaying {
         ItemMenu::new(move |mut menu, _, cx| {
             let video_id = item.video_id().map(str::to_owned);
             let downloadable = item.downloadable().is_some();
+            let following = crate::ymix_live::live_following(cx);
             if downloadable {
                 let (radio, item) = (playback.clone(), item.clone());
                 menu =
@@ -1782,11 +1916,10 @@ impl NowPlaying {
                         radio.update(cx, |playback, cx| playback.start_radio(item.clone(), cx))
                     }));
             }
-            if !active {
+            if !active && !following {
                 let next = playback.clone();
                 menu = menu.item(
                     PopupMenuItem::new(t(Str::QueueNext))
-                        .disabled(crate::ymix_live::live_locked(cx))
                         .on_click(move |_, _, cx| next.update(cx, |playback, cx| playback.move_next(position, cx))),
                 );
             }
@@ -1831,10 +1964,12 @@ impl NowPlaying {
                 (None, _) => {}
             }
             let remove = playback.clone();
-            menu.item(
-                PopupMenuItem::new(t(Str::RemoveFromQueue))
-                    .on_click(move |_, _, cx| remove.update(cx, |playback, cx| playback.remove_at(position, cx))),
-            )
+            menu.when(!following, |menu| {
+                menu.item(
+                    PopupMenuItem::new(t(Str::RemoveFromQueue))
+                        .on_click(move |_, _, cx| remove.update(cx, |playback, cx| playback.remove_at(position, cx))),
+                )
+            })
         })
     }
 
@@ -1947,7 +2082,7 @@ impl NowPlaying {
     }
 
     fn render_queue(&self, large: bool, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        if let Some(live) = &self.live_room {
+        if let Some(live) = self.ranking() {
             return live.render_queue(window, cx).into_any_element();
         }
         let playback = self.playback.read(cx);
@@ -1955,35 +2090,51 @@ impl NowPlaying {
         let theme = cx.theme().clone();
         let thumb = if large { 60. } else { 48. };
         let lifted = self.reorder.lifted();
+        let reorderable = !crate::ymix_live::live_following(cx);
+        let live_head = crate::ymix_live::live_head(cx);
+        let live_cant_play = crate::ymix_live::live_cant_play(cx).is_some();
+        let (cant_play_ink, cant_play_soft) =
+            (crate::ymix_station_parts::cant_play_ink(cx), crate::ymix_station_parts::cant_play_soft(cx));
+        let starts_live = live_head.is_some() && queue.first().and_then(QueueItem::video_id) == live_head.as_deref();
         self.queue_focus.set_entry((index < queue.len()).then_some(index), cx);
         let stops = self.queue_focus.list_stops(0..queue.len(), window, cx);
         let kept = stops.kept().into_iter().chain(lifted);
         let list = self.queue_rows.render(queue.len(), 0., kept, window, |position| {
             let item = &queue[position];
             let active = position == index;
-            let label = [Some(item.title.clone()), item.artist.clone(), item.duration_label.clone()]
-                .into_iter()
-                .flatten()
-                .collect::<Vec<_>>()
-                .join(", ");
+            let live = live_head.is_some() && item.video_id() == live_head.as_deref();
+            let cant_play = live && live_cant_play;
+            let label = [
+                live.then(|| t(Str::BadgeLive).to_owned()),
+                Some(item.title.clone()),
+                cant_play.then(|| t(Str::YmixCantPlayHere).to_owned()),
+                item.artist.clone(),
+                item.duration_label.clone(),
+            ]
+            .into_iter()
+            .flatten()
+            .collect::<Vec<_>>()
+            .join(", ");
             let detail = [item.duration_label.clone(), item.artist.clone()]
                 .into_iter()
                 .flatten()
                 .collect::<Vec<_>>()
                 .join(" · ");
-            let handle = div()
-                .id(("np-queue-handle", position))
-                .flex_shrink_0()
-                .cursor_grab()
-                .text_color(if active { theme.primary } else { theme.input })
-                .child(Icon::new(MaterialIcon::DragHandle).with_size(px(QUEUE_HANDLE_ICON)))
-                .on_mouse_down(
-                    MouseButton::Left,
-                    cx.listener(move |view, event: &MouseDownEvent, window, cx| {
-                        cx.stop_propagation();
-                        view.reorder.start(position, event.position.y, window, cx);
-                    }),
-                );
+            let handle = reorderable.then(|| {
+                div()
+                    .id(("np-queue-handle", position))
+                    .flex_shrink_0()
+                    .text_color(if active { theme.primary } else { theme.input })
+                    .child(Icon::new(MaterialIcon::DragHandle).with_size(px(QUEUE_HANDLE_ICON)))
+                    .cursor_grab()
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(move |view, event: &MouseDownEvent, window, cx| {
+                            cx.stop_propagation();
+                            view.reorder.start(position, event.position.y, window, cx);
+                        }),
+                    )
+            });
             let menu = self.queue_item_menu(position, active, item, cx);
             let more =
                 sized_action_icon(("np-queue-more", position), MaterialIcon::MoreVert, t(Str::CdMore), ICON, HIT);
@@ -2002,7 +2153,11 @@ impl NowPlaying {
                         .gap(px(if large { 12. } else { 8. }))
                         .items_center()
                         .cursor_pointer()
-                        .when(active, |row| row.bg(theme.primary.opacity(0.1)))
+                        .map(|row| match (cant_play, active) {
+                            (true, _) => row.bg(cant_play_soft),
+                            (false, true) => row.bg(theme.primary.opacity(0.1)),
+                            (false, false) => row,
+                        })
                         .map(|row| {
                             if lifted == Some(position) {
                                 crate::reorder::lift(row, cx)
@@ -2010,7 +2165,7 @@ impl NowPlaying {
                                 row.hover(|style| style.bg(theme.primary.opacity(crate::settings_view::HOVER_ALPHA)))
                             }
                         })
-                        .child(handle)
+                        .children(handle)
                         .child(
                             div()
                                 .size(px(thumb))
@@ -2039,16 +2194,25 @@ impl NowPlaying {
                                         .when(active, |text| text.text_color(theme.primary))
                                         .child(item.title.clone()),
                                 )
-                                .when(!detail.is_empty(), |column| {
-                                    column.child(
-                                        div().text_xs().text_color(theme.muted_foreground).truncate().child(detail),
-                                    )
+                                .when(cant_play || !detail.is_empty(), |column| {
+                                    column.child(div().min_w_0().text_xs().truncate().map(|line| {
+                                        if cant_play {
+                                            line.font_bold().text_color(cant_play_ink).child(t(Str::YmixCantPlayHere))
+                                        } else {
+                                            line.text_color(theme.muted_foreground).child(detail)
+                                        }
+                                    }))
                                 }),
                         )
                         .child(more)
                         .on_key_down(cx.listener(move |view, event: &KeyDownEvent, window, cx| {
                             let modifiers = &event.keystroke.modifiers;
-                            if !modifiers.alt || modifiers.platform || modifiers.control || modifiers.shift {
+                            if !reorderable
+                                || !modifiers.alt
+                                || modifiers.platform
+                                || modifiers.control
+                                || modifiers.shift
+                            {
                                 return;
                             }
                             let target = match event.keystroke.key.as_str() {
@@ -2062,13 +2226,20 @@ impl NowPlaying {
                             view.playback.update(cx, |playback, cx| playback.move_item(position, target, cx));
                             window.focus(&view.queue_focus.handle(target, cx), cx);
                         }))
-                        .on_click(cx.listener(move |view, _, _, cx| {
-                            view.playback.update(cx, |playback, cx| playback.jump_to(position, cx))
-                        })),
+                        .on_click(
+                            cx.listener(move |view, _, _, cx| {
+                                PlayerTransport::of(&view.playback).play_at(position, cx)
+                            }),
+                        ),
                     Some(&menu),
                 ),
             );
-            row.into_any_element()
+            let heading =
+                live_head.as_ref().and_then(|_| crate::ymix_brand::station_row_heading(position, starts_live, cx));
+            match heading {
+                Some(heading) => v_flex().w_full().child(heading).child(row).into_any_element(),
+                None => row.into_any_element(),
+            }
         });
         let list = stops.wrap(list.id("np-queue-list"), Some(t(Str::UpNext).into()), cx);
         let tracker = self.reorder.tracker(
@@ -2091,7 +2262,20 @@ impl NowPlaying {
         )
         .absolute()
         .size_0();
-        div()
+        let (scroll, scrolled, now_playing) = (self.queue_scroll.clone(), self.queue_scrolled.clone(), cx.entity_id());
+        // The pane's top is drawn before the list scrolls; a scroll that lifts or lands it redraws it.
+        let lift_check = canvas(
+            move |_, window, _| {
+                let now = scroll.offset().y < px(0.);
+                if scrolled.replace(now) != now {
+                    window.on_next_frame(move |_, cx| cx.notify(now_playing));
+                }
+            },
+            |_, _, _, _| {},
+        )
+        .absolute()
+        .size_0();
+        let queue = div()
             .id("np-queue")
             .flex_1()
             .min_h_0()
@@ -2100,7 +2284,14 @@ impl NowPlaying {
             .child(list)
             .child(locate_check)
             .children(self.render_queue_more(cx))
-            .child(tracker)
+            .child(tracker);
+        v_flex()
+            .relative()
+            .flex_1()
+            .min_h_0()
+            .child(queue)
+            .child(lift_check)
+            .when(self.queue_lifted(), |area| area.child(crate::shell::elevation_shadow(false)))
             .into_any_element()
     }
 
@@ -2216,6 +2407,8 @@ impl Render for NowPlaying {
             let pane = (0.3 * width).clamp(320., 480.).min(width / 2.);
             let queue = self.cached_part(PanePart::Queue { large: pane >= 380. }, window, cx);
             let video = self.render_video(&current, true, cx);
+            let top_ground =
+                if self.queue_lifted() { crate::ymix_view::Tones::of(cx).surface_elevated } else { theme.background };
             return h_flex()
                 .size_full()
                 .capture_key_down(cx.listener(Self::key_shows_controls))
@@ -2228,7 +2421,7 @@ impl Render for NowPlaying {
                         .bg(theme.background)
                         .border_l_1()
                         .border_color(theme.border)
-                        .child(top_bar)
+                        .child(div().flex_shrink_0().bg(top_ground).child(top_bar))
                         .child(queue),
                 )
                 .into_any_element();
@@ -2254,7 +2447,14 @@ impl Render for NowPlaying {
                             .pb_1()
                             .child(div().font_semibold().truncate().child(current.title.clone()))
                             .when_some(artist, |column, artist| {
-                                column.child(artist.pt_1().text_sm().text_color(theme.muted_foreground))
+                                column.child(
+                                    div()
+                                        .max_w_full()
+                                        .pt_1()
+                                        .text_sm()
+                                        .text_color(theme.muted_foreground)
+                                        .child(artist),
+                                )
                             }),
                     )
                     .child(queue),

@@ -105,6 +105,40 @@ const LOAD_AHEAD: usize = 10;
 
 type PlayerJob = Box<dyn FnOnce(Arc<DynamicEngine>) -> futures::future::BoxFuture<'static, ()> + Send>;
 
+/// The JVM MsePlayer's `PendingStart`: a load's start position, shown as the play-head until the
+/// video is there. base.js reports 0 while a load is in flight, and a seek made on that 0 (a skip
+/// span at the track's start) replaces the load's start.
+#[derive(Default)]
+struct PendingStart {
+    start_ms: Option<i64>,
+    last_report_ms: Option<i64>,
+}
+
+impl PendingStart {
+    const SLACK_MS: i64 = 1_000;
+
+    fn load(&mut self, start_position_ms: i64) {
+        self.start_ms = (start_position_ms > 0).then_some(start_position_ms);
+        self.last_report_ms = None;
+    }
+
+    fn clear(&mut self) {
+        self.start_ms = None;
+    }
+
+    /// `reported_ms` once the video is at its start, or `playing` on from elsewhere; the start until then.
+    fn position(&mut self, reported_ms: i64, playing: bool) -> i64 {
+        let Some(start_ms) = self.start_ms else { return reported_ms };
+        let plays_on = playing && self.last_report_ms.is_some_and(|last| reported_ms > last);
+        if reported_ms >= start_ms - Self::SLACK_MS || plays_on {
+            self.start_ms = None;
+            return reported_ms;
+        }
+        self.last_report_ms = Some(reported_ms);
+        start_ms
+    }
+}
+
 impl PlaybackFailure {
     pub fn code(code: &str) -> Self {
         Self { code: code.to_owned(), user_message: None, retry: true, need_reset: false }
@@ -446,6 +480,7 @@ pub struct Playback {
     pub queue_revision: u64,
     /// Where the next load starts, once.
     start_position_ms: i64,
+    pending_start: PendingStart,
     /// SponsorBlock spans (start, end ms) for the item with this key.
     skip_segments: Option<(String, Vec<(i64, i64)>)>,
     /// The span last skipped and the item it was skipped in, until the play-head leaves its start
@@ -577,6 +612,7 @@ impl Playback {
             last_request_queue_id: String::new(),
             queue_revision: 0,
             start_position_ms: 0,
+            pending_start: PendingStart::default(),
             skip_segments: None,
             skipped: None,
             skip_timer: None,
@@ -901,21 +937,23 @@ impl Playback {
     }
 
     /// The JVM Player.setQueue for a queue its caller names (ymix live mode, `ymix:<room>`): `items`
-    /// from the first, `start_position_ms` into it, playing, with no source to grow from.
+    /// from `index`, `start_position_ms` into it, playing while `play_when_ready`, with no source to grow from.
     pub fn set_queue(
         &mut self,
         items: Vec<QueueItem>,
+        index: usize,
         start_position_ms: i64,
         queue_id: String,
+        play_when_ready: bool,
         cx: &mut Context<Self>,
     ) {
         self.attach_source(None);
+        self.index = index.min(items.len().saturating_sub(1));
         self.queue = items;
-        self.index = 0;
         self.queue_id = queue_id;
         self.queue_revision += 1;
         self.nav.reset(self.index);
-        self.play_when_ready = true;
+        self.play_when_ready = play_when_ready;
         self.publish_queue(false, cx);
         if self.queue.is_empty() {
             self.stop_active(cx);
@@ -1013,6 +1051,19 @@ impl Playback {
         }
         self.queue.extend(items);
         self.queue_revision += 1;
+        self.publish_queue(true, cx);
+        cx.notify();
+    }
+
+    /// The queue becomes `items` without interrupting playback: the current item stays as it is, at `index`. For
+    /// the queue's owner, `queue_locked` or not (the JVM `Player.replaceAround`).
+    pub fn replace_around(&mut self, mut items: Vec<QueueItem>, index: usize, cx: &mut Context<Self>) {
+        let Some(current) = self.current() else { return };
+        items[index] = current.clone();
+        self.queue = items;
+        self.index = index;
+        self.queue_revision += 1;
+        self.nav.reset(index);
         self.publish_queue(true, cx);
         cx.notify();
     }
@@ -1123,13 +1174,6 @@ impl Playback {
             }
         }
         cx.notify();
-    }
-
-    /// Seeks by `delta_ms` from where playback is, within the item.
-    pub fn seek_by(&mut self, delta_ms: i64, cx: &mut Context<Self>) {
-        let target = (self.position_ms + delta_ms).max(0);
-        let target = if self.duration_ms > 0 { target.min(self.duration_ms) } else { target };
-        self.seek(target, cx);
     }
 
     /// Captions on or off, on the active engine; the YouTube bundle keeps the choice across videos.
@@ -1350,6 +1394,7 @@ impl Playback {
             return;
         }
         self.position_ms = position_ms;
+        self.pending_start.clear();
         match self.active {
             Some(Active::Local) => self.send_local(LocalCommand::Seek(position_ms)),
             _ => self.command(cx, move |engine, log| async move { engine.player_seek(position_ms, &log).await }),
@@ -1486,13 +1531,13 @@ impl Playback {
         cx.notify();
     }
 
-    /// While `locked`, the queue plays in order and once through without touching `nav`'s loop mode and
-    /// shuffle, which apply again once unlocked (the JVM `Player.setOrderLocked`).
-    pub fn set_order_locked(&mut self, locked: bool, cx: &mut Context<Self>) {
-        if self.nav.order_locked == locked {
+    /// With a `loop_mode`, the queue plays in order with it without touching `nav`'s loop mode and shuffle,
+    /// which apply again once unlocked (`None`; the JVM `Player.setOrderLock`).
+    pub fn set_order_lock(&mut self, loop_mode: Option<LoopMode>, cx: &mut Context<Self>) {
+        if self.nav.order_lock == loop_mode {
             return;
         }
-        self.nav.order_locked = locked;
+        self.nav.order_lock = loop_mode;
         self.publish_queue(true, cx);
         cx.notify();
     }
@@ -2186,6 +2231,7 @@ impl Playback {
         }
         self.loading_video = Some(video_id.clone());
         let request = self.load_request(&video_id);
+        self.pending_start.load(request.start_position_ms);
         self.load_command(cx, video_id.clone(), move |engine, log| async move {
             engine.player_load(&request, &log).await.map(|_| ())
         });
@@ -2586,7 +2632,10 @@ impl Playback {
                 self.loaded_video = video_id;
             }
             if for_current && !matches!(self.state, PlaybackState::Error(_)) {
-                self.position_ms = field_i64(progress, &["progress", "positionMs"]);
+                let playing =
+                    matches!(self.state, PlaybackState::Prepared { play_when_ready: true, buffering: false, .. });
+                self.position_ms =
+                    self.pending_start.position(field_i64(progress, &["progress", "positionMs"]), playing);
                 self.buffered_ms = field_i64(progress, &["bufferedMs"]);
                 let duration = field_i64(progress, &["duration", "durationMs"]);
                 if duration > 0 {
@@ -2803,13 +2852,6 @@ fn softened_loudness_gain(gain: f32) -> f32 {
 
 fn field_i64(object: &Value, names: &[&str]) -> i64 {
     names.iter().find_map(|name| object.get(*name).and_then(Value::as_i64)).unwrap_or(0)
-}
-
-impl Playback {
-    /// The loaded share of a streamed item, for the seek bars' loading band.
-    pub fn buffered_fraction(&self) -> f32 {
-        if self.duration_ms > 0 { (self.buffered_ms as f32 / self.duration_ms as f32).clamp(0., 1.) } else { 0. }
-    }
 }
 
 /// A seek bar's loaded band: the accent at the JVM SlimSeekBar's 35% under the slider's track,

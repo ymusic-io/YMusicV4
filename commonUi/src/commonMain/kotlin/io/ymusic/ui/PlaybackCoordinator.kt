@@ -48,6 +48,9 @@ class PlaybackCoordinator(
 ) {
     val player: Player get() = graph.player
 
+    /** [player]'s seeks and skips as every control sends them. */
+    val transport: PlayerTransport get() = graph.transport
+
     private val log = graph.logger?.fork("player")
     private val playHistory = graph.playHistory
     private val mediaStore = graph.mediaStore

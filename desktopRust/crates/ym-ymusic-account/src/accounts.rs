@@ -45,6 +45,7 @@ pub struct YmusicAccounts<Api = HttpYmusicAccountApi> {
     log: Logger,
     /// Held while a call's answer acts on the session, and while signing in.
     session_lock: Mutex<()>,
+    install_id_lock: Mutex<()>,
     /// Stored beside a cached account that can't be read: signed out, and sent once more only to end its session.
     unreadable_token: Option<String>,
     state: watch::Sender<YmusicAccountState>,
@@ -63,6 +64,7 @@ impl<Api: YmusicAccountApi + 'static> YmusicAccounts<Api> {
             settings,
             log,
             session_lock: Mutex::new(()),
+            install_id_lock: Mutex::new(()),
             unreadable_token: None,
             state: watch::Sender::new(YmusicAccountState::SignedOut),
             starting: std::sync::Mutex::new(None),
@@ -317,7 +319,9 @@ impl<Api: YmusicAccountApi + 'static> YmusicAccounts<Api> {
         self.state.send_replace(YmusicAccountState::SignedOut);
     }
 
-    async fn install_id(&self) -> String {
+    /// This install's id (`x-install-id`), minted on first use; ymix counts a signed-out station listener by it.
+    pub async fn install_id(&self) -> String {
+        let _minting = self.install_id_lock.lock().await;
         let saved = self.setting(INSTALL_ID_KEY);
         if !saved.is_empty() {
             return saved;

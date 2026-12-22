@@ -854,7 +854,7 @@
     <string name="data_dir_unusable">YMusic can't open its data folder, %1$s. Make sure it's a folder you can write to, then open YMusic again. (%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
     <string name="ymusic_account_title">ymusic account</string>
-    <string name="ymusic_account_row_signed_out">Sign in to vote in ymix</string>
+    <string name="ymusic_account_row_signed_out">Sign in to make your own stations</string>
     <string name="ymusic_account_row_signed_in">Signed in as %1$s</string>
     <!-- The ymusic account's nickname: the public name everyone sees in ymix (chat, thank-you, blocked list). The username stays private. -->
     <string name="ymusic_account_nickname">Nickname</string>
@@ -924,8 +924,8 @@
     <string name="ymusic_account_error_mail">We couldn't send the email right now. Try again later.</string>
     <string name="ymusic_account_error_signed_out">You were signed out. Sign in again.</string>
     <string name="ymusic_account_signed_up_mail_failed">Account created, but we couldn't send the email code. Add the email again from your account later.</string>
-    <string name="ymusic_account_start_title">Pick what plays next</string>
-    <string name="ymusic_account_start_body">Everyone gets free tickets. You only need a ymusic account to use them.</string>
+    <string name="ymusic_account_start_title">Make your own station</string>
+    <string name="ymusic_account_start_body">Your songs, on air for everyone. You only need a ymusic account.</string>
     <string name="ymusic_account_start_note">Free, no email needed</string>
     <string name="ymusic_account_sign_in_subtitle">With your ymusic account, not your YouTube one.</string>
     <string name="ymusic_account_reset_note">Password reset works only if you added an email to your account.</string>
@@ -953,6 +953,8 @@
     <string name="ymix_nothing_playing">Nothing is playing in this room yet</string>
     <string name="ymix_listen_live">Listen live</string>
     <string name="ymix_back_to_live">Back to live</string>
+    <string name="ymix_sync_with_everyone">Sync with everyone</string>
+    <string name="ymix_sync">sync</string>
     <string name="ymix_nominate_song">Nominate a song</string>
     <string name="ymix_nominate">Nominate</string>
     <string name="ymix_up_next_locked_in">UP NEXT · LOCKED IN</string>
@@ -968,11 +970,8 @@
     <string name="ymix_free_ticket_ready">Free ticket ready</string>
     <string name="ymix_free_ticket_refill">+1 free in %1$s</string>
     <string name="ymix_history_tickets">Ticket history</string>
-    <string name="ymix_history_tickets_sub">Votes, purchases and refunds</string>
     <string name="ymix_history_purchases">Purchases</string>
     <string name="ymix_history_purchases_sub">Your Google Play orders</string>
-    <string name="ymix_history_voted_in">Voted in %1$s · %2$s</string>
-    <string name="ymix_history_free">Free</string>
     <string name="ymix_history_bought">Bought on Google Play · %1$s</string>
     <string name="ymix_history_refund_purchase">Refunded by Google Play</string>
     <string name="ymix_history_gift">From ymix</string>
@@ -1028,7 +1027,6 @@
     <string name="ymix_chat_days_ago">%1$d d</string>
     <string name="ymix_chat_muted">You can't post in chat right now.</string>
     <string name="ymix_error_unknown_room">This room doesn't exist.</string>
-    <string name="ymix_error_signed_out">You were signed out. Sign in again to vote.</string>
     <string name="ymix_error_no_ticket">You're out of tickets.</string>
     <string name="ymix_error_room_not_allowed">Votes in this room are only for people in its country. You can still listen.</string>
     <string name="ymix_error_vote_banned">Your account can't vote right now.</string>
@@ -1252,4 +1250,308 @@
     <string name="ymix_store_app_title">Support Development</string>
     <string name="ymix_store_app_body">Purchases go through our Support Development app on Google Play. It's a paid app: buying it also gives your account Premium and ymix tickets. If you already have it, update it.</string>
     <string name="ymix_store_app_open">Open Google Play</string>
+    <!-- ymix stations, the listener side. Station titles and nicknames are data, never translated. -->
+    <string name="ymix_my_stations">My stations</string>
+    <string name="ymix_search_stations">Search stations or songs</string>
+    <!-- The station list's sorts, each with its one-line explanation under it in the sort menu. -->
+    <string name="ymix_sort_recommended">Recommended</string>
+    <string name="ymix_sort_recommended_hint">Featured, popular and new</string>
+    <string name="ymix_sort_listening">Most listening</string>
+    <string name="ymix_sort_listening_hint">People listening now</string>
+    <string name="ymix_sort_popular">Popular</string>
+    <string name="ymix_sort_popular_hint">People who have listened, all time</string>
+    <string name="ymix_sort_liked">Most liked</string>
+    <string name="ymix_sort_liked_hint">Likes</string>
+    <string name="ymix_sort_newest">Newest</string>
+    <string name="ymix_sort_newest_hint">Most recently created</string>
+    <string name="ymix_all_countries">All countries</string>
+    <string name="ymix_create_station">Create station</string>
+    <!-- %1$s = the nickname of the account that made the station. -->
+    <string name="ymix_station_by">by %1$s</string>
+    <string name="ymix_stations_empty">No stations are on air here yet.</string>
+    <!-- %1$s = how many people ever listened to the station, e.g. 12.3k. -->
+    <string name="ymix_station_listened">%1$s listened</string>
+    <!-- %1$s = how many accounts like the station, e.g. 2.1k. -->
+    <string name="ymix_station_likes">%1$s likes</string>
+    <string name="ymix_join">Join</string>
+    <string name="ymix_tab_up_next">Up next</string>
+    <string name="ymix_like">Like</string>
+    <string name="ymix_unlike">Unlike</string>
+    <string name="ymix_cant_play_here">Can't play here</string>
+    <string name="ymix_live_now_for_everyone">now, for everyone</string>
+    <string name="ymix_cant_play_title">Can't play this one here</string>
+    <string name="ymix_off_air">Off air</string>
+    <string name="ymix_off_air_body">This station isn't playing right now.</string>
+    <string name="ymix_chat_input_station">Say something to the station</string>
+    <string name="ymix_error_unknown_station">This station doesn't exist.</string>
+    <!-- Discover search: stations playing one of the results now. "ymix" is the brand, never translated. -->
+    <string name="ymix_on_stations">ON YMIX STATIONS</string>
+    <string name="ymix_songs_heading">SONGS</string>
+    <!-- On a station among search results: it starts the searched song in about %1$d minutes. -->
+    <!-- ymix stations, the creator's side: making, editing and running your own station. Station and video titles are data, never translated; "ymix" is the brand, never translated. -->
+    <string name="ymix_new_station">New station</string>
+    <string name="ymix_edit_station">Edit station</string>
+    <!-- A field's label, shown in capitals. -->
+    <string name="ymix_station_title_label">TITLE</string>
+    <string name="ymix_station_title_placeholder">Name your station</string>
+    <string name="ymix_station_title_hint">The title is all people see: say what plays.</string>
+    <!-- A field's label, shown in capitals: the station's country, which may be left empty. -->
+    <string name="ymix_station_country_label">COUNTRY · OPTIONAL</string>
+    <string name="ymix_choose_country">Choose a country</string>
+    <string name="ymix_search_countries">Search countries</string>
+    <string name="ymix_cd_clear_country">Clear country</string>
+    <!-- The station's list of videos: as a heading in capitals (phone), and as a panel title (tablet). -->
+    <string name="ymix_station_playlist_heading">PLAYLIST</string>
+    <string name="ymix_station_playlist">Playlist</string>
+    <string name="ymix_playlist_empty">No videos yet. Add the songs this station plays.</string>
+    <plurals name="ymix_video_count">
+        <item quantity="one">%1$d video</item>
+        <item quantity="other">%1$d videos</item>
+    </plurals>
+    <!-- A playlist's total length: %1$d = hours, %2$s = minutes as two digits, e.g. "1 h 04 min". -->
+    <string name="ymix_length_hours">%1$d h %2$s min</string>
+    <!-- A length or a wait in minutes, e.g. "48 min". -->
+    <string name="ymix_length_minutes">%1$d min</string>
+    <!-- After the video count: how many more videos the station needs before it can go on air. -->
+    <plurals name="ymix_add_more_to_go_live">
+        <item quantity="one">add %1$d more to go live</item>
+        <item quantity="other">add %1$d more to go live</item>
+    </plurals>
+    <!-- After the video count: the station has enough videos to go on air. -->
+    <string name="ymix_ready_to_go_live">ready to go live</string>
+    <string name="ymix_add_videos">Add videos</string>
+    <!-- A button: puts the playlist's videos in a random order once. -->
+    <string name="ymix_shuffle">Shuffle</string>
+    <!-- For screen readers. %1$s = a video's title. -->
+    <string name="ymix_cd_remove_video">Remove %1$s</string>
+    <!-- A button: puts the station on air, playing for everyone. -->
+    <string name="ymix_go_live">Go live</string>
+    <string name="ymix_save_draft">Save draft</string>
+    <string name="ymix_station_saved">Station saved.</string>
+    <string name="ymix_discard_title">Discard changes?</string>
+    <string name="ymix_discard_body">Your changes to this station aren't saved yet.</string>
+    <string name="ymix_discard">Discard</string>
+    <!-- Add videos: the three ways to find videos, as tabs. -->
+    <string name="ymix_add_videos_search">Search</string>
+    <string name="ymix_add_videos_playlists">My playlists</string>
+    <string name="ymix_add_videos_link">Link</string>
+    <string name="ymix_add_videos_search_empty">Find songs on YouTube to put in the station.</string>
+    <!-- Under a search result that is a live broadcast, which a station can't hold. -->
+    <string name="ymix_live_cant_go_in">Live stream · can't go in a station</string>
+    <!-- For screen readers. %1$s = a video's title. -->
+    <string name="ymix_cd_add_video">Add %1$s</string>
+    <string name="ymix_cd_cant_add_live">Can't add a live stream</string>
+    <!-- %1$s = the playlist's total length, e.g. "1 h 04 min"; videos added now are put after the others. -->
+    <string name="ymix_new_go_to_end">%1$s · new ones go to the end</string>
+    <string name="ymix_playlists_signed_out">Sign in to YouTube to add videos from your playlists.</string>
+    <string name="ymix_playlists_empty">You have no playlists on YouTube.</string>
+    <!-- A button: adds every video of the playlist shown. -->
+    <string name="ymix_add_all">Add all</string>
+    <string name="ymix_link_hint">Paste a YouTube video or playlist link</string>
+    <string name="ymix_link_unknown">That isn't a YouTube video or playlist link.</string>
+    <plurals name="ymix_live_removed">
+        <item quantity="one">%1$d live stream removed: it can't go in a station.</item>
+        <item quantity="other">%1$d live streams removed: they can't go in a station.</item>
+    </plurals>
+    <!-- %1$d = the most videos a station can hold (200). -->
+    <plurals name="ymix_station_full">
+        <item quantity="one">A station holds up to %1$d video.</item>
+        <item quantity="other">A station holds up to %1$d videos.</item>
+    </plurals>
+    <string name="ymix_go_live_title">Go live?</string>
+    <!-- %1$s = the station's title, shown in bold. -->
+    <string name="ymix_go_live_body">%1$s goes on air for everyone, around the clock.</string>
+    <!-- %1$s = the station's title. -->
+    <string name="ymix_on_air_now">%1$s is on air.</string>
+    <!-- Headings over the account's stations, in capitals: playing now, not playing, never went live. -->
+    <string name="ymix_on_air_heading">ON AIR</string>
+    <string name="ymix_off_air_heading">OFF AIR</string>
+    <string name="ymix_drafts_heading">DRAFTS</string>
+    <!-- Why a station is off air: its creator stopped it. -->
+    <string name="ymix_off_stopped">Stopped</string>
+    <string name="ymix_off_admin">Taken off air by ymix</string>
+    <string name="ymix_off_unplayable">No video could play</string>
+    <!-- Why a station is off air: the account's Premium ended, and only the station that went live first stayed on air. -->
+    <string name="ymix_off_limit">Went off air when your Premium ended</string>
+    <!-- Why a station is off air: nobody listened to it for 30 days. -->
+    <string name="ymix_off_idle">Off air: nobody listened for 30 days</string>
+    <!-- %1$s = the station's likes, which it keeps while off air. -->
+    <plurals name="ymix_likes_kept">
+        <item quantity="one">%1$s like kept</item>
+        <item quantity="other">%1$s likes kept</item>
+    </plurals>
+    <!-- %1$d = videos in the playlist, %2$d = videos a station needs to go live (15). -->
+    <string name="ymix_videos_of">%1$d of %2$d videos</string>
+    <string name="ymix_edit">Edit</string>
+    <string name="ymix_mine_empty">You haven't made a station yet.</string>
+    <string name="ymix_mine_signed_out">Sign in to make your own stations.</string>
+    <!-- Under the station's title on its own creator's screen. -->
+    <string name="ymix_your_station_on_air">Your station · on air</string>
+    <string name="ymix_your_station_off_air">Your station · off air</string>
+    <!-- A video of the playlist can't play in some countries. -->
+    <plurals name="ymix_blocked_in">
+        <item quantity="one">Blocked in %1$d country</item>
+        <item quantity="other">Blocked in %1$d countries</item>
+    </plurals>
+    <!-- A video of the playlist can't play anywhere, so the station passes over it. -->
+    <string name="ymix_unavailable_skipped">Unavailable · will be skipped</string>
+    <!-- A video of the playlist isn't music, so the station passes over it. -->
+    <string name="ymix_not_music_skipped">Not music · will be skipped</string>
+    <!-- For screen readers. %1$s = a video's title. -->
+    <string name="ymix_cd_play_now">Play %1$s now</string>
+    <string name="ymix_jump_title">Play now for everyone?</string>
+    <!-- %1$s = how many people are listening to the station now. -->
+    <plurals name="ymix_jump_body">
+        <item quantity="one">It starts now for the %1$s person listening, and the station carries on from there in playlist order.</item>
+        <item quantity="other">It starts now for the %1$s people listening, and the station carries on from there in playlist order.</item>
+    </plurals>
+    <string name="ymix_play_now">Play now</string>
+    <string name="ymix_just_for_me">Just for me</string>
+    <string name="ymix_stop_station">Stop station</string>
+    <string name="ymix_stop_title">Stop this station?</string>
+    <!-- %1$s = the station's title. -->
+    <string name="ymix_stop_body">%1$s goes off air once the song playing ends. Its playlist and likes stay.</string>
+    <string name="ymix_stop">Stop</string>
+    <!-- %1$s = the station's title. -->
+    <string name="ymix_stopped">%1$s is off air.</string>
+    <string name="ymix_delete_station">Delete station</string>
+    <string name="ymix_delete_title">Delete this station?</string>
+    <!-- %1$s = the station's title. -->
+    <string name="ymix_delete_body">%1$s, its playlist and its likes go for good. This can't be undone.</string>
+    <string name="ymix_delete">Delete</string>
+    <string name="ymix_deleted">Station deleted.</string>
+    <!-- The service's refusals of a creator's change to a station. -->
+    <string name="ymix_error_title_length">A title is 2 to 60 characters.</string>
+    <string name="ymix_error_title_not_allowed">That title isn't allowed. Try another one.</string>
+    <string name="ymix_error_station_too_fast">You've made many stations lately. Try again in an hour.</string>
+    <!-- %1$d = the fewest videos that can play a station on air needs (15). -->
+    <plurals name="ymix_error_too_few">
+        <item quantity="one">A station on air needs at least %1$d video that can play.</item>
+        <item quantity="other">A station on air needs at least %1$d videos that can play.</item>
+    </plurals>
+    <!-- Going live refused: %1$d = how many of a free account's stations can be on air at once (1). -->
+    <plurals name="ymix_error_on_air_limit">
+        <item quantity="one">You can have %1$d station on air at a time.</item>
+        <item quantity="other">You can have %1$d stations on air at a time.</item>
+    </plurals>
+    <string name="ymix_error_stale">The playlist changed somewhere else, so here it is again.</string>
+    <string name="ymix_error_off_air">The station is off air.</string>
+    <string name="ymix_error_video_unavailable">That video can't play anywhere, so the station skips it.</string>
+    <string name="ymix_error_unknown_video">That video isn't in the playlist anymore.</string>
+    <string name="ymix_error_unpublished">ymix took this station off air. It can't go live for now.</string>
+    <string name="ymix_error_station_refund_blocked">Stations can't go live on this account after a refunded purchase.</string>
+    <string name="ymix_error_not_owner">Only the station's creator can change it.</string>
+    <!-- The creator's own station screen, next to its Edit button. -->
+    <string name="ymix_host_on_air_until">On air until you stop it, or nobody listens for 30 days</string>
+    <!-- Go live dialog, after ymix_go_live_body: how long the station stays on air. -->
+    <string name="ymix_go_live_stays">It stays on air until you stop it, or until nobody listens for 30 days.</string>
+    <!-- Go live dialog, last line. -->
+    <string name="ymix_go_live_listed">Anyone can find it in the station list.</string>
+    <!-- Above the editor's Go live button. -->
+    <string name="ymix_going_live_free">Going live is free</string>
+    <!-- In its place, and in the Go live? dialog, when going live takes a ticket: another of the account's stations is on air. -->
+    <string name="ymix_going_live_ticket">Going live takes 1 ticket</string>
+    <!-- The note under My stations' Create station button. -->
+    <string name="ymix_station_live_rule">One station on air is free. Each other station on air at the same time takes 1 ticket to go live.</string>
+    <!-- Ticket history, under a station's title: the ticket its going live took. %1$s = the time of day. -->
+    <string name="ymix_history_station">Went live · %1$s</string>
+    <!-- My stations, a free account: %1$d = its stations on air, %2$d = how many it may have on air (1), e.g. "1 of 1 on air". -->
+    <string name="ymix_on_air_of">%1$d of %2$d on air</string>
+    <!-- My stations, a Premium account (no limit): %1$d = its stations on air, e.g. "3 on air". -->
+    <string name="ymix_on_air_count">%1$d on air</string>
+    <!-- My stations, a free account. %1$d = how many stations a free account may have on air (1). Premium is the paid status, keep it as in ymix_premium. -->
+    <plurals name="ymix_on_air_free_line">
+        <item quantity="one">Free accounts keep %1$d station on air. Premium has no limit.</item>
+        <item quantity="other">Free accounts keep %1$d stations on air. Premium has no limit.</item>
+    </plurals>
+    <!-- My stations, a Premium account. -->
+    <string name="ymix_on_air_premium_line">Premium keeps as many stations on air as you like.</string>
+    <!-- A button opening what Premium gives and how to get it. -->
+    <string name="ymix_get_premium">Get Premium</string>
+    <!-- Under My stations' Create station button. -->
+    <string name="ymix_mine_free_note">Building a station and going live are free.</string>
+    <!-- Dialog title when a free account tries to put a second station on air. %1$d = the limit (1). -->
+    <plurals name="ymix_limit_title">
+        <item quantity="one">%1$d station on air at a time</item>
+        <item quantity="other">%1$d stations on air at a time</item>
+    </plurals>
+    <!-- A short status after a station's title: it is playing now. -->
+    <string name="ymix_on_air_label">On air</string>
+    <!-- %1$s = the title of the station the user wants to put on air, shown bold. "it" = the station on air now, shown just above. -->
+    <string name="ymix_limit_swap">Stop it, and %1$s goes on air instead. A stopped station keeps its playlist and likes.</string>
+    <!-- A button: stops the station on air now and puts the other one on air. -->
+    <string name="ymix_stop_and_go_live">Stop it and go live</string>
+    <!-- The Premium sheet, under its title. YMusic is the app, ymix its live stations feature: brand names, never translated. -->
+    <string name="ymix_premium_intro">Support YMusic and get more out of ymix.</string>
+    <!-- A Premium perk, as a title. -->
+    <string name="ymix_perk_chat">Chat in stations</string>
+    <!-- Under ymix_perk_chat: without Premium you can only read the chat. -->
+    <string name="ymix_perk_chat_line">Write, not just read along.</string>
+    <!-- A Premium perk, as a title: any number of your stations can be on air at once. -->
+    <string name="ymix_perk_on_air">No limit on stations on air</string>
+    <!-- Under ymix_perk_on_air. %1$d = how many stations a free account may have on air (1). -->
+    <string name="ymix_perk_on_air_line">Free accounts keep %1$d.</string>
+    <!-- A Premium perk, as a title. -->
+    <string name="ymix_perk_badge">A donor badge</string>
+    <!-- Under ymix_perk_badge. -->
+    <string name="ymix_perk_badge_line">Shown beside your name in chat.</string>
+    <!-- The Premium sheet's small print. -->
+    <string name="ymix_premium_fine_print">Any purchase makes you Premium for good, unless it's refunded.</string>
+    <!-- Now Playing's menu, under "Save queue as YouTube playlist": makes a station from the songs in the queue. -->
+    <string name="ymix_create_station_from_queue">Create station from queue</string>
+    <!-- Dialog title. -->
+    <string name="ymix_sign_in_to_create_title">Sign in to create a station</string>
+    <!-- Dialog body, from a playlist's Create station. -->
+    <string name="ymix_sign_in_to_create_body">Stations belong to an account. Sign in or create one, and the station editor opens with this playlist.</string>
+    <!-- Dialog body, from Now Playing's Create station from queue. -->
+    <string name="ymix_sign_in_to_create_queue_body">Stations belong to an account. Sign in or create one, and the station editor opens with your queue.</string>
+    <!-- The new station's editor: %1$s = the playlist's name (shown bold), or ymix_made_from_queue. -->
+    <string name="ymix_made_from">Made from %1$s</string>
+    <!-- Inserted into ymix_made_from: the Now Playing queue. -->
+    <string name="ymix_made_from_queue">your queue</string>
+    <!-- The new station's editor: %1$d = videos taken from the playlist. -->
+    <plurals name="ymix_made_playlist_order">
+        <item quantity="one">%1$d video, in the playlist's order</item>
+        <item quantity="other">%1$d videos, in the playlist's order</item>
+    </plurals>
+    <!-- The new station's editor: %1$d = videos taken from the Now Playing queue. -->
+    <plurals name="ymix_made_queue_order">
+        <item quantity="one">%1$d video, in the queue's order</item>
+        <item quantity="other">%1$d videos, in the queue's order</item>
+    </plurals>
+    <!-- %1$s = what was not taken into the station, built from ymix_left_out_* joined with ymix_list_two / ymix_list_three. -->
+    <string name="ymix_left_out">Left out: %1$s</string>
+    <!-- Part of ymix_left_out: %1$d = live streams left out. -->
+    <plurals name="ymix_left_out_live">
+        <item quantity="one">%1$d live stream</item>
+        <item quantity="other">%1$d live streams</item>
+    </plurals>
+    <!-- Part of ymix_left_out: %1$d = songs left out because they are files on the device, not YouTube videos. -->
+    <plurals name="ymix_left_out_not_youtube">
+        <item quantity="one">%1$d song that isn't from YouTube</item>
+        <item quantity="other">%1$d songs that aren't from YouTube</item>
+    </plurals>
+    <!-- Part of ymix_left_out: %1$d = videos left out because a station holds at most %2$d (200). -->
+    <plurals name="ymix_left_out_past_limit">
+        <item quantity="one">%1$d video past the %2$d limit</item>
+        <item quantity="other">%1$d videos past the %2$d limit</item>
+    </plurals>
+    <!-- Joins two items of a list, e.g. "2 live streams, and 440 videos past the 200 limit". -->
+    <string name="ymix_list_two">%1$s, and %2$s</string>
+    <!-- Joins three items of a list. -->
+    <string name="ymix_list_three">%1$s, %2$s, and %3$s</string>
+    <!-- The new station's editor under 15 videos. %1$d = videos a station needs to go live (15), %2$d = how many more it needs; the plural follows %2$d. -->
+    <plurals name="ymix_draft_rule">
+        <item quantity="one">A station goes live with %1$d videos. Add %2$d more, or save it as a draft for now.</item>
+        <item quantity="other">A station goes live with %1$d videos. Add %2$d more, or save it as a draft for now.</item>
+    </plurals>
+    <!-- The editor's footer on a tablet: %1$d = how many more videos the station needs to go live. -->
+    <plurals name="ymix_add_more_videos_to_go_live">
+        <item quantity="one">Add %1$d more video to go live.</item>
+        <item quantity="other">Add %1$d more videos to go live.</item>
+    </plurals>
+    <!-- A station's menu: saves its videos as a playlist on the user's YouTube account. -->
+    <string name="ymix_save_as_yt_playlist">Save as YouTube playlist</string>
+    <!-- The creator's Up next, above the list, when a video was found not to be music. -->
+    <string name="ymix_not_music_note">Videos that YouTube doesn't count as music are skipped.</string>
 </resources>

@@ -36,7 +36,6 @@ import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -120,8 +119,6 @@ class ItemActions(
     val entries: List<Pair<String, () -> Unit>>,
     /** Labels drawn with a trailing check — toggle-state items (e.g. "Download location"). */
     val checked: Set<String> = emptySet(),
-    /** Labels shown greyed and not tappable (Queue next / last under [LocalLiveLocked]). */
-    val disabled: Set<String> = emptySet(),
 )
 
 /**
@@ -224,7 +221,7 @@ fun SectionHeader(
                     Row(
                         if (cta != null) {
                             Modifier
-                                .clip(RoundedCornerShape(999.dp))
+                                .focusClip(RoundedCornerShape(999.dp))
                                 .clickable(role = Role.Button, onClick = cta)
                                 .padding(horizontal = SectionCtaPaddingH, vertical = SectionCtaPaddingV)
                         } else {
@@ -319,7 +316,7 @@ fun FeedGridCard(
     // around the content (grid callers shave the inset off their gaps to keep the visual metrics).
     Column(
         modifier
-            .clip(RoundedCornerShape(12.dp))
+            .focusClip(RoundedCornerShape(12.dp))
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .a11yRowLabel(feedItemLabel(item))
             .padding(inset),
@@ -328,16 +325,7 @@ fun FeedGridCard(
         // playlist stack tab draws OVERLAPPING into the top inset (the mockup's `top:-5px` overlay)
         // — no reserved strip, so every card's thumb sits at the same offset.
         Box(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
-            if (item.kind == YtFeedItem.KIND_PLAYLIST) {
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 6.dp)
-                        .offset(y = (-4).dp)
-                        .height(4.dp)
-                        .background(DesignColors.StackTab, RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)),
-                )
-            }
+            if (item.kind == YtFeedItem.KIND_PLAYLIST) PlaylistStackTab()
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -392,7 +380,7 @@ private fun ChannelGridCard(
 ) {
     Box(
         modifier
-            .clip(RoundedCornerShape(12.dp))
+            .focusClip(RoundedCornerShape(12.dp))
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .a11yRowLabel(feedItemLabel(item))
             .padding(inset),
@@ -426,7 +414,7 @@ fun ShowMoreButton(label: String, expanded: Boolean, onClick: () -> Unit, modifi
     ChipTapArea(onClick, modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) { indication ->
         Row(
             Modifier
-                .clip(RoundedCornerShape(999.dp))
+                .focusClip(RoundedCornerShape(999.dp))
                 .border(1.dp, DesignColors.OutlineSoft, RoundedCornerShape(999.dp))
                 .then(indication)
                 .chipPadding(),
@@ -448,9 +436,9 @@ fun ShowMoreButton(label: String, expanded: Boolean, onClick: () -> Unit, modifi
  *  buttons) rendered as a wrap of navigation pills — no artwork, each opens its browse via [onOpen]. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun TagFlow(items: List<YtFeedItem>, onOpen: ((YtFeedItem) -> Unit)?, itemModifier: (Int) -> Modifier = { Modifier }) {
+internal fun TagFlow(items: List<YtFeedItem>, onOpen: ((YtFeedItem) -> Unit)?, modifier: Modifier = Modifier, itemModifier: (Int) -> Modifier = { Modifier }) {
     FlowRow(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -460,10 +448,10 @@ internal fun TagFlow(items: List<YtFeedItem>, onOpen: ((YtFeedItem) -> Unit)?, i
 
 /** A [YtSection.LAYOUT_CAROUSEL] row: avatar-over-name cells scrolling horizontally at every width. */
 @Composable
-internal fun ChannelCarousel(items: List<YtFeedItem>, onOpen: ((YtFeedItem) -> Unit)?, itemModifier: (Int) -> Modifier = { Modifier }) {
+internal fun ChannelCarousel(items: List<YtFeedItem>, onOpen: ((YtFeedItem) -> Unit)?, modifier: Modifier = Modifier, itemModifier: (Int) -> Modifier = { Modifier }) {
     val rowState = rememberLazyListState()
     LazyRow(
-        Modifier.horizontalMouseDragScroll(rowState),
+        modifier.horizontalMouseDragScroll(rowState),
         state = rowState,
         contentPadding = PaddingValues(horizontal = DesignSpacing.MarginCompact - DesignSpacing.Space4),
         horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space4),
@@ -473,7 +461,7 @@ internal fun ChannelCarousel(items: List<YtFeedItem>, onOpen: ((YtFeedItem) -> U
             Column(
                 Modifier
                     .width(CAROUSEL_CELL_WIDTH)
-                    .clip(RoundedCornerShape(12.dp))
+                    .focusClip(RoundedCornerShape(12.dp))
                     .then(itemModifier(i))
                     .then(if (onOpen != null) Modifier.clickable { onOpen(item) } else Modifier)
                     .padding(DesignSpacing.Space4),
@@ -511,7 +499,7 @@ private fun TagPill(label: String, accent: String?, modifier: Modifier, onClick:
             modifier = Modifier
                 .background(DesignColors.SurfaceElevated, shape)
                 .border(1.dp, border, shape)
-                .clip(shape)
+                .focusClip(shape)
                 .then(indication)
                 .chipPadding(),
         )
@@ -572,7 +560,6 @@ internal fun MoreMenu(
         }
         DropdownMenu(expanded = open, onDismissRequest = dismiss) {
             val firstEntry = remember { FocusRequester() }
-            val firstEnabled = actions.entries.indexOfFirst { (label, _) -> label !in actions.disabled }
             actions.entries.forEachIndexed { index, (label, action) ->
                 DropdownMenuItem(
                     text = { Text(label) },
@@ -582,11 +569,10 @@ internal fun MoreMenu(
                         null
                     },
                     onClick = { action(); dismiss() },
-                    enabled = label !in actions.disabled,
-                    modifier = if (index == firstEnabled) Modifier.focusRequester(firstEntry) else Modifier,
+                    modifier = if (index == 0) Modifier.focusRequester(firstEntry) else Modifier,
                 )
             }
-            if (openedByKey && firstEnabled >= 0) {
+            if (openedByKey && actions.entries.isNotEmpty()) {
                 LaunchedEffect(Unit) { firstEntry.requestFocus() }
             }
         }
@@ -641,13 +627,10 @@ private fun RectThumb(
     height: androidx.compose.ui.unit.Dp,
     modifier: Modifier = Modifier,
 ) {
-    val stacked = item.kind == YtFeedItem.KIND_PLAYLIST
-    val stackFar = DesignColors.StackFar
-    val stackNear = DesignColors.StackNear
     Box(
         modifier
             .size(width = width, height = height)
-            .then(if (stacked) Modifier.drawBehind { drawPlaylistStack(stackFar, stackNear) } else Modifier)
+            .then(if (item.kind == YtFeedItem.KIND_PLAYLIST) Modifier.playlistStack() else Modifier)
             .clip(RoundedCornerShape(6.dp)),
         contentAlignment = Alignment.Center,
     ) {
@@ -754,6 +737,27 @@ internal fun Badges(item: YtFeedItem, modifier: Modifier, textSize: Int, iconSiz
             tint = Color.White,
         )
     }
+}
+
+/** The card edge over a grid card's thumbnail that says it holds many; drawn into the card's top inset. */
+@Composable
+internal fun PlaylistStackTab() {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 6.dp)
+            .offset(y = (-4).dp)
+            .height(4.dp)
+            .background(DesignColors.StackTab, RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)),
+    )
+}
+
+/** The two card edges behind a list thumbnail that say it holds many. */
+@Composable
+internal fun Modifier.playlistStack(): Modifier {
+    val stackFar = DesignColors.StackFar
+    val stackNear = DesignColors.StackNear
+    return drawBehind { drawPlaylistStack(stackFar, stackNear) }
 }
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPlaylistStack(stackFar: Color, stackNear: Color) {

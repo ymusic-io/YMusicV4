@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -77,14 +78,13 @@ import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lyrics
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Sensors
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
@@ -112,6 +112,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
@@ -242,6 +243,10 @@ import io.ymusic.ui.resources.sponsor_block_excluded
 import io.ymusic.ui.resources.sponsor_block_included
 import io.ymusic.ui.resources.up_next
 import io.ymusic.ui.resources.video_quality_auto
+import io.ymusic.ui.resources.ymix_cant_play_here
+import io.ymusic.ui.resources.ymix_create_station_from_queue
+import io.ymusic.ui.resources.ymix_station_by
+import io.ymusic.ui.resources.ymix_sync_with_everyone
 import io.ymusic.ui.resources.yt_playlist_queue_empty
 import io.ymusic.ui.sponsorblock.SponsorBlockState
 import kotlinx.coroutines.delay
@@ -322,7 +327,8 @@ fun MiniPlayer(
                 .clickable(onClick = onExpand),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            MiniArtTile(coordinator, item, surface, onExpand, Modifier.height(tileH).aspectRatio(16f / 9f), coverOnly = true, liveTag = true)
+            val station = LocalLiveStation.current?.title
+            MiniArtTile(coordinator, item, surface, onExpand, Modifier.height(tileH).aspectRatio(16f / 9f), coverOnly = true, liveTag = station == null)
             Column(
                 Modifier.weight(1f)
                     .background(DesignColors.SurfaceDim)
@@ -340,7 +346,7 @@ fun MiniPlayer(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        PlayerArtistLine(artistText(item, status), TextStyle(fontSize = 11.sp, color = DesignColors.InkSecondary), tag = false)
+                        PlayerArtistLine(station ?: artistText(item, status), TextStyle(fontSize = 11.sp, color = DesignColors.InkSecondary), tag = station != null)
                     }
                     IconButton(
                         onClick = { coordinator.player.togglePlay() },
@@ -356,7 +362,7 @@ fun MiniPlayer(
                     }
                     val liveLocked = LocalLiveLocked.current
                     IconButton(
-                        onClick = { coordinator.player.skipNext() },
+                        onClick = { coordinator.transport.skipNext() },
                         enabled = !liveLocked,
                         modifier = Modifier.a11yActionLabel(stringResource(Res.string.cd_next)),
                     ) {
@@ -394,7 +400,7 @@ internal fun MiniArtTile(
             AudioOnlyCover(item.displayThumbnailUrl, Modifier.fillMaxSize())
         }
         BufferingIndicator(status, size = 22.dp, strokeWidth = 2.dp)
-        if (liveTag && LocalLiveLocked.current) YmixThumbTag(Modifier.align(Alignment.TopStart).padding(DesignSpacing.Space4))
+        if (liveTag && LocalLiveFollowing.current) YmixThumbTag(Modifier.align(Alignment.TopStart).padding(DesignSpacing.Space4))
         Box(
             Modifier.matchParentSize()
                 .focusProperties { canFocus = false }
@@ -433,6 +439,9 @@ private val LocalOpenChannel = staticCompositionLocalOf<(url: String, title: Str
 
 private val LocalOpenLogin = staticCompositionLocalOf<() -> Unit> { {} }
 
+/** Opens the screen of the station with this id; null where there is none to open. */
+private val LocalOpenStation = staticCompositionLocalOf<((stationId: String) -> Unit)?> { null }
+
 @Composable
 fun NowPlayingScreen(
     graph: AppGraph,
@@ -441,6 +450,7 @@ fun NowPlayingScreen(
     onPeek: (Float) -> Unit = {},
     onOpenChannel: (url: String, title: String) -> Unit = { _, _ -> },
     onLogin: () -> Unit = {},
+    onOpenStation: ((stationId: String) -> Unit)? = null,
 ) {
     var fullscreen by remember { mutableStateOf(graph.pip.fullscreenRequested.value) }
     val fullscreenRequested by graph.pip.fullscreenRequested.collectAsStateWithLifecycle()
@@ -520,7 +530,7 @@ fun NowPlayingScreen(
     ) {
         // No full-screen fill: the video hole is opaque (TextureView) and the chrome paints
         // Surface itself. A wrapping Surface under the picture is 1× overdraw on every pixel.
-        CompositionLocalProvider(LocalOpenChannel provides onOpenChannel, LocalOpenLogin provides onLogin) {
+        CompositionLocalProvider(LocalOpenChannel provides onOpenChannel, LocalOpenLogin provides onLogin, LocalOpenStation provides onOpenStation) {
             // A key press brings back auto-hidden video controls, so Tab can reach them again.
             Box(
                 Modifier.fillMaxSize().onPreviewKeyEvent { event ->
@@ -630,7 +640,15 @@ private fun ArtistLine(current: PlayableItem?, status: PlaybackStatus, style: Te
         style = style,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = modifier.then(if (url != null) Modifier.clickable { openChannel(url, text) } else Modifier),
+        modifier = modifier.then(
+            if (url != null) {
+                Modifier.bleed(DesignSpacing.Space8, DesignSpacing.Space4).focusClip(RoundedCornerShape(6.dp))
+                    .clickable { openChannel(url, text) }
+                    .padding(horizontal = DesignSpacing.Space8, vertical = DesignSpacing.Space4)
+            } else {
+                Modifier
+            },
+        ),
     )
 }
 
@@ -696,7 +714,7 @@ private fun VideoOnlyNowPlaying(
                     onStripHeight = { controlsStrip = it },
                 )
             }
-            status.error?.let { PlaybackErrorText(graph, it, VideoOverlayNative.showing, controlsStrip) }
+            status.error?.let { PlaybackFailure(graph, it, VideoOverlayNative.showing, controlsStrip) }
             PlayerCaptionOverlay(graph, graph.player, VideoOverlayNative.showing, fill = fillScreen, controlsStrip = controlsStrip)
             live?.let { LiveListeners(it, Modifier.align(Alignment.TopEnd).keepBelowStatusBar().fullscreenSidePadding()) }
         }
@@ -718,6 +736,7 @@ private fun PortraitNowPlaying(
     val queue by player.queue.collectAsStateWithLifecycle()
     val current = queue.currentItem
     val live = rememberLiveRoomView(graph)
+    val ranking = live?.takeUnless { it.isStation }
 
     // Everything under the video scrolls as one list; once the meta/seek/transport block (item 0)
     // scrolls away, those controls re-appear overlaid on the video and the queue header pins.
@@ -772,7 +791,7 @@ private fun PortraitNowPlaying(
                         onToggleFullscreen = onFullscreen,
                     )
                 }
-                status.error?.let { PlaybackErrorText(graph, it, VideoOverlayNative.showing) }
+                status.error?.let { PlaybackFailure(graph, it, VideoOverlayNative.showing) }
                 val overlayOn = VideoOverlayNative.showing
                 PlayerCaptionOverlay(graph, player, overlayVisible = overlayOn)
                 live?.let { LiveListeners(it, Modifier.align(Alignment.TopEnd)) }
@@ -800,7 +819,7 @@ private fun PortraitNowPlaying(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize().background(DesignColors.Surface)
-                    .then(if (live != null) Modifier.liveLeaderCard(listState, live) else Modifier).itemList(),
+                    .then(if (ranking != null) Modifier.liveLeaderCard(listState, ranking) else Modifier).itemList(),
                 overscrollEffect = null,
             ) {
                 item {
@@ -823,7 +842,7 @@ private fun PortraitNowPlaying(
                                 Modifier.padding(top = 5.dp),
                             )
                         }
-                        SeekBar(player, progress)
+                        SeekBar(coordinator.transport, progress)
                         TransportRow(coordinator, status.showsPause())
                     }
                 }
@@ -841,21 +860,22 @@ private fun PortraitNowPlaying(
                             else Modifier,
                         ),
                     ) {
-                        QueueHeader(coordinator, queue.currentIndex, queue.displayTotal, queue.shuffle, queue.loopMode, locateCurrent, live)
+                        QueueHeader(coordinator, queue.currentIndex, queue.displayTotal, queue.shuffle, queue.loopMode, locateCurrent, ranking)
                         HorizontalDivider(color = DesignColors.Divider)
                     }
                 }
-                if (live != null) {
-                    liveRankingItems(live, rankingFocus)
+                if (ranking != null) {
+                    liveRankingItems(ranking, rankingFocus)
                 } else {
                     itemsIndexed(queue.items) { index, item ->
                         val current = index == queue.currentIndex
+                        StationQueueHeading(queue, index)
                         QueueRow(coordinator, index, item, current = current, dragState, modifier = queueMoreFocus.item(index))
                     }
                     queue.more?.let { more -> item { QueueMoreRow(player, more, queue.items.size, queueMoreFocus) } }
                 }
             }
-            live?.let { LiveRoomDialogs(it) }
+            ranking?.let { LiveRoomDialogs(it) }
         }
     }
 }
@@ -914,7 +934,7 @@ private fun LandscapeNowPlaying(
                             onHideQueue = onHideQueue,
                         )
                     }
-                    status.error?.let { PlaybackErrorText(graph, it, VideoOverlayNative.showing) }
+                    status.error?.let { PlaybackFailure(graph, it, VideoOverlayNative.showing) }
                     PlayerCaptionOverlay(graph, player, VideoOverlayNative.showing)
                     live?.let { LiveListeners(it, Modifier.align(Alignment.TopEnd)) }
                 }
@@ -923,19 +943,26 @@ private fun LandscapeNowPlaying(
             Column(
                 Modifier.width(paneWidth).fillMaxHeight()
                     .windowInsetsPadding(WindowInsets.navigationBars)
-                    .background(DesignColors.Surface),
+                    .background(DesignColors.Surface).clipToBounds(),
             ) {
-                PlayerTopBar(coordinator, onClose)
-                if (live != null) {
-                    LiveRankingPane(coordinator, queue.shuffle, queue.loopMode, live)
+                live?.takeUnless { it.isStation }?.let { room ->
+                    PlayerTopBar(coordinator, onClose)
+                    LiveRankingPane(coordinator, queue.shuffle, queue.loopMode, room)
                     return@Column
                 }
                 val queueListState = rememberLazyListState()
                 val locateCurrent = rememberLocateCurrent(queueListState, queue.currentIndex, indexOffset = 0)
-                QueueHeader(coordinator, queue.currentIndex, queue.displayTotal, queue.shuffle, queue.loopMode, locateCurrent)
-                HorizontalDivider(color = DesignColors.Divider)
+                // Rows scrolled under it: the pane's top lifts off them with a shadow and an elevated fill, as portrait's header.
+                val scrolled by remember { derivedStateOf { queueListState.canScrollBackward } }
+                val topShadow by animateDpAsState(if (scrolled) 4.dp else 0.dp)
+                val topColor by animateColorAsState(if (scrolled) DesignColors.SurfaceElevated else DesignColors.Surface)
+                Column(Modifier.zIndex(1f).shadow(topShadow).background(topColor)) {
+                    PlayerTopBar(coordinator, onClose, fill = topColor)
+                    QueueHeader(coordinator, queue.currentIndex, queue.displayTotal, queue.shuffle, queue.loopMode, locateCurrent)
+                    HorizontalDivider(color = DesignColors.Divider)
+                }
                 val dragState = rememberReorderDragState(queueListState, indexOffset = 0) { from, to -> player.move(from, to) }
-                FollowCurrentQueueItem(queueListState, queue.currentIndex)
+                FollowCurrentQueueItem(queueListState, queue.currentIndex, song = if (LocalLiveFollowing.current) queue.currentItem else queue.currentIndex)
                 // Keyboard entry lands on the playing row, as in portrait.
                 val currentRowFocus = remember { FocusRequester() }
                 if (!platformUsesTouch) {
@@ -948,6 +975,7 @@ private fun LandscapeNowPlaying(
                 LazyColumn(state = queueListState, modifier = Modifier.weight(1f).listKeyboardNavigation(items = true)) {
                     itemsIndexed(queue.items) { index, item ->
                         val current = index == queue.currentIndex
+                        StationQueueHeading(queue, index)
                         QueueRow(coordinator, index, item, current = current, dragState, large = largeRows,
                             focusRequester = if (current) currentRowFocus else null, modifier = queueMoreFocus.item(index))
                     }
@@ -958,7 +986,7 @@ private fun LandscapeNowPlaying(
     }
 }
 
-/** The landscape pane's ranking while the player follows a ymix room, under a header whose repeat and shuffle are off. */
+/** The landscape pane's ranking while the player follows a voting room, under a header whose repeat and shuffle are off. */
 @Composable
 private fun ColumnScope.LiveRankingPane(coordinator: PlaybackCoordinator, shuffle: Boolean, loopMode: LoopMode, live: LiveRoomView) {
     QueueHeader(coordinator, -1, 0, shuffle, loopMode, onLocateCurrent = null, live = live)
@@ -981,10 +1009,11 @@ private suspend fun FocusRequester.focusListItem(listState: LazyListState, index
 /**
  * Brings the playing row back into view when the song changes: only if it left the view or sits more
  * than 3 rows below the middle, and never within 5s of the user scrolling the list themselves; it
- * lands around the middle. List indices must equal queue indices.
+ * lands around the middle. List indices must equal queue indices. [song] is what changes with the song:
+ * a station's list turns over under a song that plays on.
  */
 @Composable
-private fun FollowCurrentQueueItem(listState: LazyListState, currentIndex: Int) {
+internal fun FollowCurrentQueueItem(listState: LazyListState, currentIndex: Int, song: Any? = currentIndex) {
     var lastUserScroll by remember { mutableStateOf<TimeSource.Monotonic.ValueTimeMark?>(null) }
     var following by remember { mutableStateOf(false) }
     LaunchedEffect(listState) {
@@ -993,10 +1022,12 @@ private fun FollowCurrentQueueItem(listState: LazyListState, currentIndex: Int) 
         }
     }
     var previous by remember { mutableIntStateOf(-1) }
-    LaunchedEffect(currentIndex) {
+    val index by rememberUpdatedState(currentIndex)
+    LaunchedEffect(song) {
+        val currentIndex = index
         val before = previous
         previous = currentIndex
-        if (currentIndex < 0 || before < 0 || before == currentIndex) return@LaunchedEffect
+        if (currentIndex < 0 || before < 0) return@LaunchedEffect
         if ((lastUserScroll?.elapsedNow() ?: Duration.INFINITE) < 5.seconds) return@LaunchedEffect
         val visible = listState.layoutInfo.visibleItemsInfo
         if (visible.isEmpty()) return@LaunchedEffect
@@ -1135,7 +1166,7 @@ private fun BoxScope.VideoOverlayControls(
             if (onHideQueue != null) QueueToggle(shown = true, iconSize, hitSize, onHideQueue)
             FullscreenToggle(fullscreen, iconSize, hitSize, onToggleFullscreen)
         }
-        OverlaySeekSlider(player, progress, onScrubMs = { scrubMs = it })
+        OverlaySeekSlider(coordinator.transport, progress, onScrubMs = { scrubMs = it })
     }
 }
 
@@ -1205,7 +1236,7 @@ private fun BoxScope.VideoOnlyControls(
             FullscreenToggle(fullscreen, iconSize, hitSize, onToggleFullscreen)
         }
         OverlaySeekSlider(
-            player,
+            coordinator.transport,
             progress,
             onScrubMs = { scrubMs = it },
             modifier = Modifier.padding(horizontal = DesignSpacing.Space8 * scale),
@@ -1390,13 +1421,13 @@ private fun OverlayTimeLabel(
 
 @Composable
 private fun OverlaySeekSlider(
-    player: io.ymusic.player.Player,
+    transport: PlayerTransport,
     progress: () -> Progress,
     onScrubMs: (Long?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     SeekSlider(
-        player,
+        transport,
         progress(),
         trackColor = Color.White.copy(alpha = 0.32f),
         bufferedColor = Color.White.copy(alpha = 0.55f),
@@ -1602,6 +1633,13 @@ internal fun playerErrorText(error: io.ymusic.player.PlayerError): UiText = when
 /** [playerErrorText] resolved off composition, for surfaces outside the app UI (Android Auto). */
 suspend fun playerErrorMessage(error: io.ymusic.player.PlayerError): String = playerErrorText(error).load()
 
+/** [error] over the picture: a followed station's live song that can't play here says so across it, any other in [PlaybackErrorText]. */
+@Composable
+private fun BoxScope.PlaybackFailure(graph: AppGraph, error: io.ymusic.player.PlayerError, overlayVisible: Boolean, controlsStrip: Dp? = null) {
+    val cantPlay = LocalLiveCantPlay.current?.takeIf { LocalLiveSync.current == null }
+    if (cantPlay != null) CantPlayOverlay(cantPlay) else PlaybackErrorText(graph, error, overlayVisible, controlsStrip)
+}
+
 /**
  * The playback error on a dark panel at the bottom of the picture, above the overlay chrome so its actions
  * stay tappable, and lifted over the controls strip while that shows: up to two lines of message (a playability verdict, captcha or decoder verdict, else
@@ -1666,7 +1704,7 @@ private fun BoxScope.PlaybackErrorText(
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp))
+                            .focusClip(RoundedCornerShape(6.dp))
                             .clickable(onClick = onClick)
                             .padding(horizontal = 8.dp, vertical = 4.dp),
                     )
@@ -1678,12 +1716,12 @@ private fun BoxScope.PlaybackErrorText(
 
 /** chevron-down · [right:] download · sponsorblock · sleep timer · quality chip · ⋮ (reload + tracks). */
 @Composable
-private fun PlayerTopBar(coordinator: PlaybackCoordinator, onClose: () -> Unit) {
+private fun PlayerTopBar(coordinator: PlaybackCoordinator, onClose: () -> Unit, fill: Color = DesignColors.Surface) {
     val player = coordinator.player
     Row(
         // Paddings/gaps shave the ActionIcon hit-inset (8dp) so the glyphs keep the bar's metrics.
         Modifier.fillMaxWidth()
-            .background(DesignColors.Surface)
+            .background(fill)
             .padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1738,7 +1776,10 @@ private fun rememberSponsorBlockState(coordinator: PlaybackCoordinator): Sponsor
     return sbState
 }
 
-/** Skips the current video's sponsor segments while accent; hidden while the video has none, SponsorBlock is off or a room plays. */
+/**
+ * Skips the current video's sponsor segments while accent; hidden while the video has none, SponsorBlock is off or the
+ * track is a room's play, which the room trims. A station song the listener picked is theirs to trim.
+ */
 @Composable
 private fun SponsorBlockToggle(
     coordinator: PlaybackCoordinator,
@@ -1754,7 +1795,8 @@ private fun SponsorBlockToggle(
     val showSnackbar = LocalSnackbar.current
     val includedMsg = stringResource(Res.string.sponsor_block_included)
     val excludedMsg = stringResource(Res.string.sponsor_block_excluded)
-    if (sbState == SponsorBlockState.Unavailable || LocalLiveLocked.current) return
+    val roomTrims = LocalLiveFollowing.current && (LocalLiveSync.current == null || LocalLivePlay.current != null)
+    if (sbState == SponsorBlockState.Unavailable || roomTrims) return
     val included = sbState == SponsorBlockState.Available
     ActionIcon(
         painterResource(Res.drawable.ic_sponsor_block),
@@ -1824,7 +1866,7 @@ internal fun QualityChip(
             label,
             style = TextStyle(fontSize = 11.sp * scale, fontWeight = FontWeight.Bold, color = ink),
             modifier = Modifier
-                .clip(RoundedCornerShape(6.dp))
+                .focusClip(RoundedCornerShape(6.dp))
                 .border(1.dp, outline, RoundedCornerShape(6.dp))
                 .clickable { open = true }
                 .a11yActionLabel("$qualityDescription, $label")
@@ -1905,7 +1947,7 @@ private fun VideoDetailsAction(coordinator: PlaybackCoordinator, current: Playab
 /** Opens the speed and pitch sheet, as the ⋮ menu does; a speed other than 1× shows beside it. Hidden while a room plays. */
 @Composable
 private fun SpeedAction(player: io.ymusic.player.Player, tint: Color, iconSize: Dp, hitSize: Dp, scale: Float) {
-    if (LocalLiveLocked.current) return
+    if (LocalLiveFollowing.current) return
     var speedOpen by remember { mutableStateOf(false) }
     HoldVideoOverlay(speedOpen)
     val speed = player.config.collectAsStateWithLifecycle().value.speed
@@ -2049,6 +2091,7 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
     val shareYoutube = LocalShareYoutube.current
     val snackbar = LocalSnackbar.current
     val noVideos = stringResource(Res.string.yt_playlist_queue_empty)
+    val stationCreator = LocalStationCreator.current
     val scope = rememberCoroutineScope()
     var tracksOpen by remember { mutableStateOf(false) }
     val config by player.config.collectAsStateWithLifecycle()
@@ -2085,14 +2128,21 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
                     }
                 }
             }
+            if (stationCreator != null) {
+                MoreMenuItem(Icons.Outlined.Sensors, stringResource(Res.string.ymix_create_station_from_queue)) {
+                    open = false
+                    val queue = player.queue.value
+                    if (queue.items.none { it.videoId != null }) snackbar(noVideos) else stationCreator.fromQueue(queue)
+                }
+            }
             if (current != null) {
                 MoreMenuItem(Icons.Outlined.Lyrics, stringResource(Res.string.menu_search_lyrics)) {
                     uriHandler.openUri(lyricsSearchUrl(current))
                     open = false
                 }
             }
-            if (ytPlaylists != null || current != null) MoreMenuDivider()
-            if (!LocalLiveLocked.current) {
+            if (ytPlaylists != null || stationCreator != null || current != null) MoreMenuDivider()
+            if (!LocalLiveFollowing.current) {
                 MoreMenuItem(
                     Icons.Outlined.Speed,
                     stringResource(Res.string.menu_speed_pitch),
@@ -2165,17 +2215,17 @@ private fun lyricsSearchUrl(item: PlayableItem): String {
 
 /** 3dp track, orange fill, 13dp orange thumb; the m:ss / h:mm:ss labels underneath. */
 @Composable
-private fun SeekBar(player: io.ymusic.player.Player, progress: Progress) {
+private fun SeekBar(transport: PlayerTransport, progress: Progress) {
     var scrubMs by remember { mutableStateOf<Long?>(null) }
     val labelProgress = (scrubMs?.let { progress.copy(positionMs = it) } ?: progress).liveShown()
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 2.dp)) {
-        SeekSlider(player, progress, trackColor = DesignColors.OutlineSoft, onScrubMs = { scrubMs = it })
+        SeekSlider(transport, progress, trackColor = DesignColors.OutlineSoft, onScrubMs = { scrubMs = it })
         MediaLtr {
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 val timeStyle = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkSecondary)
                 Text(labelProgress.progressLabel.orEmpty(), style = timeStyle, modifier = Modifier.a11ySilent())
                 Spacer(Modifier.weight(1f))
-                DurationLabel(player, progress, timeStyle)
+                DurationLabel(transport.player, progress, timeStyle)
             }
         }
     }
@@ -2187,20 +2237,32 @@ internal fun DurationLabel(
     progress: Progress,
     style: TextStyle,
 ) {
-    if (LocalLiveLocked.current) {
-        YmixLiveTag(style)
+    val queue by player.queue.collectAsStateWithLifecycle()
+    if (liveTagShown(queue.currentItem)) {
+        val sync = LocalLiveSync.current
+        val tap = if (sync == null) {
+            Modifier
+        } else {
+            Modifier.bleed(DesignSpacing.Space8, DesignSpacing.Space4).focusClip(RoundedCornerShape(50))
+                .clickable(role = Role.Button, onClick = sync)
+                .a11yActionLabel(stringResource(Res.string.ymix_sync_with_everyone))
+                .padding(horizontal = DesignSpacing.Space8, vertical = DesignSpacing.Space4)
+        }
+        YmixLiveTag(style, Modifier.padding(start = DesignSpacing.Space8).then(tap))
         return
     }
     val text = if (progress.durationIsLive) {
         stringResource(Res.string.badge_live)
     } else {
-        progress.durationLabel ?: "--:--"
+        progress.liveShown().durationLabel ?: "--:--"
     }
     Text(
         text,
         style = if (progress.highlightDuration) style.copy(color = DesignColors.Accent) else style,
         modifier = if (progress.durationIsLive && progress.seekable) {
-            Modifier.clickable(role = Role.Button) { player.seekTo(progress.durationMs.coerceAtLeast(0L)) }
+            Modifier.bleed(DesignSpacing.Space8, DesignSpacing.Space4).focusClip(RoundedCornerShape(50))
+                .clickable(role = Role.Button) { player.seekTo(progress.durationMs.coerceAtLeast(0L)) }
+                .padding(horizontal = DesignSpacing.Space8, vertical = DesignSpacing.Space4)
         } else {
             Modifier.a11ySilent()
         },
@@ -2211,14 +2273,14 @@ internal fun DurationLabel(
  *  landscape video overlay. */
 @Composable
 internal fun SeekSlider(
-    player: io.ymusic.player.Player,
+    transport: PlayerTransport,
     progress: Progress,
     trackColor: Color,
     bufferedColor: Color = DesignColors.Accent.copy(alpha = 0.35f),
     onScrubMs: ((Long?) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
-    val durationMs = progress.durationMs
+    val player = transport.player
     val skipSegments by player.skipSegments.collectAsStateWithLifecycle()
     val queue by player.queue.collectAsStateWithLifecycle()
     val streamed = queue.currentItem !is PlayableItem.LocalMedia
@@ -2238,19 +2300,24 @@ internal fun SeekSlider(
         }
         return
     }
-    val skipFractions = remember(skipSegments, durationMs) { skipSegmentFractions(skipSegments, durationMs) }
+    // A followed play's trim is left out of the bar: a seek lands that far into the media.
+    val trim = livePlayShown()?.takeIf { it.skipStartMs > 0 || it.skipEndMs > 0 }
+    val shown = progress.trimmedFor(trim)
+    val durationMs = shown.durationMs
+    val offsetMs = trim?.skipStartMs ?: 0L
+    val skipFractions = remember(skipSegments, durationMs, trim) { if (trim != null) emptyList() else skipSegmentFractions(skipSegments, durationMs) }
     MediaLtr {
         SlimSeekBar(
-            fraction = if (durationMs > 0) progress.positionMs.toFloat() / durationMs else 0f,
-            bufferedFraction = if (streamed && durationMs > 0) progress.bufferedPositionMs.toFloat() / durationMs else 0f,
+            fraction = if (durationMs > 0) shown.positionMs.toFloat() / durationMs else 0f,
+            bufferedFraction = if (streamed && durationMs > 0) shown.bufferedPositionMs.toFloat() / durationMs else 0f,
             bufferedColor = bufferedColor,
-            enabled = progress.seekable && durationMs > 0 && !LocalLiveLocked.current,
-            onSeek = { f -> player.seekTo((f * durationMs).toLong()) },
-            onScrub = { f -> onScrubMs?.invoke(if (f == null || durationMs <= 0) null else (f * durationMs).toLong()) },
+            enabled = progress.seekable && durationMs > 0,
+            onSeek = { f -> transport.seekTo((f * durationMs).toLong() + offsetMs) },
+            onScrub = { f -> onScrubMs?.invoke(if (f == null || durationMs <= 0) null else (f * durationMs).toLong() + offsetMs) },
             trackColor = trackColor,
             skipFractions = skipFractions,
             modifier = modifier.fillMaxWidth(),
-            a11y = seekBarA11y(progress),
+            a11y = seekBarA11y(shown),
         )
     }
 }
@@ -2284,9 +2351,8 @@ private fun TransportRow(
     playSize: Dp = 64.dp,
     scale: Float = 1f,
 ) {
-    val player = coordinator.player
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        MediaLtr { TransportButtons(player, playing, iconTint, playBackground, playForeground, playSize, scale) }
+        MediaLtr { TransportButtons(coordinator.transport, playing, iconTint, playBackground, playForeground, playSize, scale) }
     }
 }
 
@@ -2306,7 +2372,7 @@ internal fun MediaLtr(content: @Composable () -> Unit) {
 
 @Composable
 private fun TransportButtons(
-    player: Player,
+    transport: PlayerTransport,
     playing: Boolean,
     iconTint: Color,
     playBackground: Color,
@@ -2335,7 +2401,7 @@ private fun TransportButtons(
             hitSize = hitSize,
             tint = iconTint.lockedAlpha(liveLocked),
             enabled = !liveLocked,
-            onClick = { player.seekTo((player.progress.value.positionMs - 10_000).coerceAtLeast(0)) },
+            onClick = { transport.rewind() },
         )
         ActionIcon(
             Icons.Default.SkipPrevious,
@@ -2344,12 +2410,12 @@ private fun TransportButtons(
             hitSize = hitSize,
             tint = iconTint.lockedAlpha(liveLocked),
             enabled = !liveLocked,
-            onClick = { player.skipPrev() },
+            onClick = { transport.skipPrev() },
         )
         Box(
-            Modifier.size(circle).clip(CircleShape).background(playBackground)
+            Modifier.size(circle).focusClip(CircleShape).background(playBackground)
                 .then(LocalOverlayEntryFocus.current?.let { Modifier.focusRequester(it) } ?: Modifier)
-                .clickable(role = Role.Button) { player.togglePlay() }
+                .clickable(role = Role.Button) { transport.player.togglePlay() }
                 .a11yActionLabel(stringResource(if (playing) Res.string.cd_pause else Res.string.cd_play)),
             contentAlignment = Alignment.Center,
         ) {
@@ -2367,7 +2433,7 @@ private fun TransportButtons(
             hitSize = hitSize,
             tint = iconTint.lockedAlpha(liveLocked),
             enabled = !liveLocked,
-            onClick = { player.skipNext() },
+            onClick = { transport.skipNext() },
         )
         ActionIcon(
             Icons.Default.FastForward,
@@ -2376,7 +2442,7 @@ private fun TransportButtons(
             hitSize = hitSize,
             tint = iconTint.lockedAlpha(liveLocked),
             enabled = !liveLocked,
-            onClick = { player.seekTo(player.progress.value.positionMs + 10_000) },
+            onClick = { transport.fastForward() },
         )
     }
 }
@@ -2441,6 +2507,7 @@ private fun QueueMoreRow(player: Player, more: QueueMore, count: Int, focus: Loa
     }
 }
 
+/** The queue's header: "Up next" and the place in it, or the followed room or station; then repeat and shuffle, or "ymix sync". */
 @Composable
 private fun QueueHeader(
     coordinator: PlaybackCoordinator,
@@ -2452,40 +2519,104 @@ private fun QueueHeader(
     live: LiveRoomView? = null,
 ) {
     val player = coordinator.player
-    val liveLocked = LocalLiveLocked.current
+    val following = LocalLiveFollowing.current
+    val sync = LocalLiveSync.current
+    val station = LocalLiveStation.current
+    // A station's title starts where the headings of its list do.
+    val start = if (station != null) DesignSpacing.Space16 else 20.dp
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth().padding(start = start, end = 20.dp, top = 6.dp, bottom = 6.dp).heightIn(min = QueueHeaderActions),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (live != null) {
-            LiveRoomTitle(live)
-        } else {
-            Text(
-                stringResource(Res.string.up_next),
-                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = DesignColors.Ink),
-                modifier = Modifier.semantics { heading() },
-            )
-            QueuePosition(currentIndex, total, onLocateCurrent)
+        when {
+            station != null -> StationQueueTitle(station, Modifier.weight(1f))
+            live != null -> {
+                LiveRoomTitle(live)
+                Box(Modifier.weight(1f))
+            }
+            else -> {
+                Text(
+                    stringResource(Res.string.up_next),
+                    style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = DesignColors.Ink),
+                    modifier = Modifier.semantics { heading() },
+                )
+                QueuePosition(currentIndex, total, onLocateCurrent)
+                Box(Modifier.weight(1f))
+            }
         }
-        Box(Modifier.weight(1f))
-        ActionIcon(
-            if (loopMode == LoopMode.One) Icons.Default.RepeatOne else Icons.Default.Repeat,
-            stringResource(loopMode.label()),
-            tint = (if (loopMode != LoopMode.None) DesignColors.Accent else DesignColors.InkSoft).lockedAlpha(liveLocked),
-            enabled = !liveLocked,
-            onClick = { player.setLoopMode(loopMode.cycled()) },
-        )
-        ToggleActionIcon(
-            Icons.Default.Shuffle,
-            stringResource(Res.string.cd_shuffle),
-            checked = shuffle,
-            tint = (if (shuffle) DesignColors.Accent else DesignColors.InkSoft).lockedAlpha(liveLocked),
-            enabled = !liveLocked,
-            onCheckedChange = { player.setShuffle(it) },
-        )
+        when {
+            sync != null -> YmixSyncChip(sync, 13.sp)
+            station == null -> {
+                ActionIcon(
+                    if (loopMode == LoopMode.One) Icons.Default.RepeatOne else Icons.Default.Repeat,
+                    stringResource(loopMode.label()),
+                    tint = (if (loopMode != LoopMode.None) DesignColors.Accent else DesignColors.InkSoft).lockedAlpha(following),
+                    enabled = !following,
+                    onClick = { player.setLoopMode(loopMode.cycled()) },
+                )
+                ToggleActionIcon(
+                    Icons.Default.Shuffle,
+                    stringResource(Res.string.cd_shuffle),
+                    checked = shuffle,
+                    tint = (if (shuffle) DesignColors.Accent else DesignColors.InkSoft).lockedAlpha(following),
+                    enabled = !following,
+                    onCheckedChange = { player.setShuffle(it) },
+                )
+            }
+        }
     }
 }
+
+/** The followed [station] as the queue's header: its title over the mark and its creator; a tap opens its screen. */
+@Composable
+private fun StationQueueTitle(station: LiveStation, modifier: Modifier) {
+    val open = LocalOpenStation.current
+    Box(modifier) {
+        val tap = if (open == null) {
+            Modifier
+        } else {
+            Modifier.bleed(DesignSpacing.Space8, DesignSpacing.Space4).focusClip(RoundedCornerShape(6.dp))
+                .clickable(role = Role.Button) { open(station.id) }
+                .padding(horizontal = DesignSpacing.Space8, vertical = DesignSpacing.Space4)
+        }
+        Column(tap.semantics { heading() }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    station.title,
+                    Modifier.weight(1f, fill = false),
+                    style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = DesignColors.Ink),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (open != null) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(18.dp), tint = DesignColors.InkSoft)
+            }
+            val slip = remember { BaselineSlip() }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space4)) {
+                YmixMark(11.sp, Modifier.alignByBaseline(), beside = slip)
+                Text(
+                    "· " + stringResource(Res.string.ymix_station_by, station.creator),
+                    Modifier.alignByBaseline(),
+                    style = TextStyle(fontSize = 12.sp, color = DesignColors.InkSoft),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    onTextLayout = slip::read,
+                )
+            }
+        }
+    }
+}
+
+/** A followed station's queue starts at its live song: the headings of rows 0 and 1 while it does. */
+@Composable
+private fun StationQueueHeading(queue: QueueState, index: Int) {
+    if (index > 1) return
+    val head = LocalLiveHead.current ?: return
+    StationRowHeading(index, startsLive = (queue.items.firstOrNull() as? PlayableItem.YtMedia)?.videoId == head)
+}
+
+/** The height of the header's [ActionIcon]s, kept while the sync chip stands in for them so the list stays put. */
+private val QueueHeaderActions = 40.dp
 
 @Composable
 private fun QueuePosition(currentIndex: Int, total: Int, onLocateCurrent: (() -> Unit)?) {
@@ -2554,7 +2685,7 @@ private fun QueueRow(
             .zIndex(if (dragging) 1f else 0f)
             .graphicsLayer { translationY = if (dragging) dragState.dragOffset else 0f },
         enableDismissFromEndToStart = false,
-        gesturesEnabled = dragState.draggingIndex == null,
+        gesturesEnabled = dragState.draggingIndex == null && !LocalLiveFollowing.current,
     ) {
         val swiping = swipeState.dismissDirection != SwipeToDismissBoxValue.Settled
         QueueRowContent(coordinator, index, item, current, dragState, large, dragging, swiping, focusRequester, modifier)
@@ -2578,9 +2709,14 @@ private fun QueueRowContent(
     val playLabel = stringResource(Res.string.cd_play)
     val videoId = (item as? PlayableItem.YtMedia)?.videoId
     val offline = videoId != null && videoId in LocalAvailableOffline.current
+    val liveHead = videoId != null && videoId == LocalLiveHead.current
+    val cantPlay = liveHead && LocalLiveCantPlay.current != null
+    val cantPlayHere = stringResource(Res.string.ymix_cant_play_here)
     val label = listOfNotNull(
         if (current) stringResource(Res.string.a11y_now_playing) else null,
+        if (liveHead) stringResource(Res.string.badge_live) else null,
         item.displayTitle,
+        if (cantPlay) cantPlayHere else null,
         item.displayDuration?.let { spokenLength(item.durationMs, it) },
         item.displaySubtitle,
         if (offline) stringResource(Res.string.a11y_downloaded) else null,
@@ -2595,33 +2731,37 @@ private fun QueueRowContent(
                     else -> Modifier
                 },
             )
-            .then(if (current) Modifier.background(DesignColors.Accent.copy(alpha = 0.1f)) else Modifier)
+            .then(if (cantPlay) Modifier.background(CantPlaySoft) else if (current) Modifier.background(DesignColors.Accent.copy(alpha = 0.1f)) else Modifier)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .then(modifier)
-            .clickable(role = Role.Button, onClickLabel = playLabel) { coordinator.player.playAt(index) }
+            .clickable(role = Role.Button, onClickLabel = playLabel) { coordinator.transport.playAt(index) }
             .a11yRowLabel(label)
-            .padding(horizontal = 16.dp, vertical = if (large) 10.dp else 8.dp),
+            // The end shaves the menu's hit-inset (8dp): its dots line up with the top bar's.
+            .padding(start = DesignSpacing.Space16, end = DesignSpacing.Space8)
+            .padding(vertical = if (large) 10.dp else 8.dp),
         horizontalArrangement = Arrangement.spacedBy(if (large) 12.dp else 8.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        Icon(
-            Icons.Default.DragHandle,
-            null,
-            Modifier
-                .align(Alignment.CenterVertically)
-                .size(18.dp)
-                .pointerInput(dragState, index) {
-                    detectDragGestures(
-                        onDragStart = { dragState.start(index) },
-                        onDragEnd = dragState::end,
-                        onDragCancel = dragState::end,
-                    ) { change, amount ->
-                        change.consume()
-                        dragState.drag(amount.y)
-                    }
-                },
-            tint = if (current) DesignColors.Accent else DesignColors.Outline,
-        )
+        if (!LocalLiveFollowing.current) {
+            Icon(
+                Icons.Default.DragHandle,
+                null,
+                Modifier
+                    .align(Alignment.CenterVertically)
+                    .size(18.dp)
+                    .pointerInput(dragState, index) {
+                        detectDragGestures(
+                            onDragStart = { dragState.start(index) },
+                            onDragEnd = dragState::end,
+                            onDragCancel = dragState::end,
+                        ) { change, amount ->
+                            change.consume()
+                            dragState.drag(amount.y)
+                        }
+                    },
+                tint = if (current) DesignColors.Accent else DesignColors.Outline,
+            )
+        }
         Box(
             Modifier.size(if (large) 60.dp else 48.dp).clip(RoundedCornerShape(6.dp)).a11ySilent(),
             contentAlignment = Alignment.Center,
@@ -2642,13 +2782,14 @@ private fun QueueRowContent(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (sub.isNotEmpty()) {
+            if (sub.isNotEmpty() || cantPlay) {
+                val line = TextStyle(fontSize = if (large) 12.5.sp else 11.sp, color = DesignColors.InkSecondary)
                 Text(
-                    sub,
-                    style = TextStyle(fontSize = if (large) 12.5.sp else 11.sp, color = DesignColors.InkSecondary),
+                    if (cantPlay) cantPlayHere else sub,
+                    Modifier.padding(top = if (large) 4.dp else 2.dp),
+                    style = if (cantPlay) line.copy(fontWeight = FontWeight.Bold, color = CantPlayInk) else line,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = if (large) 4.dp else 2.dp),
                 )
             }
         }
@@ -2678,16 +2819,12 @@ private fun queueItemActions(coordinator: PlaybackCoordinator, index: Int, item:
     val downloadLauncher = LocalDownloadLauncher.current
     val startRadio = stringResource(Res.string.menu_start_radio)
     val download = stringResource(Res.string.cd_download)
-    val liveLocked = LocalLiveLocked.current
+    val following = LocalLiveFollowing.current
     return ItemActions(
         buildList {
             val video = coordinator.downloadable(item)
             if (video != null) add(startRadio to { coordinator.playNow(video) })
-            if (!current) {
-                add(
-                    playNext to { player.moveToPlayNext(index) },
-                )
-            }
+            if (!current && !following) add(playNext to { player.moveToPlayNext(index) })
             when (item) {
                 is PlayableItem.LocalMedia -> song?.let { local ->
                     if (addSongToPlaylist != null) add(addToPlaylistLabel to { addSongToPlaylist(local) })
@@ -2702,9 +2839,8 @@ private fun queueItemActions(coordinator: PlaybackCoordinator, index: Int, item:
                     if (shareYoutube != null) add(shareLabel to { shareYoutube(YtFeedItem.KIND_VIDEO, item.videoId) })
                 }
             }
-            add(removeFromQueue to { player.removeAt(index) })
+            if (!following) add(removeFromQueue to { player.removeAt(index) })
         },
-        disabled = if (liveLocked) setOf(playNext) else emptySet(),
     )
 }
 

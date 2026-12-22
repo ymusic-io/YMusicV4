@@ -14,6 +14,12 @@ class YmixRefusal(
     val status: Int,
     /** `cooldown`: when the video can be voted for again (server clock). */
     val until: Long? = null,
+    /** `live` (a station's videos): the videos that are live streams. */
+    val videoIds: List<String>? = null,
+    /** `too_few`: the videos a station needs on air. */
+    val min: Int? = null,
+    /** `too_many`: the most videos a station holds. */
+    val max: Int? = null,
 ) : Exception("ymix service refused: $status $reason"),
     CodedError {
     override val code: String = if (reason in KNOWN_REASONS) "$REFUSAL_PREFIX$reason" else "E94003"
@@ -48,6 +54,16 @@ class YmixRefusal(
             "already_claimed",
             "not_licensed",
             "meta_required",
+            "unknown_station",
+            "not_owner",
+            "title_length",
+            "title_not_allowed",
+            "stale",
+            "too_few",
+            "off_air",
+            "unknown_video",
+            "video_unavailable",
+            "unpublished",
         )
     }
 }
@@ -68,7 +84,7 @@ class YmixGatewayFailure(val status: Int) :
 }
 
 /**
- * The ymix room service as the app sees it (docs/ymix/room-protocol.md). Failure is thrown:
+ * The ymix service as the app sees it (docs/ymix/room-protocol.md, station-protocol.md). Failure is thrown:
  * [io.ymusic.ymusicaccount.CaptchaRequired] for a 428 (vote / chat), [YmixRefusal] for a
  * refusal, a kmpHttp transport failure when the service was never reached, [YmixGatewayFailure]
  * for a 502–504 without a reason, and a [projectcommon.error.TechnicalException] (E94xxx) for an
@@ -130,6 +146,61 @@ interface YmixApi {
 
     /** Claims Premium, once per Support Development buyer, with the app's Google Play license. */
     suspend fun claimSupporter(token: String, signedData: String, signature: String): YmixPurchaseResult
+
+    /**
+     * On-air stations in [sort] order, 30 a page from [offset] (a page's `next`, null for the first); only [country]'s
+     * when given.
+     */
+    suspend fun stations(token: String?, sort: YmixStationSort, country: String?, offset: String?): YmixPage<YmixStation>
+
+    /** The countries with on-air stations, and the caller's own. */
+    suspend fun stationCountries(token: String?): YmixStationCountries
+
+    /** On-air stations whose title, or a song of whose playlist, matches [query] (2–100 code points). */
+    suspend fun searchStations(token: String?, query: String): YmixStationSearch
+
+    /**
+     * On-air stations whose playlist holds a song whose title matches [query] (2–100 code points), each with those
+     * songs: at most 10, the most liked first, then the most listened to.
+     */
+    suspend fun searchStationSongs(token: String?, query: String): List<YmixStationSongs>
+
+    /** Any station, off air too. */
+    suspend fun station(token: String?, stationId: String): YmixStationDetail
+
+    /** Any station's playlist in order, the videos it skips left out: what saving it as a playlist takes. */
+    suspend fun stationVideos(token: String?, stationId: String): YmixStationVideos
+
+    suspend fun likeStation(token: String, stationId: String): YmixStationLike
+
+    suspend fun unlikeStation(token: String, stationId: String): YmixStationLike
+
+    /** Every station of the account: on air first, then the rest by last change. */
+    suspend fun myStations(token: String): YmixMyStations
+
+    /** A new station, off air, playing [videos] (1–200) in the order sent; a video sent twice goes in once. */
+    suspend fun createStation(token: String, title: String, country: String?, videos: List<YmixVideoClaim>): YmixMyStation
+
+    suspend fun editStation(token: String, stationId: String, edit: YmixStationEdit): YmixMyStation
+
+    suspend fun stationPlaylist(token: String, stationId: String): YmixStationPlaylist
+
+    /** Appends [videos] to the playlist; those it holds already are left out. The playlist's new pver. */
+    suspend fun addStationVideos(token: String, stationId: String, videos: List<YmixVideoClaim>): Long
+
+    /** [videoIds] become the playlist's order, made on [pver]; a video left out is removed. The playlist's new pver. */
+    suspend fun reorderStation(token: String, stationId: String, pver: Long, videoIds: List<String>): Long
+
+    /** [videoId] plays now for everyone, and the order carries on from it. */
+    suspend fun jumpStation(token: String, stationId: String, videoId: String)
+
+    /** On air, for [YmixMyStation.liveCost] bought tickets; refused `no_ticket` when the account has too few. */
+    suspend fun goLive(token: String, stationId: String): YmixStationLive
+
+    /** Off air; the running play finishes. */
+    suspend fun stopStation(token: String, stationId: String): YmixMyStation
+
+    suspend fun deleteStation(token: String, stationId: String)
 
     /**
      * The live channel: a web socket to the leaf [origin]'s `/v1/ymix/live` opened on

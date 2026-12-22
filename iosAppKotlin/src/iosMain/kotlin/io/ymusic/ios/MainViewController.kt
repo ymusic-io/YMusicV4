@@ -120,7 +120,7 @@ private fun IosAppRoot() {
         g == null -> Center { CircularProgressIndicator() }
         else -> {
             LaunchedEffect(g) {
-                connectIosMediaSession(g.player, this, g.ymixFollowing, g.logger?.fork("now-playing"), g.imageLoader)
+                connectIosMediaSession(g.player, g.transport, this, g.ymixLocked, g.logger?.fork("now-playing"), g.imageLoader)
             }
             LaunchedEffect(g) {
                 combine(
@@ -131,7 +131,7 @@ private fun IosAppRoot() {
                     g.player.videoQuality,
                 ) { _, _, _, _, _ -> }
                     .combine(g.player.config) { _, _ -> }
-                    .combine(g.ymixFollowing) { _, _ -> }
+                    .combine(g.ymixLocked) { _, _ -> }
                     .collect { iosNotifyPipPrepare() }
             }
             App(g, catalogue = if (DEBUG_BUILD) ({ CatalogueScreen() }) else null)
@@ -361,6 +361,7 @@ private suspend fun buildIosGraph(container: UIView): AppGraph {
     IosPipHost.pip = graph.pip
     IosPipHost.player = player
     IosPipHost.mse = msePlayer
-    IosPipHost.liveLocked = graph.ymixFollowing
+    IosPipHost.transport = graph.transport
+    IosPipHost.liveLocked = graph.ymixLocked
     return graph
 }

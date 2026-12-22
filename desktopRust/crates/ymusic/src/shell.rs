@@ -5,6 +5,7 @@
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
+use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -12,6 +13,7 @@ use gpui_kit::component::{ActiveTheme, Icon, StyledExt, WindowExt, h_flex, v_fle
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use ym_i18n::{Str, t, tf};
+use ym_ymix::YmixStation;
 
 use crate::a11y::{DragRow, FocusList, focusable};
 use crate::account::{AccountController, Accounts};
@@ -31,6 +33,7 @@ use crate::now_playing::{NowPlaying, NowPlayingEvent};
 use crate::play_again::{PlayAgainView, ResumeQueue};
 use crate::play_history::HistoryRecorder;
 use crate::playback::{Playback, PlaybackState, QueueItem};
+use crate::player_transport::PlayerTransport;
 use crate::playlist_download::{OpenPlaylistDownload, PlaylistDownload, PlaylistDownloadDone};
 use crate::search_view::{SearchEvent, SearchMode, SearchView};
 use crate::settings_view::HOVER_ALPHA;
@@ -42,6 +45,9 @@ use crate::spring::Spring;
 use crate::tab_row::tab_row;
 use crate::ymix_live::{YmixLive, YmixLiveHandle};
 use crate::ymix_services::{YmixServices, YmixServicesHandle};
+use crate::ymix_station_create::{StationCreator, StationCreatorEvent, StationCreatorHandle};
+use crate::ymix_station_search::{OnOpenStation, SearchStationSongs};
+use crate::ymix_stations::YmixStationsView;
 use crate::ymix_view::{YmixEvent, YmixView, YmixVotes, YmixVotesHandle};
 use crate::ymusic_account_dialog::follow;
 
@@ -79,6 +85,12 @@ pub struct ScrollHost {
 
 impl Global for ScrollHost {}
 
+impl ScrollHost {
+    fn scrolled(&self) -> bool {
+        self.active.borrow().as_ref().is_some_and(|scroll| scroll.offset().y < px(0.))
+    }
+}
+
 /// Called by a page as it renders: the bars follow `scroll`.
 pub fn track_scroll(scroll: &ScrollHandle, cx: &App) {
     *cx.global::<ScrollHost>().active.borrow_mut() = Some(scroll.clone());
@@ -90,23 +102,28 @@ pub fn untrack_scroll(cx: &App) {
     cx.global::<ScrollHost>().active.borrow_mut().take();
 }
 
+/// The bars of the last frame don't show the tracked page's scroll: they are drawn before the page that tracks it,
+/// so one that comes back scrolled needs another frame.
+pub fn bar_lift_stale(cx: &App) -> bool {
+    let host = cx.global::<ScrollHost>();
+    host.scrolled() != host.lifted.get()
+}
+
 /// The bars' ground: the elevated tone while the page under them is scrolled.
 pub fn chrome_tone(cx: &App) -> Hsla {
     let tones = cx.global::<crate::settings_view::ChromeTones>();
     if cx.global::<ScrollHost>().lifted.get() { tones.lifted } else { tones.flat }
 }
 
+/// Every page bar's box (the JVM `appBarRow`). The height is fixed, so nothing a bar holds makes it taller than
+/// the next.
+pub fn bar_row() -> Div {
+    h_flex().px_2().pt(px(BAR_PAD_TOP)).pb(px(BAR_PAD_BOTTOM)).h(px(BAR_PAD_TOP + HIT + BAR_PAD_BOTTOM))
+}
+
 /// A section's top bar: icon buttons and the page title in a row on the chrome tone.
 pub fn top_bar(cx: &App) -> Div {
-    h_flex()
-        .gap_2()
-        .px_2()
-        .pt(px(BAR_PAD_TOP))
-        .pb(px(BAR_PAD_BOTTOM))
-        // A bar without icon buttons (Settings in rail mode) keeps their height.
-        .min_h(px(BAR_PAD_TOP + HIT + BAR_PAD_BOTTOM))
-        .items_center()
-        .bg(chrome_tone(cx))
+    bar_row().gap_2().items_center().bg(chrome_tone(cx))
 }
 
 /// The shadow a lifted bar casts on the page below it, laid over the page's top edge.
@@ -485,12 +502,15 @@ pub struct Shell {
     downloads: Option<Entity<DownloadsView>>,
     settings: Option<Entity<SettingsView>>,
     feedback: Option<Entity<FeedbackView>>,
-    ymix: Option<Entity<YmixView>>,
+    ymix: Option<Entity<YmixStationsView>>,
     _ymix_events: Option<Subscription>,
+    /// Debug builds' `ymixroom` route: the voting room in the station list's place.
+    ymix_room: Option<Entity<YmixView>>,
+    _ymix_room_events: Option<Subscription>,
     /// The ymix service the UI runs on ([`YmixServicesHandle`]), following [`AppGraph::ymix`].
     ymix_services: Option<Arc<YmixServices>>,
     /// Locks the player's rate, repeat and shuffle while [`YmixLive`] follows a room.
-    _ymix_live_lock: Option<Subscription>,
+    _ymix_live: Option<Subscription>,
     /// The ymix account is Premium: the brand wears the Premium tag (the JVM `AppGraph.premium`).
     premium: bool,
     /// Debug: open the sign-in dialog on the next frame.
@@ -542,7 +562,7 @@ impl Shell {
             playback
         });
         let ymix_services = cx.global::<AppGraph>().ymix();
-        let ymix_live_lock = ymix_services.as_ref().map(|ymix| Self::start_ymix(ymix, &playback, cx));
+        let ymix_live = ymix_services.as_ref().map(|ymix| Self::start_ymix(ymix, &playback, cx));
         follow(cx.global::<AppGraph>().ymix.clone(), cx, |shell: &mut Self, ymix, cx| shell.ymix_changed(ymix, cx));
         let mini_player = cx.new(|cx| MiniPlayer::new(playback.clone(), window, cx));
         let sponsor_block = cx.new(|cx| SponsorBlock::new(playback.clone(), cx));
@@ -563,6 +583,13 @@ impl Shell {
                 NowPlayingEvent::OpenChannel { url, title } => {
                     let source = FeedSource::from_link(url).unwrap_or_else(|| FeedSource::Channel(url.clone()));
                     shell.push(source, Some(SharedString::from(title.clone())), cx);
+                }
+                NowPlayingEvent::OpenStation(station_id) => {
+                    shell.now_playing_open = false;
+                    if let Some(view) = shell.ymix_view(cx) {
+                        view.update(cx, |view, cx| view.open_station(station_id, None, cx));
+                    }
+                    shell.select_section(Section::Ymix, cx);
                 }
                 NowPlayingEvent::LibraryGroup { album, name } => {
                     shell.stacks.entry(Section::Library).or_default().pushed.clear();
@@ -586,6 +613,11 @@ impl Shell {
                 }
             }
             cx.notify();
+        });
+        let station_creator = cx.new(|cx| StationCreator::new(cx));
+        cx.set_global(StationCreatorHandle(station_creator.clone()));
+        let station_create = cx.subscribe(&station_creator, |shell, _, event: &StationCreatorEvent, cx| {
+            shell.station_create(event, cx);
         });
         let bounds = cx.observe_window_bounds(window, |shell, window, cx| {
             let log = cx.global::<AppGraph>().log.fork("window");
@@ -700,9 +732,11 @@ impl Shell {
             feedback: None,
             ymix: None,
             _ymix_events: None,
+            ymix_room: None,
+            _ymix_room_events: None,
             premium: ymix_services.as_ref().and_then(|ymix| ymix.room.me()).is_some_and(|me| me.premium),
             ymix_services,
-            _ymix_live_lock: ymix_live_lock,
+            _ymix_live: ymix_live,
             pending_signin: false,
             pending_search: false,
             guest,
@@ -749,14 +783,15 @@ impl Shell {
                 tray_state,
                 focus_lost,
                 account_changed,
+                station_create,
             ],
         };
         // A start back on ymix joins its room, as selecting the section does.
         if shell.section == Section::Ymix
             && Self::show_ymix(cx)
-            && let Some(view) = shell.ymix_view(cx)
+            && let Some(screen) = shell.ymix_screen(cx)
         {
-            view.update(cx, |view, cx| view.shown(cx));
+            screen.shown(cx);
         }
         shell
     }
@@ -847,6 +882,9 @@ impl Shell {
         if let Some(view) = &self.ymix {
             view.update(cx, |view, cx| view.set_started(started, cx));
         }
+        if let Some(view) = &self.ymix_room {
+            view.update(cx, |view, cx| view.set_started(started, cx));
+        }
         self.now_playing.update(cx, |now_playing, cx| now_playing.set_ymix_started(started, cx));
     }
 
@@ -902,8 +940,8 @@ impl Shell {
         }
     }
 
-    /// Debug builds only: `YMUSIC_DEV_ROUTE` opens a surface at start (`trending`, `music`, `ymix`, `ymixlive` (ymix, playing its room live), `ymixnowplaying` (the same with Now Playing open),
-    /// `search:<query>`, `searchfilter:<n>:<query>` (the filter dialog once the results land; `n` > 0 first applies that option, counted across groups from 1), `open:<app link>`, `musictab:<n>`, `play:<youtube url>`, `nowplaying:<url>`, `library:<dir>`, `localplay:<dir>`, `localnowplaying:<dir>` (with Now Playing open), `libraryact:<a;b>` (`LibraryView::dev_action`), `details:<videoId>`, `addtoplaylist:<videoId>`, `feedback:message|send:<text>` (with `YMUSIC_DEV_FEEDBACK_ENVELOPE=<file>` the report is written there, not sent), `sleeptimer`, `signin-paste:<file>`, `devicelink`, `ymix:<spec>` (`YmixView::dev_route`: the account pages in the ymix screen, `YmusicAccountPages::dev_page` naming them, the store over them, the search page, the chat tab, the room list, the out-of-tickets dialog), `settings:account[:<page>]` (the same pages in Settings' panel), `signout`, `protect` (the password step after a sign-in), `signin:paste`,
+    /// Debug builds only: `YMUSIC_DEV_ROUTE` opens a surface at start (`trending`, `music`, `ymix`, `ymixroom[:<spec>]` (the voting room in the station list's place; `YmixView::dev_route`: the account pages in it, `YmusicAccountPages::dev_page` naming them, the store over them, the search page, the chat tab, the room list, the out-of-tickets dialog), `ymixlive` (the voting room, playing its room live), `ymixnowplaying` (the same with Now Playing open),
+    /// `search:<query>`, `searchfilter:<n>:<query>` (the filter dialog once the results land; `n` > 0 first applies that option, counted across groups from 1), `open:<app link>`, `musictab:<n>`, `play:<youtube url>`, `nowplaying:<url>`, `library:<dir>`, `localplay:<dir>`, `localnowplaying:<dir>` (with Now Playing open), `libraryact:<a;b>` (`LibraryView::dev_action`), `details:<videoId>`, `addtoplaylist:<videoId>`, `feedback:message|send:<text>` (with `YMUSIC_DEV_FEEDBACK_ENVELOPE=<file>` the report is written there, not sent), `sleeptimer`, `signin-paste:<file>`, `devicelink`, `ymix:<spec>` (`YmixStationsView::dev_route`: the account pages over the station list, the store over them, the station search, a station, the creator's pages), `settings:account[:<page>]` (the same pages in Settings' panel), `signout`, `protect` (the password step after a sign-in), `signin:paste`,
     /// `download:<FORMAT>:<videoId>` into `YMUSIC_DEV_DOWNLOAD_DIR` or the chosen folder), for
     /// screenshots and checks without driving the UI. `YMUSIC_DEV_CAPTIONS=1|<vssId>` turns captions on (with that track), `YMUSIC_DEV_QUALITY=<token>` picks a quality, `YMUSIC_DEV_TRAY_POPUP=1|hidden` opens the tray popup.
     pub fn apply_dev_route(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -1111,8 +1149,9 @@ impl Shell {
             _ if route == "drawer" => self.drawer_open = true,
             _ if route == "music" => self.section = Section::YtMusic,
             _ if route == "ymix" => self.select_section(Section::Ymix, cx),
+            _ if route == "ymixroom" => self.open_ymix_room(cx),
             _ if route == "ymixlive" || route == "ymixnowplaying" => {
-                self.select_section(Section::Ymix, cx);
+                self.open_ymix_room(cx);
                 self.now_playing_open = route == "ymixnowplaying";
                 if let Some(live) = cx.try_global::<YmixLiveHandle>().map(|handle| handle.0.clone()) {
                     live.update(cx, |live, cx| live.start(cx));
@@ -1124,6 +1163,13 @@ impl Shell {
             Some(("ymix", spec)) => {
                 self.select_section(Section::Ymix, cx);
                 if let Some(view) = self.ymix_view(cx) {
+                    let spec = spec.to_owned();
+                    window.defer(cx, move |window, cx| view.update(cx, |view, cx| view.dev_route(&spec, window, cx)));
+                }
+            }
+            Some(("ymixroom", spec)) => {
+                self.open_ymix_room(cx);
+                if let Some(view) = self.ymix_room.clone() {
                     let spec = spec.to_owned();
                     window.defer(cx, move |window, cx| view.update(cx, |view, cx| view.dev_route(&spec, window, cx)));
                 }
@@ -1639,8 +1685,8 @@ impl Shell {
             return;
         }
         if self.section == Section::Ymix
-            && let Some(ymix) = self.ymix.clone()
-            && ymix.update(cx, |ymix, cx| ymix.back(cx))
+            && let Some(screen) = self.made_ymix_screen()
+            && screen.back(cx)
         {
             return;
         }
@@ -1738,8 +1784,27 @@ impl Shell {
             SearchMode::YouTube => FeedSource::Search(query.clone(), None),
         };
         let results = self.feed_view(source, None, cx);
+        let shell = cx.entity().downgrade();
+        let on_join: OnOpenStation = Rc::new(move |station, _, cx| {
+            shell.update(cx, |shell, cx| shell.join_station(station, cx)).ok();
+        });
+        SearchStationSongs::attach(&results, query.clone(), on_join, cx);
         view.update(cx, |view, cx| view.show_results(query, results, window, cx));
         cx.notify();
+    }
+
+    /// A station among a search's results: the station in the ymix section.
+    fn join_station(&mut self, station: YmixStation, cx: &mut Context<Self>) {
+        let (from, shell) = (self.section, cx.entity().downgrade());
+        let return_to: crate::ymix_station_view::ReturnTo = Rc::new(move |cx| {
+            shell.update(cx, |shell, cx| shell.select_section(from, cx)).ok();
+        });
+        if let Some(view) = self.ymix_view(cx) {
+            view.update(cx, |view, cx| {
+                view.open_station_returning(&station.id.clone(), Some(station), Some(return_to), cx)
+            });
+        }
+        self.select_section(Section::Ymix, cx);
     }
 
     fn top_search(&self) -> Option<Entity<SearchView>> {
@@ -1868,20 +1933,25 @@ impl Shell {
         }
         if previous == Section::Ymix
             && section != Section::Ymix
+            && let Some(screen) = self.made_ymix_screen()
+        {
+            screen.hidden(cx);
+        }
+        if section != Section::Ymix
             && let Some(view) = &self.ymix
         {
-            view.update(cx, |view, cx| view.hidden(cx));
+            view.read(cx).forget_returns();
         }
         if section == Section::Ymix
-            && let Some(view) = self.ymix_view(cx)
+            && let Some(screen) = self.ymix_screen(cx)
         {
-            view.update(cx, |view, cx| view.shown(cx));
+            screen.shown(cx);
         }
         cx.notify();
     }
 
     /// Lists ymix: remote config names a ymix service and it last answered that ymix is on.
-    fn show_ymix(cx: &App) -> bool {
+    pub(crate) fn show_ymix(cx: &App) -> bool {
         crate::ymix_services::current(cx).is_some_and(|ymix| ymix.room.enabled())
     }
 
@@ -1905,13 +1975,17 @@ impl Shell {
         let votes = cx.new(|_| YmixVotes::new(room.clone()));
         let live = cx.new(|cx| YmixLive::new(playback.clone(), room, cx));
         // A room plays as published and only the room queues; the saved speed, pitch, repeat and shuffle stay
-        // the user's own.
+        // the user's own. A station's playlist loops; a voting room's queue plays once through.
         let target = playback.clone();
         let live_lock = cx.observe(&live, move |_, live, cx| {
-            let following = live.read(cx).following();
+            let live = live.read(cx);
+            let following = live.following();
+            let order = following.then(|| {
+                if live.locked() { crate::queue_nav::LoopMode::None } else { crate::queue_nav::LoopMode::All }
+            });
             target.update(cx, |playback, cx| {
                 playback.set_rate_locked(following, cx);
-                playback.set_order_locked(following, cx);
+                playback.set_order_lock(order, cx);
                 playback.set_queue_locked(following);
             });
         });
@@ -1933,11 +2007,15 @@ impl Shell {
         if let Some(view) = self.ymix.take() {
             view.update(cx, |view, cx| view.hidden(cx));
         }
+        if let Some(view) = self.ymix_room.take() {
+            view.update(cx, |view, cx| view.hidden(cx));
+        }
         self._ymix_events = None;
-        self._ymix_live_lock = None;
+        self._ymix_room_events = None;
+        self._ymix_live = None;
         self.playback.update(cx, |playback, cx| {
             playback.set_rate_locked(false, cx);
-            playback.set_order_locked(false, cx);
+            playback.set_order_lock(None, cx);
             playback.set_queue_locked(false);
         });
         self.premium = ymix.as_ref().and_then(|ymix| ymix.room.me()).is_some_and(|me| me.premium);
@@ -1945,7 +2023,7 @@ impl Shell {
         match ymix {
             Some(ymix) => {
                 let playback = self.playback.clone();
-                self._ymix_live_lock = Some(Self::start_ymix(&ymix, &playback, cx));
+                self._ymix_live = Some(Self::start_ymix(&ymix, &playback, cx));
             }
             None if cx.has_global::<YmixServicesHandle>() => {
                 cx.remove_global::<YmixServicesHandle>();
@@ -1956,35 +2034,88 @@ impl Shell {
         }
         if self.section == Section::Ymix
             && Self::show_ymix(cx)
-            && let Some(view) = self.ymix_view(cx)
+            && let Some(screen) = self.ymix_screen(cx)
         {
-            view.update(cx, |view, cx| view.shown(cx));
+            screen.shown(cx);
         }
         cx.notify();
     }
 
-    fn ymix_view(&mut self, cx: &mut Context<Self>) -> Option<Entity<YmixView>> {
+    /// The station list, the ymix section's screen.
+    fn ymix_view(&mut self, cx: &mut Context<Self>) -> Option<Entity<YmixStationsView>> {
         if let Some(view) = &self.ymix {
             return Some(view.clone());
         }
-        let room = crate::ymix_services::current(cx)?.room.clone();
+        let services = crate::ymix_services::current(cx)?;
         let live = cx.try_global::<YmixLiveHandle>()?.0.clone();
-        let playback = self.playback.clone();
         let started = self.ymix_started;
-        let view = cx.new(|cx| {
-            let mut view = YmixView::new(room, live, playback, cx);
-            view.set_started(started, cx);
-            view
-        });
-        let events = cx.subscribe(&view, |shell, _, event: &YmixEvent, cx| {
-            match event {
-                YmixEvent::OpenDrawer => shell.drawer_open = true,
-            }
-            cx.notify();
-        });
-        self._ymix_events = Some(events);
+        let view = cx.new(|cx| YmixStationsView::new(services, live, started, cx));
+        self._ymix_events = Some(cx.subscribe(&view, Self::ymix_event));
         self.ymix = Some(view.clone());
         Some(view)
+    }
+
+    /// Debug builds' `ymixroom` route: the voting room takes the station list's place in the ymix section.
+    fn open_ymix_room(&mut self, cx: &mut Context<Self>) {
+        if self.ymix_room.is_none()
+            && let Some(room) = crate::ymix_services::current(cx).map(|ymix| ymix.room.clone())
+            && let Some(live) = cx.try_global::<YmixLiveHandle>().map(|handle| handle.0.clone())
+        {
+            if self.section == Section::Ymix
+                && let Some(view) = &self.ymix
+            {
+                view.update(cx, |view, cx| view.hidden(cx));
+            }
+            let playback = self.playback.clone();
+            let started = self.ymix_started;
+            let view = cx.new(|cx| {
+                let mut view = YmixView::new(room, live, playback, cx);
+                view.set_started(started, cx);
+                view
+            });
+            self._ymix_room_events = Some(cx.subscribe(&view, Self::ymix_event));
+            self.ymix_room = Some(view);
+        }
+        self.select_section(Section::Ymix, cx);
+    }
+
+    /// A Create station from a playlist or the queue: the ymix section opens (closing Now Playing) on its editor, or
+    /// takes it up once its sign-in went through (the JVM `openYmix`).
+    fn station_create(&mut self, event: &StationCreatorEvent, cx: &mut Context<Self>) {
+        let Some(view) = self.ymix_view(cx) else { return };
+        view.update(cx, |view, cx| match event {
+            StationCreatorEvent::Open(create) => view.open_create_with(create.clone(), cx),
+            StationCreatorEvent::Pending(create) => {
+                view.pending_create = Some(create.clone());
+                cx.notify();
+            }
+        });
+        self.select_section(Section::Ymix, cx);
+    }
+
+    fn ymix_event<V>(&mut self, _: Entity<V>, event: &YmixEvent, cx: &mut Context<Self>) {
+        match event {
+            YmixEvent::OpenDrawer => self.drawer_open = true,
+            YmixEvent::OpenPlaylistDownload(view) => self.open_playlist_download(view.clone(), cx),
+        }
+        cx.notify();
+    }
+
+    /// [`Self::ymix_screen`] once made.
+    fn made_ymix_screen(&self) -> Option<YmixScreen> {
+        match (&self.ymix_room, &self.ymix) {
+            (Some(room), _) => Some(YmixScreen::Room(room.clone())),
+            (None, Some(stations)) => Some(YmixScreen::Stations(stations.clone())),
+            (None, None) => None,
+        }
+    }
+
+    /// What the ymix section shows: the voting room when a debug route opened it, else the station list.
+    fn ymix_screen(&mut self, cx: &mut Context<Self>) -> Option<YmixScreen> {
+        match &self.ymix_room {
+            Some(room) => Some(YmixScreen::Room(room.clone())),
+            None => self.ymix_view(cx).map(YmixScreen::Stations),
+        }
     }
 
     /// The section's root surface (below its top bar).
@@ -2001,8 +2132,9 @@ impl Shell {
                 page(self.feedback.get_or_insert_with(|| cx.new(|_| FeedbackView::new())).clone(), window)
             }
             Section::Settings => page(self.settings_view(cx), window),
-            Section::Ymix => match self.ymix_view(cx) {
-                Some(view) => page(view, window),
+            Section::Ymix => match self.ymix_screen(cx) {
+                Some(YmixScreen::Stations(view)) => page(view, window),
+                Some(YmixScreen::Room(view)) => page(view, window),
                 None => div().into_any_element(),
             },
             Section::Telegram => div().into_any_element(),
@@ -2087,12 +2219,7 @@ impl Shell {
         filter: Option<Entity<FeedView>>,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        h_flex()
-            .gap_2()
-            .px_2()
-            .pt(px(2.))
-            .pb(px(3.))
-            .bg(chrome_tone(cx))
+        top_bar(cx)
             .child(
                 self.chrome_focus.button(
                     CHROME_BACK,
@@ -2625,25 +2752,15 @@ impl Shell {
                 }
             }))
             .on_action(cx.listener(|shell, _: &SeekBackward, _, cx| {
-                if !crate::ymix_live::live_locked(cx) {
-                    shell.playback.update(cx, |p, cx| p.seek_by(-SEEK_STEP_MS, cx))
-                }
+                PlayerTransport::of(&shell.playback).seek_by(-SEEK_STEP_MS, cx)
             }))
             .on_action(cx.listener(|shell, _: &SeekForward, _, cx| {
-                if !crate::ymix_live::live_locked(cx) {
-                    shell.playback.update(cx, |p, cx| p.seek_by(SEEK_STEP_MS, cx))
-                }
+                PlayerTransport::of(&shell.playback).seek_by(SEEK_STEP_MS, cx)
             }))
-            .on_action(cx.listener(|shell, _: &PreviousTrack, _, cx| {
-                if !crate::ymix_live::live_locked(cx) {
-                    shell.playback.update(cx, |p, cx| p.previous(cx))
-                }
-            }))
-            .on_action(cx.listener(|shell, _: &NextTrack, _, cx| {
-                if !crate::ymix_live::live_locked(cx) {
-                    shell.playback.update(cx, |p, cx| p.next(cx))
-                }
-            }))
+            .on_action(
+                cx.listener(|shell, _: &PreviousTrack, _, cx| PlayerTransport::of(&shell.playback).skip_prev(cx)),
+            )
+            .on_action(cx.listener(|shell, _: &NextTrack, _, cx| PlayerTransport::of(&shell.playback).skip_next(cx)))
             .on_action(cx.listener(|shell, _: &VolumeUp, window, cx| shell.step_volume(1., window, cx)))
             .on_action(cx.listener(|shell, _: &VolumeDown, window, cx| shell.step_volume(-1., window, cx)))
             .on_action(cx.listener(|shell, _: &ToggleNowPlaying, _, cx| {
@@ -2663,6 +2780,12 @@ impl Shell {
             .on_action(cx.listener(|shell, _: &Refresh, window, cx| {
                 if let Some(feed) = shell.visible_feed(cx) {
                     feed.update(cx, |feed, cx| feed.refresh(window, cx));
+                } else if shell.section == Section::Ymix
+                    && !shell.now_playing_open
+                    && shell.ymix_room.is_none()
+                    && let Some(view) = shell.ymix.clone()
+                {
+                    view.update(cx, |view, cx| view.refresh(cx));
                 }
             }))
             .on_action(cx.listener(|shell, _: &OpenSearch, window, cx| {
@@ -2764,7 +2887,7 @@ impl Render for Shell {
             cx.global::<ScrollHost>().active.borrow_mut().take();
         }
         let host = cx.global::<ScrollHost>();
-        let lifted = !now_playing && host.active.borrow().as_ref().is_some_and(|scroll| scroll.offset().y < px(0.));
+        let lifted = !now_playing && host.scrolled();
         host.lifted.set(lifted);
         if now_playing != self.now_playing_shown {
             self.now_playing_shown = now_playing;
@@ -2902,4 +3025,34 @@ fn open_search_filter(view: &Entity<FeedView>, window: &mut Window, cx: &mut App
         window,
         cx,
     );
+}
+
+/// The ymix section's screen: the station list, or the voting room a debug route opened.
+#[derive(Clone)]
+enum YmixScreen {
+    Stations(Entity<YmixStationsView>),
+    Room(Entity<YmixView>),
+}
+
+impl YmixScreen {
+    fn shown(&self, cx: &mut App) {
+        match self {
+            YmixScreen::Stations(view) => view.update(cx, |view, cx| view.shown(cx)),
+            YmixScreen::Room(view) => view.update(cx, |view, cx| view.shown(cx)),
+        }
+    }
+
+    fn hidden(&self, cx: &mut App) {
+        match self {
+            YmixScreen::Stations(view) => view.update(cx, |view, cx| view.hidden(cx)),
+            YmixScreen::Room(view) => view.update(cx, |view, cx| view.hidden(cx)),
+        }
+    }
+
+    fn back(&self, cx: &mut App) -> bool {
+        match self {
+            YmixScreen::Stations(view) => view.update(cx, |view, cx| view.back(cx)),
+            YmixScreen::Room(view) => view.update(cx, |view, cx| view.back(cx)),
+        }
+    }
 }

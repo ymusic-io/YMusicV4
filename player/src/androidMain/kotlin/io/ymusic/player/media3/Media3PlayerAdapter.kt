@@ -88,7 +88,7 @@ class Media3PlayerAdapter(
                 player.queue,
                 player.config,
                 player.rateLocked,
-                player.orderLocked,
+                player.orderLock,
                 player.queueLocked,
                 liveLocked,
                 // The play-head is read live via PositionSupplier — a tick needs no invalidation.
@@ -120,7 +120,7 @@ class Media3PlayerAdapter(
         val items = queue.items
         val prepared = status.state as? PlaybackState.Prepared
         val error = (status.state as? PlaybackState.Error)?.error
-        val orderLocked = player.orderLocked.value
+        val orderLock = player.orderLock.value
 
         // media3 has no CONNECTING state: an engine still initializing with a queue reads as
         // BUFFERING, so session surfaces show their loading treatment instead of a dead IDLE.
@@ -140,13 +140,13 @@ class Media3PlayerAdapter(
             .setPlayWhenReady(status.playWhenReady, Media3Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
             .setIsLoading(playbackState == Media3Player.STATE_BUFFERING)
             .setRepeatMode(
-                when (if (orderLocked) LoopMode.None else queue.loopMode) {
+                when (orderLock ?: queue.loopMode) {
                     LoopMode.None -> Media3Player.REPEAT_MODE_OFF
                     LoopMode.One -> Media3Player.REPEAT_MODE_ONE
                     LoopMode.All -> Media3Player.REPEAT_MODE_ALL
                 },
             )
-            .setShuffleModeEnabled(queue.shuffle && !orderLocked)
+            .setShuffleModeEnabled(queue.shuffle && orderLock == null)
             .setVolume(player.volume.coerceIn(0f, 1f))
             .setPlaybackParameters(
                 if (engineSpeed == 1f) PlaybackParameters.DEFAULT else PlaybackParameters(engineSpeed),
@@ -261,11 +261,11 @@ class Media3PlayerAdapter(
     }
 
     override fun handleSetShuffleModeEnabled(shuffleModeEnabled: Boolean): ListenableFuture<*> = done {
-        if (!player.orderLocked.value) player.setShuffle(shuffleModeEnabled)
+        if (player.orderLock.value == null) player.setShuffle(shuffleModeEnabled)
     }
 
     override fun handleSetRepeatMode(repeatMode: Int): ListenableFuture<*> = done {
-        if (player.orderLocked.value) return@done
+        if (player.orderLock.value != null) return@done
         player.setLoopMode(
             when (repeatMode) {
                 Media3Player.REPEAT_MODE_ONE -> LoopMode.One
@@ -291,7 +291,7 @@ class Media3PlayerAdapter(
     private fun availableCommands(): Media3Player.Commands {
         val seekLocked = liveLocked.value
         val rateLocked = player.rateLocked.value
-        val orderLocked = player.orderLocked.value
+        val orderLocked = player.orderLock.value != null
         val queueLocked = player.queueLocked.value
         if (!seekLocked && !rateLocked && !orderLocked && !queueLocked) return COMMANDS
         return COMMANDS.buildUpon().apply {

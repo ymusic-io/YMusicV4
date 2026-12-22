@@ -37,7 +37,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
@@ -458,13 +457,13 @@ private fun RailMiniExpanded(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            PlayerArtistLine(artistText(item, status), TextStyle(fontSize = 12.sp, color = DesignColors.InkSecondary))
+            PlayerArtistLine(liveArtistText(artistText(item, status)), TextStyle(fontSize = 12.sp, color = DesignColors.InkSecondary))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             RailPlayPause(coordinator, status.showsPause(), Modifier.focusRequester(focusRequester))
             val liveLocked = LocalLiveLocked.current
             IconButton(
-                onClick = { coordinator.player.skipNext() },
+                onClick = { coordinator.transport.skipNext() },
                 enabled = !liveLocked,
                 modifier = Modifier.a11yActionLabel(stringResource(Res.string.cd_next)),
             ) {
@@ -566,7 +565,7 @@ private fun RailIconItem(section: AppSection, active: Boolean, focusRequester: F
     Box(
         Modifier.size(RailItemTarget)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
-            .clip(RailItemShape)
+            .focusClip(RailItemShape)
             .clickable(onClick = onClick)
             .semantics {
                 selected = active

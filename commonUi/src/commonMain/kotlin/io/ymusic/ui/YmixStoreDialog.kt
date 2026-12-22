@@ -31,7 +31,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -76,6 +75,8 @@ import io.ymusic.ui.resources.retry
 import io.ymusic.ui.resources.ymix_buy_on_android
 import io.ymusic.ui.resources.ymix_claim_not_bought
 import io.ymusic.ui.resources.ymix_claim_taken
+import io.ymusic.ui.resources.ymix_going_live_ticket
+import io.ymusic.ui.resources.ymix_no_ticket_title
 import io.ymusic.ui.resources.ymix_shop_admit
 import io.ymusic.ui.resources.ymix_shop_buy
 import io.ymusic.ui.resources.ymix_shop_intro
@@ -232,11 +233,23 @@ internal fun rememberStoreSession(graph: AppGraph, ymix: YmixServices, log: Logg
  * email ([onAddEmail]) on an account without a verified one.
  */
 @Composable
-internal fun YmixStoreDialog(graph: AppGraph, ymix: YmixServices, me: YmixMe?, serverNow: Long, onAddEmail: () -> Unit, onDismiss: () -> Unit) {
+internal fun YmixStoreDialog(
+    graph: AppGraph,
+    ymix: YmixServices,
+    me: YmixMe?,
+    serverNow: Long,
+    onAddEmail: () -> Unit,
+    onDismiss: () -> Unit,
+    forLive: Boolean = false,
+) {
     val store = ymix.store
     val billing = graph.storeBilling
     if (billing == null) {
-        BuyOnAndroidDialog(stringResource(Res.string.ymix_shop_support_title), onDismiss)
+        if (forLive) {
+            BuyOnAndroidDialog(stringResource(Res.string.ymix_no_ticket_title), onDismiss, stringResource(Res.string.ymix_going_live_ticket))
+        } else {
+            BuyOnAndroidDialog(stringResource(Res.string.ymix_shop_support_title), onDismiss)
+        }
         return
     }
     val app by billing.app.collectAsStateWithLifecycle()
@@ -455,7 +468,7 @@ private fun TicketStub(count: Int, price: String?, enabled: Boolean, onBuy: () -
         ) {
             price?.let { Text(it, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = DesignColors.InkStrong), maxLines = 1) }
             Box(
-                Modifier.height(ShopMetrics.BuyHeight).clip(RoundedCornerShape(50))
+                Modifier.height(ShopMetrics.BuyHeight).focusClip(RoundedCornerShape(50))
                     .background(YmixAccentSoft)
                     .border(1.dp, YmixAccent.copy(alpha = 0.35f), RoundedCornerShape(50))
                     .clickable(enabled = enabled, role = Role.Button, onClick = onBuy)
@@ -543,7 +556,7 @@ internal fun EmailNudge(onAddEmail: () -> Unit) {
 
 /** Get more where Play can't sell (DK-desktop): only that purchases happen in the Android app. */
 @Composable
-internal fun BuyOnAndroidDialog(title: String, onDismiss: () -> Unit) {
+internal fun BuyOnAndroidDialog(title: String, onDismiss: () -> Unit, need: String? = null) {
     ElevatedBarDialog(
         title = title,
         onDismiss = onDismiss,
@@ -552,13 +565,18 @@ internal fun BuyOnAndroidDialog(title: String, onDismiss: () -> Unit) {
         maxWidth = 420.dp,
         buttons = { DialogSecondaryButton(stringResource(Res.string.cd_close), onClick = onDismiss) },
     ) {
-        Row(
+        Column(
             Modifier.fillMaxWidth().padding(horizontal = DesignSpacing.DialogRowHorizontal, vertical = DesignSpacing.Space24),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space8 + DesignSpacing.Space4),
+            verticalArrangement = Arrangement.spacedBy(DesignSpacing.Space16),
         ) {
-            Icon(Icons.Outlined.PhoneAndroid, null, Modifier.size(24.dp), tint = DesignColors.InkMuted)
-            Text(stringResource(Res.string.ymix_buy_on_android), style = TextStyle(fontSize = 15.sp, color = DesignColors.Ink))
+            need?.let { Text(it, style = TextStyle(fontSize = 15.sp, color = DesignColors.Ink)) }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space8 + DesignSpacing.Space4),
+            ) {
+                Icon(Icons.Outlined.PhoneAndroid, null, Modifier.size(24.dp), tint = DesignColors.InkMuted)
+                Text(stringResource(Res.string.ymix_buy_on_android), style = TextStyle(fontSize = 15.sp, color = DesignColors.Ink))
+            }
         }
     }
 }
@@ -566,7 +584,7 @@ internal fun BuyOnAndroidDialog(title: String, onDismiss: () -> Unit) {
 @Composable
 internal fun StoreButton(text: String, color: Color, ink: Color, enabled: Boolean = true, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
-        modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(50))
+        modifier.fillMaxWidth().heightIn(min = 48.dp).focusClip(RoundedCornerShape(50))
             .background(if (enabled) color else color.copy(alpha = 0.4f))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = DesignSpacing.Space16),
