@@ -62,55 +62,47 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   Watch-time ranking (Library Recent play / Top tracks, Discover Top tracks) lives in
   `PlayHistoryStore` (its own SQLite file), not `:media-store`.
 
-- **ymix** (`YmixScreen.kt`, `YmixLive.kt`) — the drawer section when remote config names a ymix service
-  (`features.ymixUrl`), it last said ymix is on and remote config names a leaf (`YmixRoom.enabled`, asked at start).
-  Everything ymix runs on is one `YmixServices` (`YmixServices.kt`: the account, the room, the store, Play purchases,
-  Claim Premium, live mode, the votes) at that url: `AppGraph.ymix`, built from the cached config at start, rebuilt
+- **ymix** (`YmixScreen.kt`, `YmixLive.kt`) — the drawer section (the station list and a station's screen, below)
+  when remote config names a ymix service (`features.ymixUrl`), it last said ymix is on and remote config names a leaf
+  (`YmixRoom.enabled`, asked at start); `YmixScreen.kt` holds what the station screen and Now Playing share (the votes,
+  the chat, the room's statuses).
+  Everything ymix runs on is one `YmixServices` (`YmixServices.kt`: the account, the played room and the station
+  preview, the store, Play purchases, Claim Premium, live mode, the votes) at that url: `AppGraph.ymix`, built from the cached config at start, rebuilt
   when the url changes (the old one closed: live mode stopped, its jobs and socket gone) and null while there is none;
   `-PuseLocalServerIp` puts the dev ymix server in its place (`devYmixUrl`, its own only leaf). The screens take the
   services and are keyed on them.
-  The watched room (`YmixServices.room`, `:ymix`), joined while the screen is on screen (the app started) or the player
-  follows it (`YmixLive.holdOnScreen`) and left 60 s after neither, so a quick trip away keeps its socket. Opening it plays nothing: the current track's thumbnail and a play
-  button join the room; while following, the picture is three layers: the thumbnail blurred and dimmed as Now
+  The watched room (`YmixServices.room`, `:ymix`), joined while a station screen shows it (the app started) or the
+  player follows it (`YmixLive.holdOnScreen`) and left 60 s after neither, so a quick trip away keeps its socket. While
+  following, the radio art's picture is three layers: the thumbnail blurred and dimmed as Now
   Playing's audio-only backdrop is; `YmixAmbience` added over it (a Windows Media Player "Ambience"-style feedback
   tunnel: the last frame zoomed, turned and faded toward the preset's colour, the waveform being heard
   (`Player.pcmWave`) drawn as rings, bass hits kicking the zoom, colours from the thumbnail (`thumbnailPalette`), a
   random preset every 24 s, drawn at 320 px wide only while playing and on screen); the sharp thumbnail centred on
-  top. Then the listener count and an unseekable progress; no LIVE
-  badge anywhere, ymix itself means live. The layout follows the F mockups by window size (`ymixLayout`): phone
-  portrait is one scroll, the radio card (what's next under it) then Ranking | Chat tabs that
-  pin under the app bar, each tab keeping its scroll position;
-  a short wide window (lower than 600dp, any width) has one bar with the room, the tabs and the account, the
-  phone's radio card on the left (40%) and the list with a floating Nominate on the right (60%); from 890dp (710dp
-  for a window wider than tall) a player column sits beside Ranking | Chat tabs, from 1500dp beside both panels. Then what plays next (a lock and UP NEXT,
-  once locked in; until then the #1 song's card says LEADING · LOCKS IN), everyone reads the chat, a Premium account writes (`canChat`), for the rest the
+  top. Then the listener count and an unseekable progress; no LIVE badge anywhere, ymix itself means live. Everyone
+  reads the chat, a Premium account writes (`canChat`), for the rest the
   "Join the chat" bar (Get tickets, or Sign in) takes the composer's place, and a muted account gets a dimmed line; an own
   message's menu deletes it; each author shows by
-  nickname, their donor badge (`BadgeChip`, `YmixBadges.kt`) beside it and the avatar in the badge's colour. Tickets, rows ending in a vote box (an outlined up chevron over the
+  nickname, their donor badge (`BadgeChip`, `YmixBadges.kt`) beside it and the avatar in the badge's colour. A ranking's
+  rows end in a vote box (an outlined up chevron over the
   live count; solid once the account's tickets are on it, grey with the minutes left on cooldown; the rank is the chart
   position): a tap puts one ticket on the song, again and again; a long press, a right click or the context-menu key
   (Shift+F10) opens `VoteSheet` (`YmixVoteSheet.kt`: a bottom sheet on touch, a dialog otherwise) with a slider from 1
   to the tickets held and "Vote N tickets"; each tap sends its own vote at once and slides the run's "+N" in ("+1",
   "+2", … while taps come before the count is back; `YmixVotes.cast`, `VoteRun`: one `YmixServices.votes` per service,
-  so this screen's ranking and Now Playing's show the same "+N" and hold their order together (a vote from the search
-  page holds no order: `SendVote.holdsOrder`), each place's `YmixVoting` keeping its own dialogs), the count kept at least the room's
-  plus the tickets on their way (`onFlyCount`), then the count slides in once all are answered, the search page (only 2–10 min results; a chart song shows "#rank in <room>" and its count
-  live, the others their count or cooldown from `YmixRoom.watch` on the first 30 results while the page is open; Vote
-  checks the video with engine `yt/videoMeta` + `YmixFilter` when the room lacks it (`known` false, or a vote refused
-  `meta_required`: then sent again once, from a ranking too) and shows a refusal on the row, red, before anything
-  is sent, then votes with the claim; the "#rank" toast waits up to 2 s for the vote to show in the chart, else none).
-  The screen tells the room what it shows (`YmixRoom.view`), while the app is STARTED: the chart while a ranking list
-  or the search page (its results show their rank) is on screen (counted by `RankingOnScreen`), the chat while a chat
-  list is (counted by `ChatOnScreen`); both off when the screen leaves or the app stops, a one-time "tap +1 · hold to choose how many" hint (`AppSettings.ymixVoteHintShown`), the room list, the
-  out-of-tickets dialog, the ticket shop (`YmixStoreDialog`, Get more: the service's `tickets` bundles drawn as ticket
+  so every ranking shows the same "+N" and holds its order together, each place's `YmixVoting` keeping its own
+  dialogs), the count kept at least the room's plus the tickets on their way (`onFlyCount`), then the count slides in
+  once all are answered. A vote checks the video with engine `yt/videoMeta` + `YmixFilter` when the room lacks it
+  (`known` false, or a vote refused `meta_required`: then sent again once) and sends nothing on a refusal the filter
+  answers. Each place draws a one-time "tap +1 · hold to choose how many" hint (`AppSettings.ymixVoteHintShown`), the
+  out-of-tickets dialog, the ticket shop (`YmixStoreDialog`: the service's `tickets` bundles drawn as ticket
   stubs with Play's prices and a Buy each, and the balance; without `StoreBilling`,
   on desktop, only a dialog saying to buy in the Android app; iOS offers no purchase for now, `AppGraph.offersYmixShop`
-  false: no Get more / Get tickets, no coffee), and the account / vote-captcha dialogs.
+  false: no Get tickets, no coffee), and the account / vote-captcha dialogs.
   The account page (PB-account) shows the nickname with a pencil (Edit nickname: `NicknameDialog`, the length in code
   points, the service's refusal, the date it may change again; it opens by itself once after a moderator
   reset), then the private `@username` and the donor badge (`BadgeChip`, its full name); an account that bought nothing
   sees what makes it Premium (`PremiumLine`) instead. No Premium tag there: Premium shows only in the drawer.
-  Signed out the account opens on its start page (`StartPage`: Create account or Sign in under a decorative ranking, left out
+  Signed out the account opens on its start page (`StartPage`: Create account or Sign in under a decorative station list, left out
   where there is little height; no keyboard yet); the sign-in page keeps Create account in its top bar.
   Sign-up asks for the nickname first, then the private username. Every account field has its `FieldKind` (its keyboard
   and what a password manager is told); going back from a form cancels its autofill, so only one that went through is
@@ -130,18 +122,21 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   an active monthly coffee's Purchases row leads to its Play page. Its own app bar
   rides `ReplaceAppBar`. Brand ink is a darker accessible green (#13803B light, #4ADE80 dark) with #1DB954 only for
   the progress fill. `YmixLive` is the player's live mode: the queue `ymix:<room>` at the live position, kept
-  there by `YmixLiveSync` (below), pause = "Back to live", any other queue leaves; `LocalLiveLocked` disables seek and skip (`YmixLive.following` also locks them in the
+  there by `YmixLiveSync` (below), the room counting this listener (`YmixRoom.listen`) only while following,
+  pause = "Back to live", any other queue leaves; `LocalLiveLocked` disables seek and skip (`YmixLive.following` also locks them in the
   media sessions, the Android widget and headset clicks, and the desktop shortcuts; it also sets the player's
-  `rateLocked` (speed 1), `orderLocked` (no repeat or shuffle, the saved modes kept; the Android session stops
-  offering them) and `queueLocked` (only the room queues: Queue next / last show disabled in every item menu, the
+  `rateLocked` (speed 1), `orderLock` (no shuffle, a station's playlist looping and a voting room's queue once through, the saved modes kept; the
+  Android session stops offering them) and `queueLocked` (only the room queues: Queue next / last are left out of every item menu, the
   selection bar's and the share chooser's, the player drops any other add, move or remove, and the Android session
-  stops offering queue edits; Now Playing lists the room's ranking in place of the queue)), and every seek bar
+  stops offering queue edits; Now Playing lists a voting room's ranking in place of the queue)), and every seek bar
   (Now Playing, the video overlay, the desktop bar, the mini player's line) shows the track in ymix green with no
   thumb and `YmixLiveTag` (the dot and the mark) in the duration's place; the mini player's artist line starts with it. The drawer and rail draw the section's label as
   the mark (`YmixMark`), as the screen's app bar does.
   `YmixLiveSync` is the live sync without the player: the drift, read from the position reports (the furthest of the
   last 8, counted once the position moves), how long this device's loads and seeks take (the median of the last 5 of
-  each kind; every jump aims that far ahead of live), and what a drift is worth. "Worth a seek" is a drift past 1 s
+  each kind; every jump aims that far ahead of live; a load made while the player has no YouTube media ready is not
+  counted, since it also starts the engine's session and takes seconds longer than any later one), and what a drift
+  is worth. "Worth a seek" is a drift past 1 s
   (0.5 s while silent), past the seek's own latency and past how much that latency varies, 5 s at most:
   - up to 0.1 s: nothing. Not worth a seek, or waiting for one: 3 % faster or slower until back (5 % past 1 s;
     `Player.setRateNudge`, the pitch kept, nothing cut), faster only with 3 s buffered ahead.
@@ -152,8 +147,8 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   - the last 10 s of a track (3 s past 5 s of drift): no seek. A `now` that comes while the player plays its own last
     5 s is followed by the queued next when they end.
   Every load, seek, landing, speed change and wait is one `ymix sync:` line in the app log.
-  The store (`YmixStoreDialog.kt`, Store.dc.html) opens from the tickets line's "Get more", the out-of-tickets
-  dialog's "Get tickets" and the chat's "Get tickets" (signed out: the account dialog). With
+  The store (`YmixStoreDialog.kt`, Store.dc.html) opens from the out-of-tickets dialog's "Get tickets"
+  and the chat's "Get tickets" (signed out: the account dialog). With
   `AppGraph.storeBilling` (Android) it lists the service's ticket packs that Play prices, with a buy button,
   outcomes (pending / a worded refusal), and a credited purchase turns it into the same thank-you, with the "add an
   email" nudge on an account without a verified email; without (desktop, iOS) it lists them unpriced and says to buy in
@@ -167,6 +162,129 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   prompt asks to update it on Google Play first, and the claim prompt follows once the updated app answers. "Not now"
   moves the offer to the account page; the answer is kept in `AppSettings.ymixSupporterClaim` until the app is
   uninstalled.
+
+- **ymix stations, listener side** (`YmixStationsScreen.kt`, `YmixStationScreen.kt`) — the station list, search, and a
+  station's screen (`StationScreen`). The list's filters (sort, opening on Recommended, country, My stations, wrapping) are the grid's first
+  item and scroll with the stations, lifting the bar (`TrackScroll`). Coming back to the list reads it again once it is
+  30 s old, but only while it stands at its top (`StationBrowser.show`), so a list scrolled down stays where it was; a
+  refresh request, a sort and a country always reload. A failed load of an empty list shows the failure with Retry. A
+  phone's bar has a search icon, which opens the
+  app's search bar (`SearchInputRow`, the row alone: the shell's slot is already the elevated bar); a wide one has the search field, and the search page draws the same bar (`WideStationsBar`) with a
+  live field in its place, so nothing moves. Its results are one list of the list's own cards in the list's grid
+  (`StationCardGrid`, `stationCards`): stations by title or creator first, then those holding a matching song
+  (`YmixStationSearch.all`). The page keeps its query, its results and their scroll while a station opened from it
+  shows (`StationSearch`, a new `grid` with each result) and focuses its field only when it opens with no result; a
+  failed search shows the failure with Retry, never another query's results. Opening a station plays nothing and never moves the played room
+  (`YmixServices.room`, what `YmixLive` follows and the mini player shows): the screen shows the station from `room`
+  when `room` is on it and has its state, else from `YmixServices.preview`, a second `YmixRoom` that never listens
+  (`listen(false)`), keeps nothing in the settings and never drives the player (`StationSource`: `showsPlayedRoom`,
+  `previewWanted`). It is laid out as the voting room was (`stationLayout`: the old window breakpoints, and the column
+  layouts only with 600dp of screen beside the expanded rail): the phone's collapsing radio card over pinned Up next |
+  Chat tabs, a short wide window's radio card beside the tabs, from 890dp (710dp wider than tall) the player column
+  beside the tabs, from 1500dp beside Up next and Chat; the square radio art (`RadioArt`) with `YmixAmbience` while it
+  plays here, no video (Now Playing shows it). While the player is not following this station a play button lies over
+  the radio card or column (`JoinOverlay`, one button whose TV focus ring follows the card's shape; out of sync the
+  "ymix sync" button is the focus stop and a tap anywhere on the card does the same); a tap moves `room` to the station and starts live mode (`room.join` + `YmixLive.start`), and the
+  preview's state stays on screen until `room`'s own `state` for the station hands over, so nothing flashes; meanwhile
+  the station playing before keeps playing. **A station is a playlist with a live head**: its
+  whole playlist, in its own order, is both the Up next list (`UpNextList`) and, while followed, the player's queue
+  (`YmixLive.arrange`), which loops. The song everyone hears is marked where it stands (`YmixLiveMark`; in Now Playing's
+  queue through `LocalLiveHead`), and the song the player is on is drawn as any queue's current row; in sync they are one
+  row. The ⋮ (`StationMenuItems`: Save as YouTube playlist, Download) reads the station's videos in the screen's own
+  scope (`StationCopies`), so leaving the screen drops the read and nothing opens afterwards. A tap on another song plays it for this listener alone (out of sync, "ymix sync"), on the live one goes
+  back in sync. The server's trim holds on the room's play only (`AppGraph.ymixPlayVideoId`); any other song gets the
+  listener's own SponsorBlock, as outside ymix (`SponsorBlockCoordinator`). A song its creator takes out of the playlist stops as a queue's removed item does: the live one when
+  the room's next play starts, seconds later (`YmixLive` loads it at its `now`, however much of the removed song its
+  own copy had left), the one a listener plays out of sync at once, on to the song that followed it
+  (`YmixLive.moveOnFrom`). **A station that stops being one**: following ends, and the player keeps what it plays
+  as a queue of its own (no locks, not counted as a listener), when the station is deleted (`unknown_room`), when it
+  is off air and its last play has ended (`YmixRoomState.playingAt`; the screen then shows it off air, no song marked
+  live), when any other queue is played, and 20 s after `YmixLive.start` when no play of the station has loaded (the
+  join never answered). The screen holds `room`
+  (`YmixLive.holdOnScreen`) only while `room` is on its station, and the preview (`YmixServices.holdPreview`) while the
+  preview is needed: left at once once `room` has the station, else 60 s after its last screen goes. It sets its Up
+  next / Chat view on both rooms for its station only (`YmixRoom.view(…, roomId)`), so `room`'s join already carries
+  it; chat, reports and blocks go to the room on screen; its `me` is the newer of that room's and `YmixRoom.me`. **In
+  Discover and YT Music search** (one `SearchScreen`; not Library search) a station stands among the results, right
+  after the video it is about to play: the next row of a list, the next cell of a grid (`FeedList`'s `inserts`, a
+  `FeedInsert` by video id, keyed like the items). Every load of the results from the top (a query, a filter, a chip, a
+  reload: `Pager.loads`) asks `YmixStations.searchSongs` as it starts, beside the YouTube search (`SearchStationSongs`
+  in the `SearchSession`, `YmixStationSearch.kt`); the results never wait. An answer that came first is held and placed
+  in the frame the results land in (a `Pager.State.Ready` names its `load` and keeps its `firstPage`), one that comes
+  within a second after they landed (`LATE_STATIONS_MS`) is inserted then, a later one is dropped with its request, and
+  an answer is its load's alone, so none reaches the results of a newer query. `placeStations` walks the first page's
+  videos from the top: a video takes the first station in the service's order that starts it and has no place yet, at
+  most one per video and two in all; later pages add none. The station is a row or a card of the feed's own: the
+  picture of what the station plays now, stacked as a playlist's thumbnail is, with the ymix tag in its bottom-right corner, where a video has its length (`YmixThumbTag`), the matched video's
+  title (two lines at most, so a card is no taller than a video's), then the people who ever listened as a station card counts them
+  and "· station name", the name ellipsized and the count never cut. It says nothing of when the song plays, and opens
+  through `onJoinStation`. **A station that comes after the results makes room in motion** (`InsertMotion`,
+  `FeedInsertMotion.kt`): the late answer is held back one frame, in which the feed's entries take the modifiers that
+  move them, lands in the next and the modifiers go again about 0.4 s later, so only a landing moves anything; a new
+  page, a section opening, a load-more, a scroll and a resize lay out as in any feed, and stations the results came
+  with are simply there. In a list the rows below slide down (the lazy list's `animateItem`, placement only) and the
+  station's row fades in. A grid's rows are lazy items of several cards, and a card pushed on changes rows, which the
+  lazy list does not follow, so each card and the items around the rows (`glidesToPlace`) is drawn from where the
+  element of its key stood (`GlidePlaces`) to its new cell, and the station's card fades in. Only a feed given
+  `inserts` (Search passes a map even when it is empty) does any of this; null takes none and changes nothing.
+  A failed ask is logged and shows nothing.
+- **ymix stations, creator side** (contract: ymix-server's `docs/station-protocol.md`) — pages over the station list
+  (`YmixStationsUi.pages`): **My stations** (`YmixMyStations.kt`, signed in only) lists the account's stations from
+  `YmixStations.mine` as ON AIR / OFF AIR / DRAFTS (an off-air one says why, `idle` included), and Create station.
+  What the section holds of an account follows the signed-in one (`YmixStationsUi.accountId`, from
+  `YmusicAccounts.state`): a change of it empties `mine` before the screens keyed on it read it again, signing out keeps
+  the pages (a session that ends mid-edit loses no draft), and another account signing in closes the editors of the
+  one before's saved stations. A page goes through `YmixStationsUi.close`, which stops what its editor was still
+  reading (`StationEditor.close`). Edit on a station whose editor is open with unsaved edits brings that editor up
+  (`openEditor`); without unsaved edits it is read fresh.
+  A refused Go live says why like any creator call (`stationErrorText`: `too_few`). Every Create station
+  (the list's, My stations') opens the sign-in page first while signed out, and the new station's editor once that page
+  closes signed in (`YmixStationsSection`'s `createAfterSignIn`). The **editor**
+  (`YmixStationEditor.kt` state, `YmixStationEditorScreen.kt`) creates and edits one: title (60 code points), optional
+  country, the playlist (at most 200 videos; drag reorder, remove, Shuffle once), Go live from 15 playable videos (not unavailable, not
+  `not_music`), Save draft; leaving with unsaved edits asks Discard, Cancel, or the bar's save, which closes the
+  editor once saved (`DiscardDialog`: one line of buttons, the save under the other two where a narrow dialog can't fit
+  them); an on-air
+  station's edits go out as `edit` / `reorder` / `addVideos`. A save adds before it reorders (the reorder removes), but
+  where the new videos don't fit beside the saved ones, as many of those the draft dropped as make the room are
+  removed first: no more, since an on-air station refuses a removal that leaves it under 15 playable. A reorder
+  refused `stale` reads the playlist again: with the same videos (a video's check moves `pver` too) the rows take their
+  new flags and the reorder goes once more, the creator's order and removals kept; with other videos the draft becomes
+  the service's playlist and the refusal is said. A creator button's label (`ButtonLabel`, the pills') steps
+  down to 12sp before it ends in an ellipsis, and two buttons side by side (`ButtonPair`: Save draft with Go live, Add
+  videos with Shuffle) share the row by what each label needs, the second going under the first where even their
+  smallest labels don't fit. **The ticket**: creating and saving a station is free,
+  and so is going live while no other station of the account is on air; going live while another is on air takes 1
+  bought ticket, once per station (`YmixMyStation.liveCost`, and `YmixMyStations.liveCost` for a station not yet created;
+  `MyStations.liveCost(stationId)` holds both, read again after a go-live, a stop and a delete, which change the other
+  stations'). The editor's footer says it over Go live (`GoingLiveNote`: "Going live takes 1 ticket" or "Going live is
+  free", neither while the cost isn't known; a new station's editor reads `mine` once when My stations doesn't hold
+  it). Every Go live (the editor's, My stations' rows, the host's) goes through `YmixVoting.canAskGoLive(stationId)`,
+  its button busy meanwhile: the cost is read again on every tap (`MyStations.freshLiveCost`), since the account's other
+  stations going on and off air change it, and a failed read is said like any creator call. With the cost 1 and no
+  bought ticket (`YmixRoom.me`) the ticket store opens (without Play's billing it is the buy-on-Android dialog, on a
+  shell that offers no shop too) and nothing is saved; otherwise Go live? (`GoLiveDialog`) adds the ticket
+  line with the account's bought tickets. A go-live refused `no_ticket` closes the dialog and opens the store the same
+  way (`YmixVoting.goLiveRefused`). The live answer's `me` carries the balance after it, and the account's ticket
+  history lists the ticket under the station's title (`YmixTicketEntry.Kind.STATION`, "Went live"). **Add videos** (`YmixStationAddVideos.kt`: a page on a
+  phone, a dialog on tablets) takes Search (engine search), My playlists (the signed-in YouTube account's
+  `/feed/playlists`) and Link (`resolveIncomingLink`: a video, its playlist, or a playlist); a row without a duration is
+  read with `yt/videoMeta` before it is added; Add all on a playlist reads its pages first (all, or enough to fill the
+  station's 200), the pill spinning and
+  counting the rows read, and stops at the station's 200 saying so once. The **host view** (`YmixStationHost.kt`) is the station screen for its
+  creator (`creator.userId` == the signed-in ymix account's id): Edit, Up next from `playlist()` with
+  unavailable / not music / blocked flags and Jump (a tap plays just for them), Stop / Delete. Go live (`GoLiveDialog`, `YmixStationCreatorParts.kt`) asks
+  first, with the ticket line when it takes one. **Saving a station as a playlist** and **downloading it** are for anyone, from the station's ⋮
+  (`StationMenuItems` / `StationMenuEntries`, in the host's `HostMenu` too; `StationCopies` reads the station's videos
+  first, the ⋮ spinning meanwhile). Save is the queue's Save as YouTube
+  playlist (`YtPlaylistActions.saveAsPlaylist`) handed `stationVideoIds` (`YmixStationConvert.kt`: the ids from
+  `YmixStations.videos`, in station order without the videos it skips). Download is the
+  playlist download page: `stationDownloadPager` makes those videos a `Pager` holding one page and no continuation, for
+  App's `openPlaylistDownload(title, pager)`, so the page lists them all and has no Load more.
+  `queueStationDraft` makes the Now Playing queue a station's start (songs with a YouTube video, each once, no live
+  stream; the first 200 and how many more were left out past the limit; a missing title or length read with
+  `yt/videoMeta`), and `YmixStationsUi.openCreate(create: StationCreate)` opens a new station's editor that reads it
+  (`StationEditor.startFrom`), the path a playlist made into a station takes too (`StationCreator`).
 
 - **Play again** (legacy "Rewind playlist") — every queue a `Player.setQueue` makes is a session keyed by
   `QueueState.queueId`. `PlayAgainRecorder` (one per `AppGraph`, started when `playHistory` is set)
