@@ -87,14 +87,14 @@ internal class QueueController(private val random: Random = Random.Default) {
 
     val hasUpNext: Boolean get() = upNext.isNotEmpty()
 
-    /** [Player.setOrderLocked]; [state] keeps the user's loop mode and shuffle. */
-    var orderLocked = false
+    /** [Player.setOrderLock]; [state] keeps the user's loop mode and shuffle. */
+    var orderLock: LoopMode? = null
 
-    /** The loop mode next/previous follow: [QueueState.loopMode], [LoopMode.None] while [orderLocked]. */
-    val effectiveLoopMode: LoopMode get() = if (orderLocked) LoopMode.None else state.loopMode
+    /** The loop mode next/previous follow: the [orderLock]'s, else [QueueState.loopMode]. */
+    val effectiveLoopMode: LoopMode get() = orderLock ?: state.loopMode
 
-    /** Whether next/previous shuffle: [QueueState.shuffle], off while [orderLocked]. */
-    val effectiveShuffle: Boolean get() = state.shuffle && !orderLocked
+    /** Whether next/previous shuffle: [QueueState.shuffle], off under an [orderLock]. */
+    val effectiveShuffle: Boolean get() = state.shuffle && orderLock == null
 
     fun setQueue(items: List<PlayableItem>, playIndex: Int, queueId: String? = null) {
         val index = if (items.isEmpty()) -1 else playIndex.coerceIn(0, items.lastIndex)
@@ -189,6 +189,15 @@ internal class QueueController(private val random: Random = Random.Default) {
         val shift = { i: Int -> if (i >= index) i + newItems.size else i }
         remap(shift)
         state = state.copy(items = items, currentIndex = shift(state.currentIndex).coerceAtLeast(-1))
+    }
+
+    /** The queue becomes [items], the current item staying as it is at [index]; the played history restarts from it. */
+    fun replaceAround(items: List<PlayableItem>, index: Int) {
+        val current = state.currentItem ?: return
+        state = state.copy(items = items.toMutableList().also { it[index] = current }, currentIndex = index)
+        upNext.clear()
+        played.clear()
+        played += index
     }
 
     fun addNext(newItems: List<PlayableItem>) {

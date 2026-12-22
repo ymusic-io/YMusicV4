@@ -208,8 +208,8 @@ class PlaybackService : MediaLibraryService() {
             }
         }
         serviceScope.launch {
-            combine(player.status, player.queue, player.orderLocked) { status, queue, orderLocked ->
-                ButtonState(queue.shuffle, queue.loopMode, isPlaying(status, queue), orderLocked)
+            combine(player.status, player.queue, player.orderLock) { status, queue, orderLock ->
+                ButtonState(queue.shuffle, queue.loopMode, isPlaying(status, queue), orderLock != null)
             }.distinctUntilChanged().collect { session?.setMediaButtonPreferences(customButtons(it)) }
         }
         serviceScope.launch {
@@ -232,7 +232,7 @@ class PlaybackService : MediaLibraryService() {
 
     /** Auto shows custom actions only (a legacy controller sees no shuffle/repeat otherwise). Android 13+
      *  media controls show two custom actions, so a paused session trades repeat for close. No shuffle or
-     *  repeat while [Player.orderLocked]. */
+     *  repeat under a [Player.orderLock]. */
     private suspend fun customButtons(state: ButtonState): ImmutableList<CommandButton> {
         val (shuffle, loop, playing, orderLocked) = state
         val closeButton = CommandButton.Builder(CommandButton.ICON_UNDEFINED)
@@ -459,7 +459,7 @@ class PlaybackService : MediaLibraryService() {
             val queue = player.queue.value
             val orderCommand = customCommand.customAction == COMMAND_SHUFFLE.customAction ||
                 customCommand.customAction == COMMAND_REPEAT.customAction
-            if (orderCommand && player.orderLocked.value) {
+            if (orderCommand && player.orderLock.value != null) {
                 return Futures.immediateFuture(SessionResult(SessionError.ERROR_INVALID_STATE))
             }
             when (customCommand.customAction) {

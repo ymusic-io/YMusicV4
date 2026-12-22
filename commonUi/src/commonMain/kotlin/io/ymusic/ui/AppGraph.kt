@@ -369,7 +369,7 @@ class AppGraph(
         bindings.launch {
             ymixFollowing.collect {
                 player.setRateLocked(it)
-                player.setOrderLocked(it)
+                player.setOrderLock(if (it) LoopMode.None else null)
                 player.setQueueLocked(it)
             }
         }

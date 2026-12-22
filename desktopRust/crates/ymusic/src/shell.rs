@@ -1909,7 +1909,7 @@ impl Shell {
             let following = live.read(cx).following();
             target.update(cx, |playback, cx| {
                 playback.set_rate_locked(following, cx);
-                playback.set_order_locked(following, cx);
+                playback.set_order_lock(following.then_some(crate::queue_nav::LoopMode::None), cx);
                 playback.set_queue_locked(following);
             });
         });
@@ -1935,7 +1935,7 @@ impl Shell {
         self._ymix_live_lock = None;
         self.playback.update(cx, |playback, cx| {
             playback.set_rate_locked(false, cx);
-            playback.set_order_locked(false, cx);
+            playback.set_order_lock(None, cx);
             playback.set_queue_locked(false);
         });
         self.premium = ymix.as_ref().and_then(|ymix| ymix.room.me()).is_some_and(|me| me.premium);

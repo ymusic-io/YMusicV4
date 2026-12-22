@@ -453,7 +453,7 @@ impl YmixLive {
         self.track(Some(&play.video_id), cx);
         let queue_id = format!("{YMIX_QUEUE_PREFIX}{room_id}");
         let with_next = items.len() > 1;
-        self.playback.update(cx, |playback, cx| playback.set_queue(items, target, queue_id, cx));
+        self.playback.update(cx, |playback, cx| playback.set_queue(items, 0, target, queue_id, cx));
         self.sync.jumped(self.now_ms(), None, target, target - live, JumpKind::Load);
         if with_next {
             self.playback.update(cx, |playback, cx| playback.preload_next(cx));

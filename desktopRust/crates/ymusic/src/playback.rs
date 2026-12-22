@@ -937,17 +937,18 @@ impl Playback {
     }
 
     /// The JVM Player.setQueue for a queue its caller names (ymix live mode, `ymix:<room>`): `items`
-    /// from the first, `start_position_ms` into it, playing, with no source to grow from.
+    /// from `index`, `start_position_ms` into it, playing, with no source to grow from.
     pub fn set_queue(
         &mut self,
         items: Vec<QueueItem>,
+        index: usize,
         start_position_ms: i64,
         queue_id: String,
         cx: &mut Context<Self>,
     ) {
         self.attach_source(None);
+        self.index = index.min(items.len().saturating_sub(1));
         self.queue = items;
-        self.index = 0;
         self.queue_id = queue_id;
         self.queue_revision += 1;
         self.nav.reset(self.index);
@@ -1523,13 +1524,13 @@ impl Playback {
         cx.notify();
     }
 
-    /// While `locked`, the queue plays in order and once through without touching `nav`'s loop mode and
-    /// shuffle, which apply again once unlocked (the JVM `Player.setOrderLocked`).
-    pub fn set_order_locked(&mut self, locked: bool, cx: &mut Context<Self>) {
-        if self.nav.order_locked == locked {
+    /// With a `loop_mode`, the queue plays in order with it without touching `nav`'s loop mode and shuffle,
+    /// which apply again once unlocked (`None`; the JVM `Player.setOrderLock`).
+    pub fn set_order_lock(&mut self, loop_mode: Option<LoopMode>, cx: &mut Context<Self>) {
+        if self.nav.order_lock == loop_mode {
             return;
         }
-        self.nav.order_locked = locked;
+        self.nav.order_lock = loop_mode;
         self.publish_queue(true, cx);
         cx.notify();
     }
