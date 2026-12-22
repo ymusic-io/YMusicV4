@@ -96,17 +96,15 @@ pub fn chrome_tone(cx: &App) -> Hsla {
     if cx.global::<ScrollHost>().lifted.get() { tones.lifted } else { tones.flat }
 }
 
+/// Every page bar's box (the JVM `appBarRow`). The height is fixed, so nothing a bar holds makes it taller than
+/// the next.
+pub fn bar_row() -> Div {
+    h_flex().px_2().pt(px(BAR_PAD_TOP)).pb(px(BAR_PAD_BOTTOM)).h(px(BAR_PAD_TOP + HIT + BAR_PAD_BOTTOM))
+}
+
 /// A section's top bar: icon buttons and the page title in a row on the chrome tone.
 pub fn top_bar(cx: &App) -> Div {
-    h_flex()
-        .gap_2()
-        .px_2()
-        .pt(px(BAR_PAD_TOP))
-        .pb(px(BAR_PAD_BOTTOM))
-        // A bar without icon buttons (Settings in rail mode) keeps their height.
-        .min_h(px(BAR_PAD_TOP + HIT + BAR_PAD_BOTTOM))
-        .items_center()
-        .bg(chrome_tone(cx))
+    bar_row().gap_2().items_center().bg(chrome_tone(cx))
 }
 
 /// The shadow a lifted bar casts on the page below it, laid over the page's top edge.
@@ -2087,12 +2085,7 @@ impl Shell {
         filter: Option<Entity<FeedView>>,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        h_flex()
-            .gap_2()
-            .px_2()
-            .pt(px(2.))
-            .pb(px(3.))
-            .bg(chrome_tone(cx))
+        top_bar(cx)
             .child(
                 self.chrome_focus.button(
                     CHROME_BACK,

@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -379,13 +378,16 @@ private fun TabLabelText(text: String, weight: FontWeight, color: Color, shown: 
  *  pill carry no inset — shaving the bottom made non-icon content sit visibly low in the bar. */
 
 /** [ActionIcon]'s default hit box: the height of an app bar row's content. */
-private val AppBarIconHitSize = 40.dp
+internal val AppBarIconHitSize = 40.dp
+
+/** Every page bar's box. The height is fixed, so no content (a text button's 48dp touch target) makes one bar taller than the next. */
+internal fun Modifier.appBarRow(): Modifier =
+    fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 6.dp, bottom = 7.dp).height(AppBarIconHitSize)
 
 @Composable
 internal fun AppBarRow(content: @Composable RowScope.() -> Unit) {
     Row(
-        // A bar without icon buttons (Settings, Downloads in rail mode) keeps their height.
-        Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 6.dp, bottom = 7.dp).heightIn(min = AppBarIconHitSize),
+        Modifier.appBarRow(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
         content = content,
