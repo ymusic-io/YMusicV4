@@ -198,6 +198,19 @@ internal class PlayerImpl(
         publishQueue()
     }
 
+    @OptIn(ExperimentalUuidApi::class)
+    override fun setQueueAround(items: List<PlayableItem>, currentIndex: Int, source: QueueSource?, origin: QueueOrigin) {
+        if (released) return
+        val state = _status.value.state
+        if (items.isEmpty() || controller.state.currentItem == null || state.isEnded() || state is PlaybackState.Error) {
+            return setQueue(items, currentIndex, source = source, origin = origin)
+        }
+        queueOrigin = origin
+        attachSource(source)
+        controller.replaceAround(items, currentIndex.coerceIn(0, items.lastIndex), Uuid.random().toString())
+        publishQueue()
+    }
+
     override fun preloadNext() {
         if (released) return
         preloadNowGeneration = loadGeneration

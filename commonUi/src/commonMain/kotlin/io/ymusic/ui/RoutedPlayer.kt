@@ -70,6 +70,9 @@ internal class RoutedPlayer(private val local: Player, private val remote: State
 
     override fun replaceAround(items: List<PlayableItem>, currentIndex: Int) = target.replaceAround(items, currentIndex)
 
+    override fun setQueueAround(items: List<PlayableItem>, currentIndex: Int, source: QueueSource?, origin: QueueOrigin) =
+        target.setQueueAround(items, currentIndex, source, origin)
+
     override fun preloadNext() = target.preloadNext()
 
     override fun addToPlayNext(items: List<PlayableItem>) = target.addToPlayNext(items)

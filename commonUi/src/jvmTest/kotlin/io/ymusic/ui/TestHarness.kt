@@ -147,6 +147,15 @@ internal class StubPlayer : Player {
 
     override fun add(items: List<PlayableItem>, at: Int?, owner: Boolean) {}
     override fun replaceAround(items: List<PlayableItem>, currentIndex: Int) {}
+    override fun setQueueAround(
+        items: List<PlayableItem>,
+        currentIndex: Int,
+        source: io.ymusic.player.QueueSource?,
+        origin: io.ymusic.player.QueueOrigin,
+    ) {
+        lastQueue = items
+        lastPlayIndex = currentIndex
+    }
 
     override fun preloadNext() {}
 

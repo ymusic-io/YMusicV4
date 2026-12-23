@@ -32,9 +32,9 @@ The cross-platform playback layer.
   skip when one is armed.
 
 - **Entry ids** — `QueueState.entryIds` names each queue item, in the same order: an entry keeps its id through
-  add / move / remove and the queue's growth, `setQueue` names every entry anew, and no id is used twice in a
-  player's life. `:remote-play` names entries by them so a command made against an older view of the queue still
-  means the same entry.
+  add / move / remove and the queue's growth, `setQueue` names every entry anew (`setQueueAround` every entry but the
+  current one, which plays on), and no id is used twice in a player's life. `:remote-play` names entries by them so
+  a command made against an older view of the queue still means the same entry.
 
 - **Queue growth** — `setQueue(…, source = QueueSource)` lets a queue grow past its first items (a playlist's next
   pages); `QueueState.more` carries total/loading/error/end for the UI, `Player.loadMore()` is its button/retry.

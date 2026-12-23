@@ -619,6 +619,9 @@ class RemotePlayer internal constructor(
 
     override fun replaceAround(items: List<PlayableItem>, currentIndex: Int) = Unit
 
+    override fun setQueueAround(items: List<PlayableItem>, currentIndex: Int, source: QueueSource?, origin: QueueOrigin) =
+        setQueue(items, currentIndex, source = source, origin = origin)
+
     override fun setQueueLocked(locked: Boolean) = Unit
 
     /** The device's volume. */
