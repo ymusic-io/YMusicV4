@@ -437,6 +437,9 @@ pub struct YmusicAccountPages {
     /// instead of going on to the account (the JVM `closeOnSignIn`).
     close_on_sign_in: bool,
     opened_signed_out: bool,
+    /// The account last signed in: on show from signing out until the pages have closed.
+    last_account: Option<YmusicAccount>,
+    leaving: bool,
     page: AccountPage,
     form: PageForm,
     notice: Option<Str>,
@@ -491,6 +494,8 @@ impl YmusicAccountPages {
             ymix,
             close_on_sign_in,
             opened_signed_out: !matches!(state, YmusicAccountState::SignedIn(_)),
+            last_account: None,
+            leaving: false,
             page,
             form: PageForm::new(page, &state),
             notice: None,
@@ -552,10 +557,10 @@ impl YmusicAccountPages {
         }
     }
 
-    /// Signed out (here or elsewhere) on a page of the account: the pages close.
+    /// Signed out (here or elsewhere) on a page of the account: the pages close, that page on show until they have.
     fn leave_signed_in_pages(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.page.signed_in_only() && self.signed_in().is_none() {
-            self.go(AccountPage::Start, cx);
+        if !self.leaving && self.page.signed_in_only() && self.signed_in().is_none() {
+            self.leaving = true;
             cx.defer_in(window, |pages, window, cx| pages.dismiss(window, cx));
         }
     }
@@ -3259,7 +3264,10 @@ impl Render for YmusicAccountPages {
             cx.on_next_frame(window, |pages, window, cx| pages.load_near_end(window, cx));
         }
         let tones = Tones::of(cx);
-        let account = self.signed_in();
+        if let Some(account) = self.signed_in() {
+            self.last_account = Some(account);
+        }
+        let account = self.last_account.clone();
         if self.page == AccountPage::Account
             && account.as_ref().is_some_and(|account| account.nickname_reset)
             && !self.form.reset_prompted
