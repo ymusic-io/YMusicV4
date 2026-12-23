@@ -856,8 +856,9 @@ impl YmixLive {
         }
         if self.is_station() {
             // The user's intent, not the engine's state: a load reports the last track's pause until it plays.
+            // On this station's queue only: another's, left paused, stays loaded until this one's play comes.
             let paused = !playback.read(cx).play_when_ready() && playback.read(cx).current().is_some();
-            if paused && self.current_is_live(cx) {
+            if paused && self.on_room_queue(cx) {
                 return self.leave_sync(cx);
             }
         } else if let PlaybackState::Prepared { play_when_ready, buffering: false, ended: false } = state {
