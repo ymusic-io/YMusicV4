@@ -9,22 +9,26 @@ import io.ymusic.ui.VideoFrameUnavailableException
 import kmpcommon.WorkerThread
 import kmpcommon.log.Logger
 import kmpcommon.uri.Uri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import okio.Buffer
 import okio.IOException
 import okio.Source
 
 /**
  * [VideoFrameExtractor] over [MediaMetadataRetriever]: the platform's own decoders (hardware, or
- * Android's software AV1 since 10) for a video the bundled ffmpeg cannot decode. Opens [uri] (a SAF
- * document under the app's persisted tree grant) through the ContentResolver, as the ffmpeg path does.
+ * Android's software AV1 since 10). Opens [uri] (a SAF document under the app's persisted tree grant)
+ * through the ContentResolver, as the ffmpeg metadata path does.
  *
  * The frame is the retriever's representative one (a negative time): the extractor's thumbnail
  * time, which MPEG-4 and Matroska set to the largest of the first sync samples — the busiest early
  * key frame, so not the black lead-in.
  */
 class PlatformVideoFrameExtractor(private val context: Context, private val logger: Logger) : VideoFrameExtractor {
+    override suspend fun extract(uri: Uri): Source = withContext(Dispatchers.IO) { extractBlocking(uri) }
+
     @WorkerThread
-    override fun extract(uri: Uri): Source {
+    private fun extractBlocking(uri: Uri): Source {
         val document = context.contentResolver.openFileDescriptor(android.net.Uri.parse(uri.toString()), "r")
             ?: throw IOException("ContentResolver: couldn't open $uri")
         val retriever = MediaMetadataRetriever()

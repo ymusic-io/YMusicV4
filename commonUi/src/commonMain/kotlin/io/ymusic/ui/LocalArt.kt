@@ -15,7 +15,6 @@ import io.ymusic.imageloader.decodeScaledFile
 import io.ymusic.imageloader.sourceCacheKey
 import io.ymusic.mediastore.BetterMediaStore
 import io.ymusic.mediastore.model.MediaStoreItem
-import kmpcommon.WorkerThread
 import kmpcommon.log.Logger
 import kmpcommon.uri.Uri
 import kmpcommon.uri.UriBuilder
@@ -83,14 +82,13 @@ fun interface YoutubeArt {
 }
 
 /**
- * A platform decoder's JPEG of one representative frame of a video, fitted within a 1280 px box and
- * never scaled up — what [FfmpegMetadataGetter.extractThumbnail] yields. The art fetcher's fallback
- * for a video the bundled ffmpeg cannot decode (Android's build has no AV1 decoder).
+ * A JPEG of one representative frame of a video, fitted within a 1280 px box and never scaled up:
+ * [FfmpegMetadataGetter.extractThumbnail], or the platform's decoder on Android, whose ffmpeg has
+ * neither the decoders nor the filters for it.
  */
 fun interface VideoFrameExtractor {
-    /** Throws [VideoFrameUnavailableException] when the platform cannot decode the video; anything else is transient. */
-    @WorkerThread
-    fun extract(uri: Uri): Source
+    /** Throws [VideoFrameUnavailableException] or [FfmpegThumbnailException] when the video cannot be decoded; anything else is transient. */
+    suspend fun extract(uri: Uri): Source
 }
 
 /** The platform decoder opened the file and cannot produce a frame of it: retrying the same file won't help. */
@@ -109,23 +107,19 @@ fun loaderYoutubeArt(loader: () -> ImageLoader): YoutubeArt = YoutubeArt { video
 
 /**
  * The `art:` resolver: media id → [store] item → artwork, decoded to the view size. Embedded
- * covers and video frames are ffmpeg-extracted via [getter] (every such fetch spawns one ffmpeg);
- * a file with no embedded cover but a YouTube video id — and `art://yt/<id>` — goes to
+ * covers are ffmpeg-extracted via [getter] (every such fetch spawns one ffmpeg), video frames come
+ * from [videoFrames]; a file with no embedded cover but a YouTube video id — and `art://yt/<id>` — goes to
  * [youtubeArt]. That branch sits before the video-frame one: tagged videos show the real poster
  * rather than an arbitrary frame; a video whose YouTube thumbnail is gone (every variant NotFound:
  * removed or private) falls back to its own frame. `youtubeVid` is scan-validated to the 11-char id alphabet.
  *
  * With a [coverCache], an extracted cover or frame is kept on disk, keyed by the file's uri, size
  * and mtime (a changed file re-extracts): every view size then decodes from that file instead of
- * spawning ffmpeg again.
- *
- * A video frame ffmpeg cannot produce goes to [frameFallback] when there is one. If the platform
- * cannot decode it either, ffmpeg's exception is thrown with the fallback's suppressed on it; a
- * transient fallback failure is thrown itself, ffmpeg's suppressed.
+ * extracting again.
  *
  * With a [coverCache], an extraction that failed for the file itself (see [isExtractionFailure]) is
  * remembered for [failureTtl] under the cover's key plus [extractorVersion]: until then the item
- * fails as [ImageLoadException.Reason.RecentlyFailed] without spawning ffmpeg. A changed file, or a
+ * fails as [ImageLoadException.Reason.RecentlyFailed] without extracting. A changed file, or a
  * build whose [extractorVersion] differs, extracts again at once.
  *
  * An `art:` url with no artwork source, or whose every source failed, is [fallbackArtBitmap] keyed by the
@@ -140,12 +134,12 @@ fun mediaStoreArtFetcher(
     logger: Logger,
     coverCache: ImageSourceCache? = null,
     maxImageBytes: Long = 32L * 1024 * 1024,
-    frameFallback: VideoFrameExtractor? = null,
+    videoFrames: VideoFrameExtractor = VideoFrameExtractor(getter::extractThumbnail),
     extractorVersion: String = "",
     failureTtl: Duration = EXTRACTION_FAILURE_TTL,
     clock: Clock = Clock.System,
 ): ImageFetcher {
-    val art = sourceArtFetcher(getter, store, youtubeArt, coverCache, maxImageBytes, frameFallback, logger, extractorVersion, failureTtl, clock)
+    val art = sourceArtFetcher(getter, store, youtubeArt, coverCache, maxImageBytes, videoFrames, extractorVersion, failureTtl, clock)
     return ImageFetcher { uri, size, scale ->
         try {
             art.fetch(uri, size, scale)
@@ -172,31 +166,11 @@ private fun sourceArtFetcher(
     youtubeArt: YoutubeArt,
     coverCache: ImageSourceCache?,
     maxImageBytes: Long,
-    frameFallback: VideoFrameExtractor?,
-    logger: Logger,
+    videoFrames: VideoFrameExtractor,
     extractorVersion: String,
     failureTtl: Duration,
     clock: Clock,
 ): ImageFetcher = ImageFetcher { uri, size, scale ->
-    suspend fun extractFrame(file: Uri): Source = try {
-        getter.extractThumbnail(file)
-    } catch (ffmpegError: FfmpegThumbnailException) {
-        val fallback = frameFallback ?: throw ffmpegError
-        try {
-            withContext(Dispatchers.IO) { fallback.extract(file) }.also {
-                logger.log(Logger.Level.INFO, "ffmpeg gave no video frame, platform decoder did: $file", ffmpegError)
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (fallbackError: VideoFrameUnavailableException) {
-            ffmpegError.addSuppressed(fallbackError)
-            throw ffmpegError
-        } catch (fallbackError: Exception) {
-            fallbackError.addSuppressed(ffmpegError)
-            throw fallbackError
-        }
-    }
-
     if (uri.scheme?.toString() != "art") return@ImageFetcher null
     val url = uri.toString()
     if (uri.authority?.toString() == "yt") {
@@ -209,7 +183,7 @@ private fun sourceArtFetcher(
             ?: throw ImageLoadException(ImageLoadException.Reason.Unsupported, "malformed art uri: $url")
         val source = when (uri.queryParamValue("kind")?.toString()) {
             ART_KIND_COVER -> getter.getAttachedPic(file)
-            ART_KIND_FRAME -> extractFrame(file)
+            ART_KIND_FRAME -> videoFrames.extract(file)
             else -> throw ImageLoadException(ImageLoadException.Reason.NotFound, "file has no artwork source: $url")
         }
         val bytes = readCapped(source, maxImageBytes, url)
@@ -222,7 +196,7 @@ private fun sourceArtFetcher(
         ?: throw ImageLoadException(ImageLoadException.Reason.NotFound, "no media item for art uri: $url")
     val youtubeVid = item.youtubeVid
     suspend fun fileArt(kind: String): DecodedImage {
-        suspend fun extract(): Source = if (kind == "cover") getter.getAttachedPic(item.uri) else extractFrame(item.uri)
+        suspend fun extract(): Source = if (kind == "cover") getter.getAttachedPic(item.uri) else videoFrames.extract(item.uri)
         if (coverCache != null) {
             val identity = "$kind:${item.uri}:${item.fileSize}:${item.lastModified}"
             val key = sourceCacheKey(identity)
@@ -272,15 +246,16 @@ private fun sourceArtFetcher(
 private val EXTRACTION_FAILURE_TTL = 1.hours
 
 /**
- * ffmpeg ran to its end and wrote no image (the platform fallback, if any, could not decode it
- * either): the file's own fault, so a retry within the TTL would fail the same way. Not counted:
- * a run killed by SIGKILL/SIGTERM (the low-memory killer, or our own teardown), and everything
- * thrown as another type — an unreadable or revoked content:// uri, a failed process start,
- * cancellation, OutOfMemoryError (an Error, never caught here), a transient fallback failure.
+ * ffmpeg ran to its end and wrote no image, or the platform decoder produced none: the file's own
+ * fault, so a retry within the TTL would fail the same way. Not counted: an ffmpeg killed by
+ * SIGKILL/SIGTERM (the low-memory killer, or our own teardown), and everything thrown as another
+ * type — an unreadable or revoked content:// uri, a failed process start, cancellation,
+ * OutOfMemoryError (an Error, never caught here).
  */
 private fun Throwable.isExtractionFailure(): Boolean = when (this) {
     is FfmpegThumbnailException -> exitCode !in KILLED_EXIT_CODES
     is FfmpegAttachedPicException -> exitCode !in KILLED_EXIT_CODES
+    is VideoFrameUnavailableException -> true
     else -> false
 }
 
