@@ -277,6 +277,18 @@ class YmixLive(
         }
     }
 
+    /** Plays station [stationId] from its live position, in sync. */
+    fun join(stationId: String) {
+        room.join(stationId)
+        start()
+    }
+
+    /** [track] of station [stationId] plays from its start, out of sync, the playlist going on from it. */
+    fun pick(stationId: String, track: YmixTrack) {
+        room.join(stationId)
+        playOwn(track)
+    }
+
     /** Out of sync: back to the station's live play at its live position, in sync again. */
     fun syncWithEveryone() = start()
 

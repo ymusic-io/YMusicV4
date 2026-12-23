@@ -277,8 +277,10 @@ fun App(
                         }.distinctUntilChanged()
                     } ?: emptyFlow()
                 }.collectAsStateWithLifecycle(null)
+                val remoteControl = ymix?.remotePlay?.takeIf { it.hosts }?.let { remote -> remember(remote) { RemoteControlPanel(graph.settings, remote.controllers) } }
                 CompositionLocalProvider(
                     LocalImageLoader provides graph.imageLoader,
+                    LocalRemoteControl provides remoteControl,
                     LocalAccountQrHost provides accountQrHost,
                     LocalRefreshRequests provides graph.refreshRequests,
                     LocalUriHandler provides uriHandler,

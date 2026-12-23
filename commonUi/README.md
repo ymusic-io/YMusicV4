@@ -309,6 +309,17 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   `yt/videoMeta`), and `YmixStationsUi.openCreate(create: StationCreate)` opens a new station's editor that reads it
   (`StationEditor.startFrom`), the path a playlist made into a station takes too (`StationCreator`).
 
+- **Remote play** (`RemotePlay.kt`) — `YmixServices.remotePlay`, also `AppGraph.remotePlay`: one
+  `:remote-play` `RemoteDevices` per ymix service, when the shell's `YmixClients` carries a `RemoteDevicesApi`.
+  A TV or desktop (`!platformUsesTouch`) publishes itself, listens on the local network and serves the graph's
+  own player to its controllers, of one device at a time, while a ymusic account is signed in and `AppSettings.remoteControlAllowed` is on
+  (default on); once either turns false the listener closes and the record is withdrawn. Its switch and the
+  "Controlled by …" line are on the ymusic account page (`RemoteControlPanel` through `LocalRemoteControl`). A
+  controller's command that puts a song up opens Now Playing there (`AppGraph.showNowPlaying`, the TV's full-screen
+  player; an open dialog is left alone). A station it follows is reported to its controllers, who steer it
+  (`StationLiveHost`, handed to `RemoteHost`); a voting room is not. `RemotePlay.devices` is the controlling end;
+  nothing routes the app's own playback through it yet. Protocol: [`remote-play/README.md`](../remote-play/README.md).
+
 - **Play again** (legacy "Rewind playlist") — every queue a `Player.setQueue` makes is a session keyed by
   `QueueState.queueId`. `PlayAgainRecorder` (one per `AppGraph`, started when `playHistory` is set)
   writes it to `PlayAgainStore` (the `play_again` table in the play-history DB, newest 50) when it starts,

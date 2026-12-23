@@ -1322,4 +1322,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Spremi kao YouTube popis za reprodukciju</string>
     <string name="ymix_not_music_note">Videozapisi koje YouTube ne smatra glazbom preskaču se.</string>
+    <string name="remote_control_allow">Dopusti upravljanje s drugih uređaja</string>
+    <string name="remote_control_allow_hint">Telefoni prijavljeni na ovaj račun mogu ovdje reproducirati glazbu i upravljati njome.</string>
+    <string name="remote_control_allow_hint_tv">Telefoni i računala prijavljeni na ovaj račun mogu ovdje reproducirati glazbu i upravljati njome.</string>
+    <string name="remote_control_by">Upravlja %1$s</string>
 </resources>

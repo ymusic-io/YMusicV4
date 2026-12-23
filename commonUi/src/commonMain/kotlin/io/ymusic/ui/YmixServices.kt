@@ -1,6 +1,9 @@
 package io.ymusic.ui
 
+import io.ymusic.player.PlayableItem
 import io.ymusic.player.Player
+import io.ymusic.player.QueueSource
+import io.ymusic.remoteplay.RemoteDevicesApi
 import io.ymusic.settings.SettingsStore
 import io.ymusic.ymix.YmixApi
 import io.ymusic.ymix.YmixRoom
@@ -25,8 +28,8 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import projectcommon.log.captureUnlessEnvironmental
 
-/** The ymix service's clients at one base url, over the shell's HTTP stack. */
-class YmixClients(val accounts: YmusicAccountApi, val ymix: YmixApi)
+/** The ymix service's clients at one base url, over the shell's HTTP stack; no [remote] leaves remote play off. */
+class YmixClients(val accounts: YmusicAccountApi, val ymix: YmixApi, val remote: RemoteDevicesApi? = null)
 
 /**
  * ymix at one service [url]: the ymusic account, the watched room, the store and what rides them. One at a time per
@@ -42,6 +45,9 @@ class YmixServices internal constructor(
     storeBilling: StoreBilling?,
     parent: CoroutineScope,
     private val logger: Logger?,
+    /** A controlling device put a song up on this one ([RemotePlay]). */
+    onRemotePlayTaken: () -> Unit = {},
+    remoteQueueSource: (resumeToken: String, queued: List<PlayableItem>) -> QueueSource? = { _, _ -> null },
 ) {
     /** A main one: [live] calls the player. */
     private val scope = CoroutineScope(parent.coroutineContext + SupervisorJob(parent.coroutineContext.job))
@@ -76,6 +82,11 @@ class YmixServices internal constructor(
 
     /** The player's live mode for [room]. */
     val live = YmixLive(player, room, scope, logger)
+
+    /** Remote play among the account's devices; null where the shell gave no client for it. */
+    val remotePlay: RemotePlay? = clients.remote?.let {
+        RemotePlay(it, accounts, player, settings, remoteQueueSource, scope, logger, onRemotePlayTaken, StationLiveHost(live, room))
+    }
 
     /** The votes cast on [room], shared by every place that shows its ranking. */
     internal val votes: YmixVotes by lazy { YmixVotes(room, scope) }

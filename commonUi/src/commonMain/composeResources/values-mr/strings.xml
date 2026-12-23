@@ -1269,4 +1269,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">YouTube प्लेलिस्ट म्हणून सेव्ह करा</string>
     <string name="ymix_not_music_note">YouTube ज्यांना संगीत मानत नाही ते व्हिडिओ वगळले जातात.</string>
+    <string name="remote_control_allow">इतर डिव्हाइसना नियंत्रण करू द्या</string>
+    <string name="remote_control_allow_hint">या खात्यात साइन इन केलेले फोन इथे संगीत प्ले आणि नियंत्रित करू शकतात.</string>
+    <string name="remote_control_allow_hint_tv">या खात्यात साइन इन केलेले फोन आणि संगणक इथे संगीत प्ले आणि नियंत्रित करू शकतात.</string>
+    <string name="remote_control_by">%1$s नियंत्रित करत आहे</string>
 </resources>

@@ -1269,4 +1269,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Stoor as YouTube-snitlys</string>
     <string name="ymix_not_music_note">Video's wat YouTube nie as musiek tel nie, word oorgeslaan.</string>
+    <string name="remote_control_allow">Laat ander toestelle toe om te beheer</string>
+    <string name="remote_control_allow_hint">Fone wat by hierdie rekening aangemeld is, kan musiek hier speel en beheer.</string>
+    <string name="remote_control_allow_hint_tv">Fone en rekenaars wat by hierdie rekening aangemeld is, kan musiek hier speel en beheer.</string>
+    <string name="remote_control_by">Beheer deur %1$s</string>
 </resources>

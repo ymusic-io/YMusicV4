@@ -1216,4 +1216,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Simpan sebagai daftar putar YouTube</string>
     <string name="ymix_not_music_note">Video yang tidak dianggap musik oleh YouTube akan dilewati.</string>
+    <string name="remote_control_allow">Izinkan perangkat lain mengontrol</string>
+    <string name="remote_control_allow_hint">Ponsel yang masuk ke akun ini dapat memutar dan mengontrol musik di sini.</string>
+    <string name="remote_control_allow_hint_tv">Ponsel dan komputer yang masuk ke akun ini dapat memutar dan mengontrol musik di sini.</string>
+    <string name="remote_control_by">Dikontrol oleh %1$s</string>
 </resources>

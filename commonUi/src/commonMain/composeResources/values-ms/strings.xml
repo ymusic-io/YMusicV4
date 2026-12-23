@@ -1216,4 +1216,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Simpan sebagai senarai main YouTube</string>
     <string name="ymix_not_music_note">Video yang tidak dikira sebagai muzik oleh YouTube akan dilangkau.</string>
+    <string name="remote_control_allow">Benarkan peranti lain mengawal</string>
+    <string name="remote_control_allow_hint">Telefon yang log masuk ke akaun ini boleh memainkan dan mengawal muzik di sini.</string>
+    <string name="remote_control_allow_hint_tv">Telefon dan komputer yang log masuk ke akaun ini boleh memainkan dan mengawal muzik di sini.</string>
+    <string name="remote_control_by">Dikawal oleh %1$s</string>
 </resources>

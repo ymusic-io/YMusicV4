@@ -1269,4 +1269,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">YouTube ಪ್ಲೇಲಿಸ್ಟ್ ಆಗಿ ಉಳಿಸಿ</string>
     <string name="ymix_not_music_note">YouTube ಸಂಗೀತವೆಂದು ಪರಿಗಣಿಸದ ವೀಡಿಯೊಗಳನ್ನು ಸ್ಕಿಪ್ ಮಾಡಲಾಗುತ್ತದೆ.</string>
+    <string name="remote_control_allow">ಬೇರೆ ಸಾಧನಗಳು ನಿಯಂತ್ರಿಸಲು ಅನುಮತಿಸಿ</string>
+    <string name="remote_control_allow_hint">ಈ ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಆಗಿರುವ ಫೋನ್‌ಗಳು ಇಲ್ಲಿ ಸಂಗೀತ ಪ್ಲೇ ಮಾಡಬಹುದು ಮತ್ತು ನಿಯಂತ್ರಿಸಬಹುದು.</string>
+    <string name="remote_control_allow_hint_tv">ಈ ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಆಗಿರುವ ಫೋನ್‌ಗಳು ಮತ್ತು ಕಂಪ್ಯೂಟರ್‌ಗಳು ಇಲ್ಲಿ ಸಂಗೀತ ಪ್ಲೇ ಮಾಡಬಹುದು ಮತ್ತು ನಿಯಂತ್ರಿಸಬಹುದು.</string>
+    <string name="remote_control_by">%1$s ನಿಯಂತ್ರಿಸುತ್ತಿದೆ</string>
 </resources>

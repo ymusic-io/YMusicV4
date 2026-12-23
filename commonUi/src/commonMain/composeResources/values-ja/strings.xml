@@ -1216,4 +1216,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">YouTube プレイリストとして保存</string>
     <string name="ymix_not_music_note">YouTube で音楽と見なされない動画はスキップされます。</string>
+    <string name="remote_control_allow">他のデバイスからの操作を許可</string>
+    <string name="remote_control_allow_hint">このアカウントにログインしているスマートフォンから、ここで音楽を再生・操作できます。</string>
+    <string name="remote_control_allow_hint_tv">このアカウントにログインしているスマートフォンやパソコンから、ここで音楽を再生・操作できます。</string>
+    <string name="remote_control_by">%1$s が操作中</string>
 </resources>

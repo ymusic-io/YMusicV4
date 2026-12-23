@@ -1269,4 +1269,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Mentés YouTube-lejátszási listaként</string>
     <string name="ymix_not_music_note">A YouTube által nem zenének tekintett videók kimaradnak.</string>
+    <string name="remote_control_allow">Más eszközök vezérelhetik</string>
+    <string name="remote_control_allow_hint">Az ebbe a fiókba bejelentkezett telefonok itt zenét játszhatnak le és vezérelhetik azt.</string>
+    <string name="remote_control_allow_hint_tv">Az ebbe a fiókba bejelentkezett telefonok és számítógépek itt zenét játszhatnak le és vezérelhetik azt.</string>
+    <string name="remote_control_by">Vezérli: %1$s</string>
 </resources>

@@ -1269,4 +1269,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">ذخیره به‌عنوان لیست پخش YouTube</string>
     <string name="ymix_not_music_note">ویدیوهایی که YouTube موسیقی به حساب نمی‌آورد رد می‌شوند.</string>
+    <string name="remote_control_allow">اجازه کنترل به دستگاه‌های دیگر</string>
+    <string name="remote_control_allow_hint">گوشی‌هایی که وارد این حساب شده‌اند می‌توانند اینجا موسیقی پخش و کنترل کنند.</string>
+    <string name="remote_control_allow_hint_tv">گوشی‌ها و رایانه‌هایی که وارد این حساب شده‌اند می‌توانند اینجا موسیقی پخش و کنترل کنند.</string>
+    <string name="remote_control_by">تحت کنترل %1$s</string>
 </resources>

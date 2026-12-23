@@ -1269,4 +1269,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Запази като плейлист в YouTube</string>
     <string name="ymix_not_music_note">Видеоклиповете, които YouTube не смята за музика, се пропускат.</string>
+    <string name="remote_control_allow">Разрешаване на управление от други устройства</string>
+    <string name="remote_control_allow_hint">Телефоните, влезли в този акаунт, могат да пускат и управляват музиката тук.</string>
+    <string name="remote_control_allow_hint_tv">Телефоните и компютрите, влезли в този акаунт, могат да пускат и управляват музиката тук.</string>
+    <string name="remote_control_by">Управлява се от %1$s</string>
 </resources>

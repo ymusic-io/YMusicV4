@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -42,6 +43,7 @@ import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.ConfirmationNumber
+import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.History
@@ -49,6 +51,7 @@ import androidx.compose.material.icons.outlined.LocalCafe
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MailOutline
 import androidx.compose.material.icons.outlined.Sensors
+import androidx.compose.material.icons.outlined.Smartphone
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.WarningAmber
@@ -111,10 +114,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.ymusic.settings.AppSettings
+import io.ymusic.settings.flow
+import io.ymusic.settings.put
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.cd_back
 import io.ymusic.ui.resources.dialog_cancel
 import io.ymusic.ui.resources.dialog_save
+import io.ymusic.ui.resources.remote_control_allow
+import io.ymusic.ui.resources.remote_control_allow_hint
+import io.ymusic.ui.resources.remote_control_allow_hint_tv
+import io.ymusic.ui.resources.remote_control_by
 import io.ymusic.ui.resources.retry
 import io.ymusic.ui.resources.ymix_claim_title
 import io.ymusic.ui.resources.ymix_coffee_count
@@ -1335,6 +1345,8 @@ private fun AccountOverview(
             Text(it.resolve(), style = TextStyle(fontSize = 13.sp, color = DesignColors.Ink), modifier = Modifier.padding(horizontal = AccountMetrics.RowInset, vertical = DesignSpacing.Space4))
         }
 
+        LocalRemoteControl.current?.let { RemoteControlRows(it) }
+
         val onClaimPremium = ymix?.onClaimPremium
         if (onClaimPremium != null) {
             AccountRow(Icons.Outlined.CardGiftcard, stringResource(Res.string.ymix_claim_title), chevron = true, onClick = onClaimPremium)
@@ -1387,6 +1399,37 @@ private fun AccountOverview(
         )
     }
     if (editingNickname) NicknameDialog(context, account) { editingNickname = false }
+}
+
+@Composable
+private fun RemoteControlRows(panel: RemoteControlPanel) {
+    val scope = rememberCoroutineScope()
+    val allowed by remember(panel) { panel.settings.flow(AppSettings.remoteControlAllowed) }.collectAsStateWithLifecycle()
+    val controllers by panel.controllers.collectAsStateWithLifecycle()
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = AccountMetrics.RowHeight)
+            .toggleable(value = allowed, role = Role.Switch) { scope.launch { panel.settings.put(AppSettings.remoteControlAllowed, it) } }
+            .padding(horizontal = AccountMetrics.RowInset, vertical = DesignSpacing.Space8),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space16),
+    ) {
+        Icon(Icons.Outlined.Devices, null, Modifier.size(AccountMetrics.RowIcon), tint = DesignColors.InkMuted)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DesignSpacing.Space2)) {
+            Text(stringResource(Res.string.remote_control_allow), style = TextStyle(fontSize = 15.sp, color = DesignColors.Ink))
+            val hint = if (platformIsTelevision) Res.string.remote_control_allow_hint_tv else Res.string.remote_control_allow_hint
+            Text(stringResource(hint), style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, color = DesignColors.InkSoft))
+        }
+        CompactSwitch(allowed)
+    }
+    val names = controllers.mapNotNull { it.name }.distinct()
+    if (allowed && names.isNotEmpty()) {
+        AccountRow(
+            Icons.Outlined.Smartphone,
+            stringResource(Res.string.remote_control_by, names.joinToString()),
+            color = DesignColors.Accent,
+            onClick = null,
+        )
+    }
 }
 
 /** The phone's monthly coffee, only while it was bought for [account]: the thanks, and Google Play's page of it. */

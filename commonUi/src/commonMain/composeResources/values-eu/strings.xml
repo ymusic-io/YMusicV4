@@ -1269,4 +1269,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Gorde YouTube erreprodukzio-zerrenda gisa</string>
     <string name="ymix_not_music_note">YouTube-k musikatzat hartzen ez dituen bideoak saltatu egiten dira.</string>
+    <string name="remote_control_allow">Utzi beste gailuei kontrolatzen</string>
+    <string name="remote_control_allow_hint">Kontu honetan saioa hasita duten telefonoek musika jo eta kontrola dezakete hemen.</string>
+    <string name="remote_control_allow_hint_tv">Kontu honetan saioa hasita duten telefonoek eta ordenagailuek musika jo eta kontrola dezakete hemen.</string>
+    <string name="remote_control_by">%1$s ari da kontrolatzen</string>
 </resources>

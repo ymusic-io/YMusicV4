@@ -1337,4 +1337,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Lưu thành danh sách phát YouTube</string>
     <string name="ymix_not_music_note">Video mà YouTube không tính là nhạc sẽ bị bỏ qua.</string>
+    <string name="remote_control_allow">Cho phép thiết bị khác điều khiển</string>
+    <string name="remote_control_allow_hint">Điện thoại đã đăng nhập vào tài khoản này có thể phát và điều khiển nhạc tại đây.</string>
+    <string name="remote_control_allow_hint_tv">Điện thoại và máy tính đã đăng nhập vào tài khoản này có thể phát và điều khiển nhạc tại đây.</string>
+    <string name="remote_control_by">%1$s đang điều khiển</string>
 </resources>

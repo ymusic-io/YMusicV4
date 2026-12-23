@@ -35,6 +35,10 @@ No UI lives here. The module has no Compose dependency.
 | `RemoteDeviceIdentity`, `remoteDeviceName`, `defaultRemoteDeviceName` | A device's published name and kind; the name sanitised to what the service accepts. |
 | `RemoteCommand`, `RemoteRefusalReason`, `RemoteRefusal` | Wire names of commands and refusal reasons; a refused command as the UI hears it. |
 
+`commonUi`'s `RemotePlay` (on `AppGraph.remotePlay`) owns one `RemoteDevices` per account service. On a TV or desktop
+it publishes while a ymusic account is signed in and `AppSettings.remoteControlAllowed` is on (default on), and
+withdraws (`unpublish()`) when either turns false.
+
 ## Service
 
 Base url: the ymix service's. Every call carries `Authorization: Bearer <ymusic session token>`.

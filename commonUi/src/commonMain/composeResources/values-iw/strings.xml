@@ -1322,4 +1322,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">שמור כרשימת השמעה ב-YouTube</string>
     <string name="ymix_not_music_note">סרטונים ש-YouTube לא מחשיב כמוזיקה ידולגו.</string>
+    <string name="remote_control_allow">לאפשר למכשירים אחרים לשלוט</string>
+    <string name="remote_control_allow_hint">טלפונים שמחוברים לחשבון הזה יכולים לנגן מוזיקה ולשלוט בה כאן.</string>
+    <string name="remote_control_allow_hint_tv">טלפונים ומחשבים שמחוברים לחשבון הזה יכולים לנגן מוזיקה ולשלוט בה כאן.</string>
+    <string name="remote_control_by">בשליטת %1$s</string>
 </resources>

@@ -75,6 +75,7 @@ import io.ymusic.remoteconfig.HttpApiService
 import io.ymusic.remoteconfig.RemoteConfig
 import io.ymusic.remoteconfig.RunningBundles
 import io.ymusic.remoteconfig.StatUsage
+import io.ymusic.remoteplay.HttpRemoteDevicesApi
 import io.ymusic.settings.AppSettings
 import io.ymusic.settings.anonymousDeviceId
 import io.ymusic.settings.flow
@@ -748,7 +749,11 @@ class YMusicApplication : Application() {
             fileRenaming = AndroidFileRenaming(contentResolver),
             api = shared.api,
             ymixClients = { baseUrl ->
-                YmixClients(HttpYmusicAccountApi(shared.http.engine, baseUrl, "android"), HttpYmixApi(shared.http.engine, baseUrl, "android"))
+                YmixClients(
+                    HttpYmusicAccountApi(shared.http.engine, baseUrl, "android"),
+                    HttpYmixApi(shared.http.engine, baseUrl, "android"),
+                    HttpRemoteDevicesApi(shared.http.engine, baseUrl, "android"),
+                )
             },
             devYmixUrl = BuildConfig.DEV_YMIX_URL.ifEmpty { null },
             storeBilling = supportStore,

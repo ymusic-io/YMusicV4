@@ -320,6 +320,12 @@ class AppGraph(
      */
     val ymix: StateFlow<YmixServices?> = mutableYmix.asStateFlow()
 
+    /**
+     * Remote play among the ymusic account's devices: this device controlling another ([RemotePlay.devices]) and,
+     * on a TV or desktop, being controlled. Null while [ymix] is.
+     */
+    val remotePlay: StateFlow<RemotePlay?> = ymix.map { it?.remotePlay }.stateIn(processScope, SharingStarted.Eagerly, null)
+
     /** [ymix]'s live mode follows a room or a station: its rules hold (speed, order, the room's queue). */
     val ymixFollowing: StateFlow<Boolean> = ymix.flatMapLatest { it?.live?.following ?: flowOf(false) }
         .stateIn(processScope, SharingStarted.Eagerly, false)
@@ -423,6 +429,18 @@ class AppGraph(
         }
     }
 
+    /**
+     * Brings Now Playing to the front, over whatever page is up, for a song that was just put up: straight in full
+     * screen on a TV, as TV apps do. Main thread.
+     */
+    internal fun showNowPlaying() {
+        if (platformIsTelevision) {
+            nowPlayingQueueShown.value = false
+            pip.fullscreenRequested.value = true
+        }
+        pip.nowPlayingOpen.value = true
+    }
+
     /** Builds [ymix] at every url [devYmixUrl] or remote config names, closing the one it replaces. */
     private fun bindYmix(scope: CoroutineScope, clients: ((baseUrl: String) -> YmixClients)?, devYmixUrl: String?) {
         if (clients == null) return
@@ -441,7 +459,11 @@ class AppGraph(
         scope.launch {
             urls.distinctUntilChanged().collect { url ->
                 mutableYmix.value?.close()
-                mutableYmix.value = url?.let { YmixServices(it, clients(it), leaves, player, settings, storeBilling, processScope, logger) }
+                mutableYmix.value = url?.let {
+                    YmixServices(it, clients(it), leaves, player, settings, storeBilling, processScope, logger, ::showNowPlaying) { token, queued ->
+                        NextQueueSource.resume(token, engines, queued, logger?.fork("queue-source"))
+                    }
+                }
             }
         }
     }

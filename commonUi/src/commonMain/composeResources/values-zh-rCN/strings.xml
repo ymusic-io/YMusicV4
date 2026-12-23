@@ -1216,4 +1216,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">保存为 YouTube 播放列表</string>
     <string name="ymix_not_music_note">YouTube 不算作音乐的视频将被跳过。</string>
+    <string name="remote_control_allow">允许其他设备控制</string>
+    <string name="remote_control_allow_hint">登录此账号的手机可以在这里播放和控制音乐。</string>
+    <string name="remote_control_allow_hint_tv">登录此账号的手机和电脑可以在这里播放和控制音乐。</string>
+    <string name="remote_control_by">由“%1$s”控制</string>
 </resources>

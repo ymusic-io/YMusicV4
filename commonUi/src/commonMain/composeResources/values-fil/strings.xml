@@ -1269,4 +1269,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">I-save bilang YouTube playlist</string>
     <string name="ymix_not_music_note">Nilalaktawan ang mga video na hindi itinuturing ng YouTube na musika.</string>
+    <string name="remote_control_allow">Payagang magkontrol ang ibang device</string>
+    <string name="remote_control_allow_hint">Ang mga phone na naka-sign in sa account na ito ay makakapag-play at makakapagkontrol ng musika rito.</string>
+    <string name="remote_control_allow_hint_tv">Ang mga phone at computer na naka-sign in sa account na ito ay makakapag-play at makakapagkontrol ng musika rito.</string>
+    <string name="remote_control_by">Kinokontrol ng %1$s</string>
 </resources>

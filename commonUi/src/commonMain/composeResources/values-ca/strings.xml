@@ -1322,4 +1322,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Desa com a llista de YouTube</string>
     <string name="ymix_not_music_note">Els vídeos que YouTube no considera música se salten.</string>
+    <string name="remote_control_allow">Permet que altres dispositius controlin</string>
+    <string name="remote_control_allow_hint">Els telèfons amb la sessió iniciada en aquest compte poden reproduir i controlar la música aquí.</string>
+    <string name="remote_control_allow_hint_tv">Els telèfons i els ordinadors amb la sessió iniciada en aquest compte poden reproduir i controlar la música aquí.</string>
+    <string name="remote_control_by">Controlat per %1$s</string>
 </resources>

@@ -132,6 +132,7 @@ import io.ymusic.remoteconfig.HttpApiService
 import io.ymusic.remoteconfig.RemoteConfig
 import io.ymusic.remoteconfig.RunningBundles
 import io.ymusic.remoteconfig.StatUsage
+import io.ymusic.remoteplay.HttpRemoteDevicesApi
 import io.ymusic.settings.AppSettings
 import io.ymusic.settings.anonymousDeviceId
 import io.ymusic.settings.flow
@@ -1251,7 +1252,11 @@ private suspend fun buildGraph(
         stats = stats,
         api = api,
         ymixClients = { baseUrl ->
-            YmixClients(HttpYmusicAccountApi(http.engine, baseUrl, desktopOsKey()), HttpYmixApi(http.engine, baseUrl, desktopOsKey()))
+            YmixClients(
+                HttpYmusicAccountApi(http.engine, baseUrl, desktopOsKey()),
+                HttpYmixApi(http.engine, baseUrl, desktopOsKey()),
+                HttpRemoteDevicesApi(http.engine, baseUrl, desktopOsKey()),
+            )
         },
         devYmixUrl = DEV_YMIX_URL.ifEmpty { null },
         deviceName = ::desktopHostName,

@@ -1322,4 +1322,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Salvează ca playlist YouTube</string>
     <string name="ymix_not_music_note">Videoclipurile pe care YouTube nu le consideră muzică sunt sărite.</string>
+    <string name="remote_control_allow">Permite altor dispozitive să controleze</string>
+    <string name="remote_control_allow_hint">Telefoanele conectate la acest cont pot reda și controla muzica aici.</string>
+    <string name="remote_control_allow_hint_tv">Telefoanele și computerele conectate la acest cont pot reda și controla muzica aici.</string>
+    <string name="remote_control_by">Controlat de %1$s</string>
 </resources>

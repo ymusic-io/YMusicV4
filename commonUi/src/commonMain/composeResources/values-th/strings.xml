@@ -1216,4 +1216,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">บันทึกเป็นเพลย์ลิสต์ YouTube</string>
     <string name="ymix_not_music_note">วิดีโอที่ YouTube ไม่นับเป็นเพลงจะถูกข้าม</string>
+    <string name="remote_control_allow">อนุญาตให้อุปกรณ์อื่นควบคุม</string>
+    <string name="remote_control_allow_hint">โทรศัพท์ที่ลงชื่อเข้าใช้บัญชีนี้สามารถเล่นและควบคุมเพลงที่นี่ได้</string>
+    <string name="remote_control_allow_hint_tv">โทรศัพท์และคอมพิวเตอร์ที่ลงชื่อเข้าใช้บัญชีนี้สามารถเล่นและควบคุมเพลงที่นี่ได้</string>
+    <string name="remote_control_by">ควบคุมโดย %1$s</string>
 </resources>

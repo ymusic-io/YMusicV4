@@ -1613,4 +1613,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">حفظ كقائمة تشغيل على YouTube</string>
     <string name="ymix_not_music_note">يتم تخطي الفيديوهات التي لا يعتبرها YouTube موسيقى.</string>
+    <string name="remote_control_allow">السماح للأجهزة الأخرى بالتحكم</string>
+    <string name="remote_control_allow_hint">يمكن للهواتف المسجّلة الدخول إلى هذا الحساب تشغيل الموسيقى والتحكم بها هنا.</string>
+    <string name="remote_control_allow_hint_tv">يمكن للهواتف والحواسيب المسجّلة الدخول إلى هذا الحساب تشغيل الموسيقى والتحكم بها هنا.</string>
+    <string name="remote_control_by">يتحكم به %1$s</string>
 </resources>

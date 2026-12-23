@@ -1565,4 +1565,12 @@
     <string name="ymix_save_as_yt_playlist">Save as YouTube playlist</string>
     <!-- The creator's Up next, above the list, when a video was found not to be music. -->
     <string name="ymix_not_music_note">Videos that YouTube doesn't count as music are skipped.</string>
+    <!-- On a TV or computer's ymusic account page. -->
+    <string name="remote_control_allow">Allow other devices to control</string>
+    <!-- On a computer, which phones control. -->
+    <string name="remote_control_allow_hint">Phones signed in to this account can play and control music here.</string>
+    <!-- On a TV, which phones and computers control. -->
+    <string name="remote_control_allow_hint_tv">Phones and computers signed in to this account can play and control music here.</string>
+    <!-- %1$s = the controlling phone or computer's name. -->
+    <string name="remote_control_by">Controlled by %1$s</string>
 </resources>

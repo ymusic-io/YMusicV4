@@ -1375,4 +1375,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Uložiť ako playlist YouTube</string>
     <string name="ymix_not_music_note">Videá, ktoré YouTube nepovažuje za hudbu, sa preskakujú.</string>
+    <string name="remote_control_allow">Povoliť ovládanie z iných zariadení</string>
+    <string name="remote_control_allow_hint">Telefóny prihlásené do tohto účtu tu môžu prehrávať a ovládať hudbu.</string>
+    <string name="remote_control_allow_hint_tv">Telefóny a počítače prihlásené do tohto účtu tu môžu prehrávať a ovládať hudbu.</string>
+    <string name="remote_control_by">Ovláda %1$s</string>
 </resources>

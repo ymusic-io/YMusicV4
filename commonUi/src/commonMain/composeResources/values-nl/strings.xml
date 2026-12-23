@@ -1269,4 +1269,8 @@
     </plurals>
     <string name="ymix_save_as_yt_playlist">Opslaan als YouTube-afspeellijst</string>
     <string name="ymix_not_music_note">Video's die YouTube niet als muziek telt, worden overgeslagen.</string>
+    <string name="remote_control_allow">Andere apparaten laten bedienen</string>
+    <string name="remote_control_allow_hint">Telefoons die bij dit account zijn ingelogd, kunnen hier muziek afspelen en bedienen.</string>
+    <string name="remote_control_allow_hint_tv">Telefoons en computers die bij dit account zijn ingelogd, kunnen hier muziek afspelen en bedienen.</string>
+    <string name="remote_control_by">Bediend door %1$s</string>
 </resources>
