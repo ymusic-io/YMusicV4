@@ -15,6 +15,8 @@ use ym_i18n::{Str, t};
 
 use crate::a11y::{FocusList, heading};
 use crate::spinner::Spinner;
+use crate::ymix_station_creator_parts::{ButtonLabel, MeasuredWidth, shared_widths};
+use crate::ymix_view::Tones;
 
 /// The picker width; anything wider keeps a 24px gutter to the window edge.
 pub const DEFAULT_WIDTH: f32 = 560.;
@@ -386,4 +388,106 @@ pub fn confirm(
     on_confirm: impl Fn(&mut Window, &mut App) + 'static,
 ) {
     ConfirmDialog::new(title, message, confirm).open(window, cx, on_confirm);
+}
+
+/// The stops [`leave_buttons`] puts in its dialog's focus list: 0 to 2.
+pub(crate) const LEAVE_ACTIONS: usize = 3;
+/// A [`LeaveAction`]'s padding on each side.
+const LEAVE_PADDING: f32 = 12.;
+/// The button bar's padding on each side.
+const BAR_PADDING: f32 = 12.;
+
+/// A [`LeaveAction`]'s label: Material's `labelLarge`.
+pub(crate) fn leave_label(text: &str) -> ButtonLabel {
+    ButtonLabel::new(text.to_owned(), 14., FontWeight::MEDIUM)
+}
+
+/// A text button of [`leave_buttons`] (the JVM `LeaveAction`): as wide as its label and padding, the label stepping
+/// down with the others'; its label at the `start`, else centred; `busy` spins over the label.
+pub(crate) struct LeaveAction {
+    pub id: &'static str,
+    pub label: ButtonLabel,
+    pub ink: Hsla,
+    pub enabled: bool,
+    pub start: bool,
+    pub busy: bool,
+    pub on_press: OnPress,
+}
+
+impl LeaveAction {
+    fn wants(&self, window: &Window, cx: &App) -> f32 {
+        2. * LEAVE_PADDING + self.label.want(window, cx)
+    }
+
+    fn least(&self, window: &Window, cx: &App) -> f32 {
+        2. * LEAVE_PADDING + self.label.least(window, cx)
+    }
+
+    /// The `index`th stop of `focus`, `width` wide.
+    fn built(self, index: usize, width: f32, focus: &FocusList, tones: Tones, window: &Window, cx: &App) -> Div {
+        let Self { id, label, ink, enabled, start, busy, on_press } = self;
+        let size = label.fitted(width - 2. * LEAVE_PADDING, window, cx);
+        let shown = if enabled || busy { ink } else { tones.ink_faint };
+        let content = div()
+            .relative()
+            .min_w_0()
+            .flex()
+            .items_center()
+            .when(start, |content| content.flex_1())
+            .child(label.element(size, shown).when(busy, |text| text.opacity(0.)))
+            .when(busy, |content| {
+                content.child(
+                    div()
+                        .absolute()
+                        .inset_0()
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .text_color(ink)
+                        .child(Spinner::new().small()),
+                )
+            });
+        let button = bar_button(id, ink)
+            .w(px(width))
+            .min_w(px(0.))
+            .px(px(LEAVE_PADDING))
+            .accessibility_label(label.text().clone())
+            .child(content);
+        press(focus, index, button, enabled && !busy, move |_, window, cx| on_press(window, cx), cx)
+    }
+}
+
+/// The leave dialog's buttons on one line (the JVM `LeaveButtons`): the first at the start, the other two at the end,
+/// their labels stepping down together in a narrow dialog ([`shared_widths`]). Where even the smallest don't fit, the
+/// last goes on a line of its own.
+pub(crate) fn leave_buttons<V: 'static>(
+    actions: [LeaveAction; 3],
+    focus: &FocusList,
+    room: &MeasuredWidth,
+    view: WeakEntity<V>,
+    tones: Tones,
+    window: &Window,
+    cx: &App,
+) -> Div {
+    let width =
+        room.get().unwrap_or_else(|| f32::from(window.viewport_size().width).min(DEFAULT_WIDTH) - 2. * BAR_PADDING);
+    let wants = actions.each_ref().map(|action| action.wants(window, cx));
+    let least = actions.each_ref().map(|action| action.least(window, cx));
+    let one_line = least.iter().sum::<f32>() <= width;
+    let widths = if one_line {
+        shared_widths(width, &wants, &least)
+    } else {
+        let mut widths = shared_widths(width, &wants[..2], &least[..2]);
+        widths.push(wants[2].min(width));
+        widths
+    };
+    let [first, second, last] = actions;
+    let line = || h_flex().w_full().py(px(4.)).items_center();
+    let top = line()
+        .child(first.built(0, widths[0], focus, tones, window, cx))
+        .child(div().flex_1())
+        .child(second.built(1, widths[1], focus, tones, window, cx));
+    let last = last.built(2, widths[2], focus, tones, window, cx);
+    let buttons = div().relative().w_full().child(room.probe(view));
+    if one_line { buttons.child(top.child(last)) } else { buttons.child(top).child(line().justify_end().child(last)) }
 }
