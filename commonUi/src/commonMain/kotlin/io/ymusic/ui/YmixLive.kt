@@ -215,7 +215,8 @@ class YmixLive(
                 if (prepared == null || prepared.buffering || prepared.ended || !prepared.playWhenReady) sync.interrupted()
                 if (isStation()) {
                     // The user's intent, not the engine's state: a load reports the last track's pause until it plays.
-                    if (!status.playWhenReady && currentIsLive() && player.queue.value.currentItem != null) return@collect leaveSync()
+                    // On this station's queue only: another's, left paused, stays loaded until this one's play comes.
+                    if (!status.playWhenReady && onRoomQueue() && player.queue.value.currentItem != null) return@collect leaveSync()
                 } else if (prepared != null && !prepared.ended && !prepared.buffering) {
                     val resumed = mutableBehind.value && prepared.playWhenReady
                     mutableBehind.value = !prepared.playWhenReady
