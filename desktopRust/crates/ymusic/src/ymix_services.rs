@@ -1,8 +1,8 @@
 //! ymix at one service url (the JVM `YmixServices`): the ymusic account, the played room and the station preview,
-//! the store and the stations. One at a time per process ([`AppGraph::ymix`]); [`YmixServices::close`] ends every
-//! task of them, the rooms' sockets included, once the url changes or goes. The account's session is kept in
-//! the settings, so the next instance starts signed in. The shell builds the live mode and the votes
-//! on them, and publishes all of it to the UI together ([`YmixServicesHandle`]).
+//! the store and the stations, and remote play's device service. One at a time per process ([`AppGraph::ymix`]);
+//! [`YmixServices::close`] ends every task of them, the rooms' sockets included, once the url changes or goes. The
+//! account's session is kept in the settings, so the next instance starts signed in. The shell builds the live mode,
+//! the votes and remote play's host on them, and publishes all of it to the UI together ([`YmixServicesHandle`]).
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -12,12 +12,14 @@ use tokio::runtime::Handle;
 use tokio::sync::watch;
 use ym_common::http::HttpClients;
 use ym_common::log::Logger;
+use ym_remote_play::{HttpRemoteDevicesApi, RemoteDevices};
 use ym_settings::SettingsStore;
 use ym_ymix::{HttpYmixApi, YmixRoom, YmixStations, YmixStore};
 use ym_ymusic_account::{HttpYmusicAccountApi, YmusicAccounts};
 
 #[cfg(doc)]
 use crate::graph::AppGraph;
+use crate::remote_play::DeviceName;
 
 /// Long enough that a quick trip away from a station keeps the preview's socket and state.
 const PREVIEW_LEAVE_AFTER: Duration = Duration::from_millis(60_000);
@@ -36,6 +38,11 @@ pub struct YmixServices {
     pub store: Arc<YmixStore>,
     /// ymix stations: browsing, likes and the creator's own; listening is [`Self::room`].
     pub stations: Arc<YmixStations>,
+    /// Remote play's two ends against the account's devices (the JVM `RemotePlay.devices`): this device controlling
+    /// another, and the record [`crate::remote_play::RemotePlay`] publishes.
+    pub remote_devices: RemoteDevices,
+    /// What this device calls itself to the account's other devices.
+    pub device_name: DeviceName,
     checking_enabled: tokio::task::AbortHandle,
     leaving_preview: tokio::task::AbortHandle,
 }
@@ -52,7 +59,7 @@ impl YmixServices {
         let os = ym_update::os_key().to_owned();
         let accounts_api = HttpYmusicAccountApi::new(http.following.clone(), url.clone(), os.clone());
         let accounts = YmusicAccounts::new(accounts_api, settings.clone(), tokio, log);
-        let api = HttpYmixApi::new(http.following.clone(), url.clone(), os);
+        let api = HttpYmixApi::new(http.following.clone(), url.clone(), os.clone());
         let room =
             YmixRoom::new(api.clone(), Some(accounts.clone()), Some(settings.clone()), tokio, log, leaves.clone());
         let preview =
@@ -75,7 +82,39 @@ impl YmixServices {
                 }
             })
             .abort_handle();
-        Self { url, accounts, room, preview, preview_holds, store, stations, checking_enabled, leaving_preview }
+        let device_name = DeviceName::look_up(tokio, log);
+        let remote_devices = {
+            let (token, ended, name, install) =
+                (accounts.clone(), accounts.clone(), device_name.clone(), accounts.clone());
+            RemoteDevices::new(
+                Arc::new(HttpRemoteDevicesApi::new(http.following.clone(), url.clone(), os)),
+                Arc::new(move || token.session_token()),
+                Arc::new(move |token: String| {
+                    let accounts = ended.clone();
+                    Box::pin(async move { accounts.session_ended(&token).await })
+                }),
+                tokio,
+                log,
+                Arc::new(move || name.get()),
+                Arc::new(move || {
+                    let accounts = install.clone();
+                    Box::pin(async move { Some(accounts.install_id().await) })
+                }),
+            )
+        };
+        Self {
+            url,
+            accounts,
+            room,
+            preview,
+            preview_holds,
+            store,
+            stations,
+            remote_devices,
+            device_name,
+            checking_enabled,
+            leaving_preview,
+        }
     }
 
     /// [`Self::preview`] watches `station_id` for a screen showing it, while the hold lives. It leaves once no screen
@@ -90,6 +129,7 @@ impl YmixServices {
     pub(crate) fn close(&self) {
         self.checking_enabled.abort();
         self.leaving_preview.abort();
+        self.remote_devices.close();
         self.room.close();
         self.preview.close();
         self.accounts.close();

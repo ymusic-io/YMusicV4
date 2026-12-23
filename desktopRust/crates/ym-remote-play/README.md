@@ -27,6 +27,8 @@ is set, every controller is turned away with `taken`, and the attached ones are 
 `RemoteDevices::publish` publishes the record every poll, listens on the local network and joins the relay pairs
 controllers ask for, until its future is dropped; `unpublish` withdraws the record (signed out, or control no longer
 allowed).
+In `ymusic`, `remote_play.rs` is that app side (the JVM `RemotePlay`): `Playback` and its live mode behind
+`HostPlayer`, published while a ymusic account is signed in and `remotePlay.allowControl` is on.
 
 ## The controlling end
 

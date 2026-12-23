@@ -52,6 +52,7 @@ use gpui_kit::*;
 use tokio::sync::watch;
 use ym_common::log::Logger;
 use ym_engine::yt::YtThumb;
+use ym_remote_play::QueueOrigin;
 use ym_ymix::{YmixPlay, YmixPlaylist, YmixRoom, YmixRoomState, YmixStation, YmixTrack};
 
 use crate::graph::{AppGraph, on_core};
@@ -431,6 +432,11 @@ impl YmixLive {
         self.failed.as_ref()
     }
 
+    /// The room's play the player is on while following; `None` on a song that is not one.
+    pub fn live_play(&self) -> Option<&YmixPlay> {
+        self.live_play.as_ref()
+    }
+
     /// Plays the room from its live position: now, or once its `state` brings a play. Following ends again when none
     /// has loaded [`START_TIMEOUT`] later.
     pub fn start(&mut self, cx: &mut Context<Self>) {
@@ -458,6 +464,18 @@ impl YmixLive {
         }));
         self.watch_room(cx);
         cx.notify();
+    }
+
+    /// Follows station `station_id` from its live position, in sync (the JVM `YmixLive.join`).
+    pub fn join(&mut self, station_id: &str, cx: &mut Context<Self>) {
+        self.room.join(station_id);
+        self.start(cx);
+    }
+
+    /// `track` of station `station_id` plays here from its start, out of sync (the JVM `YmixLive.pick`).
+    pub fn pick(&mut self, station_id: &str, track: &YmixTrack, cx: &mut Context<Self>) {
+        self.room.join(station_id);
+        self.play_own(track, cx);
     }
 
     /// Out of sync: back to the station's live play at its live position, in sync again.
@@ -535,7 +553,9 @@ impl YmixLive {
             self.playback.update(cx, |playback, cx| playback.jump_to(held, cx));
         } else {
             let (items, index) = self.playlist_around(track_item(track), 0);
-            self.playback.update(cx, |playback, cx| playback.set_queue(items, index, 0, queue_id, true, cx));
+            self.playback.update(cx, |playback, cx| {
+                playback.set_queue(items, index, 0, Some(queue_id), true, None, QueueOrigin::Single, cx)
+            });
             self.arm_own(&track.video_id, cx);
         }
         self.watch_room(cx);
@@ -848,7 +868,9 @@ impl YmixLive {
                 && matches!(playback.state, PlaybackState::Prepared { buffering: false, .. })
         };
         self.track(Some(&play.video_id), cx);
-        self.playback.update(cx, |playback, cx| playback.set_queue(items, index, target, queue_id, true, cx));
+        self.playback.update(cx, |playback, cx| {
+            playback.set_queue(items, index, target, Some(queue_id), true, None, QueueOrigin::Single, cx)
+        });
         self.sync.jumped(self.now_ms(), None, target, target - live, JumpKind::Load, warm);
         if state.next.is_some() {
             self.playback.update(cx, |playback, cx| playback.preload_next(cx));
@@ -1291,7 +1313,9 @@ impl YmixLive {
         ));
         let items = items.into_iter().map(track_item).collect();
         let queue_id = queue_id_of(room_id);
-        self.playback.update(cx, |playback, cx| playback.set_queue(items, index, 0, queue_id, play_when_ready, cx));
+        self.playback.update(cx, |playback, cx| {
+            playback.set_queue(items, index, 0, Some(queue_id), play_when_ready, None, QueueOrigin::Single, cx)
+        });
         true
     }
 

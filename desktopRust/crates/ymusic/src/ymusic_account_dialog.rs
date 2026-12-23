@@ -446,6 +446,7 @@ pub struct YmusicAccountPages {
     history_count: Cell<usize>,
     focus: FocusList,
     _tick: Option<Task<()>>,
+    _remote_play: Subscription,
 }
 
 impl EventEmitter<AccountPagesEvent> for YmusicAccountPages {}
@@ -473,6 +474,7 @@ impl YmusicAccountPages {
                 }
             })
         });
+        let remote_play = crate::remote_play::observe(cx);
         let state = accounts.state();
         let page = Self::first_of(&state, start_on_email);
         let scroll = ScrollHandle::new();
@@ -497,6 +499,7 @@ impl YmusicAccountPages {
             scroll,
             focus,
             _tick: tick,
+            _remote_play: remote_play,
         };
         pages.start_history(cx);
         pages.refresh_on_open(cx);
@@ -2003,6 +2006,89 @@ impl Builder<'_> {
         }
     }
 
+    /// On a computer the account's other devices may control: the switch that lets them, and who controls it now
+    /// (the JVM `RemoteControlRows`).
+    fn remote_control_rows(&mut self, cx: &App) -> Vec<AnyElement> {
+        let Some(remote_play) = crate::remote_play::current(cx) else { return Vec::new() };
+        let tones = self.tones;
+        let remote = remote_play.read(cx);
+        let allowed = remote.control_allowed();
+        let (title, hint) = (t(Str::RemoteControlAllow), t(Str::RemoteControlAllowHint));
+        let switch = div()
+            .id("ymusic-account-remote-control")
+            .w_full()
+            .min_h(px(metrics::ROW_HEIGHT))
+            .px(px(metrics::ROW_INSET))
+            .py_2()
+            .flex()
+            .items_center()
+            .gap_4()
+            .child(
+                Icon::new(MaterialIcon::DevicesOutlined)
+                    .size(px(metrics::ROW_ICON))
+                    .flex_shrink_0()
+                    .text_color(tones.ink_muted),
+            )
+            .child(
+                v_flex()
+                    .flex_1()
+                    .min_w_0()
+                    .gap(px(2.))
+                    .child(div().text_size(px(15.)).text_color(tones.ink).child(title))
+                    .child(div().text_size(px(13.)).line_height(px(18.)).text_color(tones.ink_soft).child(hint)),
+            )
+            .child(crate::settings_view::compact_switch(allowed, cx))
+            .role(Role::Switch)
+            .aria_label(title)
+            .aria_description(hint)
+            .aria_toggled(if allowed { Toggled::True } else { Toggled::False })
+            .hover(|style| style.bg(tones.accent_soft));
+        let toggled = remote_play.clone();
+        let toggle = self.act(move |_, _, cx| {
+            toggled.update(cx, |remote, cx| remote.set_control_allowed(!allowed, cx));
+        });
+        let stop = self.next_stop();
+        let mut rows = vec![Self::pressable(self.pages.focus.item(stop, switch, cx), Some(toggle)).into_any_element()];
+        let mut names: Vec<&str> = Vec::new();
+        for name in remote.controllers().iter().filter_map(|controller| controller.name.as_deref()) {
+            if !names.contains(&name) {
+                names.push(name);
+            }
+        }
+        if allowed && !names.is_empty() {
+            let controlled_by = tf(Str::RemoteControlBy, &[&names.join(", ")]);
+            rows.push(
+                div()
+                    .id("ymusic-account-remote-controlled-by")
+                    .w_full()
+                    .min_h(px(metrics::ROW_HEIGHT))
+                    .px(px(metrics::ROW_INSET))
+                    .py_2()
+                    .flex()
+                    .items_center()
+                    .gap_4()
+                    .child(
+                        Icon::new(MaterialIcon::SmartphoneOutlined)
+                            .size(px(metrics::ROW_ICON))
+                            .flex_shrink_0()
+                            .text_color(tones.accent),
+                    )
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .text_size(px(15.))
+                            .text_color(tones.accent)
+                            .child(controlled_by.clone()),
+                    )
+                    .role(Role::Label)
+                    .aria_value(controlled_by)
+                    .into_any_element(),
+            );
+        }
+        rows
+    }
+
     /// The tickets held, when the free one is back, and Get more (the JVM `TicketsRow`).
     fn tickets_row(&mut self, ymix: &AccountYmix, get_more: bool, cx: &App) -> Option<AnyElement> {
         let total = ymix.room.state().me.as_ref()?.paid_tickets;
@@ -2632,6 +2718,7 @@ impl YmusicAccountPages {
                     .into_any_element(),
             );
         }
+        frame.content.extend(builder.remote_control_rows(cx));
         if ymix.is_some() && me.as_ref().is_some_and(|me| !me.premium) {
             frame.content.push(premium_line(tones));
         }

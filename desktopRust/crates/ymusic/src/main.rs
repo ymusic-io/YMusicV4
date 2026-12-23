@@ -61,6 +61,7 @@ mod queue_nav;
 mod queue_source;
 mod quick_download;
 mod recent_captions;
+mod remote_play;
 mod reorder;
 mod search_filter;
 mod search_view;

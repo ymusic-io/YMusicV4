@@ -10222,6 +10222,7 @@ dependencies = [
  "ym-mse",
  "ym-quickjs",
  "ym-remote-config",
+ "ym-remote-play",
  "ym-settings",
  "ym-signin",
  "ym-store",

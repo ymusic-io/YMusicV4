@@ -13,6 +13,7 @@ use gpui_kit::component::{ActiveTheme, Icon, StyledExt, WindowExt, h_flex, v_fle
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use ym_i18n::{Str, t, tf};
+use ym_remote_play::QueueOrigin;
 use ym_ymix::YmixStation;
 
 use crate::a11y::{DragRow, FocusList, focusable};
@@ -35,6 +36,7 @@ use crate::play_history::HistoryRecorder;
 use crate::playback::{Playback, PlaybackState, QueueItem};
 use crate::player_transport::PlayerTransport;
 use crate::playlist_download::{OpenPlaylistDownload, PlaylistDownload, PlaylistDownloadDone};
+use crate::remote_play::{RemotePlay, RemotePlayHandle};
 use crate::search_view::{SearchEvent, SearchMode, SearchView};
 use crate::settings_accounts::OpenYouTubeAccount;
 use crate::settings_view::HOVER_ALPHA;
@@ -1266,7 +1268,9 @@ impl Shell {
         let view = cx.new(|cx| DownloadsView::new(service, cx));
         let play = cx.subscribe(&view, |shell, _, event: &PlayLocal, cx| {
             let (items, index, shuffle) = (event.items.clone(), event.index, event.shuffle);
-            shell.playback.update(cx, |playback, cx| playback.play_queue(items, index, shuffle, cx));
+            shell
+                .playback
+                .update(cx, |playback, cx| playback.play_queue(items, index, shuffle, QueueOrigin::Downloads, cx));
         });
         let reveal = cx.subscribe(&view, |shell, _, event: &RevealInLibrary, cx| {
             shell.stacks.entry(Section::Library).or_default().pushed.clear();
@@ -1308,7 +1312,9 @@ impl Shell {
         let view = cx.new(|cx| LibraryView::new(store, cx));
         let play = cx.subscribe(&view, |shell, _, event: &PlayLocal, cx| {
             let (items, index, shuffle) = (event.items.clone(), event.index, event.shuffle);
-            shell.playback.update(cx, |playback, cx| playback.play_queue(items, index, shuffle, cx));
+            shell
+                .playback
+                .update(cx, |playback, cx| playback.play_queue(items, index, shuffle, QueueOrigin::Library, cx));
         });
         let queue = cx.subscribe(&view, |shell, _, event: &QueueLocal, cx| {
             let (items, next) = (event.items.clone(), event.next);
@@ -1854,7 +1860,9 @@ impl Shell {
         });
         let play = cx.subscribe(&view, |shell, _, event: &PlayLocal, cx| {
             let (items, index, shuffle) = (event.items.clone(), event.index, event.shuffle);
-            shell.playback.update(cx, |playback, cx| playback.play_queue(items, index, shuffle, cx));
+            shell
+                .playback
+                .update(cx, |playback, cx| playback.play_queue(items, index, shuffle, QueueOrigin::Library, cx));
         });
         let queue = cx.subscribe(&view, |shell, _, event: &QueueLocal, cx| {
             let (items, next) = (event.items.clone(), event.next);
@@ -1991,10 +1999,19 @@ impl Shell {
                 playback.set_queue_locked(following);
             });
         });
+        let remote_play = cx.new(|cx| RemotePlay::new(ymix, playback.clone(), live.clone(), cx));
         cx.set_global(YmixServicesHandle(ymix.clone()));
         cx.set_global(YmixVotesHandle(votes));
         cx.set_global(YmixLiveHandle(live));
+        cx.set_global(RemotePlayHandle(remote_play));
         live_lock
+    }
+
+    /// Brings Now Playing up, over whatever page is up, for a song that was just put up (the JVM
+    /// `AppGraph.showNowPlaying`).
+    pub fn show_now_playing(&mut self, cx: &mut Context<Self>) {
+        self.now_playing_open = true;
+        cx.notify();
     }
 
     /// ymix's service came, moved to another url or went (the JVM `AppGraph.bindYmix`): the old one's live
@@ -2005,6 +2022,9 @@ impl Shell {
         }
         if let Some(live) = cx.try_global::<YmixLiveHandle>().map(|handle| handle.0.clone()) {
             live.update(cx, |live, cx| live.stop(cx));
+        }
+        if let Some(remote_play) = crate::remote_play::current(cx) {
+            remote_play.update(cx, |remote_play, _| remote_play.close());
         }
         if let Some(view) = self.ymix.take() {
             view.update(cx, |view, cx| view.hidden(cx));
@@ -2031,6 +2051,7 @@ impl Shell {
                 cx.remove_global::<YmixServicesHandle>();
                 cx.remove_global::<YmixVotesHandle>();
                 cx.remove_global::<YmixLiveHandle>();
+                cx.remove_global::<RemotePlayHandle>();
             }
             None => {}
         }

@@ -142,6 +142,10 @@ material_icons! {
     LibraryMusicOutlined => "outlined/library_music",
     /// `Icons.Outlined.History`.
     HistoryOutlined => "outlined/history",
+    /// `Icons.Outlined.Devices`.
+    DevicesOutlined => "outlined/devices",
+    /// `Icons.Outlined.Smartphone`.
+    SmartphoneOutlined => "outlined/smartphone",
     /// `Icons.Outlined.FileDownload`.
     FileDownloadOutlined => "outlined/file_download",
     /// `Icons.Outlined.Settings`.

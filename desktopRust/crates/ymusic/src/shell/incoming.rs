@@ -8,6 +8,7 @@ use gpui_kit::component::WindowExt;
 use gpui_kit::*;
 use ym_engine::yt::YtLinkTarget;
 use ym_i18n::{Str, t, tf};
+use ym_remote_play::QueueOrigin;
 
 use super::{Section, Shell};
 use crate::desktop::TrayCommand;
@@ -126,7 +127,7 @@ impl Shell {
                     Source::YouTube(_) => None,
                 });
                 cx.global::<AppGraph>().temporary_uris.lock().unwrap().extend(loose);
-                shell.playback.update(cx, |playback, cx| playback.play_queue(items, 0, None, cx));
+                shell.playback.update(cx, |playback, cx| playback.play_queue(items, 0, None, QueueOrigin::File, cx));
                 shell.now_playing_open = true;
                 shell.show_window(cx);
                 cx.notify();
