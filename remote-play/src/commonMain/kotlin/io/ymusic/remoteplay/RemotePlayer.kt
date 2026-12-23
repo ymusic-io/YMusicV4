@@ -142,6 +142,11 @@ class RemotePlayer internal constructor(
     private val mutableConfig = MutableStateFlow(PlaybackConfig())
     override val config: StateFlow<PlaybackConfig> = mutableConfig.asStateFlow()
 
+    private val mutableDeviceVolume = MutableStateFlow<RemoteDeviceVolume?>(null)
+
+    /** The device's own system volume, apart from [volume]; null while it lists no [RemoteCapability.DEVICE_VOLUME]. */
+    val deviceVolume: StateFlow<RemoteDeviceVolume?> = mutableDeviceVolume.asStateFlow()
+
     private val mutableRateLocked = MutableStateFlow(false)
     override val rateLocked: StateFlow<Boolean> = mutableRateLocked.asStateFlow()
 
@@ -302,6 +307,7 @@ class RemotePlayer internal constructor(
         }
         if (playbackChanged) {
             val playback = next.playback
+            mutableDeviceVolume.value = playback.deviceVolume
             val state = when (playback.status) {
                 PlaybackStatusName.LOADING -> PlaybackState.Uninitialized(isInitializing = true)
                 PlaybackStatusName.BUFFERING -> PlaybackState.Prepared(playback.playing, buffering = true, ended = false)
@@ -621,6 +627,11 @@ class RemotePlayer internal constructor(
         set(value) {
             if (RemoteCapability.VOLUME in mutableCapabilities.value) send(RemoteCommand.VOLUME) { put("value", value.coerceIn(0f, 1f)) }
         }
+
+    /** Sets [deviceVolume], where the device lists [RemoteCapability.DEVICE_VOLUME]. */
+    fun setDeviceVolume(value: Int) {
+        if (RemoteCapability.DEVICE_VOLUME in mutableCapabilities.value) send(RemoteCommand.DEVICE_VOLUME) { put("value", value) }
+    }
 
     override fun setDucked(ducked: Boolean) = Unit
 

@@ -739,6 +739,7 @@ class YMusicApplication : Application() {
             logger = rootLogger,
             playerCache = playerCache,
             systemAudioEffects = true,
+            remoteDeviceVolume = if (television) SystemMediaVolume.of(this) else null,
             audioFocusSetting = true,
             stats = shared.stats,
             updates = shared.updates,

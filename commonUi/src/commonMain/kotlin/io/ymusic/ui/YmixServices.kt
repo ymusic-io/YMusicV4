@@ -4,6 +4,7 @@ import io.ymusic.player.PlayableItem
 import io.ymusic.player.Player
 import io.ymusic.player.QueueSource
 import io.ymusic.remoteplay.RemoteCapability
+import io.ymusic.remoteplay.RemoteDeviceVolumeHost
 import io.ymusic.remoteplay.RemoteDevicesApi
 import io.ymusic.settings.SettingsStore
 import io.ymusic.ymix.YmixApi
@@ -55,6 +56,7 @@ class YmixServices internal constructor(
     playingOn: StateFlow<String?> = MutableStateFlow(null),
     /** A controlling device put a song up on this one ([RemotePlay]). */
     onRemotePlayTaken: () -> Unit = {},
+    deviceVolume: RemoteDeviceVolumeHost? = null,
     remoteQueueSource: (resumeToken: String, queued: List<PlayableItem>) -> QueueSource? = { _, _ -> null },
 ) {
     /** A main one: [live] calls the player. */
@@ -93,7 +95,7 @@ class YmixServices internal constructor(
 
     /** Remote play among the account's devices; null where the shell gave no client for it. */
     val remotePlay: RemotePlay? = clients.remote?.let {
-        RemotePlay(it, accounts, player, settings, remoteQueueSource, scope, logger, onRemotePlayTaken, StationLiveHost(localLive, room), playingOn)
+        RemotePlay(it, accounts, player, settings, remoteQueueSource, scope, logger, onRemotePlayTaken, StationLiveHost(localLive, room), playingOn, deviceVolume)
     }
 
     /**

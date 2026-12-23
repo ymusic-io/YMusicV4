@@ -121,6 +121,9 @@ internal fun monotonicMs(): Long = PROCESS_START.elapsedNow().inWholeMillisecond
  * steers it. A followed station then takes a controller's seek, skip and jump through [live], as the host's own
  * controls do, and is left by a new queue or a cleared one; its queue is still nobody's to edit.
  *
+ * With [deviceVolume] the host lists [RemoteCapability.DEVICE_VOLUME]: a controller sees and sets the device's own
+ * system volume.
+ *
  * [playingOn] is the name of the device this one plays on, null while it plays for itself: while it has one, nobody
  * controls this device ([serve]).
  */
@@ -134,8 +137,13 @@ class RemoteHost(
     private val onPlayTaken: (() -> Unit)? = null,
     private val live: RemoteLiveHost? = null,
     private val playingOn: StateFlow<String?> = MutableStateFlow(null),
+    private val deviceVolume: RemoteDeviceVolumeHost? = null,
 ) {
-    private val capabilities = if (live != null) RemoteCapability.OF_HOST + RemoteCapability.LIVE else RemoteCapability.OF_HOST
+    private val capabilities = buildSet {
+        addAll(RemoteCapability.OF_HOST)
+        if (live != null) add(RemoteCapability.LIVE)
+        if (deviceVolume != null) add(RemoteCapability.DEVICE_VOLUME)
+    }
 
     private val connections = ArrayList<Connection>()
     private val mutableControllers = MutableStateFlow<List<RemoteController>>(emptyList())
@@ -381,6 +389,7 @@ class RemoteHost(
         launch { player.status.collect { refreshPlayback() } }
         launch { player.progress.collect { refreshPlayback() } }
         launch { player.config.map { Triple(it.volume, it.speed, it.pitchFactor) }.distinctUntilChanged().collect { refreshPlayback() } }
+        deviceVolume?.let { device -> launch { device.volume.collect { refreshPlayback() } } }
         launch { player.config.map(WireTone::of).distinctUntilChanged().collect { refreshTone() } }
         launch { player.sleepTimerMs.collect { refreshSleep() } }
         launch { player.sleepAfterCurrent.collect { refreshSleep() } }
@@ -506,6 +515,7 @@ class RemoteHost(
             error = status.error?.let { WireError(it.code, it.canRetry, it.userMessage) },
             volume = config.volume,
             pitch = if (player.rateLocked.value) 1f else config.pitchFactor,
+            deviceVolume = deviceVolume?.volume?.value,
         )
     }
 
@@ -676,6 +686,11 @@ class RemoteHost(
             RemoteCommand.VOLUME -> {
                 val volume = command.doubleOrNull("value")?.takeIf { it in 0.0..1.0 } ?: return RemoteRefusalReason.BAD_REQUEST
                 player.volume = volume.toFloat()
+            }
+            RemoteCommand.DEVICE_VOLUME -> {
+                val device = deviceVolume ?: return RemoteRefusalReason.UNKNOWN_COMMAND
+                val value = command.longOrNull("value")?.takeIf { it in 0..device.volume.value.max } ?: return RemoteRefusalReason.BAD_REQUEST
+                device.set(value.toInt())
             }
             RemoteCommand.QUALITY -> {
                 val quality = command.stringOrNull("value") ?: return RemoteRefusalReason.BAD_REQUEST

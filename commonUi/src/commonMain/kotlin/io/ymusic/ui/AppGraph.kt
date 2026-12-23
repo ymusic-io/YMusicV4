@@ -268,6 +268,8 @@ class AppGraph(
     val windowResizing: MutableStateFlow<Boolean> = MutableStateFlow(false),
     /** The shell honors [io.ymusic.settings.AppSettings.systemAudioEffects] (Android); false hides the setting. */
     val systemAudioEffects: Boolean = false,
+    /** This device's system volume, for the devices that control it ([RemotePlay]); null where they can't set it. */
+    val remoteDeviceVolume: io.ymusic.remoteplay.RemoteDeviceVolumeHost? = null,
     /** The shell honors [io.ymusic.settings.AppSettings.audioFocus] (Android); false hides the setting. */
     val audioFocusSetting: Boolean = false,
     /** The player cache, for its size limit and Settings' usage line; null hides the setting. */
@@ -489,7 +491,7 @@ class AppGraph(
             urls.distinctUntilChanged().collect { url ->
                 mutableYmix.value?.close()
                 mutableYmix.value = url?.let {
-                    YmixServices(it, clients(it), leaves, localPlayer, settings, storeBilling, processScope, logger, remotePlayMode::liveAllowed, remotePlayMode.player, remotePlayMode.playingOn, ::showNowPlaying) { token, queued ->
+                    YmixServices(it, clients(it), leaves, localPlayer, settings, storeBilling, processScope, logger, remotePlayMode::liveAllowed, remotePlayMode.player, remotePlayMode.playingOn, ::showNowPlaying, remoteDeviceVolume) { token, queued ->
                         NextQueueSource.resume(token, engines, queued, logger?.fork("queue-source"))
                     }
                 }

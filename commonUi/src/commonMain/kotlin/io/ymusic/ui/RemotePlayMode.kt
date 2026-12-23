@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -156,9 +157,13 @@ class RemotePlayMode internal constructor(
     private var listJob: Job? = null
     private var offerJob: Job? = null
 
-    /** The volume last asked of the device and when: key presses that come before its answer add up. */
-    private var askedVolume: Float? = null
-    private var askedVolumeAt = TimeSource.Monotonic.markNow()
+    /** The volumes last asked of the device: key presses that come before its answer add up. */
+    private var askedVolume: Asked<Float>? = null
+    private var askedDeviceVolume: Asked<Int>? = null
+
+    /** The device's system volume when this one began to play on it: the volume keys never lower it further. */
+    private var startDeviceVolume: Int? = null
+    private var startVolumeJob: Job? = null
 
     init {
         scope.launch {
@@ -254,17 +259,26 @@ class RemotePlayMode internal constructor(
     }
 
     /**
-     * A hardware volume key while another device plays: one step, a twentieth, of that device's own volume. False,
-     * the key being the system's, while this device plays for itself.
+     * A hardware volume key while another device plays: one step of the player's volume there, a twentieth, or of the
+     * device's system volume. Up raises the player's to its maximum, then the system's; down lowers the system's to
+     * [startDeviceVolume], then the player's. False, the key being the system's, while this device plays for itself.
      */
     fun stepVolume(up: Boolean): Boolean {
         val remote = volumePlayer() ?: return false
-        val from = askedVolume?.takeIf { askedVolumeAt.elapsedNow().inWholeMilliseconds < VOLUME_ANSWER_MS } ?: remote.config.value.volume
-        val steps = (from * VOLUME_STEPS).roundToInt() + if (up) 1 else -1
-        val volume = steps.coerceIn(0, VOLUME_STEPS).toFloat() / VOLUME_STEPS
-        askedVolume = volume
-        askedVolumeAt = TimeSource.Monotonic.markNow()
-        remote.volume = volume
+        val volume = askedVolume?.unanswered() ?: remote.config.value.volume
+        val device = remote.deviceVolume.value
+        val deviceVolume = askedDeviceVolume?.unanswered() ?: device?.value ?: 0
+        val stepsDevice = device != null && if (up) volume >= 1f else deviceVolume > (startDeviceVolume ?: deviceVolume)
+        if (device != null && stepsDevice) {
+            val next = (deviceVolume + if (up) 1 else -1).coerceIn(0, device.max)
+            askedDeviceVolume = Asked(next)
+            remote.setDeviceVolume(next)
+        } else {
+            val steps = (volume * VOLUME_STEPS).roundToInt() + if (up) 1 else -1
+            val next = steps.coerceIn(0, VOLUME_STEPS).toFloat() / VOLUME_STEPS
+            askedVolume = Asked(next)
+            remote.volume = next
+        }
         mutableVolumeSteps.value++
         return true
     }
@@ -360,6 +374,10 @@ class RemotePlayMode internal constructor(
         val positionMs = localPlayer.progress.value.positionMs
         localPlayer.pause()
         askedVolume = null
+        askedDeviceVolume = null
+        startDeviceVolume = null
+        startVolumeJob?.cancel()
+        startVolumeJob = scope.launch { startDeviceVolume = devices.player.deviceVolume.filterNotNull().first().value }
         if (handedOver) return
         handedOver = true
         val ownQueue = queue.queueId?.startsWith(YMIX_QUEUE_PREFIX) != true
@@ -417,6 +435,13 @@ class RemotePlayMode internal constructor(
 
         /** A leave's Off reaches here before the connect behind it changes it; one that stays is the session's end. */
         const val OFF_SETTLE_MS = 3_000L
+
+        class Asked<T>(private val value: T) {
+            private val at = TimeSource.Monotonic.markNow()
+
+            /** The value, while it stands in for the device's report of it. */
+            fun unanswered(): T? = value.takeIf { at.elapsedNow().inWholeMilliseconds < VOLUME_ANSWER_MS }
+        }
 
         const val VOLUME_STEPS = 20
 

@@ -406,6 +406,7 @@ An op that names an entry the controller does not hold, or an op it does not kno
 ```json
 {"status":"ready","playing":true,"pos":61250,"at":8812345,"speed":1.0,
  "duration":221000,"seekable":true,"live":false,"volume":1.0,"pitch":1.0,
+ "deviceVolume":{"value":9,"max":15},
  "error":{"code":"E60065","retry":true,"message":"…"}}
 ```
 
@@ -414,6 +415,8 @@ An op that names an entry the controller does not hold, or an op it does not kno
 - `pos`, `at`: the play-head was `pos` ms when the host's clock read `at` ms.
 - `speed`: the rate the play-head moves at.
 - `pitch`: the pitch factor, 1 while the speed is locked (`locked.rate`), as `speed` is then.
+- `volume`: the player's own, a share of the device's.
+- `deviceVolume`: the device's system media volume, 0 to `max`; only from a host that lists `device-volume`.
 - `duration`: ms; absent when unknown and for a live stream.
 - `error`: present with status `error`. `message` only when the host has a user-facing one.
 
@@ -519,6 +522,7 @@ Nothing above is shown by the controller before the host reports it.
 | `clear` | | `locked` (queue, but for a followed station) |
 | `loadMore` | | never |
 | `volume` | `value` 0 to 1 | `bad_request` |
+| `deviceVolume` | `value`: whole, 0 to `playback.deviceVolume.max` | `bad_request`, `unknown_command` (the host lists no `device-volume`) |
 | `speed` | `value` 0.25 to 4 | `locked` (rate), `bad_request` |
 | `quality` | `value`: `auto`, `zero` or an id of `quality.options` | `bad_request` (an id the host does not offer now) |
 | `pitch` | `value` 0.5 to 2 | `locked` (rate), `bad_request` |
@@ -541,7 +545,7 @@ Nothing above is shown by the controller before the host reports it.
 - After a command it carried out, a host tells its owner (`RemoteHost.onPlayTaken`) when the command put a song up:
   always for `setQueue`, `offer`, `jump`, `liveJoin` and `livePick`; for `next` and `prev` when there was a current
   entry; for `play` when playback was stopped or had ended on an entry; for any other command only when the current
-  entry is another one after it. `pause`, `seek`, `volume`, `speed`, `pitch`, `tone`, the sleeps, `loop`, `shuffle` and edits that leave the
+  entry is another one after it. `pause`, `seek`, `volume`, `deviceVolume`, `speed`, `pitch`, `tone`, the sleeps, `loop`, `shuffle` and edits that leave the
   current entry are not that.
 - `offer` is what a controller sends once when it connects from its own playback: its own queue, current index and
   position; a controller that switches to this host from another one it played on sends none. The host
@@ -551,7 +555,7 @@ Nothing above is shown by the controller before the host reports it.
   controller then shows what the host reports. To a host that already follows a station nothing is offered, and a
   controller that itself followed a station offers that instead: `liveJoin` with `ifIdle`, on the same terms.
 - `stop` keeps the queue. `clear` empties it.
-- A controller has one `seek`, one `volume`, one `speed`, one `pitch` and one `tone` on its way at a time; only the
+- A controller has one `seek`, one `volume`, one `deviceVolume`, one `speed`, one `pitch` and one `tone` on its way at a time; only the
   newest of each field made meanwhile follows: a `tone` made while one waits is merged into it, each field it carries
   replacing the waiting one's and each null band keeping the waiting one's. A dragged slider costs a few frames. Any other command goes out after the one waiting, so the host gets
   every command after those made before it: two seeks and a `next` made in one round trip arrive as seek, seek,
@@ -603,6 +607,7 @@ branches on a version number for a feature.
 | `offer` | host | Takes the `offer` command. | The controller offers nothing and shows the host's queue. |
 | `move-block` | host | Takes `move` with `entries`. | The controller sends one `move` per entry. |
 | `volume` | host | Takes the `volume` command and reports `playback.volume`. | The controller sends no volume and leaves the volume keys to its own system. |
+| `device-volume` | host | Takes the `deviceVolume` command and reports `playback.deviceVolume`. An Android TV whose volume is not fixed lists it. | The volume keys stop at the player's own maximum. |
 | `quality` | host | Takes the `quality` command and reports [`quality`](#video-quality). | The controller shows no quality control. |
 | `sound` | host | Takes `pitch`, `tone`, `sleep` and `sleepAfterCurrent`, and reports `playback.pitch`, [`tone` and `sleep`](#sound). | The controller shows no pitch, equalizer or sleep timer. |
 | `live` | host | Reports [`live`](#live-station), takes `liveJoin`, `liveSync` and `livePick`, and lets a followed station be steered and left. | The controller plays no station there: it says so, and a station the host follows by itself stays `locked`. |

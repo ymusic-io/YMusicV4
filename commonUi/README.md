@@ -334,7 +334,8 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   controls (the account's install id tells controllers apart; the picker's row or the snackbar names the device in
   control, and it is not tried again) or that plays on a TV itself (the row or the snackbar names that TV), the volume keys
   (`stepVolume`: the Android shell's `dispatchKeyEvent` and, in a dialog's or a sheet's own window, `DialogVolumeKeys`;
-  the desktop's Cmd/Ctrl+↑/↓), and `messages` for the
+  the desktop's Cmd/Ctrl+↑/↓; up raises the player's volume there to its maximum, then the device's system volume, and
+  down lowers that one to `startDeviceVolume`, what it was on entering, then the player's), and `messages` for the
   snackbar. Nothing here shows a command's outcome before the device reports it. The entry is the side menu's or the
   rail's "Play on TV" item (`rememberPlayOnTvEntry`, shown once the account lists a device this one plays on), which
   opens `RemotePlayPicker`;

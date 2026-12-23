@@ -295,7 +295,7 @@ internal class ControllerSession private constructor(
          * Commands a dragged slider makes many of: one is on its way at a time and only the newest of each field made
          * meanwhile follows it, so a drag costs the relay's frame allowance a few frames, not hundreds.
          */
-        private val LATEST_WINS = setOf(RemoteCommand.SEEK, RemoteCommand.VOLUME, RemoteCommand.SPEED, RemoteCommand.PITCH, RemoteCommand.TONE)
+        private val LATEST_WINS = setOf(RemoteCommand.SEEK, RemoteCommand.VOLUME, RemoteCommand.SPEED, RemoteCommand.PITCH, RemoteCommand.TONE, RemoteCommand.DEVICE_VOLUME)
 
         /** Few enough that the host's answers to one document never outrun its own writer. */
         private const val MAX_BATCH = 16

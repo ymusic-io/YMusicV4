@@ -70,6 +70,9 @@ object RemoteCapability {
     /** A host that takes [RemoteCommand.VOLUME] and reports its volume. */
     const val VOLUME = "volume"
 
+    /** A host that reports its own system volume ([RemoteDeviceVolume]) and takes [RemoteCommand.DEVICE_VOLUME]. */
+    const val DEVICE_VOLUME = "device-volume"
+
     /** A host that reports its video qualities and takes [RemoteCommand.QUALITY]. */
     const val QUALITY = "quality"
 
@@ -113,6 +116,9 @@ object RemoteCommand {
     const val CLEAR = "clear"
     const val LOAD_MORE = "loadMore"
     const val VOLUME = "volume"
+
+    /** The device's own system volume, which the player's volume is a share of. */
+    const val DEVICE_VOLUME = "deviceVolume"
     const val SPEED = "speed"
     const val QUALITY = "quality"
     const val PITCH = "pitch"
@@ -209,6 +215,7 @@ internal data class WirePlayback(
     val error: WireError? = null,
     val volume: Float = 1f,
     val pitch: Float = 1f,
+    val deviceVolume: RemoteDeviceVolume? = null,
 ) {
     val advancing: Boolean get() = status == PlaybackStatusName.READY && playing
 
@@ -243,6 +250,15 @@ internal data class WirePlayback(
         }
         put("volume", volume)
         put("pitch", pitch)
+        deviceVolume?.let { device ->
+            put(
+                "deviceVolume",
+                buildJsonObject {
+                    put("value", device.value)
+                    put("max", device.max)
+                },
+            )
+        }
     }
 
     companion object {
@@ -260,6 +276,10 @@ internal data class WirePlayback(
             },
             volume = json.doubleOrNull("volume")?.toFloat()?.coerceIn(0f, 1f) ?: 1f,
             pitch = json.doubleOrNull("pitch")?.toFloat() ?: 1f,
+            deviceVolume = json.objectOrNull("deviceVolume")?.let { device ->
+                val max = device.longOrNull("max")?.toInt()?.takeIf { it > 0 } ?: return@let null
+                device.longOrNull("value")?.toInt()?.let { RemoteDeviceVolume(it.coerceIn(0, max), max) }
+            },
         )
     }
 }

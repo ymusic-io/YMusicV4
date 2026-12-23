@@ -6,6 +6,7 @@ import io.ymusic.player.QueueSource
 import io.ymusic.remoteplay.RemoteController
 import io.ymusic.remoteplay.RemoteDevice
 import io.ymusic.remoteplay.RemoteDeviceIdentity
+import io.ymusic.remoteplay.RemoteDeviceVolumeHost
 import io.ymusic.remoteplay.RemoteDevices
 import io.ymusic.remoteplay.RemoteDevicesApi
 import io.ymusic.remoteplay.RemoteHost
@@ -42,7 +43,8 @@ import kotlin.concurrent.Volatile
  * [queueSource] rebuilds the source of a queue a controller sent, from its resume token. [onPlayTaken] runs on the
  * main thread each time a controller put a song up ([RemoteHost]). [player] is this device's
  * own, and [live] its own live mode, which a controller then steers. [playingOn] names the device this one plays on
- * ([RemotePlayMode]): meanwhile nobody controls this one. [scope] is a main one: the player is driven on it.
+ * ([RemotePlayMode]): meanwhile nobody controls this one. [deviceVolume] is this device's system volume, for its
+ * controllers. [scope] is a main one: the player is driven on it.
  */
 class RemotePlay internal constructor(
     api: RemoteDevicesApi,
@@ -55,6 +57,7 @@ class RemotePlay internal constructor(
     onPlayTaken: () -> Unit = {},
     live: RemoteLiveHost? = null,
     playingOn: StateFlow<String?> = MutableStateFlow(null),
+    deviceVolume: RemoteDeviceVolumeHost? = null,
 ) {
     /** Whether others may control this device: a TV or a desktop. */
     val hosts: Boolean = !platformUsesTouch
@@ -89,7 +92,7 @@ class RemotePlay internal constructor(
     )
 
     private val host = if (hosts) {
-        RemoteHost(player, ::identity, scope, queueSource = queueSource, onPlayTaken = onPlayTaken, live = live, playingOn = playingOn)
+        RemoteHost(player, ::identity, scope, queueSource = queueSource, onPlayTaken = onPlayTaken, live = live, playingOn = playingOn, deviceVolume = deviceVolume)
     } else {
         null
     }
