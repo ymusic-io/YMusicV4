@@ -27,6 +27,7 @@ use crate::audio_only::AudioOnlyArt;
 use crate::download_dialog::DownloadTarget;
 use crate::graph::{AppGraph, on_core};
 use crate::item_menu::{ItemMenu, on_right_click};
+use crate::keep_screen_on::KeepScreenOn;
 use crate::lazy_rows::LazyRows;
 use crate::mini_player::{PlayClock, clock, locked_alpha};
 use crate::playback::{
@@ -194,6 +195,9 @@ pub struct NowPlaying {
     video_fill: bool,
     /// The shell shows Now Playing.
     shown: bool,
+    /// Any part of the window is on screen; Windows tells only a minimized or hidden one from it.
+    window_visible: bool,
+    keep_screen_on: KeepScreenOn,
     /// The window is in sight: the followed room's chart is viewed only then ([`LiveRoomView::set_started`]).
     ymix_started: bool,
     /// The followed room while shown and the player follows one (the JVM `rememberLiveRoomView`).
@@ -406,6 +410,7 @@ impl NowPlaying {
                     view.show_controls(cx);
                 }
                 view.was_playing = playing;
+                view.sync_keep_screen_on(cx);
                 if !view.dragging_seek {
                     let fraction = crate::ymix_live::live_fraction(position, duration, cx);
                     view.seek.update(cx, |slider, cx| slider.set_value(fraction, window, cx));
@@ -448,6 +453,10 @@ impl NowPlaying {
         let queue_scroll = ScrollHandle::new();
         let video_box = Rc::new(Cell::new((0, 0)));
         subscriptions.extend(crate::remote_play_mode::observe(cx));
+        subscriptions.push(cx.observe_window_visibility(window, |view, visibility, _, cx| {
+            view.window_visible = visibility.is_visible();
+            view.sync_keep_screen_on(cx);
+        }));
         let audio_only_art = cx.new(|_| AudioOnlyArt::new(playback.clone(), video_box.clone()));
         Self {
             playback,
@@ -487,6 +496,8 @@ impl NowPlaying {
             video_fill: false,
             live_rows: Default::default(),
             shown: false,
+            window_visible: window.is_visible(),
+            keep_screen_on: KeepScreenOn::new(cx.global::<AppGraph>().log.fork("keep-screen-on")),
             ymix_started: true,
             live_room: None,
             _subscriptions: subscriptions,
@@ -559,6 +570,17 @@ impl NowPlaying {
     pub fn set_shown(&mut self, shown: bool, cx: &mut Context<Self>) {
         self.shown = shown;
         self.sync_live_room(cx);
+        self.sync_keep_screen_on(cx);
+    }
+
+    /// Holds the display awake while the video plays on screen here, not on the device played on.
+    fn sync_keep_screen_on(&mut self, cx: &App) {
+        let enabled = self.shown
+            && self.window_visible
+            && self.player.read(cx).remote().is_none()
+            && self.playback.read(cx).is_playing_through()
+            && !self.shows_audio_only(cx);
+        self.keep_screen_on.set(enabled);
     }
 
     /// The shell's window came into sight or went out of it.

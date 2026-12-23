@@ -36,6 +36,7 @@ mod instance;
 mod item_menu;
 #[cfg(target_os = "windows")]
 mod jump_list;
+mod keep_screen_on;
 mod launch;
 mod lazy_rows;
 mod library;
