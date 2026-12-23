@@ -6,11 +6,11 @@ import io.ymusic.ui.AppUpdateStatus
 import io.ymusic.ui.AppUpdates
 import io.ymusic.ui.UpdateCheck
 import io.ymusic.ui.UpdateDownload
+import io.ymusic.ui.strings.StringResource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.StringResource
 import kotlin.system.exitProcess
 
 /**

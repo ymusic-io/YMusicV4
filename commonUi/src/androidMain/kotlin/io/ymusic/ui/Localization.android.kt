@@ -8,7 +8,7 @@ import java.util.Locale
 private val systemDefault: Locale = Locale.getDefault()
 
 internal actual fun applyUiLocale(tag: String?) {
-    // compose-resources resolves from the JVM default locale, so this is enough for the shared UI.
+    // Strings and drawables resolve from the JVM default locale, so this is enough for the shared UI.
     // Framework-side integration (LocaleManager per-app locales on API 33+) can layer on later.
     Locale.setDefault(tag?.let(Locale::forLanguageTag) ?: systemDefault)
 }

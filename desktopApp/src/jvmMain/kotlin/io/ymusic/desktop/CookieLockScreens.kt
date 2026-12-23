@@ -67,11 +67,11 @@ import io.ymusic.ui.resources.cookie_unlock_title
 import io.ymusic.ui.resources.cookie_unlock_wrong
 import io.ymusic.ui.resources.device_link_error_generic
 import io.ymusic.ui.resources.dialog_cancel
+import io.ymusic.ui.strings.getString
+import io.ymusic.ui.strings.stringResource
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.stringResource
 
 /** After sign-in: seal the jar under a password, or keep the default per-user key ("Never mind"). */
 @Composable

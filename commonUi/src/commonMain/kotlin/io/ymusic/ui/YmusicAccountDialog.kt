@@ -224,6 +224,9 @@ import io.ymusic.ui.resources.ymusic_account_username
 import io.ymusic.ui.resources.ymusic_account_username_hint
 import io.ymusic.ui.resources.ymusic_account_username_or_email
 import io.ymusic.ui.resources.ymusic_account_verify
+import io.ymusic.ui.strings.StringResource
+import io.ymusic.ui.strings.pluralStringResource
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymix.YmixMe
 import io.ymusic.ymix.YmixPage
 import io.ymusic.ymix.YmixProductGroup
@@ -250,9 +253,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.errorCode
 import projectcommon.log.captureUnlessEnvironmental
 import kotlin.time.Clock

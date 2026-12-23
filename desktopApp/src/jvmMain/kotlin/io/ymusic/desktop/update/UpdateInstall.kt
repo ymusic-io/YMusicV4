@@ -8,9 +8,9 @@ import io.ymusic.ui.resources.update_blocked_mac_swap
 import io.ymusic.ui.resources.update_blocked_no_pkexec
 import io.ymusic.ui.resources.update_blocked_not_deb
 import io.ymusic.ui.resources.update_blocked_not_installed
+import io.ymusic.ui.strings.StringResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.jetbrains.compose.resources.StringResource
 import java.io.File
 import java.nio.file.Files
 

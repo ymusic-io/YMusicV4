@@ -43,10 +43,10 @@ import io.ymusic.ui.resources.settings_youtube_account
 import io.ymusic.ui.resources.signin_button
 import io.ymusic.ui.resources.ymusic_account_row_signed_out
 import io.ymusic.ui.resources.ymusic_account_title
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymusicaccount.YmusicAccountState
 import kmpcommon.firstCodePoint
 import kotlinx.coroutines.flow.MutableStateFlow
-import org.jetbrains.compose.resources.stringResource
 
 /** The YouTube sign-in as Settings shows it: [ready] is false until the start-up probe has answered. */
 internal class YouTubeAccountUi(val ready: Boolean, val signedIn: Boolean, val account: YtAccountInfo?)

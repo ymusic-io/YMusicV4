@@ -5,6 +5,7 @@ import io.ymusic.remoteconfig.AppUpdate
 import io.ymusic.remoteconfig.DownloadMismatchException
 import io.ymusic.remoteconfig.downloadResumable
 import io.ymusic.remoteconfig.sha256Of
+import io.ymusic.ui.strings.StringResource
 import kmpcommon.WorkerThread
 import kmpcommon.log.Logger
 import kmphttp.HttpStatusException
@@ -27,7 +28,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.Path.Companion.toOkioPath
-import org.jetbrains.compose.resources.StringResource
 import projectcommon.error.DISK_FULL_CODE
 import projectcommon.error.NETWORK_CODE
 import projectcommon.error.errorCode

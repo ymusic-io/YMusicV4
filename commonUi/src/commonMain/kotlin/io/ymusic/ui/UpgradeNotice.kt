@@ -13,7 +13,7 @@ import io.ymusic.settings.put
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.upgraded_message
 import io.ymusic.ui.resources.upgraded_view_changelog
-import org.jetbrains.compose.resources.getString
+import io.ymusic.ui.strings.getString
 
 /**
  * Whether this launch is the first of a newer version. Decided once per process from the last recorded

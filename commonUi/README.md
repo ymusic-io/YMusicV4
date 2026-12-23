@@ -398,10 +398,15 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
 - **Thumbnails** — render through `:image-loader` (`LocalImageLoader` provided from `AppGraph.imageLoader`; null
   keeps placeholder boxes).
 
-- **Localization** — **localized** via compose-resources: every user-facing string lives in
-  `commonMain/composeResources/values*/strings.xml` (en base + ~50 locales — add every new key to ALL `values-*` files; plurals + `%1$s` args; brand marks
-  untranslated by omission — missing keys fall back to base) — never hardcode UI text (dev-only CatalogueScreen
-  exempt).
+- **Localization** — every user-facing string lives in `commonMain/composeResources/values*/strings.xml` (en base +
+  ~50 locales — add every new key to ALL `values-*` files; plurals + `%1$s` args; brand marks untranslated by
+  omission — missing keys fall back to base) — never hardcode UI text (dev-only CatalogueScreen exempt).
+  - `:commonUi:generateStringTables` (`buildSrc/.../StringTables.kt`) turns those files into one UTF-8 table per locale,
+    packed as `files/strings/<locale>`, and the `Res.string.*` / `Res.plurals.*` / `Res.array.*` accessors, each a
+    position in the tables. Compose resources handles only the drawables.
+  - Read them with `io.ymusic.ui.strings.stringResource` / `getString` and siblings — `org.jetbrains.compose.resources`
+    has functions of the same names, which don't take these accessors.
+  - A new language needs its `values-*` folder, a `UiLanguages` entry and its rule in `strings/PluralCategory.kt`.
   - The `AppSettings.uiLanguage` setting drives `applyUiLocale` (expect/actual; JVM/Android set the default locale,
     iOS = next launch).
   - `App` rebuilds under `key(tag)` with `LocalLayoutDirection` derived from the effective locale (RTL mirrors the

@@ -74,14 +74,14 @@ import io.ymusic.ui.resources.voice_search_listening
 import io.ymusic.ui.resources.voice_search_missed
 import io.ymusic.ui.resources.voice_search_press_ok
 import io.ymusic.ui.resources.ytmusic_search_hint
+import io.ymusic.ui.strings.StringResource
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymix.YmixStation
 import io.ymusic.ymix.YmixStationSongs
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 
 private const val SearchHistoryKey = "search.history"
 private const val HistoryLimit = 500

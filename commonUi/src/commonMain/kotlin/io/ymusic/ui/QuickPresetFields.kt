@@ -30,10 +30,10 @@ import io.ymusic.ui.resources.download_default_track
 import io.ymusic.ui.resources.download_format
 import io.ymusic.ui.resources.download_quality
 import io.ymusic.ui.resources.download_video
+import io.ymusic.ui.strings.stringResource
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 
 private val PRESET_HEIGHTS = listOf(2160, 1440, 1080, 720, 480, 360)
 

@@ -52,8 +52,8 @@ import io.ymusic.ui.resources.badge_premium
 import io.ymusic.ui.resources.remote_play_menu
 import io.ymusic.ui.resources.update_check
 import io.ymusic.ui.resources.ymusic_logo_square
+import io.ymusic.ui.strings.stringResource
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 
 /** The premium badge's green chip (mockup values; dark counterparts keep the same relationships). */
 private val BrandGreenInk: Color @Composable get() = if (DesignColors.isDark) Color(0xFF4ADE80) else Color(0xFF15803D)

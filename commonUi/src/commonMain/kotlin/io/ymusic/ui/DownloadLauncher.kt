@@ -19,9 +19,9 @@ import io.ymusic.settings.AppSettings
 import io.ymusic.settings.flow
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.download_added
+import io.ymusic.ui.strings.stringResource
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 
 /**
  * Opens the download-format picker for a video. Provided app-wide by [DownloadDialogHost] (null when the

@@ -16,8 +16,8 @@ import io.ymusic.ui.resources.ymix_sign_in
 import io.ymusic.ui.resources.ymix_sign_in_to_create_body
 import io.ymusic.ui.resources.ymix_sign_in_to_create_queue_body
 import io.ymusic.ui.resources.ymix_sign_in_to_create_title
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymusicaccount.YmusicAccountState
-import org.jetbrains.compose.resources.stringResource
 
 /** A Create station from a playlist or the queue: where its videos come from ([origin]) and how to [read] them. */
 internal class StationCreate(val origin: StationOrigin, val read: suspend () -> StationDraft)

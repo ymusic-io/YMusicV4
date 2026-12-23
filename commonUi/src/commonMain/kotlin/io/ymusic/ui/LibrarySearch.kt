@@ -48,10 +48,10 @@ import io.ymusic.ui.resources.library_tab_songs
 import io.ymusic.ui.resources.n_songs
 import io.ymusic.ui.resources.unknown_album
 import io.ymusic.ui.resources.unknown_artist
+import io.ymusic.ui.strings.pluralStringResource
+import io.ymusic.ui.strings.stringResource
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.onStart
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 
 /**
  * Library search's retained state: the query, the open artist/album drill-down and the item
@@ -197,7 +197,7 @@ private fun groupMatches(
         .sortedBy { (name, _) -> name.lowercase() }
 
 private fun LazyGridScope.groupSection(
-    title: org.jetbrains.compose.resources.StringResource,
+    title: io.ymusic.ui.strings.StringResource,
     icon: ImageVector,
     groups: List<Pair<String, List<MediaStoreItem>>>,
     session: LibrarySearchSession,

@@ -81,10 +81,10 @@ import io.ymusic.ui.resources.playlist_target_none
 import io.ymusic.ui.resources.playlist_uncheck_all
 import io.ymusic.ui.resources.playlist_uncheck_downloaded
 import io.ymusic.ui.resources.playlist_videos_loaded
+import io.ymusic.ui.strings.getPluralString
+import io.ymusic.ui.strings.pluralStringResource
+import io.ymusic.ui.strings.stringResource
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getPluralString
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 
 /** Video heights a playlist download can ask for; each video takes its nearest available. */
 

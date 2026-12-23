@@ -7,10 +7,33 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val composeResources = layout.projectDirectory.dir("src/commonMain/composeResources")
+
+val generateStringTables by tasks.registering(GenerateStringTables::class) {
+    valuesFiles.from(fileTree(composeResources) { include("values*/*.xml") })
+    resPackage.set("io.ymusic.ui.resources")
+    runtimePackage.set("io.ymusic.ui.strings")
+    tablesDir.set(layout.buildDirectory.dir("generated/strings/tables"))
+    kotlinDir.set(layout.buildDirectory.dir("generated/strings/kotlin"))
+}
+
+// What Compose resources packs: the drawables, and the string tables as plain files.
+val stageComposeResources by tasks.registering(Sync::class) {
+    from(composeResources) { exclude("values*") }
+    from(generateStringTables.flatMap { it.tablesDir }) { into("files/strings") }
+    into(layout.buildDirectory.dir("generated/strings/composeResources"))
+}
+
 compose.resources {
     packageOfResClass = "io.ymusic.ui.resources"
     // The shells reuse the brand assets (desktop window icon).
     publicResClass = true
+    customDirectory("commonMain", layout.dir(stageComposeResources.map { it.destinationDir }))
+}
+
+// This Compose task only ever adds files, so a resource that is gone would stay in the APK until a clean build.
+tasks.matching { it.name.startsWith("copy") && it.name.endsWith("ComposeResourcesToAndroidAssets") }.configureEach {
+    doFirst { outputs.files.forEach { it.deleteRecursively() } }
 }
 
 kotlin {
@@ -39,6 +62,7 @@ kotlin {
          * platform-specific lives here. iOS reuses this verbatim when its shell lands.
          */
         val commonMain by getting {
+            kotlin.srcDir(generateStringTables.flatMap { it.kotlinDir })
             dependencies {
                 api(project(":player"))
                 api(project(":dynamic-engine"))

@@ -17,6 +17,7 @@ import io.ymusic.ui.AppUpdateStatus
 import io.ymusic.ui.AppUpdates
 import io.ymusic.ui.UpdateCheck
 import io.ymusic.ui.UpdateDownload
+import io.ymusic.ui.strings.StringResource
 import kmpcommon.log.Logger
 import kmphttp.HttpStatusException
 import kmphttp.KmpHttpClient
@@ -44,7 +45,6 @@ import okio.blackholeSink
 import okio.buffer
 import okio.sink
 import okio.source
-import org.jetbrains.compose.resources.StringResource
 import projectcommon.error.DISK_FULL_CODE
 import projectcommon.error.NETWORK_CODE
 import projectcommon.error.errorCode

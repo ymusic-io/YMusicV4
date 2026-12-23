@@ -17,9 +17,9 @@ import io.ymusic.dynamicengine.yt.YtFeedItem
 import io.ymusic.mediastore.model.MediaStoreItem
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.link_copied
+import io.ymusic.ui.strings.getString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 
 /** Which grouped Library tab a "Go to artist/album" opens. */
 internal enum class LibraryGroupKind { Artist, Album }

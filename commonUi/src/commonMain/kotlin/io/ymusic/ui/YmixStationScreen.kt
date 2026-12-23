@@ -127,6 +127,7 @@ import io.ymusic.ui.resources.ymix_station_likes
 import io.ymusic.ui.resources.ymix_tab_chat
 import io.ymusic.ui.resources.ymix_tab_up_next
 import io.ymusic.ui.resources.ymix_unlike
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymix.YmixConnection
 import io.ymusic.ymix.YmixMe
 import io.ymusic.ymix.YmixPlay
@@ -143,7 +144,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.log.captureUnlessEnvironmental
 import kotlin.math.roundToInt
 

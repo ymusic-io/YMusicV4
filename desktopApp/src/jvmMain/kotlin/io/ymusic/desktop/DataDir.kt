@@ -27,8 +27,8 @@ import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.app_name
 import io.ymusic.ui.resources.data_dir_unusable
 import io.ymusic.ui.resources.tray_quit
+import io.ymusic.ui.strings.stringResource
 import kmpcommon.log.Logger
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.TechnicalException
 import java.io.File
 import java.io.IOException

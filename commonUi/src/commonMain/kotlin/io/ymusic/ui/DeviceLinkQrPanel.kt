@@ -37,7 +37,7 @@ import io.ymusic.ui.resources.cd_device_link_qr
 import io.ymusic.ui.resources.retry
 import io.ymusic.ui.resources.signin_qr_title
 import io.ymusic.ui.resources.signin_qr_waiting
-import org.jetbrains.compose.resources.stringResource
+import io.ymusic.ui.strings.stringResource
 
 internal val DeviceLinkQrSize = 220.dp
 

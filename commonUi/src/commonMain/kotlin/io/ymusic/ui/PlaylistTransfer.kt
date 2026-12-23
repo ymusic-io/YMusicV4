@@ -72,6 +72,10 @@ import io.ymusic.ui.resources.playlist_restore_title
 import io.ymusic.ui.resources.playlists_empty_desc
 import io.ymusic.ui.resources.playlists_empty_restore
 import io.ymusic.ui.resources.playlists_empty_title
+import io.ymusic.ui.strings.getPluralString
+import io.ymusic.ui.strings.getString
+import io.ymusic.ui.strings.pluralStringResource
+import io.ymusic.ui.strings.stringResource
 import kmpcommon.io.asAsyncSource
 import kmpcommon.io.buffer
 import kmphttp.json.JsonReader
@@ -87,10 +91,6 @@ import okio.Sink
 import okio.Source
 import okio.buffer
 import okio.use
-import org.jetbrains.compose.resources.getPluralString
-import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.CodedError
 import projectcommon.error.TechnicalException
 import projectcommon.error.codedError

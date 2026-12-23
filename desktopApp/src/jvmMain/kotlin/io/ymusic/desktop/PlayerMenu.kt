@@ -21,10 +21,10 @@ import io.ymusic.ui.resources.tray_pause
 import io.ymusic.ui.resources.tray_quit
 import io.ymusic.ui.resources.tray_resume
 import io.ymusic.ui.resources.tray_stop
+import io.ymusic.ui.strings.stringResource
 import kmpcommon.log.Logger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.jetbrains.compose.resources.stringResource
 import java.awt.MenuItem
 import java.awt.PopupMenu
 import java.awt.Taskbar

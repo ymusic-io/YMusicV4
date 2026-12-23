@@ -61,7 +61,7 @@ import io.ymusic.ui.resources.cd_shuffle
 import io.ymusic.ui.resources.menu_speed_pitch
 import io.ymusic.ui.resources.sound_eq
 import io.ymusic.ui.resources.sound_volume
-import org.jetbrains.compose.resources.stringResource
+import io.ymusic.ui.strings.stringResource
 
 private val BarInfoMinWidth = 300.dp
 

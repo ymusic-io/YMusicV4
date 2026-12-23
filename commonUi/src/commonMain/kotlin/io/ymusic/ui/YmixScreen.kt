@@ -218,6 +218,10 @@ import io.ymusic.ui.resources.ymix_voted
 import io.ymusic.ui.resources.ymix_won_with
 import io.ymusic.ui.resources.ymix_your_account
 import io.ymusic.ui.resources.ymusic_account_error_signed_out
+import io.ymusic.ui.strings.StringResource
+import io.ymusic.ui.strings.getString
+import io.ymusic.ui.strings.pluralStringResource
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymix.GLOBAL_ROOM
 import io.ymusic.ymix.YmixCandidate
 import io.ymusic.ymix.YmixChatMessage
@@ -247,10 +251,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.errorCode
 import projectcommon.log.captureUnlessEnvironmental
 import kotlin.time.Duration.Companion.milliseconds

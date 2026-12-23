@@ -22,9 +22,9 @@ import io.ymusic.settings.SettingsStore
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.download_size_gb
 import io.ymusic.ui.resources.download_size_mb
+import io.ymusic.ui.strings.stringResource
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.codedError
 
 /** The last picks, so the next download opens where this one left off (for the app session). */

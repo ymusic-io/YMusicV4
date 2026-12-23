@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.TextFieldValue
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.ymix_off_unplayable
+import io.ymusic.ui.strings.getString
 import io.ymusic.ymix.YmixStation
 import io.ymusic.ymix.YmixStationCountries
 import io.ymusic.ymix.YmixStationSearch
@@ -23,7 +24,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 import projectcommon.log.captureUnlessEnvironmental
 import kotlin.time.TimeSource
 

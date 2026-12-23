@@ -40,9 +40,9 @@ import io.ymusic.ui.resources.ymix_tier_crown
 import io.ymusic.ui.resources.ymix_tier_diamond
 import io.ymusic.ui.resources.ymix_tier_gold
 import io.ymusic.ui.resources.ymix_tier_platinum
+import io.ymusic.ui.strings.StringResource
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymix.YmixBadge
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 
 /** Sizes of the badge chip (PB-chat, PB-account). */
 internal object BadgeMetrics {

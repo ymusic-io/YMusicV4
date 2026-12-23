@@ -52,13 +52,13 @@ import io.ymusic.ui.resources.signin_paste_no_cookie_title
 import io.ymusic.ui.resources.signin_paste_submit
 import io.ymusic.ui.resources.signin_qr_sas_hint
 import io.ymusic.ui.resources.signin_screen_title
+import io.ymusic.ui.strings.getString
+import io.ymusic.ui.strings.stringResource
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.log.captureUnlessEnvironmental
 
 @Composable

@@ -6,13 +6,13 @@ import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.error_captcha
 import io.ymusic.ui.resources.error_generic
 import io.ymusic.ui.resources.error_network
+import io.ymusic.ui.strings.getString
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
-import org.jetbrains.compose.resources.getString
 import projectcommon.error.errorCode
 
 /** What to do with an outside link's video; any other target just opens. */

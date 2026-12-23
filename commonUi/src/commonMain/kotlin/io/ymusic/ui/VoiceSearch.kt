@@ -25,13 +25,13 @@ import androidx.compose.ui.unit.dp
 import io.ymusic.player.Player
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.cd_voice_search
+import io.ymusic.ui.strings.stringResource
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 
 /** What the shell's recognizer hears of one spoken query. The flow ends after [Final] or [NoMatch];
  *  ending with neither means the user canceled. */

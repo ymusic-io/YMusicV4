@@ -83,6 +83,11 @@ import io.ymusic.ui.resources.ymix_playlists_empty
 import io.ymusic.ui.resources.ymix_playlists_signed_out
 import io.ymusic.ui.resources.ymix_station_full
 import io.ymusic.ui.resources.ymix_video_count
+import io.ymusic.ui.strings.StringResource
+import io.ymusic.ui.strings.getPluralString
+import io.ymusic.ui.strings.getString
+import io.ymusic.ui.strings.pluralStringResource
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymix.YmixVideoClaim
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
@@ -92,11 +97,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getPluralString
-import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.errorCode
 import projectcommon.log.captureUnlessEnvironmental
 

@@ -79,13 +79,13 @@ import io.ymusic.ui.resources.feedback_sentry_note
 import io.ymusic.ui.resources.feedback_sentry_send
 import io.ymusic.ui.resources.feedback_sentry_sent
 import io.ymusic.ui.resources.feedback_sentry_title
+import io.ymusic.ui.strings.stringResource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 
 /**
  * The drawer's Feedback section: the anonymous info a user quotes on GitHub or by email, copied by

@@ -71,13 +71,13 @@ import io.ymusic.ui.resources.ymix_station_listened
 import io.ymusic.ui.resources.ymix_station_live_rule
 import io.ymusic.ui.resources.ymix_video_count
 import io.ymusic.ui.resources.ymix_videos_of
+import io.ymusic.ui.strings.getString
+import io.ymusic.ui.strings.pluralStringResource
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymix.YmixMyStation
 import io.ymusic.ymix.YmixRefusal
 import io.ymusic.ymix.YmixStationOffReason
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 
 /**
  * My stations (ST-mine*.dc.html): the account's stations on air, off air and never live, and Create station. Signed out,
@@ -287,7 +287,7 @@ private fun LazyListScope.stationSections(view: MineView, actions: MineActions) 
         return
     }
     var top = true
-    fun section(key: String, title: org.jetbrains.compose.resources.StringResource, rows: List<YmixMyStation>, row: @Composable (YmixMyStation) -> Unit) {
+    fun section(key: String, title: io.ymusic.ui.strings.StringResource, rows: List<YmixMyStation>, row: @Composable (YmixMyStation) -> Unit) {
         if (rows.isEmpty()) return
         val pad = if (top) DesignSpacing.Space8 else DesignSpacing.Space24
         top = false

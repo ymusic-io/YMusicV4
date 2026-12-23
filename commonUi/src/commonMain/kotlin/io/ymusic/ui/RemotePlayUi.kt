@@ -95,9 +95,9 @@ import io.ymusic.ui.resources.remote_play_video_on_desktop
 import io.ymusic.ui.resources.remote_play_video_on_tv
 import io.ymusic.ui.resources.retry
 import io.ymusic.ui.resources.ymix_sign_in
+import io.ymusic.ui.strings.stringResource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
-import org.jetbrains.compose.resources.stringResource
 
 /** The device the app plays on while "Play on TV" is on; [sound] when it takes pitch, the equalizer and the sleep timer. */
 internal class PlayingOn(val name: String, val kind: String, val reconnecting: Boolean, val sound: Boolean)
