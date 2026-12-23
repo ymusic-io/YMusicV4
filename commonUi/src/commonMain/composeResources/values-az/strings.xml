@@ -205,8 +205,10 @@
     <string name="playlist_remove_selected_message">Mahnılar kitabxananızda qalacaq.</string>
     <string name="add_to_playlist_new">Yeni pleylist…</string>
     <string name="playlist_recent_play">Son oxudulanlar</string>
+    <string name="playlist_recently_added">Son əlavə olunanlar</string>
     <string name="playlist_top_tracks">Top mahnılar</string>
     <string name="playlist_recent_play_desc">Bu yaxınlarda oxudulanlar</string>
+    <string name="playlist_recently_added_desc">Ən yeni əlavələr</string>
     <string name="playlist_top_tracks_desc">Ən çox oxudulanlar</string>
     <string name="library_search_hint">Kitabxananızda axtarın</string>
     <string name="library_search_field_hint">Kitabxananızda axtarın</string>

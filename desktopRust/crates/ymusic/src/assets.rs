@@ -112,6 +112,8 @@ material_icons! {
     History => "filled/history",
     /// `Icons.Default.Whatshot`.
     Whatshot => "filled/whatshot",
+    /// `Icons.Default.NewReleases`.
+    NewReleases => "filled/new_releases",
     /// `Icons.Default.Download`.
     Download => "filled/download",
     /// `Icons.Default.Refresh`.

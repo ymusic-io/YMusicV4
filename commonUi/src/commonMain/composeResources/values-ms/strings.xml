@@ -201,8 +201,10 @@
     <string name="playlist_remove_selected_message">Lagu-lagunya kekal dalam pustaka anda.</string>
     <string name="add_to_playlist_new">Senarai main baharu…</string>
     <string name="playlist_recent_play">Main terkini</string>
+    <string name="playlist_recently_added">Baru ditambah</string>
     <string name="playlist_top_tracks">Lagu teratas</string>
     <string name="playlist_recent_play_desc">Dimainkan baru-baru ini</string>
+    <string name="playlist_recently_added_desc">Tambahan terbaru</string>
     <string name="playlist_top_tracks_desc">Paling kerap dimainkan</string>
     <string name="library_search_hint">Cari dalam pustaka anda</string>
     <string name="library_search_field_hint">Cari dalam Pustaka anda</string>

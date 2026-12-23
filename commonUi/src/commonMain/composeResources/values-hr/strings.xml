@@ -209,8 +209,10 @@
     <string name="playlist_remove_selected_message">Pjesme ostaju u vašoj zbirci.</string>
     <string name="add_to_playlist_new">Novi popis…</string>
     <string name="playlist_recent_play">Nedavno reproducirano</string>
+    <string name="playlist_recently_added">Nedavno dodano</string>
     <string name="playlist_top_tracks">Najbolje pjesme</string>
     <string name="playlist_recent_play_desc">Nedavno reproducirano</string>
+    <string name="playlist_recently_added_desc">Najnoviji dodaci</string>
     <string name="playlist_top_tracks_desc">Najčešće reproducirano</string>
     <string name="library_search_hint">Pretraži svoju zbirku</string>
     <string name="library_search_field_hint">Pretraži u Zbirci</string>

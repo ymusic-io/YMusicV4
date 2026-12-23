@@ -201,8 +201,10 @@
     <string name="playlist_remove_selected_message">歌曲仍会保留在你的音乐库中。</string>
     <string name="add_to_playlist_new">新建播放列表…</string>
     <string name="playlist_recent_play">最近播放</string>
+    <string name="playlist_recently_added">最近添加</string>
     <string name="playlist_top_tracks">最常播放</string>
     <string name="playlist_recent_play_desc">最近播放过的内容</string>
+    <string name="playlist_recently_added_desc">最新添加的内容</string>
     <string name="playlist_top_tracks_desc">播放次数最多</string>
     <string name="library_search_hint">搜索你的音乐库</string>
     <string name="library_search_field_hint">在音乐库中搜索</string>

@@ -196,6 +196,11 @@ impl MediaItem {
             .clone()
             .unwrap_or_else(|| format!("@{}:{}", self.file_size, self.duration_ms.unwrap_or(0) / 1000))
     }
+
+    /// The Library's "date added": the file's modified time, or `created_at` when that is unknown (≤ 0).
+    pub fn date_added(&self) -> i64 {
+        if self.last_modified > 0 { self.last_modified } else { self.created_at }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]

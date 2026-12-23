@@ -205,8 +205,10 @@
     <string name="playlist_remove_selected_message">गीतहरू तपाईंको लाइब्रेरीमै रहनेछन्।</string>
     <string name="add_to_playlist_new">नयाँ प्लेलिस्ट…</string>
     <string name="playlist_recent_play">हालै बजाइएका</string>
+    <string name="playlist_recently_added">हालै थपिएका</string>
     <string name="playlist_top_tracks">शीर्ष गीतहरू</string>
     <string name="playlist_recent_play_desc">हालै बजाइएका</string>
+    <string name="playlist_recently_added_desc">सबैभन्दा नयाँ थपिएका</string>
     <string name="playlist_top_tracks_desc">सबैभन्दा धेरै बजाइएका</string>
     <string name="library_search_hint">आफ्नो लाइब्रेरी खोज्नुहोस्</string>
     <string name="library_search_field_hint">आफ्नो लाइब्रेरीमा खोज्नुहोस्</string>

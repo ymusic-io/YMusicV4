@@ -209,8 +209,10 @@
     <string name="playlist_remove_selected_message">Песме остају у вашој библиотеци.</string>
     <string name="add_to_playlist_new">Нова плејлиста…</string>
     <string name="playlist_recent_play">Недавно пуштано</string>
+    <string name="playlist_recently_added">Недавно додато</string>
     <string name="playlist_top_tracks">Топ песме</string>
     <string name="playlist_recent_play_desc">Недавно слушано</string>
+    <string name="playlist_recently_added_desc">Најновији додаци</string>
     <string name="playlist_top_tracks_desc">Највише пуштано</string>
     <string name="library_search_hint">Претражите библиотеку</string>
     <string name="library_search_field_hint">Претражите своју библиотеку</string>

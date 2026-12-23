@@ -209,8 +209,10 @@
     <string name="playlist_remove_selected_message">I brani restano nella tua libreria.</string>
     <string name="add_to_playlist_new">Nuova playlist…</string>
     <string name="playlist_recent_play">Ascoltati di recente</string>
+    <string name="playlist_recently_added">Aggiunti di recente</string>
     <string name="playlist_top_tracks">Top brani</string>
     <string name="playlist_recent_play_desc">Riprodotti di recente</string>
+    <string name="playlist_recently_added_desc">Ultime aggiunte</string>
     <string name="playlist_top_tracks_desc">I più riprodotti</string>
     <string name="library_search_hint">Cerca nella tua libreria</string>
     <string name="library_search_field_hint">Cerca nella tua Libreria</string>

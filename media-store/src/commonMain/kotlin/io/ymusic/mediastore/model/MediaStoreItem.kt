@@ -36,7 +36,7 @@ data class MediaStoreItem(
     val youtubeItags: String?,
     val fileSize: Long,
     val lastModified: Long,
-    /** When this item was first indexed into the store (epoch millis) — the "date added". */
+    /** When this item was first indexed into the store (epoch millis). */
     val createdAt: Long,
     /** dB from the file's measured loudness to its target; null when unmeasured. */
     val loudnessGainDb: Double? = null,
@@ -47,4 +47,7 @@ data class MediaStoreItem(
      * renames and rescans — a playlist keyed by this code never orphans.
      */
     val playlistCode: String get() = youtubeVid ?: "@$fileSize:${(durationMs ?: 0) / 1000}"
+
+    /** The Library's "date added": the file's modified time, or [createdAt] when that is unknown (≤ 0). */
+    val dateAdded: Long get() = if (lastModified > 0) lastModified else createdAt
 }

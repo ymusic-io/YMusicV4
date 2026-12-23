@@ -205,8 +205,10 @@
     <string name="playlist_remove_selected_message">ગીતો તમારી લાઇબ્રેરીમાં રહેશે.</string>
     <string name="add_to_playlist_new">નવું પ્લેલિસ્ટ…</string>
     <string name="playlist_recent_play">તાજેતરમાં વગાડેલા</string>
+    <string name="playlist_recently_added">તાજેતરમાં ઉમેરેલા</string>
     <string name="playlist_top_tracks">ટોચના ટ્રેક</string>
     <string name="playlist_recent_play_desc">તાજેતરમાં વગાડેલા</string>
+    <string name="playlist_recently_added_desc">સૌથી નવા ઉમેરેલા</string>
     <string name="playlist_top_tracks_desc">સૌથી વધુ વગાડેલા</string>
     <string name="library_search_hint">તમારી લાઇબ્રેરીમાં શોધો</string>
     <string name="library_search_field_hint">તમારી લાઇબ્રેરીમાં શોધો</string>

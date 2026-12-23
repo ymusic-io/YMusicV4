@@ -205,8 +205,10 @@
     <string name="playlist_remove_selected_message">പാട്ടുകൾ നിങ്ങളുടെ ലൈബ്രറിയിൽ തന്നെ നിലനിൽക്കും.</string>
     <string name="add_to_playlist_new">പുതിയ പ്ലേലിസ്റ്റ്…</string>
     <string name="playlist_recent_play">സമീപകാല പ്ലേ</string>
+    <string name="playlist_recently_added">അടുത്തിടെ ചേർത്തവ</string>
     <string name="playlist_top_tracks">മികച്ച ട്രാക്കുകൾ</string>
     <string name="playlist_recent_play_desc">അടുത്തിടെ പ്ലേ ചെയ്തവ</string>
+    <string name="playlist_recently_added_desc">ഏറ്റവും പുതുതായി ചേർത്തവ</string>
     <string name="playlist_top_tracks_desc">ഏറ്റവും കൂടുതൽ പ്ലേ ചെയ്തവ</string>
     <string name="library_search_hint">നിങ്ങളുടെ ലൈബ്രറിയിൽ തിരയുക</string>
     <string name="library_search_field_hint">നിങ്ങളുടെ ലൈബ്രറിയിൽ തിരയുക</string>

@@ -205,8 +205,10 @@
     <string name="playlist_remove_selected_message">গানগুলো আপনার লাইব্রেরিতে থাকবে।</string>
     <string name="add_to_playlist_new">নতুন প্লেলিস্ট…</string>
     <string name="playlist_recent_play">সাম্প্রতিক চালানো</string>
+    <string name="playlist_recently_added">সম্প্রতি যোগ করা</string>
     <string name="playlist_top_tracks">শীর্ষ ট্র্যাক</string>
     <string name="playlist_recent_play_desc">সম্প্রতি চালানো হয়েছে</string>
+    <string name="playlist_recently_added_desc">সবচেয়ে নতুন যোগ করা</string>
     <string name="playlist_top_tracks_desc">সবচেয়ে বেশি চালানো</string>
     <string name="library_search_hint">আপনার লাইব্রেরিতে খুঁজুন</string>
     <string name="library_search_field_hint">আপনার লাইব্রেরিতে খুঁজুন</string>

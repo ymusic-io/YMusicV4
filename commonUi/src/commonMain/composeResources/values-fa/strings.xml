@@ -205,8 +205,10 @@
     <string name="playlist_remove_selected_message">آهنگ‌ها در کتابخانه شما می‌مانند.</string>
     <string name="add_to_playlist_new">لیست پخش جدید…</string>
     <string name="playlist_recent_play">پخش‌های اخیر</string>
+    <string name="playlist_recently_added">اخیراً افزوده‌شده</string>
     <string name="playlist_top_tracks">آهنگ‌های برتر</string>
     <string name="playlist_recent_play_desc">اخیراً پخش‌شده</string>
+    <string name="playlist_recently_added_desc">تازه‌ترین افزوده‌ها</string>
     <string name="playlist_top_tracks_desc">پرپخش‌ترین</string>
     <string name="library_search_hint">جستجو در کتابخانه</string>
     <string name="library_search_field_hint">جستجو در کتابخانه شما</string>

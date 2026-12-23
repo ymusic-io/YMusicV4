@@ -233,8 +233,10 @@
     <string name="playlist_remove_selected_message">Các bài hát vẫn còn trong thư viện của bạn.</string>
     <string name="add_to_playlist_new">Danh sách phát mới…</string>
     <string name="playlist_recent_play">Nghe gần đây</string>
+    <string name="playlist_recently_added">Đã thêm gần đây</string>
     <string name="playlist_top_tracks">Bài hát nổi bật</string>
     <string name="playlist_recent_play_desc">Đã phát gần đây</string>
+    <string name="playlist_recently_added_desc">Bài hát mới thêm</string>
     <string name="playlist_top_tracks_desc">Phát nhiều nhất</string>
     <string name="library_search_hint">Tìm trong thư viện</string>
     <string name="library_search_field_hint">Tìm trong Thư viện của bạn</string>

@@ -205,8 +205,10 @@
     <string name="playlist_remove_selected_message">ගීත ඔබගේ පුස්තකාලයේ පවතී.</string>
     <string name="add_to_playlist_new">නව ධාවන ලැයිස්තුව…</string>
     <string name="playlist_recent_play">මෑත වාදන</string>
+    <string name="playlist_recently_added">මෑතකදී එක් කළ</string>
     <string name="playlist_top_tracks">ජනප්‍රිය ගීත</string>
     <string name="playlist_recent_play_desc">මෑතකදී වාදනය කළ</string>
+    <string name="playlist_recently_added_desc">අලුතින්ම එක් කළ</string>
     <string name="playlist_top_tracks_desc">වැඩිපුරම වාදනය කළ</string>
     <string name="library_search_hint">ඔබගේ පුස්තකාලය සොයන්න</string>
     <string name="library_search_field_hint">ඔබගේ පුස්තකාලයේ සොයන්න</string>

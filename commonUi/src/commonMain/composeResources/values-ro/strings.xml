@@ -209,8 +209,10 @@
     <string name="playlist_remove_selected_message">Melodiile rămân în biblioteca ta.</string>
     <string name="add_to_playlist_new">Playlist nou…</string>
     <string name="playlist_recent_play">Redate recent</string>
+    <string name="playlist_recently_added">Adăugate recent</string>
     <string name="playlist_top_tracks">Piese de top</string>
     <string name="playlist_recent_play_desc">Redate recent</string>
+    <string name="playlist_recently_added_desc">Cele mai noi adăugări</string>
     <string name="playlist_top_tracks_desc">Cele mai redate</string>
     <string name="library_search_hint">Caută în biblioteca ta</string>
     <string name="library_search_field_hint">Caută în Bibliotecă</string>

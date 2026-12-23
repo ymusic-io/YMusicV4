@@ -205,8 +205,10 @@
     <string name="playlist_remove_selected_message">Τα τραγούδια παραμένουν στη βιβλιοθήκη σας.</string>
     <string name="add_to_playlist_new">Νέα λίστα αναπαραγωγής…</string>
     <string name="playlist_recent_play">Πρόσφατα</string>
+    <string name="playlist_recently_added">Προστέθηκαν πρόσφατα</string>
     <string name="playlist_top_tracks">Κορυφαία κομμάτια</string>
     <string name="playlist_recent_play_desc">Αναπαράχθηκαν πρόσφατα</string>
+    <string name="playlist_recently_added_desc">Οι πιο πρόσφατες προσθήκες</string>
     <string name="playlist_top_tracks_desc">Τα πιο πολυπαιγμένα</string>
     <string name="library_search_hint">Αναζήτηση στη βιβλιοθήκη σας</string>
     <string name="library_search_field_hint">Αναζήτηση στη Βιβλιοθήκη σας</string>

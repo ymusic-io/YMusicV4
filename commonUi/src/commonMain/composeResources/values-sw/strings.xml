@@ -205,8 +205,10 @@
     <string name="playlist_remove_selected_message">Nyimbo zitabaki kwenye maktaba yako.</string>
     <string name="add_to_playlist_new">Orodha mpya ya kucheza…</string>
     <string name="playlist_recent_play">Zilizochezwa hivi karibuni</string>
+    <string name="playlist_recently_added">Zilizoongezwa hivi karibuni</string>
     <string name="playlist_top_tracks">Nyimbo bora</string>
     <string name="playlist_recent_play_desc">Zilizochezwa hivi karibuni</string>
+    <string name="playlist_recently_added_desc">Nyongeza mpya zaidi</string>
     <string name="playlist_top_tracks_desc">Zinazochezwa zaidi</string>
     <string name="library_search_hint">Tafuta kwenye maktaba yako</string>
     <string name="library_search_field_hint">Tafuta kwenye Maktaba yako</string>

@@ -205,8 +205,10 @@
     <string name="playlist_remove_selected_message">Heesuhu waxay ku sii jiri doonaan maktabaddaada.</string>
     <string name="add_to_playlist_new">Xul cusub…</string>
     <string name="playlist_recent_play">Dhowaan la daaray</string>
+    <string name="playlist_recently_added">Dhowaan la daray</string>
     <string name="playlist_top_tracks">Ugu shiddan</string>
     <string name="playlist_recent_play_desc">Kuwii dhowaan la daaray</string>
+    <string name="playlist_recently_added_desc">Kuwa ugu cusub ee la daray</string>
     <string name="playlist_top_tracks_desc">Kuwa ugu badan ee la daaray</string>
     <string name="library_search_hint">Ka raadi Gudaha</string>
     <string name="library_search_field_hint">Ka raadi Gudahaaga</string>

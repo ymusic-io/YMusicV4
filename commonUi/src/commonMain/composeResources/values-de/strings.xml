@@ -205,8 +205,10 @@
     <string name="playlist_remove_selected_message">Die Songs bleiben in deiner Mediathek.</string>
     <string name="add_to_playlist_new">Neue Playlist…</string>
     <string name="playlist_recent_play">Zuletzt gespielt</string>
+    <string name="playlist_recently_added">Kürzlich hinzugefügt</string>
     <string name="playlist_top_tracks">Top-Titel</string>
     <string name="playlist_recent_play_desc">Kürzlich gespielt</string>
+    <string name="playlist_recently_added_desc">Neueste Zugänge</string>
     <string name="playlist_top_tracks_desc">Am häufigsten gespielt</string>
     <string name="library_search_hint">Mediathek durchsuchen</string>
     <string name="library_search_field_hint">In deiner Mediathek suchen</string>

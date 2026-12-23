@@ -255,8 +255,10 @@
     <string name="playlist_remove_selected_message">Пісні залишаться в бібліотеці.</string>
     <string name="add_to_playlist_new">Новий плейлист…</string>
     <string name="playlist_recent_play">Нещодавно прослухані</string>
+    <string name="playlist_recently_added">Нещодавно додані</string>
     <string name="playlist_top_tracks">Топ треків</string>
     <string name="playlist_recent_play_desc">Нещодавно відтворені</string>
+    <string name="playlist_recently_added_desc">Нові надходження</string>
     <string name="playlist_top_tracks_desc">Найчастіше відтворювані</string>
     <string name="library_search_hint">Пошук у бібліотеці</string>
     <string name="library_search_field_hint">Пошук у вашій бібліотеці</string>
