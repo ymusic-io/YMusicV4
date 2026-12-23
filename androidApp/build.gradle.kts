@@ -79,6 +79,13 @@ android {
         buildConfigField("long", "ENGINE_JS_VERSION", "${Versions.engineJsVersion}L")
     }
 
+    // The libraries' own strings only in the languages the app has: English, and tl is the code they use for fil.
+    androidResources {
+        localeFilters += listOf("en", "tl")
+        localeFilters += file("src/main/res").list().orEmpty()
+            .mapNotNull { Regex("values-([a-z]{2,3}(?:-r[A-Z]{2})?)").matchEntire(it)?.groupValues?.get(1) }
+    }
+
     buildFeatures {
         buildConfig = true
     }
