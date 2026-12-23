@@ -1308,4 +1308,12 @@
     <string name="remote_control_allow_hint">Az ebbe a fiókba bejelentkezett telefonok itt zenét játszhatnak le és vezérelhetik azt.</string>
     <string name="remote_control_allow_hint_tv">Az ebbe a fiókba bejelentkezett telefonok és számítógépek itt zenét játszhatnak le és vezérelhetik azt.</string>
     <string name="remote_control_by">Vezérli: %1$s</string>
+    <string name="custom_feed_title">Egyéni hírfolyam hozzáadása bármilyen témához vagy hangulathoz</string>
+    <string name="custom_feed_prompt_hint">Írja le, mit szeretne látni</string>
+    <string name="custom_feed_create">Hírfolyam létrehozása</string>
+    <string name="custom_feed_building">Az egyéni hírfolyam készül…</string>
+    <string name="custom_feed_delete">Törlés</string>
+    <string name="custom_feed_delete_title">Törli a hírfolyamot?</string>
+    <string name="custom_feed_delete_message">Ezzel véglegesen törli a hírfolyamát</string>
+    <string name="custom_feed_deleted">A(z) %1$s hírfolyam törölve</string>
 </resources>

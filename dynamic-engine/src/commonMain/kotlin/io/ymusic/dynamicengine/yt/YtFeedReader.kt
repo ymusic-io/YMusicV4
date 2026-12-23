@@ -44,6 +44,9 @@ internal suspend fun readFeedPage(r: JsonReader): YtFeedPage {
     var pageTabs: List<YtPageTab> = emptyList()
     var autoplayVideoId: String? = null
     var partialErrorCode: String? = null
+    var customFeedForm: YtCustomFeedForm? = null
+    var insertedChip: YtChip? = null
+    var insertedChipIndex: Int? = null
     r.beginObject()
     while (r.hasNextObjectKey()) {
         when (r.nextKey()) {
@@ -59,6 +62,9 @@ internal suspend fun readFeedPage(r: JsonReader): YtFeedPage {
             "pageTabs" -> pageTabs = r.readArrayOf { readPageTab(it) }
             "autoplayVideoId" -> autoplayVideoId = r.stringOrNull()
             "partialErrorCode" -> partialErrorCode = r.stringOrNull()
+            "customFeedForm" -> customFeedForm = readCustomFeedForm(r)
+            "insertedChip" -> insertedChip = readChip(r)
+            "insertedChipIndex" -> insertedChipIndex = r.intOrNull()
             else -> r.skipValue()
         }
     }
@@ -66,7 +72,32 @@ internal suspend fun readFeedPage(r: JsonReader): YtFeedPage {
     return YtFeedPage(
         sections, continuation, chips, sort, chipsWrap, emptyTitle, emptyMessage,
         filterGroups, pageHeader, pageTabs, autoplayVideoId, partialErrorCode,
+        customFeedForm, insertedChip, insertedChipIndex,
     )
+}
+
+/** Null without a submit token: a form that can't submit is no form. */
+private suspend fun readCustomFeedForm(r: JsonReader): YtCustomFeedForm? {
+    var submitToken: String? = null
+    var title: String? = null
+    var placeholder: String? = null
+    var disclaimer: String? = null
+    var pendingMessage: String? = null
+    var suggestions: List<String> = emptyList()
+    r.beginObject()
+    while (r.hasNextObjectKey()) {
+        when (r.nextKey()) {
+            "submitToken" -> submitToken = r.stringOrNull()
+            "title" -> title = r.stringOrNull()
+            "placeholder" -> placeholder = r.stringOrNull()
+            "disclaimer" -> disclaimer = r.stringOrNull()
+            "pendingMessage" -> pendingMessage = r.stringOrNull()
+            "suggestions" -> suggestions = r.readArrayOf { it.stringOrNull() }.filterNotNull()
+            else -> r.skipValue()
+        }
+    }
+    r.endObject()
+    return submitToken?.let { YtCustomFeedForm(it, title, placeholder, disclaimer, pendingMessage, suggestions) }
 }
 
 private suspend fun readPageHeader(r: JsonReader): YtPageHeader {
@@ -283,17 +314,21 @@ private suspend fun readChip(r: JsonReader): YtChip {
     var title = ""
     var token: String? = null
     var selected = false
+    var createsFeed = false
+    var deleteToken: String? = null
     r.beginObject()
     while (r.hasNextObjectKey()) {
         when (r.nextKey()) {
             "title" -> title = r.stringOrNull() ?: ""
             "token" -> token = r.stringOrNull()
             "selected" -> selected = r.boolean()
+            "createsFeed" -> createsFeed = r.boolean()
+            "deleteToken" -> deleteToken = r.stringOrNull()
             else -> r.skipValue()
         }
     }
     r.endObject()
-    return YtChip(title, token, selected)
+    return YtChip(title, token, selected, createsFeed, deleteToken)
 }
 
 /** The `yt/suggest` result: `{"suggestions":["…"]}`. */

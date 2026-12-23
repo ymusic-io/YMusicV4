@@ -1308,4 +1308,12 @@
     <string name="remote_control_allow_hint">ಈ ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಆಗಿರುವ ಫೋನ್‌ಗಳು ಇಲ್ಲಿ ಸಂಗೀತ ಪ್ಲೇ ಮಾಡಬಹುದು ಮತ್ತು ನಿಯಂತ್ರಿಸಬಹುದು.</string>
     <string name="remote_control_allow_hint_tv">ಈ ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಆಗಿರುವ ಫೋನ್‌ಗಳು ಮತ್ತು ಕಂಪ್ಯೂಟರ್‌ಗಳು ಇಲ್ಲಿ ಸಂಗೀತ ಪ್ಲೇ ಮಾಡಬಹುದು ಮತ್ತು ನಿಯಂತ್ರಿಸಬಹುದು.</string>
     <string name="remote_control_by">%1$s ನಿಯಂತ್ರಿಸುತ್ತಿದೆ</string>
+    <string name="custom_feed_title">ಯಾವುದೇ ವಿಷಯ ಅಥವಾ ಮೂಡ್‌ಗಾಗಿ ಕಸ್ಟಮ್ ಫೀಡ್ ಸೇರಿಸಿ</string>
+    <string name="custom_feed_prompt_hint">ನೀವು ಏನನ್ನು ನೋಡಲು ಬಯಸುತ್ತೀರಿ ಎಂಬುದನ್ನು ವಿವರಿಸಿ</string>
+    <string name="custom_feed_create">ಫೀಡ್ ರಚಿಸಿ</string>
+    <string name="custom_feed_building">ನಿಮ್ಮ ಕಸ್ಟಮ್ ಫೀಡ್ ರಚಿಸಲಾಗುತ್ತಿದೆ…</string>
+    <string name="custom_feed_delete">ಅಳಿಸಿ</string>
+    <string name="custom_feed_delete_title">ಫೀಡ್ ಅಳಿಸಬೇಕೇ?</string>
+    <string name="custom_feed_delete_message">ಇದು ನಿಮ್ಮ ಫೀಡ್ ಅನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸುತ್ತದೆ</string>
+    <string name="custom_feed_deleted">%1$s ಫೀಡ್ ಅಳಿಸಲಾಗಿದೆ</string>
 </resources>

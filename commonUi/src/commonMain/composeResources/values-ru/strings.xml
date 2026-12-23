@@ -1414,4 +1414,12 @@
     <string name="remote_control_allow_hint">Телефоны, вошедшие в этот аккаунт, могут включать музыку здесь и управлять ею.</string>
     <string name="remote_control_allow_hint_tv">Телефоны и компьютеры, вошедшие в этот аккаунт, могут включать музыку здесь и управлять ею.</string>
     <string name="remote_control_by">Управляет «%1$s»</string>
+    <string name="custom_feed_title">Добавьте персональную ленту на любую тему или под любое настроение</string>
+    <string name="custom_feed_prompt_hint">Опишите, что вы хотите видеть</string>
+    <string name="custom_feed_create">Создать ленту</string>
+    <string name="custom_feed_building">Создаём вашу персональную ленту…</string>
+    <string name="custom_feed_delete">Удалить</string>
+    <string name="custom_feed_delete_title">Удалить ленту?</string>
+    <string name="custom_feed_delete_message">Лента будет удалена без возможности восстановления</string>
+    <string name="custom_feed_deleted">Лента «%1$s» удалена</string>
 </resources>

@@ -1255,4 +1255,12 @@
     <string name="remote_control_allow_hint">このアカウントにログインしているスマートフォンから、ここで音楽を再生・操作できます。</string>
     <string name="remote_control_allow_hint_tv">このアカウントにログインしているスマートフォンやパソコンから、ここで音楽を再生・操作できます。</string>
     <string name="remote_control_by">%1$s が操作中</string>
+    <string name="custom_feed_title">好きなトピックや気分でカスタム フィードを追加</string>
+    <string name="custom_feed_prompt_hint">見たいものを説明してください</string>
+    <string name="custom_feed_create">フィードを作成</string>
+    <string name="custom_feed_building">カスタム フィードを作成しています…</string>
+    <string name="custom_feed_delete">削除</string>
+    <string name="custom_feed_delete_title">フィードを削除しますか？</string>
+    <string name="custom_feed_delete_message">フィードは完全に削除されます</string>
+    <string name="custom_feed_deleted">フィード「%1$s」を削除しました</string>
 </resources>

@@ -1308,4 +1308,12 @@
     <string name="remote_control_allow_hint">Телефоните, влезли в този акаунт, могат да пускат и управляват музиката тук.</string>
     <string name="remote_control_allow_hint_tv">Телефоните и компютрите, влезли в този акаунт, могат да пускат и управляват музиката тук.</string>
     <string name="remote_control_by">Управлява се от %1$s</string>
+    <string name="custom_feed_title">Добавете персонализирана емисия за всяка тема или настроение</string>
+    <string name="custom_feed_prompt_hint">Опишете какво искате да виждате</string>
+    <string name="custom_feed_create">Създаване на емисия</string>
+    <string name="custom_feed_building">Персонализираната ви емисия се създава…</string>
+    <string name="custom_feed_delete">Изтриване</string>
+    <string name="custom_feed_delete_title">Да се изтрие ли емисията?</string>
+    <string name="custom_feed_delete_message">Това ще изтрие емисията ви за постоянно</string>
+    <string name="custom_feed_deleted">Емисията „%1$s“ е изтрита</string>
 </resources>

@@ -115,6 +115,8 @@ import io.ymusic.dynamicengine.yt.YtFeedItem
 import io.ymusic.dynamicengine.yt.YtFeedPage
 import io.ymusic.dynamicengine.yt.YtLinkTarget
 import io.ymusic.dynamicengine.yt.YtSection
+import io.ymusic.dynamicengine.yt.createCustomFeed
+import io.ymusic.dynamicengine.yt.deleteCustomFeed
 import io.ymusic.dynamicengine.yt.extractAccountLibrary
 import io.ymusic.dynamicengine.yt.extractHomeFeed
 import io.ymusic.dynamicengine.yt.extractMusicBrowse
@@ -1745,11 +1747,21 @@ private fun DiscoverFeed(
             } else {
                 sessions.getOrPut(tab.name) {
                     val log = graph.logger?.fork(tab.name)
+                    // Home is a music app's front door: music first (per section —
+                    // reordering across sections would tear headers off their items).
+                    fun musicFirst(page: YtFeedPage) = page.copy(sections = page.sections.map { it.copy(items = rankMusicFirst(it.items)) })
                     val home: suspend (String?, Boolean) -> YtFeedPage = { continuation, refresh ->
-                        val page = graph.engines.extractHomeFeed(continuation = continuation, logger = log, refresh = refresh)
-                        // Home is a music app's front door: music first (per section —
-                        // reordering across sections would tear headers off their items).
-                        page.copy(sections = page.sections.map { it.copy(items = rankMusicFirst(it.items)) })
+                        musicFirst(graph.engines.extractHomeFeed(continuation = continuation, logger = log, refresh = refresh))
+                    }
+                    val customFeeds = if (tab == DiscoverTab.Home) {
+                        object : CustomFeedSource {
+                            override suspend fun create(submitToken: String, prompt: String): YtFeedPage =
+                                musicFirst(graph.engines.createCustomFeed(submitToken, prompt, log))
+
+                            override suspend fun delete(deleteToken: String) = graph.engines.deleteCustomFeed(deleteToken, log)
+                        }
+                    } else {
+                        null
                     }
                     FeedSession(
                         scope,
@@ -1761,6 +1773,7 @@ private fun DiscoverFeed(
                                 home(continuation, true)
                             }
                         },
+                        customFeeds = customFeeds,
                     ) { continuation ->
                         when (tab) {
                             // The region's music charts — one page, no continuation ever arrives.

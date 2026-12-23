@@ -1308,4 +1308,12 @@
     <string name="remote_control_allow_hint">Ang mga phone na naka-sign in sa account na ito ay makakapag-play at makakapagkontrol ng musika rito.</string>
     <string name="remote_control_allow_hint_tv">Ang mga phone at computer na naka-sign in sa account na ito ay makakapag-play at makakapagkontrol ng musika rito.</string>
     <string name="remote_control_by">Kinokontrol ng %1$s</string>
+    <string name="custom_feed_title">Magdagdag ng custom na feed para sa anumang paksa o mood</string>
+    <string name="custom_feed_prompt_hint">Ilarawan kung ano ang gusto mong makita</string>
+    <string name="custom_feed_create">Gumawa ng feed</string>
+    <string name="custom_feed_building">Ginagawa ang iyong custom na feed…</string>
+    <string name="custom_feed_delete">I-delete</string>
+    <string name="custom_feed_delete_title">I-delete ang feed?</string>
+    <string name="custom_feed_delete_message">Permanenteng ide-delete nito ang iyong feed</string>
+    <string name="custom_feed_deleted">Na-delete ang feed na %1$s</string>
 </resources>

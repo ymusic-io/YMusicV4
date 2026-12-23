@@ -106,6 +106,10 @@ E20164 D player/setAudioTrack before Application.create (no movie_player) (engin
 E20165 D a PO token re-mint ran before the player session's first mint left anything to re-mint from (engine-js logic/player/pot.ts remint)
 E20166 D yt/videoMeta: InnerTube player answered without videoDetails for the video and without a verdict on it (status OK or none, or a LOGIN_REQUIRED bot check); a removed/private/unknown video answers notFound instead (engine-js logic/yt/videoMeta.ts)
 E20167 D yt/videoMeta: InnerTube player answered videoDetails without a microformat (engine-js logic/yt/videoMeta.ts)
+E20168 - yt/home/custom-feed/create: browse answered without the new feed's chip (filterChipInsertionCommand); carries YouTube's aiResponseBoxViewModel responseMessage as the userMessage when it sent one (engine-js logic/yt/commands.ts)
+E20169 - yt/home/custom-feed/delete: feedback answered without feedbackResponses[0].isProcessed (engine-js logic/yt/commands.ts)
+E20170 - creating a home custom feed failed with an uncoded error (commonUi Feed.kt Pager.createCustomFeed)
+E20171 - deleting a home custom feed failed with an uncoded error (commonUi Feed.kt Pager.deleteCustomFeed)
 E24242 - (example) dynamic-engine HostCommandTest fixture
 E29999 - (example) EngineErrorDecodeTest / HOST_PROTOCOLS.md fixture
 

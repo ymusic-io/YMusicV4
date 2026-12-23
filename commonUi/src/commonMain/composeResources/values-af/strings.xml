@@ -1308,4 +1308,12 @@
     <string name="remote_control_allow_hint">Fone wat by hierdie rekening aangemeld is, kan musiek hier speel en beheer.</string>
     <string name="remote_control_allow_hint_tv">Fone en rekenaars wat by hierdie rekening aangemeld is, kan musiek hier speel en beheer.</string>
     <string name="remote_control_by">Beheer deur %1$s</string>
+    <string name="custom_feed_title">Voeg ’n pasgemaakte voer by vir enige onderwerp of stemming</string>
+    <string name="custom_feed_prompt_hint">Beskryf wat jy wil sien</string>
+    <string name="custom_feed_create">Skep voer</string>
+    <string name="custom_feed_building">Bou tans jou pasgemaakte voer…</string>
+    <string name="custom_feed_delete">Vee uit</string>
+    <string name="custom_feed_delete_title">Vee voer uit?</string>
+    <string name="custom_feed_delete_message">Dit sal jou voer permanent uitvee</string>
+    <string name="custom_feed_deleted">Voer %1$s uitgevee</string>
 </resources>

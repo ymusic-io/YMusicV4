@@ -1308,4 +1308,12 @@
     <string name="remote_control_allow_hint">Kontu honetan saioa hasita duten telefonoek musika jo eta kontrola dezakete hemen.</string>
     <string name="remote_control_allow_hint_tv">Kontu honetan saioa hasita duten telefonoek eta ordenagailuek musika jo eta kontrola dezakete hemen.</string>
     <string name="remote_control_by">%1$s ari da kontrolatzen</string>
+    <string name="custom_feed_title">Gehitu jario pertsonalizatu bat edozein gai edo aldarterako</string>
+    <string name="custom_feed_prompt_hint">Deskribatu zer ikusi nahi duzun</string>
+    <string name="custom_feed_create">Sortu jarioa</string>
+    <string name="custom_feed_building">Zure jario pertsonalizatua sortzen…</string>
+    <string name="custom_feed_delete">Ezabatu</string>
+    <string name="custom_feed_delete_title">Jarioa ezabatu nahi duzu?</string>
+    <string name="custom_feed_delete_message">Betiko ezabatuko da zure jarioa</string>
+    <string name="custom_feed_deleted">%1$s jarioa ezabatu da</string>
 </resources>

@@ -1255,4 +1255,12 @@
     <string name="remote_control_allow_hint">登录此账号的手机可以在这里播放和控制音乐。</string>
     <string name="remote_control_allow_hint_tv">登录此账号的手机和电脑可以在这里播放和控制音乐。</string>
     <string name="remote_control_by">由“%1$s”控制</string>
+    <string name="custom_feed_title">为任意主题或心情添加自定义信息流</string>
+    <string name="custom_feed_prompt_hint">描述你想看的内容</string>
+    <string name="custom_feed_create">创建信息流</string>
+    <string name="custom_feed_building">正在创建你的自定义信息流…</string>
+    <string name="custom_feed_delete">删除</string>
+    <string name="custom_feed_delete_title">要删除信息流吗？</string>
+    <string name="custom_feed_delete_message">此操作将永久删除你的信息流</string>
+    <string name="custom_feed_deleted">已删除信息流“%1$s”</string>
 </resources>

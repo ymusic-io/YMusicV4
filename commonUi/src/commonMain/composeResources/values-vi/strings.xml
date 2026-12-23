@@ -1376,4 +1376,12 @@
     <string name="remote_control_allow_hint">Điện thoại đã đăng nhập vào tài khoản này có thể phát và điều khiển nhạc tại đây.</string>
     <string name="remote_control_allow_hint_tv">Điện thoại và máy tính đã đăng nhập vào tài khoản này có thể phát và điều khiển nhạc tại đây.</string>
     <string name="remote_control_by">%1$s đang điều khiển</string>
+    <string name="custom_feed_title">Thêm nguồn cấp dữ liệu tùy chỉnh cho mọi chủ đề hoặc tâm trạng</string>
+    <string name="custom_feed_prompt_hint">Mô tả nội dung bạn muốn xem</string>
+    <string name="custom_feed_create">Tạo nguồn cấp dữ liệu</string>
+    <string name="custom_feed_building">Đang tạo nguồn cấp dữ liệu tùy chỉnh của bạn…</string>
+    <string name="custom_feed_delete">Xóa</string>
+    <string name="custom_feed_delete_title">Xóa nguồn cấp dữ liệu?</string>
+    <string name="custom_feed_delete_message">Thao tác này sẽ xóa vĩnh viễn nguồn cấp dữ liệu của bạn</string>
+    <string name="custom_feed_deleted">Đã xóa nguồn cấp dữ liệu %1$s</string>
 </resources>

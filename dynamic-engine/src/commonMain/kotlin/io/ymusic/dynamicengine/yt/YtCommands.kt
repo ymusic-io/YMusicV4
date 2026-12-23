@@ -43,6 +43,26 @@ suspend fun DynamicEngineManager.extractHomeFeed(
     if (refresh) w.name("refresh").value(true)
 }
 
+/** Make a home custom feed from [prompt] through a [YtCustomFeedForm.submitToken]: the new feed's
+ *  first page, carrying its [YtFeedPage.insertedChip]. A prompt YouTube turns down fails with its
+ *  own words as the error's userMessage. */
+suspend fun DynamicEngineManager.createCustomFeed(submitToken: String, prompt: String, logger: Logger? = null): YtFeedPage =
+    feedCommand("yt/home/custom-feed/create", logger.cmd("createCustomFeed")) { w ->
+        w.name("token").value(submitToken)
+        w.name("prompt").value(prompt)
+    }
+
+/** Delete the saved custom feed behind a chip's [YtChip.deleteToken]. */
+suspend fun DynamicEngineManager.deleteCustomFeed(deleteToken: String, logger: Logger? = null) {
+    use { engine ->
+        engine.jsonCommand(
+            "yt/home/custom-feed/delete",
+            { w -> w.name("token").value(deleteToken) },
+            logger.cmd("deleteCustomFeed"),
+        ) { it.skipValue() }
+    }
+}
+
 /**
  * The signed-in Library feed (youtube.com's "/feed/you"): the account's own shelves — history,
  * playlists, Watch later, Liked videos — with per-shelf View-all CTAs as engine-composed app links.

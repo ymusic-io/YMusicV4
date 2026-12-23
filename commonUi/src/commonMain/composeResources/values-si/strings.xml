@@ -1308,4 +1308,12 @@
     <string name="remote_control_allow_hint">මෙම ගිණුමට පුරනය වී ඇති දුරකථනවලට මෙහි සංගීතය වාදනය කර පාලනය කළ හැක.</string>
     <string name="remote_control_allow_hint_tv">මෙම ගිණුමට පුරනය වී ඇති දුරකථනවලට සහ පරිගණකවලට මෙහි සංගීතය වාදනය කර පාලනය කළ හැක.</string>
     <string name="remote_control_by">%1$s විසින් පාලනය කෙරේ</string>
+    <string name="custom_feed_title">ඕනෑම මාතෘකාවක් හෝ මනෝභාවයක් සඳහා අභිරුචි සංග්‍රහයක් එක් කරන්න</string>
+    <string name="custom_feed_prompt_hint">ඔබට දැකීමට අවශ්‍ය දේ විස්තර කරන්න</string>
+    <string name="custom_feed_create">සංග්‍රහය සාදන්න</string>
+    <string name="custom_feed_building">ඔබේ අභිරුචි සංග්‍රහය සාදමින්…</string>
+    <string name="custom_feed_delete">මකන්න</string>
+    <string name="custom_feed_delete_title">සංග්‍රහය මකන්නද?</string>
+    <string name="custom_feed_delete_message">මෙය ඔබේ සංග්‍රහය ස්ථිරවම මකා දමයි</string>
+    <string name="custom_feed_deleted">%1$s සංග්‍රහය මකා දැමිණි</string>
 </resources>

@@ -37,7 +37,7 @@ import {
   parseSearchChipToken,
   rankSearchItems,
 } from "./parse";
-import { asString, get, isObj, walk } from "./scan";
+import { asString, get, isObj, textOf, walk } from "./scan";
 import type { WireFeedItem, WireFeedPage, WireLocales, WireSuggest } from "./wire";
 
 function putIfString(
@@ -129,6 +129,85 @@ onAccept(
       }
     }
     await writePage(out, await browsePage(fields, hostLogger(args, "yt/home")));
+  }),
+);
+
+function requiredArg(args: Record<string, unknown>, name: string, command: string): string {
+  const value = asString(args[name]);
+  if (value === undefined || value === "")
+    throw JsEngineErrorImpl.parse(command + " needs " + name);
+  return value;
+}
+
+/** YouTube builds the feed before it answers ("this might take a few seconds"). */
+const CUSTOM_FEED_CREATE_TIMEOUT_MS = 30000;
+
+// {"token","prompt"} -> WireFeedPage: the new custom feed's first page plus its insertedChip.
+// `token` is a customFeedForm's submitToken.
+onAccept(
+  "yt/home/custom-feed/create",
+  commandHandler(async (src, out) => {
+    const args = await src.readJsonObject();
+    const token = requiredArg(args, "token", "yt/home/custom-feed/create");
+    const prompt = requiredArg(args, "prompt", "yt/home/custom-feed/create");
+    const root = await innertubeJson(
+      "browse",
+      {
+        "continuation": token,
+        "formData": {
+          "browseTalk2recsFormData": {
+            "selectedChipTokens": [],
+            "userQueries": [{ "userQuery": prompt, "userQueryToken": "" }],
+            "submittedStepIds": ["fmf_step_id"],
+          },
+        },
+      },
+      hostLogger(args, "yt/home/custom-feed/create"),
+      undefined,
+      undefined,
+      CUSTOM_FEED_CREATE_TIMEOUT_MS,
+    );
+    const page = collectPage(root);
+    if (page["insertedChip"] === undefined) {
+      const said = aiResponseMessage(root);
+      throw new JsEngineErrorImpl(
+        "custom feed create answered without a new chip" + (said !== undefined ? ": " + said : ""),
+        "E20168",
+        said !== undefined ? { userMessage: said } : undefined,
+      );
+    }
+    await writePage(out, page);
+  }),
+);
+
+/** The custom feed form's server answer line (a refusal when no feed was made). */
+function aiResponseMessage(root: Record<string, unknown>): string | undefined {
+  let message: string | undefined;
+  walk(root, (key, value) => {
+    if (message !== undefined) return true;
+    if (key !== "aiResponseBoxViewModel") return;
+    message = textOf(get(value, "responseMessage"));
+    return true;
+  });
+  return message;
+}
+
+// {"token"} -> {}. `token` is a saved custom feed chip's deleteToken.
+onAccept(
+  "yt/home/custom-feed/delete",
+  commandHandler(async (src, out) => {
+    const args = await src.readJsonObject();
+    const token = requiredArg(args, "token", "yt/home/custom-feed/delete");
+    const root = await innertubeJson(
+      "feedback",
+      { "feedbackTokens": [token], "isFeedbackTokenUnencrypted": false, "shouldMerge": false },
+      hostLogger(args, "yt/home/custom-feed/delete"),
+    );
+    if (get(root, "feedbackResponses", 0, "isProcessed") !== true) {
+      throw new JsEngineErrorImpl("feedback did not process the custom feed delete", "E20169");
+    }
+    const written = out.writeObjectAsJson({});
+    if (written) await written;
   }),
 );
 

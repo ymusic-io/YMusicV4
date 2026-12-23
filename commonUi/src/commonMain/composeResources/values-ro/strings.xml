@@ -1361,4 +1361,12 @@
     <string name="remote_control_allow_hint">Telefoanele conectate la acest cont pot reda și controla muzica aici.</string>
     <string name="remote_control_allow_hint_tv">Telefoanele și computerele conectate la acest cont pot reda și controla muzica aici.</string>
     <string name="remote_control_by">Controlat de %1$s</string>
+    <string name="custom_feed_title">Adaugă un feed personalizat pentru orice subiect sau stare</string>
+    <string name="custom_feed_prompt_hint">Descrie ce vrei să vezi</string>
+    <string name="custom_feed_create">Creează feedul</string>
+    <string name="custom_feed_building">Se creează feedul tău personalizat…</string>
+    <string name="custom_feed_delete">Șterge</string>
+    <string name="custom_feed_delete_title">Ștergi feedul?</string>
+    <string name="custom_feed_delete_message">Feedul tău va fi șters definitiv</string>
+    <string name="custom_feed_deleted">Feedul %1$s a fost șters</string>
 </resources>

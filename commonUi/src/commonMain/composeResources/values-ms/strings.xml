@@ -1255,4 +1255,12 @@
     <string name="remote_control_allow_hint">Telefon yang log masuk ke akaun ini boleh memainkan dan mengawal muzik di sini.</string>
     <string name="remote_control_allow_hint_tv">Telefon dan komputer yang log masuk ke akaun ini boleh memainkan dan mengawal muzik di sini.</string>
     <string name="remote_control_by">Dikawal oleh %1$s</string>
+    <string name="custom_feed_title">Tambah suapan tersuai untuk sebarang topik atau mood</string>
+    <string name="custom_feed_prompt_hint">Terangkan perkara yang anda mahu lihat</string>
+    <string name="custom_feed_create">Buat suapan</string>
+    <string name="custom_feed_building">Membina suapan tersuai anda…</string>
+    <string name="custom_feed_delete">Padam</string>
+    <string name="custom_feed_delete_title">Padamkan suapan?</string>
+    <string name="custom_feed_delete_message">Tindakan ini akan memadamkan suapan anda secara kekal</string>
+    <string name="custom_feed_deleted">Suapan %1$s dipadamkan</string>
 </resources>

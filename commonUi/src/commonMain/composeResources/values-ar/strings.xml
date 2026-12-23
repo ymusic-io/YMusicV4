@@ -1652,4 +1652,12 @@
     <string name="remote_control_allow_hint">يمكن للهواتف المسجّلة الدخول إلى هذا الحساب تشغيل الموسيقى والتحكم بها هنا.</string>
     <string name="remote_control_allow_hint_tv">يمكن للهواتف والحواسيب المسجّلة الدخول إلى هذا الحساب تشغيل الموسيقى والتحكم بها هنا.</string>
     <string name="remote_control_by">يتحكم به %1$s</string>
+    <string name="custom_feed_title">أضِف خلاصة مخصّصة لأي موضوع أو مزاج</string>
+    <string name="custom_feed_prompt_hint">صِف ما تريد مشاهدته</string>
+    <string name="custom_feed_create">إنشاء خلاصة</string>
+    <string name="custom_feed_building">جارٍ إنشاء خلاصتك المخصّصة…</string>
+    <string name="custom_feed_delete">حذف</string>
+    <string name="custom_feed_delete_title">هل تريد حذف الخلاصة؟</string>
+    <string name="custom_feed_delete_message">سيؤدي هذا إلى حذف خلاصتك نهائيًا</string>
+    <string name="custom_feed_deleted">تم حذف خلاصة %1$s</string>
 </resources>

@@ -1308,4 +1308,12 @@
     <string name="remote_control_allow_hint">Այս հաշիվ մուտք գործած հեռախոսները կարող են այստեղ երաժշտություն նվագարկել և կառավարել։</string>
     <string name="remote_control_allow_hint_tv">Այս հաշիվ մուտք գործած հեռախոսներն ու համակարգիչները կարող են այստեղ երաժշտություն նվագարկել և կառավարել։</string>
     <string name="remote_control_by">Կառավարում է %1$s սարքը</string>
+    <string name="custom_feed_title">Ավելացրեք անհատական լրահոս ցանկացած թեմայի կամ տրամադրության համար</string>
+    <string name="custom_feed_prompt_hint">Նկարագրեք, թե ինչ եք ուզում տեսնել</string>
+    <string name="custom_feed_create">Ստեղծել լրահոս</string>
+    <string name="custom_feed_building">Ձեր անհատական լրահոսը ստեղծվում է…</string>
+    <string name="custom_feed_delete">Ջնջել</string>
+    <string name="custom_feed_delete_title">Ջնջե՞լ լրահոսը</string>
+    <string name="custom_feed_delete_message">Ձեր լրահոսն ընդմիշտ կջնջվի</string>
+    <string name="custom_feed_deleted">«%1$s» լրահոսը ջնջվեց</string>
 </resources>

@@ -64,6 +64,23 @@ export interface WireChip {
   title: string;
   token?: string;
   selected?: boolean;
+  /** Home's "+ Custom feed": its token loads the page carrying the create form (customFeedForm). */
+  createsFeed?: boolean;
+  /** A saved custom feed the viewer may delete: the opaque yt/home/custom-feed/delete token. */
+  deleteToken?: string;
+}
+
+/** Home's create-a-custom-feed form, YouTube's own localized words. */
+export interface WireCustomFeedForm {
+  /** The opaque yt/home/custom-feed/create token. */
+  submitToken: string;
+  title?: string;
+  placeholder?: string;
+  disclaimer?: string;
+  /** Shown while a submitted prompt builds the feed. */
+  pendingMessage?: string;
+  /** Example prompts; a tapped one appends its text to the prompt. */
+  suggestions?: string[];
 }
 
 /**
@@ -193,6 +210,12 @@ export interface WireFeedPage {
   /** A part of the page failed but the rest is served, or a failed refresh served the cached page:
    *  the code the app shows as a transient message. */
   partialErrorCode?: string;
+  /** The page is the create-a-custom-feed form (the "+ Custom feed" chip's page). */
+  customFeedForm?: WireCustomFeedForm;
+  /** yt/home/custom-feed/create: the new feed's chip (selected) and where YouTube puts it in the
+   *  chip row; the page's sections are that feed. */
+  insertedChip?: WireChip;
+  insertedChipIndex?: number;
 }
 
 export interface WireSuggest {

@@ -48,6 +48,28 @@ impl DynamicEngine {
         self.feed("yt/home", args([("continuation", text(continuation)), ("refresh", refresh)]), log).await
     }
 
+    /// Makes a home custom feed from `prompt` through a [`YtCustomFeedForm::submit_token`]: the new
+    /// feed's first page, carrying its [`YtFeedPage::inserted_chip`]. A prompt YouTube turns down
+    /// fails with its own words as the error's user message.
+    pub async fn create_custom_feed(
+        &self,
+        submit_token: &str,
+        prompt: &str,
+        log: &Logger,
+    ) -> Result<YtFeedPage, EngineError> {
+        let log = hop(log, "create_custom_feed", [("token", Some(submit_token))]);
+        let fields = [("token", text(Some(submit_token))), ("prompt", text(Some(prompt)))];
+        self.feed("yt/home/custom-feed/create", args(fields), log).await
+    }
+
+    /// Deletes the saved custom feed behind a chip's [`YtChip::delete_token`].
+    pub async fn delete_custom_feed(&self, delete_token: &str, log: &Logger) -> Result<(), EngineError> {
+        let log = hop(log, "delete_custom_feed", [("token", Some(delete_token))]);
+        let _: Value =
+            self.json_command("yt/home/custom-feed/delete", args([("token", text(Some(delete_token)))]), &log).await?;
+        Ok(())
+    }
+
     /// The signed-in Library feed; call only behind the sign-in gate.
     pub async fn account_library(&self, continuation: Option<&str>, log: &Logger) -> Result<YtFeedPage, EngineError> {
         let log = hop(log, "account_library", [("continuation", continuation)]);

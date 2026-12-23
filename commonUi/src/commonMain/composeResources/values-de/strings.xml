@@ -1308,4 +1308,12 @@
     <string name="remote_control_allow_hint">Handys, die bei diesem Konto angemeldet sind, können hier Musik abspielen und steuern.</string>
     <string name="remote_control_allow_hint_tv">Handys und Computer, die bei diesem Konto angemeldet sind, können hier Musik abspielen und steuern.</string>
     <string name="remote_control_by">Gesteuert von %1$s</string>
+    <string name="custom_feed_title">Eigenen Feed zu einem beliebigen Thema oder einer Stimmung hinzufügen</string>
+    <string name="custom_feed_prompt_hint">Beschreibe, was du sehen möchtest</string>
+    <string name="custom_feed_create">Feed erstellen</string>
+    <string name="custom_feed_building">Dein eigener Feed wird erstellt…</string>
+    <string name="custom_feed_delete">Löschen</string>
+    <string name="custom_feed_delete_title">Feed löschen?</string>
+    <string name="custom_feed_delete_message">Dein Feed wird dauerhaft gelöscht</string>
+    <string name="custom_feed_deleted">Feed „%1$s“ gelöscht</string>
 </resources>

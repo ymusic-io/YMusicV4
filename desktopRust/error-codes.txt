@@ -249,6 +249,9 @@ R99012 D rename file: the Library row could not be moved to the new path (media 
 R99013 D rename file: the finished download could not be moved to the new path (downloads.db)
 R99014 D rename file: the core runtime stopped before the rename finished
 R91200 D playback: a queue page (radio / playlist continuation) ended without a result or engine error (the tokio task died); Up next shows the code with Retry (the JVM E60063, logged)
+R91300 - custom feed: the core runtime stopped before the create answered; the form shows the code (the JVM E20170, logged)
+R91301 - custom feed: the core runtime stopped before the delete answered; the snackbar shows the code (the JVM E20171, logged)
+R91302 - custom feed: the engine gave no answer within the watchdog (create 40 s, delete 15 s); the form or the snackbar shows the code (the JVM E20031, logged)
 R97001 D ymusic account dialog: an action failed with no error code (a captcha still asked for, a base url that does not parse; the JVM E93006)
 R97002 D ymusic captcha: the service's puzzle picture or piece does not decode; the dialog shows the code (captured)
 R97101 D ymix screen: an action (vote, chat, report, block, room list) failed with no error code (a call before a room is joined, a block without the author's id, a base url that does not parse; the JVM E94007)
