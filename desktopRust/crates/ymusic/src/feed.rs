@@ -962,7 +962,6 @@ impl FeedView {
         self.custom_feed_prompt.clear();
         self.custom_feed_submitting = false;
         self.custom_feed_failure = None;
-        self.custom_feed_deleting = false;
     }
 
     /// Subscribe / Unsubscribe from a channel item's menu, reported by notification.
