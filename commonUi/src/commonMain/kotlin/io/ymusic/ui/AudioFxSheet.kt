@@ -90,7 +90,7 @@ internal fun PlaybackFxSheet(player: Player, onDismiss: () -> Unit) {
                 range = 0.25f..3f,
                 onChange = { player.speed = it },
             )
-            if (LocalPlayingOn.current == null) {
+            if (LocalPlayingOn.current.takesSound) {
                 Spacer(Modifier.height(20.dp))
                 RateBlock(
                     title = stringResource(Res.string.sound_pitch, "").trim(),

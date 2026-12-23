@@ -146,6 +146,8 @@ internal class RoutedPlayer(private val local: Player, private val remote: State
 
     override fun setEqBands(bands: List<Float>) = target.setEqBands(bands)
 
+    override fun setEqBand(index: Int, db: Float) = target.setEqBand(index, db)
+
     override fun setBassBoost(db: Float) = target.setBassBoost(db)
 
     override fun setVirtualizer(width: Float) = target.setVirtualizer(width)

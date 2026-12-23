@@ -340,8 +340,10 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   shared `LeaveButtons` (`ElevatedBarDialog.kt`): Keep playing at the start, Cancel and Stop music at the end; Stop
   music is `leave(true)`, after which the device is stopped with an empty queue. While another device plays, Now
   Playing's quality menu lists that device's qualities and picks for it (shown only when the device reports any);
-  speed stays, and what cannot reach the other device is hidden (`LocalPlayingOn`): captions, SponsorBlock, the
-  equalizer, pitch, the sleep timer, reload. Local files do not play on another device: they are refused with a
+  speed stays, and so do pitch, the equalizer (its preset menu, faders and knobs, and Settings' Equalizer row) and the
+  sleep timer where the device lists `sound` (`PlayingOn.takesSound`): they set the device's own, it runs the timer,
+  and its "Use system sound effects" shows, read-only, while on there. What cannot reach the other device is hidden
+  (`LocalPlayingOn`): captions, SponsorBlock, reload, and the sound controls of a device without `sound`. Local files do not play on another device: they are refused with a
   message. A station does (`LiveMode.kt`): the screens steer a `LiveMode`, and `YmixServices.live` is a `RoutedLive`,
   this device's own `YmixLive` (`YmixServices.localLive`, what its own player's locks, SponsorBlock and the hosting
   end bind to) or, while a device with the `live` capability plays, a `RemoteLiveMode` built on what that device

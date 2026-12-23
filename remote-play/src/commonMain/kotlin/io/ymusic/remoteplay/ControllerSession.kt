@@ -47,7 +47,7 @@ internal class ControllerSession private constructor(
 ) {
     private sealed interface Outgoing
 
-    private class Command(val name: String, val arguments: JsonObjectBuilder.() -> Unit, val answer: CompletableDeferred<String?>?) : Outgoing
+    private class Command(val name: String, val arguments: JsonObject, val answer: CompletableDeferred<String?>?) : Outgoing
 
     /** A message that needs nothing more: a `sync`. */
     private class Ready(val message: String) : Outgoing
@@ -62,7 +62,7 @@ internal class ControllerSession private constructor(
     private val pendingLock = Mutex()
     private val pending = HashMap<Long, Command>()
 
-    /** The newest of each [LATEST_WINS] command made while one of its kind is unanswered, in the order made. */
+    /** Each [LATEST_WINS] kind's commands made while one of it is unanswered, merged, in the order last made. */
     private val waiting = LinkedHashMap<String, Command>()
     private var lastCommandId = 0L
 
@@ -87,7 +87,7 @@ internal class ControllerSession private constructor(
      * completes with the refusal's reason, or null once the host carried the command out.
      */
     fun command(name: String, arguments: JsonObjectBuilder.() -> Unit, answer: CompletableDeferred<String?>? = null) {
-        outbox.trySend(Command(name, arguments, answer))
+        outbox.trySend(Command(name, buildJsonObject(arguments), answer))
     }
 
     fun close() = channel.close()
@@ -138,7 +138,8 @@ internal class ControllerSession private constructor(
 
     /**
      * What the writer sends for [item], in order: nothing for a command that waits behind one of its kind
-     * ([LATEST_WINS]). Any other command first sends what waits, so nothing overtakes a command made before it.
+     * ([LATEST_WINS]), merged into the one already waiting ([mergeArguments]). Any other command first sends what
+     * waits, so nothing overtakes a command made before it.
      */
     private suspend fun encode(item: Outgoing): List<String> = when (item) {
         is Ready -> listOf(item.message)
@@ -152,12 +153,12 @@ internal class ControllerSession private constructor(
         Release -> pendingLock.withLock { sendWaiting(all = false) }
         is Command -> pendingLock.withLock {
             if (item.name in LATEST_WINS) {
-                waiting.remove(item.name)
+                val merged = waiting.remove(item.name)?.let { Command(item.name, mergeArguments(it.arguments, item.arguments), item.answer) } ?: item
                 if (pending.values.any { it.name == item.name }) {
-                    waiting[item.name] = item
+                    waiting[item.name] = merged
                     emptyList()
                 } else {
-                    listOf(numbered(item))
+                    listOf(numbered(merged))
                 }
             } else {
                 sendWaiting(all = true) + numbered(item)
@@ -205,6 +206,8 @@ internal class ControllerSession private constructor(
             }
             MessageType.QUALITY -> player.onQuality(qualityOf(message.objectOrNull("quality")))
             MessageType.LIVE -> player.onLive(liveOf(message.objectOrNull("live")))
+            MessageType.TONE -> player.onTone(WireTone.of(message.objectOrNull("tone")))
+            MessageType.SLEEP -> player.onSleep(WireSleep.of(message.objectOrNull("sleep")))
             MessageType.PONG -> {
                 val sentAt = message.longOrNull("t0") ?: return
                 val hostNow = message.longOrNull("now") ?: return
@@ -236,7 +239,7 @@ internal class ControllerSession private constructor(
         put("t", MessageType.COMMAND)
         put("id", id)
         put("c", command.name)
-        command.arguments(this)
+        command.arguments.forEach { (key, value) -> put(key, value) }
     }.toString()
 
     /** The command [id] answers; one of its kind that waited behind it goes next ([Release]). */
@@ -277,6 +280,8 @@ internal class ControllerSession private constructor(
             playback = state.objectOrNull("playback")?.let(WirePlayback::of) ?: WirePlayback(),
             clockOffsetMs = clock.offsetMs,
             capabilities = capabilities,
+            tone = WireTone.of(state.objectOrNull("tone")),
+            sleep = WireSleep.of(state.objectOrNull("sleep")),
         )
         player.onQuality(qualityOf(state.objectOrNull("quality")))
         player.onLive(liveOf(state.objectOrNull("live")))
@@ -287,10 +292,10 @@ internal class ControllerSession private constructor(
         const val SILENCE_MS = 25_000L
 
         /**
-         * Commands a dragged slider makes many of: one is on its way at a time and only the newest made meanwhile
-         * follows it, so a drag costs the relay's frame allowance a few frames, not hundreds.
+         * Commands a dragged slider makes many of: one is on its way at a time and only the newest of each field made
+         * meanwhile follows it, so a drag costs the relay's frame allowance a few frames, not hundreds.
          */
-        private val LATEST_WINS = setOf(RemoteCommand.SEEK, RemoteCommand.VOLUME, RemoteCommand.SPEED)
+        private val LATEST_WINS = setOf(RemoteCommand.SEEK, RemoteCommand.VOLUME, RemoteCommand.SPEED, RemoteCommand.PITCH, RemoteCommand.TONE)
 
         /** Few enough that the host's answers to one document never outrun its own writer. */
         private const val MAX_BATCH = 16

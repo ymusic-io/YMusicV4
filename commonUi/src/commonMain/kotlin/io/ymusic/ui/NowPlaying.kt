@@ -1832,7 +1832,7 @@ internal fun PlayerSleepTimerButton(
     iconSize: Dp = 24.dp,
     hitSize: Dp = 40.dp,
 ) {
-    if (LocalPlayingOn.current != null) return
+    if (!LocalPlayingOn.current.takesSound) return
     val player = coordinator.player
     val sleepMs by player.sleepTimerMs.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -1983,7 +1983,7 @@ private fun SpeedAction(player: io.ymusic.player.Player, tint: Color, iconSize: 
 /** Opens the equalizer sheet, as the ⋮ menu does. */
 @Composable
 private fun EqualizerAction(coordinator: PlaybackCoordinator, tint: Color, iconSize: Dp, hitSize: Dp) {
-    if (LocalPlayingOn.current != null) return
+    if (!LocalPlayingOn.current.takesSound) return
     var eqOpen by remember { mutableStateOf(false) }
     HoldVideoOverlay(eqOpen)
     val config by coordinator.player.config.collectAsStateWithLifecycle()
@@ -2153,7 +2153,7 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
                 }
             }
             if (ytPlaylists != null || stationCreator != null || current != null) MoreMenuDivider()
-            val playingElsewhere = LocalPlayingOn.current != null
+            val playingOn = LocalPlayingOn.current
             if (!LocalLiveFollowing.current) {
                 MoreMenuItem(
                     Icons.Outlined.Speed,
@@ -2164,7 +2164,7 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
                     open = false
                 }
             }
-            if (!playingElsewhere) {
+            if (playingOn.takesSound) {
                 MoreMenuItem(
                     Icons.Outlined.Equalizer,
                     stringResource(Res.string.sound_eq),
@@ -2185,7 +2185,7 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
                     open = false
                 }
             }
-            if (!playingElsewhere) {
+            if (playingOn == null) {
                 MoreMenuDivider()
                 MoreMenuItem(Icons.Outlined.Refresh, stringResource(Res.string.menu_reload_player)) {
                     player.reload()

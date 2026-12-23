@@ -25,7 +25,7 @@ No UI lives here. The module has no Compose dependency.
 |---|---|
 | `RemoteDevices` | Both ends against one account service. Host: `publish(host, identity)` (record, LAN listener, relay pairs) until cancelled, `unpublish()` when it stops being a device. Controller: `list()`, `connect(device)`, `leave(stopPlayback)`, `connection: StateFlow<RemoteConnection>`, `player: RemotePlayer`. |
 | `RemoteHost` | Binds a `Player` to its controllers, of one device at a time ([One controller at a time](#one-controller-at-a-time)): `serve(pipe, key, transport, log)` per connection, `controllers: StateFlow<List<RemoteController>>`. `playingOn: StateFlow<String?>` names the device the host itself plays on, and while it does nobody controls the host. `onPlayTaken` runs on the player's thread each time a controller's command put a song up (see [Commands](#commands)). Given a `RemoteLiveHost` it reports and steers the host's [live station](#live-station). |
-| `RemotePlayer` | The host as a `Player`: state from the wire, mutators become commands. `device`, `refusals`, `capabilities`, `offer(queue, positionMs)`, and for a live station `live`, `liveJoin`, `liveSync`, `livePick`. |
+| `RemotePlayer` | The host as a `Player`: state from the wire, mutators become commands. `device`, `refusals`, `capabilities`, `offer(queue, positionMs)`, and for a live station `live`, `liveJoin`, `liveSync`, `livePick`. With `sound` its `config` carries the host's pitch and [tone](#sound) and `sleepTimerMs`/`sleepAfterCurrent` its sleeps, all set through the `Player` setters. |
 | `RemoteLiveHost`, `RemoteLiveState` | A host's own live mode as `RemoteHost` drives it, and the station it follows as it reports it. The module knows nothing of ymix: the app adapts its live mode to the interface. |
 | `RemoteConnection` | `Off`, `ConnectingLan`, `WaitingForDevice`, `ConnectedLan`, `ConnectedRelay`, `Lost(reason, code, retryInMs, controller, playingOn)`. |
 | `RemoteDevice` | A listed device: `online`, `proto`, `protoMin`, and `versionGap` (which of the two has to update, known before connecting). |
@@ -291,18 +291,20 @@ in [Compatibility](#compatibility).
 
 | Message | Fields |
 |---|---|
-| `state` | `rev`, `now` (the host's clock, ms), `caps` (the host's [capabilities](#capabilities)), `device` `{"name","kind"}`, `queue` (the queue object with `entries`), `playback`, `quality`? (the [video quality](#video-quality) object), `live`? (the [live station](#live-station) object or null). |
+| `state` | `rev`, `now` (the host's clock, ms), `caps` (the host's [capabilities](#capabilities)), `device` `{"name","kind"}`, `queue` (the queue object with `entries`), `playback`, `quality`? (the [video quality](#video-quality) object), `live`? (the [live station](#live-station) object or null), `tone`? and `sleep`? (the [sound](#sound) objects; `sleep` null while neither sleep is armed). |
 | `queue` | `rev`, `queue` (the queue object without `entries`), `ops` (absent when the entries did not change). |
 | `playback` | `rev`, `playback`. |
 | `quality` | `quality`: the whole [video quality](#video-quality) object. No `rev`. |
 | `live` | `live`: the whole [live station](#live-station) object, or null once the host follows none. No `rev`. |
+| `tone` | `tone`: the whole [tone](#sound) object. No `rev`. |
+| `sleep` | `sleep`: the whole [sleep](#sound) object, or null once neither sleep is armed. No `rev`. |
 | `pong` | `id` and `t0` echoed from the ping, `now` (the host's clock, ms). |
 | `ack` | `id` of the command carried out. |
 | `no` | `id` of the command refused, `reason`. |
 | `taken` | `by`: the name the controlling device gave in its `hi`, or null. `on`: the name of the device the host itself plays on, when that is why (`by` is null then), else absent. In place of the first `state`, to a controller of another device or to any controller while the host plays on another device; as the last message of a connection a newer one of the same device replaced, or of every connection once the host starts playing on another device. The host closes the connection after it. |
 
 `rev` is a counter of the host. `state` carries its current value; every `queue` and `playback` after it carries the
-previous value plus one. A message without `rev` (`quality`, `live`) carries all of what it is about and is outside the
+previous value plus one. A message without `rev` (`quality`, `live`, `tone`, `sleep`) carries all of what it is about and is outside the
 count, so a controller that does not know it skips it and stays in step. A controller that gets a delta with any other `rev`, or `ops` it cannot apply, sends `sync`
 and skips deltas until the next `state`.
 
@@ -403,7 +405,7 @@ An op that names an entry the controller does not hold, or an op it does not kno
 
 ```json
 {"status":"ready","playing":true,"pos":61250,"at":8812345,"speed":1.0,
- "duration":221000,"seekable":true,"live":false,"volume":1.0,
+ "duration":221000,"seekable":true,"live":false,"volume":1.0,"pitch":1.0,
  "error":{"code":"E60065","retry":true,"message":"…"}}
 ```
 
@@ -411,6 +413,7 @@ An op that names an entry the controller does not hold, or an op it does not kno
 - `playing`: the play intent (play/pause), whatever the status.
 - `pos`, `at`: the play-head was `pos` ms when the host's clock read `at` ms.
 - `speed`: the rate the play-head moves at.
+- `pitch`: the pitch factor, 1 while the speed is locked (`locked.rate`), as `speed` is then.
 - `duration`: ms; absent when unknown and for a live stream.
 - `error`: present with status `error`. `message` only when the host has a user-facing one.
 
@@ -442,6 +445,28 @@ every 10 s. A controller that has heard nothing for 25 s treats the connection a
 - The host sends `quality` when any of it changes, and in every `state`. An absent object is no options.
 - The `quality` command picks one for the host's player, as its own quality menu does; the host keeps the choice as
   its own setting. The controller's selection moves when the host reports it.
+
+### Sound
+
+```json
+{"eq":[0.0,0.0,2.5,0.0,0.0,0.0,0.0,0.0,-1.0,0.0],"bass":3.0,"virtualizer":1.0,"preamp":0.0,"inApp":true}
+{"ms":598000,"at":8812345}
+{"afterCurrent":true}
+```
+
+- `tone` (the first): every host has the same tone model, so no band layout crosses the wire. `eq` is the ten
+  equalizer bands in dB, lowest first; `bass` the bass boost in dB, `virtualizer` the stereo width (1 is none),
+  `preamp` the preamp in dB. A preset is a band curve, sent as `eq`. The host keeps each in its own range and reports
+  what it applied.
+- `inApp`: false while the host's own sound effects are bypassed for the system's, its own setting that a controller
+  shows and never changes. The values stay and are still reported.
+- `sleep` (the other two): a timer with `ms` left when the host's clock read `at`, or the end of the current song. The
+  host runs it, pauses when it is due, and arming one sleep disarms the other. Not streamed: the time left at host
+  time `T` is `max(0, ms − (T − at))`.
+- The host sends `tone` when any of it changes, `sleep` when a sleep is armed or disarmed or the time left is more than
+  1,000 ms from what the last one predicts, and both in every `state`. An absent `tone` is the flat one, an absent
+  `sleep` none.
+- A host keeps what a controller sets as its own settings, as its own sound menu does.
 
 ### Live station
 
@@ -496,6 +521,10 @@ Nothing above is shown by the controller before the host reports it.
 | `volume` | `value` 0 to 1 | `bad_request` |
 | `speed` | `value` 0.25 to 4 | `locked` (rate), `bad_request` |
 | `quality` | `value`: `auto`, `zero` or an id of `quality.options` | `bad_request` (an id the host does not offer now) |
+| `pitch` | `value` 0.5 to 2 | `locked` (rate), `bad_request` |
+| `tone` | any of `eq` (ten entries: dB −12 to 12, or null for a band left as it is), `bass` −12 to 12, `virtualizer` 0 to 2, `preamp` −12 to 12 | `bad_request` (none of them, or one out of range: nothing is set) |
+| `sleep` | `ms` 1 to 86,400,000; null or absent disarms both sleeps | `bad_request` |
+| `sleepAfterCurrent` | `on` | `bad_request` |
 | `liveJoin` | `room`: a station's id. `ifIdle`?: true to join only while the host plays nothing of its own | `busy` (with `ifIdle`), `bad_request` (not a station) |
 | `liveSync` | | `not_live` (the host follows no station) |
 | `livePick` | `room`, `video` `{"videoId","title","channel","durationMs"}` | `bad_request` |
@@ -512,7 +541,7 @@ Nothing above is shown by the controller before the host reports it.
 - After a command it carried out, a host tells its owner (`RemoteHost.onPlayTaken`) when the command put a song up:
   always for `setQueue`, `offer`, `jump`, `liveJoin` and `livePick`; for `next` and `prev` when there was a current
   entry; for `play` when playback was stopped or had ended on an entry; for any other command only when the current
-  entry is another one after it. `pause`, `seek`, `volume`, `speed`, `loop`, `shuffle` and edits that leave the
+  entry is another one after it. `pause`, `seek`, `volume`, `speed`, `pitch`, `tone`, the sleeps, `loop`, `shuffle` and edits that leave the
   current entry are not that.
 - `offer` is what a controller sends once when it connects: its own queue, current index and position. The host
   decides. While it plays (it has a current item and `playWhenReady` is true) it keeps its queue and refuses with
@@ -521,8 +550,9 @@ Nothing above is shown by the controller before the host reports it.
   controller then shows what the host reports. To a host that already follows a station nothing is offered, and a
   controller that itself followed a station offers that instead: `liveJoin` with `ifIdle`, on the same terms.
 - `stop` keeps the queue. `clear` empties it.
-- A controller has one `seek`, one `volume` and one `speed` on its way at a time; only the newest made meanwhile
-  follows. A dragged slider costs a few frames. Any other command goes out after the one waiting, so the host gets
+- A controller has one `seek`, one `volume`, one `speed`, one `pitch` and one `tone` on its way at a time; only the
+  newest of each field made meanwhile follows: a `tone` made while one waits is merged into it, each field it carries
+  replacing the waiting one's and each null band keeping the waiting one's. A dragged slider costs a few frames. Any other command goes out after the one waiting, so the host gets
   every command after those made before it: two seeks and a `next` made in one round trip arrive as seek, seek,
   `next`.
 
@@ -573,6 +603,7 @@ branches on a version number for a feature.
 | `move-block` | host | Takes `move` with `entries`. | The controller sends one `move` per entry. |
 | `volume` | host | Takes the `volume` command and reports `playback.volume`. | The controller sends no volume and leaves the volume keys to its own system. |
 | `quality` | host | Takes the `quality` command and reports [`quality`](#video-quality). | The controller shows no quality control. |
+| `sound` | host | Takes `pitch`, `tone`, `sleep` and `sleepAfterCurrent`, and reports `playback.pitch`, [`tone` and `sleep`](#sound). | The controller shows no pitch, equalizer or sleep timer. |
 | `live` | host | Reports [`live`](#live-station), takes `liveJoin`, `liveSync` and `livePick`, and lets a followed station be steered and left. | The controller plays no station there: it says so, and a station the host follows by itself stays `locked`. |
 
 What is not in the table is part of every build and needs no capability: the seven host messages (`state`, `queue`,

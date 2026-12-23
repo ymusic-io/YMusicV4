@@ -278,10 +278,11 @@ fun App(
                     } ?: emptyFlow()
                 }.collectAsStateWithLifecycle(null)
                 val remotePlayState by graph.remotePlayMode.state.collectAsStateWithLifecycle()
+                val remoteCapabilities by remember(ymix) { ymix?.remotePlay?.devices?.player?.capabilities ?: emptyFlow() }.collectAsStateWithLifecycle(emptySet())
                 val remoteControl = ymix?.remotePlay?.takeIf { it.hosts }?.let { remote -> remember(remote) { RemoteControlPanel(graph.settings, remote.controllers) } }
                 CompositionLocalProvider(
                     LocalImageLoader provides graph.imageLoader,
-                    LocalPlayingOn provides remotePlayState.playingOn(),
+                    LocalPlayingOn provides remotePlayState.playingOn(remoteCapabilities),
                     LocalRemoteControl provides remoteControl,
                     LocalAccountQrHost provides accountQrHost,
                     LocalRefreshRequests provides graph.refreshRequests,

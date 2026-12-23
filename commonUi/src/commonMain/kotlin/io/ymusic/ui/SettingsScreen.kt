@@ -180,7 +180,7 @@ internal fun SettingsScreen(graph: AppGraph, youtube: YouTubeAccountUi, onLogin:
         }
         SettingsSection(Res.string.settings_section_playback) {
             SoundRow(graph, speed = true)
-            SoundRow(graph, speed = false)
+            if (LocalPlayingOn.current.takesSound) SoundRow(graph, speed = false)
             CaptionStyleRow(graph)
             ToggleRow(graph, AppSettings.enablePip, Res.string.settings_enable_pip, Res.string.settings_enable_pip_hint)
             if (graph.audioFocusSetting) AudioFocusRow(graph)
@@ -256,10 +256,16 @@ private fun SoundRow(graph: AppGraph, speed: Boolean) {
 internal fun ToggleRow(graph: AppGraph, setting: BoolSetting, title: StringResource, hint: StringResource) {
     val scope = rememberCoroutineScope()
     val enabled by remember(graph, setting) { graph.settings.flow(setting) }.collectAsStateWithLifecycle()
+    SwitchRow(enabled, title, hint, Modifier.toggleable(value = enabled, role = Role.Switch) { scope.launch { graph.settings.put(setting, it) } })
+}
+
+/** [ToggleRow]'s look for a switch shown as [checked], doing what [modifier] makes it do. */
+@Composable
+internal fun SwitchRow(checked: Boolean, title: StringResource, hint: StringResource, modifier: Modifier = Modifier) {
     Row(
         Modifier
             .fillMaxWidth()
-            .toggleable(value = enabled, role = Role.Switch) { scope.launch { graph.settings.put(setting, it) } }
+            .then(modifier)
             .padding(horizontal = DesignSpacing.SettingsRowHorizontal, vertical = DesignSpacing.SettingsRowVertical),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -275,7 +281,7 @@ internal fun ToggleRow(graph: AppGraph, setting: BoolSetting, title: StringResou
                 modifier = Modifier.padding(top = DesignSpacing.Space2),
             )
         }
-        CompactSwitch(enabled)
+        CompactSwitch(checked)
     }
 }
 

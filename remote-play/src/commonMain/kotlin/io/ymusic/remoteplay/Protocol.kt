@@ -2,6 +2,7 @@ package io.ymusic.remoteplay
 
 import io.ymusic.player.LoopMode
 import io.ymusic.player.PlayableItem
+import io.ymusic.player.PlaybackConfig
 import io.ymusic.player.QueueOrigin
 import io.ymusic.player.VideoQualityOption
 import io.ymusic.player.VideoQualityState
@@ -13,6 +14,7 @@ import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import projectcommon.json.arrayOrNull
@@ -40,6 +42,8 @@ internal object MessageType {
     const val SYNC = "sync"
     const val QUALITY = "quality"
     const val LIVE = "live"
+    const val TONE = "tone"
+    const val SLEEP = "sleep"
 
     /**
      * Another device controls the host, or the host plays on another itself (`on`), in place of the first `state`; or
@@ -72,7 +76,13 @@ object RemoteCapability {
     /** A host that follows live stations for a controller: it reports [RemoteLiveState] and takes the `live…` commands. */
     const val LIVE = "live"
 
-    internal val OF_HOST = setOf(BATCH, OFFER, MOVE_BLOCK, VOLUME, QUALITY)
+    /**
+     * A host that reports its pitch, tone and sleep timer and takes [RemoteCommand.PITCH], [RemoteCommand.TONE],
+     * [RemoteCommand.SLEEP] and [RemoteCommand.SLEEP_AFTER_CURRENT].
+     */
+    const val SOUND = "sound"
+
+    internal val OF_HOST = setOf(BATCH, OFFER, MOVE_BLOCK, VOLUME, QUALITY, SOUND)
     internal val OF_CONTROLLER = setOf(BATCH)
 
     /** The capabilities [message] lists; none when it lists none, as a build from before them does. */
@@ -105,6 +115,16 @@ object RemoteCommand {
     const val VOLUME = "volume"
     const val SPEED = "speed"
     const val QUALITY = "quality"
+    const val PITCH = "pitch"
+
+    /** Any of the equalizer's bands, bass, virtualizer and preamp. */
+    const val TONE = "tone"
+
+    /** Pauses after a time, or disarms both sleeps. */
+    const val SLEEP = "sleep"
+
+    /** Pauses when the current song ends. */
+    const val SLEEP_AFTER_CURRENT = "sleepAfterCurrent"
 
     /** The device follows a live station, in sync. */
     const val LIVE_JOIN = "liveJoin"
@@ -188,6 +208,7 @@ internal data class WirePlayback(
     val live: Boolean = false,
     val error: WireError? = null,
     val volume: Float = 1f,
+    val pitch: Float = 1f,
 ) {
     val advancing: Boolean get() = status == PlaybackStatusName.READY && playing
 
@@ -221,6 +242,7 @@ internal data class WirePlayback(
             )
         }
         put("volume", volume)
+        put("pitch", pitch)
     }
 
     companion object {
@@ -237,8 +259,102 @@ internal data class WirePlayback(
                 WireError(failure.stringOrNull("code") ?: "", failure.boolOrNull("retry") ?: false, failure.stringOrNull("message"))
             },
             volume = json.doubleOrNull("volume")?.toFloat()?.coerceIn(0f, 1f) ?: 1f,
+            pitch = json.doubleOrNull("pitch")?.toFloat() ?: 1f,
         )
     }
+}
+
+/**
+ * The equalizer as it crosses the wire: [eq] the ten bands in dB, [bassDb], [virtualizer] and [preampDb]; [inApp]
+ * false while the host's system audio effects take over and bypass its own, which it keeps.
+ */
+internal data class WireTone(
+    val eq: List<Float> = List(EQ_BANDS) { 0f },
+    val bassDb: Float = 0f,
+    val virtualizer: Float = 1f,
+    val preampDb: Float = 0f,
+    val inApp: Boolean = true,
+) {
+    fun toJson(): JsonObject = buildJsonObject {
+        put("eq", JsonArray(eq.map { JsonPrimitive(it) }))
+        put("bass", bassDb)
+        put("virtualizer", virtualizer)
+        put("preamp", preampDb)
+        put("inApp", inApp)
+    }
+
+    companion object {
+        const val EQ_BANDS = 10
+        val GAIN_DB = -12.0..12.0
+        val VIRTUALIZER = 0.0..2.0
+
+        fun of(config: PlaybackConfig) = WireTone(
+            eq = List(EQ_BANDS) { config.eqBands.getOrElse(it) { 0f } },
+            bassDb = config.bassBoostDb,
+            virtualizer = config.virtualizer,
+            preampDb = config.preampDb,
+            inApp = config.inAppAudioFx,
+        )
+
+        fun of(json: JsonObject?): WireTone {
+            json ?: return WireTone()
+            val bands = json.arrayOrNull("eq").orEmpty()
+            return WireTone(
+                eq = List(EQ_BANDS) { (bands.getOrNull(it) as? JsonPrimitive)?.doubleOrNull?.toFloat() ?: 0f },
+                bassDb = json.doubleOrNull("bass")?.toFloat() ?: 0f,
+                virtualizer = json.doubleOrNull("virtualizer")?.toFloat() ?: 1f,
+                preampDb = json.doubleOrNull("preamp")?.toFloat() ?: 0f,
+                inApp = json.boolOrNull("inApp") ?: true,
+            )
+        }
+    }
+}
+
+/**
+ * An armed sleep as it crosses the wire: a timer with [remainingMs] left when the host's clock read [atMs], or, with
+ * [afterCurrent], the end of the current song. Not streamed: the time left counts down from those facts.
+ */
+internal data class WireSleep(val remainingMs: Long?, val atMs: Long, val afterCurrent: Boolean) {
+    /** The time left when the host's clock reads [hostNowMs]; null for [afterCurrent]. */
+    fun remainingAt(hostNowMs: Long): Long? = remainingMs?.let { (it - (hostNowMs - atMs).coerceAtLeast(0L)).coerceAtLeast(0L) }
+
+    fun toJson(): JsonObject = buildJsonObject {
+        if (remainingMs != null) {
+            put("ms", remainingMs)
+            put("at", atMs)
+        } else {
+            put("afterCurrent", true)
+        }
+    }
+
+    companion object {
+        /** The longest timer a host takes: a day. */
+        const val MAX_MS = 86_400_000L
+
+        fun of(json: JsonObject?): WireSleep? {
+            json ?: return null
+            json.longOrNull("ms")?.let { return WireSleep(it.coerceAtLeast(0L), json.longOrNull("at") ?: 0L, afterCurrent = false) }
+            return if (json.boolOrNull("afterCurrent") == true) WireSleep(null, 0L, afterCurrent = true) else null
+        }
+    }
+}
+
+/**
+ * [newer] taken into [older], a waiting command of the same kind: each field [newer] carries replaces [older]'s, and
+ * in a list of the same length [newer]'s nulls keep [older]'s entries.
+ */
+internal fun mergeArguments(older: JsonObject, newer: JsonObject): JsonObject {
+    if (older.isEmpty()) return newer
+    val merged = LinkedHashMap(older)
+    for ((key, value) in newer) {
+        val kept = older[key]
+        merged[key] = if (value is JsonArray && kept is JsonArray && value.size == kept.size) {
+            JsonArray(value.mapIndexed { index, entry -> if (entry is JsonNull) kept[index] else entry })
+        } else {
+            value
+        }
+    }
+    return JsonObject(merged)
 }
 
 /** The device's video qualities for what it plays, as it crosses the wire: [VideoQualityState] with nothing left out. */

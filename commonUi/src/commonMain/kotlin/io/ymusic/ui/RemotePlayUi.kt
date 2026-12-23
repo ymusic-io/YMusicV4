@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.ymusic.remoteplay.RemoteCapability
 import io.ymusic.remoteplay.RemoteController
 import io.ymusic.remoteplay.RemoteDevice
 import io.ymusic.remoteplay.RemoteDeviceIdentity
@@ -98,13 +99,19 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import org.jetbrains.compose.resources.stringResource
 
-/** The device the app plays on while "Play on TV" is on. */
-internal class PlayingOn(val name: String, val kind: String, val reconnecting: Boolean)
+/** The device the app plays on while "Play on TV" is on; [sound] when it takes pitch, the equalizer and the sleep timer. */
+internal class PlayingOn(val name: String, val kind: String, val reconnecting: Boolean, val sound: Boolean)
 
 /** Null while this device plays for itself. */
 internal val LocalPlayingOn = compositionLocalOf<PlayingOn?> { null }
 
-internal fun RemotePlayState.playingOn(): PlayingOn? = (this as? RemotePlayState.On)?.let { PlayingOn(it.device.name, it.device.kind, it.reconnecting) }
+/** Pitch, the equalizer and the sleep timer can be set: this device plays, or the one played on takes them. */
+internal val PlayingOn?.takesSound: Boolean get() = this == null || sound
+
+/** [capabilities]: what the device played on lists. */
+internal fun RemotePlayState.playingOn(capabilities: Set<String>): PlayingOn? = (this as? RemotePlayState.On)?.let {
+    PlayingOn(it.device.name, it.device.kind, it.reconnecting, sound = RemoteCapability.SOUND in capabilities)
+}
 
 /** A kind this build does not know is a device like any other, under a plain icon and no kind line. */
 internal fun remoteDeviceIcon(kind: String): ImageVector = when (kind) {
@@ -486,7 +493,7 @@ internal fun PlayingOnLine(playingOn: PlayingOn, style: TextStyle) {
 private fun RemoteVolume(graph: AppGraph) {
     val mode = graph.remotePlayMode
     val steps by mode.volumeSteps.collectAsStateWithLifecycle()
-    val playingOn = mode.state.collectAsStateWithLifecycle().value.playingOn()
+    val playingOn = mode.state.collectAsStateWithLifecycle().value as? RemotePlayState.On
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(steps) {
         if (steps == 0) return@LaunchedEffect
@@ -497,7 +504,7 @@ private fun RemoteVolume(graph: AppGraph) {
     if (!shown || playingOn == null) return
     val config by graph.player.config.collectAsStateWithLifecycle()
     Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = DesignSpacing.Space16), contentAlignment = Alignment.TopCenter) {
-        RemoteVolumePill(playingOn.kind, config.volume)
+        RemoteVolumePill(playingOn.device.kind, config.volume)
     }
 }
 

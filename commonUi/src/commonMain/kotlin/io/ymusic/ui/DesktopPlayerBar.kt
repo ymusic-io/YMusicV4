@@ -250,7 +250,7 @@ private fun BarPlayPause(coordinator: PlaybackCoordinator, status: PlaybackStatu
     }
 }
 
-/** equalizer · speed and pitch (not while a room plays) · [sleep timer] · volume; no equalizer or timer while another device plays. */
+/** equalizer · speed and pitch (not while a room plays) · [sleep timer] · volume; no equalizer or timer on a device played on that takes none. */
 @Composable
 private fun BarSideControls(coordinator: PlaybackCoordinator, sleep: Boolean) {
     val player = coordinator.player
@@ -258,7 +258,7 @@ private fun BarSideControls(coordinator: PlaybackCoordinator, sleep: Boolean) {
     var eqOpen by remember { mutableStateOf(false) }
     var speedOpen by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        if (LocalPlayingOn.current == null) {
+        if (LocalPlayingOn.current.takesSound) {
             ActionIcon(Icons.Default.Tune, stringResource(Res.string.sound_eq), iconSize = BarSmallIcon, onClick = { eqOpen = true })
         }
         if (!LocalLiveFollowing.current) {

@@ -37,8 +37,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import projectcommon.error.CodedError
@@ -71,11 +73,18 @@ class RemoteQueuePageException(override val code: String) :
  * [live] is the station the device follows; [liveJoin], [liveSync] and [livePick] steer it, where it lists
  * [RemoteCapability.LIVE]. Seeks, skips and jumps are the same commands as ever: the device takes them out of sync.
  *
- * What makes no sense from afar does nothing, and its state reads as the default: captions, audio
- * tracks, the equalizer and the other audio effects, pitch, audio-only, scale mode, ducking, fade gain, rate nudge,
- * the video-hidden hint, skip segments (the device arms its own), the sleep timer, the three locks (they are the
- * device's own; [queueLocked], [orderLock] and [rateLocked] mirror them), [preloadNext], [refreshOnNext],
- * [reload], [prepareYoutubeEngine] and [release] (the [RemoteDevices] that made this player owns it).
+ * Where the device lists [RemoteCapability.SOUND], [config] carries its pitch, equalizer, bass, virtualizer and
+ * preamp, and whether its own audio effects are bypassed for the system's ([PlaybackConfig.inAppAudioFx], its own
+ * setting, which [setInAppAudioFx] does not change); [setPitch], [setEqBands], [setEqBand], [setBassBoost],
+ * [setVirtualizer] and [setPreamp] set them there. The device runs the sleep timer: [sleepTimerMs] counts down from
+ * what it last reported, each second while something collects it, and [setSleepTimer] and [setSleepAfterCurrent]
+ * arm and disarm it there.
+ *
+ * What makes no sense from afar does nothing, and its state reads as the default: captions, audio tracks, stable
+ * volume, audio-only, scale mode, ducking, fade gain, rate nudge, the video-hidden hint, skip segments (the device
+ * arms its own), the three locks (they are the device's own; [queueLocked], [orderLock] and [rateLocked] mirror
+ * them), [preloadNext], [refreshOnNext], [reload], [prepareYoutubeEngine] and [release] (the [RemoteDevices] that
+ * made this player owns it).
  */
 class RemotePlayer internal constructor(
     scope: CoroutineScope,
@@ -87,6 +96,8 @@ class RemotePlayer internal constructor(
         val meta: WireQueueMeta,
         val playback: WirePlayback,
         val clockOffsetMs: Long,
+        val tone: WireTone = WireTone(),
+        val sleep: WireSleep? = null,
     ) {
         fun copy(
             session: ControllerSession? = this.session,
@@ -94,7 +105,9 @@ class RemotePlayer internal constructor(
             meta: WireQueueMeta = this.meta,
             playback: WirePlayback = this.playback,
             clockOffsetMs: Long = this.clockOffsetMs,
-        ) = View(session, entries, meta, playback, clockOffsetMs)
+            tone: WireTone = this.tone,
+            sleep: WireSleep? = this.sleep,
+        ) = View(session, entries, meta, playback, clockOffsetMs, tone, sleep)
     }
 
     /** Written by the one running session, read by the mutators on any thread. */
@@ -149,8 +162,10 @@ class RemotePlayer internal constructor(
     override val captionLines: StateFlow<List<CaptionLine>> = MutableStateFlow(emptyList())
     override val audioTracks: StateFlow<AudioTrackState> = MutableStateFlow(AudioTrackState.DEFAULT)
     override val audioSessionId: StateFlow<Int> = MutableStateFlow(0)
-    override val sleepTimerMs: StateFlow<Long?> = MutableStateFlow(null)
-    override val sleepAfterCurrent: StateFlow<Boolean> = MutableStateFlow(false)
+    private val mutableSleepTimerMs = MutableStateFlow<Long?>(null)
+    override val sleepTimerMs: StateFlow<Long?> = mutableSleepTimerMs.asStateFlow()
+    private val mutableSleepAfterCurrent = MutableStateFlow(false)
+    override val sleepAfterCurrent: StateFlow<Boolean> = mutableSleepAfterCurrent.asStateFlow()
     override val watchNextSeen: SharedFlow<WatchNextSeen> = MutableSharedFlow<WatchNextSeen>().asSharedFlow()
     override val skipSegments: StateFlow<List<SkipSegment>> = MutableStateFlow(emptyList())
 
@@ -167,6 +182,21 @@ class RemotePlayer internal constructor(
                 }
             }
         }
+        scope.launch {
+            val watched = mutableSleepTimerMs.subscriptionCount.map { it > 0 }.distinctUntilChanged()
+            combine(views, watched) { view, collected -> view to collected }.collectLatest { (view, collected) ->
+                publishSleep(view)
+                if (view.session != null && view.sleep?.remainingMs != null && collected) {
+                    while (true) {
+                        val left = mutableSleepTimerMs.value ?: break
+                        if (left <= 0L) break
+                        // To the next whole second left, as the device's own timer ticks.
+                        delay((left % SLEEP_TICK_MS).takeIf { it > 0L } ?: SLEEP_TICK_MS)
+                        publishSleep(view)
+                    }
+                }
+            }
+        }
     }
 
     internal fun onState(
@@ -177,10 +207,12 @@ class RemotePlayer internal constructor(
         playback: WirePlayback,
         clockOffsetMs: Long,
         capabilities: Set<String>,
+        tone: WireTone,
+        sleep: WireSleep?,
     ) {
         mutableCapabilities.value = capabilities
         mutableDevice.value = device
-        show(View(session, entries, meta, playback, clockOffsetMs), queueChanged = true, playbackChanged = true)
+        show(View(session, entries, meta, playback, clockOffsetMs, tone, sleep), queueChanged = true, playbackChanged = true)
     }
 
     internal fun onQueue(entries: RemoteEntries, meta: WireQueueMeta) =
@@ -196,6 +228,10 @@ class RemotePlayer internal constructor(
     internal fun onLive(live: RemoteLiveState?) {
         mutableLive.value = live
     }
+
+    internal fun onTone(tone: WireTone) = show(view.copy(tone = tone), queueChanged = false, playbackChanged = true)
+
+    internal fun onSleep(sleep: WireSleep?) = show(view.copy(sleep = sleep), queueChanged = false, playbackChanged = false)
 
     internal fun onClock(clockOffsetMs: Long) {
         if (clockOffsetMs != view.clockOffsetMs) show(view.copy(clockOffsetMs = clockOffsetMs), queueChanged = false, playbackChanged = false)
@@ -214,7 +250,8 @@ class RemotePlayer internal constructor(
             atMs = 0L,
             status = if (current.playback.advancing) PlaybackStatusName.BUFFERING else current.playback.status,
         )
-        show(current.copy(session = null, playback = stoodStill, clockOffsetMs = 0L), queueChanged = false, playbackChanged = true)
+        val sleepStill = current.sleep?.copy(remainingMs = sleepNow(current), atMs = 0L)
+        show(current.copy(session = null, playback = stoodStill, clockOffsetMs = 0L, sleep = sleepStill), queueChanged = false, playbackChanged = true)
     }
 
     /**
@@ -281,12 +318,33 @@ class RemotePlayer internal constructor(
                 else -> PlaybackState.Idle
             }
             mutableStatus.value = PlaybackStatus(state = state, live = playback.live, playWhenReady = playback.playing)
-            mutableConfig.value = PlaybackConfig(volume = playback.volume, speed = playback.speed)
+            val tone = next.tone
+            mutableConfig.value = PlaybackConfig(
+                volume = playback.volume,
+                speed = playback.speed,
+                pitchFactor = playback.pitch,
+                eqBands = tone.eq,
+                bassBoostDb = tone.bassDb,
+                virtualizer = tone.virtualizer,
+                preampDb = tone.preampDb,
+                inAppAudioFx = tone.inApp,
+            )
         }
         views.value = next
     }
 
     private fun positionNow(view: View): Long = view.playback.positionAt(clockMs() + view.clockOffsetMs)
+
+    /** The sleep timer's time left, standing still while no device is connected. */
+    private fun sleepNow(view: View): Long? {
+        val sleep = view.sleep ?: return null
+        return if (view.session == null) sleep.remainingMs else sleep.remainingAt(clockMs() + view.clockOffsetMs)
+    }
+
+    private fun publishSleep(view: View) {
+        mutableSleepTimerMs.value = sleepNow(view)
+        mutableSleepAfterCurrent.value = view.sleep?.afterCurrent == true
+    }
 
     private fun publishProgress(view: View) {
         val position = positionNow(view)
@@ -581,15 +639,32 @@ class RemotePlayer internal constructor(
 
     override fun setRateNudge(rate: Float) = Unit
 
-    override fun setPitch(pitch: Float) = Unit
+    /** The device's pitch; refused while its speed is locked. */
+    override fun setPitch(pitch: Float) {
+        if (RemoteCapability.SOUND in mutableCapabilities.value) send(RemoteCommand.PITCH) { put("value", pitch.coerceIn(0.5f, 2f)) }
+    }
 
-    override fun setEqBands(bands: List<Float>) = Unit
+    override fun setEqBands(bands: List<Float>) = sendTone {
+        put("eq", JsonArray(List(WireTone.EQ_BANDS) { JsonPrimitive(bands.getOrElse(it) { 0f }.gain()) }))
+    }
 
-    override fun setBassBoost(db: Float) = Unit
+    /** Only [index]'s band crosses: a band set before it that the device has not reported yet is kept. */
+    override fun setEqBand(index: Int, db: Float) {
+        if (index !in 0 until WireTone.EQ_BANDS) return
+        sendTone { put("eq", JsonArray(List(WireTone.EQ_BANDS) { if (it == index) JsonPrimitive(db.gain()) else JsonNull })) }
+    }
 
-    override fun setVirtualizer(width: Float) = Unit
+    override fun setBassBoost(db: Float) = sendTone { put("bass", db.gain()) }
 
-    override fun setPreamp(db: Float) = Unit
+    override fun setVirtualizer(width: Float) = sendTone { put("virtualizer", width.coerceIn(0f, 2f)) }
+
+    override fun setPreamp(db: Float) = sendTone { put("preamp", db.gain()) }
+
+    private fun sendTone(fields: JsonObjectBuilder.() -> Unit) {
+        if (RemoteCapability.SOUND in mutableCapabilities.value) send(RemoteCommand.TONE, fields)
+    }
+
+    private fun Float.gain() = coerceIn(-12f, 12f)
 
     override fun setInAppAudioFx(enabled: Boolean) = Unit
 
@@ -609,9 +684,15 @@ class RemotePlayer internal constructor(
 
     override fun selectAudioTrack(id: String) = Unit
 
-    override fun setSleepTimer(durationMs: Long?) = Unit
+    /** Arms the device's timer for [durationMs], or disarms both of its sleeps. */
+    override fun setSleepTimer(durationMs: Long?) {
+        if (RemoteCapability.SOUND !in mutableCapabilities.value) return
+        send(RemoteCommand.SLEEP) { put("ms", durationMs?.coerceIn(1L, WireSleep.MAX_MS)) }
+    }
 
-    override fun setSleepAfterCurrent(enabled: Boolean) = Unit
+    override fun setSleepAfterCurrent(enabled: Boolean) {
+        if (RemoteCapability.SOUND in mutableCapabilities.value) send(RemoteCommand.SLEEP_AFTER_CURRENT) { put("on", enabled) }
+    }
 
     override fun refreshOnNext() = Unit
 
@@ -623,6 +704,7 @@ class RemotePlayer internal constructor(
 
     private companion object {
         const val PROGRESS_TICK_MS = 500L
+        const val SLEEP_TICK_MS = 1_000L
 
         /** Where the [RemoteHost.MAX_COMMAND_ENTRIES] of [size] entries a command carries begin, [start] in the middle. */
         fun windowStart(size: Int, start: Int): Int =

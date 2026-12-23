@@ -25,11 +25,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.put
 import okio.ByteString
 import okio.IOException
@@ -148,6 +151,8 @@ class RemoteHost(
     private var sentPlayback = WirePlayback()
     private var sentQuality = VideoQualityState.DEFAULT
     private var sentLive: RemoteLiveState? = null
+    private var sentTone = WireTone()
+    private var sentSleep: WireSleep? = null
 
     /** The ids given to the entries of a [Player] that names none, for as long as its item list stays the same list. */
     private var mintedFor: List<PlayableItem>? = null
@@ -364,6 +369,8 @@ class RemoteHost(
             sentItems = emptyList()
             sentQuality = VideoQualityState.DEFAULT
             sentLive = null
+            sentTone = WireTone()
+            sentSleep = null
             mintedFor = null
             mintedIds = emptyList()
         }
@@ -373,7 +380,10 @@ class RemoteHost(
         launch { player.queue.collect { refreshQueue() } }
         launch { player.status.collect { refreshPlayback() } }
         launch { player.progress.collect { refreshPlayback() } }
-        launch { player.config.map { it.volume to it.speed }.distinctUntilChanged().collect { refreshPlayback() } }
+        launch { player.config.map { Triple(it.volume, it.speed, it.pitchFactor) }.distinctUntilChanged().collect { refreshPlayback() } }
+        launch { player.config.map(WireTone::of).distinctUntilChanged().collect { refreshTone() } }
+        launch { player.sleepTimerMs.collect { refreshSleep() } }
+        launch { player.sleepAfterCurrent.collect { refreshSleep() } }
         launch { player.videoQuality.collect { refreshQuality() } }
         live?.let { host -> launch { host.state.collect { refreshLive() } } }
         launch { player.queueLocked.collect { refreshQueue() } }
@@ -387,6 +397,35 @@ class RemoteHost(
         refreshPlayback()
         refreshQuality()
         refreshLive()
+        refreshTone()
+        refreshSleep()
+    }
+
+    private fun refreshTone() {
+        val tone = WireTone.of(player.config.value)
+        if (tone == sentTone) return
+        sentTone = tone
+        broadcast(HostMessage.Tone(tone))
+    }
+
+    private fun refreshSleep() {
+        val now = clockMs()
+        val remaining = player.sleepTimerMs.value
+        val sleep = when {
+            remaining != null -> WireSleep(remaining, now, afterCurrent = false)
+            player.sleepAfterCurrent.value -> WireSleep(null, 0L, afterCurrent = true)
+            else -> null
+        }
+        val sent = sentSleep
+        val predicted = sent?.remainingAt(now)
+        val same = when {
+            sleep == null || sent == null -> sleep == sent
+            remaining == null -> sent.afterCurrent
+            else -> predicted != null && abs(predicted - remaining) <= POSITION_TOLERANCE_MS
+        }
+        if (same) return
+        sentSleep = sleep
+        broadcast(HostMessage.Sleep(sleep))
     }
 
     private fun refreshLive() {
@@ -466,6 +505,7 @@ class RemoteHost(
             live = live,
             error = status.error?.let { WireError(it.code, it.canRetry, it.userMessage) },
             volume = config.volume,
+            pitch = if (player.rateLocked.value) 1f else config.pitchFactor,
         )
     }
 
@@ -480,8 +520,21 @@ class RemoteHost(
 
     private fun currentEntry(): Long? = player.queue.value.let { queue -> entryIds(queue).getOrNull(queue.currentIndex) }
 
-    private fun snapshot() =
-        HostMessage.State(revision, identity(), capabilities, sentIds, sentItems, sentMeta, sentPlayback, sentQuality, sentLive, live != null, clockMs())
+    private fun snapshot() = HostMessage.State(
+        revision,
+        identity(),
+        capabilities,
+        sentIds,
+        sentItems,
+        sentMeta,
+        sentPlayback,
+        sentQuality,
+        sentLive,
+        live != null,
+        sentTone,
+        sentSleep,
+        clockMs(),
+    )
 
     private fun broadcast(message: HostMessage) {
         for (connection in connections) connection.offer(message)
@@ -636,8 +689,48 @@ class RemoteHost(
                 val speed = command.doubleOrNull("value")?.takeIf { it in 0.25..4.0 } ?: return RemoteRefusalReason.BAD_REQUEST
                 player.speed = speed.toFloat()
             }
+            RemoteCommand.PITCH -> {
+                if (player.rateLocked.value) return RemoteRefusalReason.LOCKED
+                val pitch = command.doubleOrNull("value")?.takeIf { it in 0.5..2.0 } ?: return RemoteRefusalReason.BAD_REQUEST
+                player.setPitch(pitch.toFloat())
+            }
+            RemoteCommand.TONE -> return applyTone(command)
+            RemoteCommand.SLEEP -> {
+                if (command["ms"].isAbsent()) {
+                    player.setSleepTimer(null)
+                } else {
+                    val duration = command.longOrNull("ms")?.takeIf { it in 1L..WireSleep.MAX_MS } ?: return RemoteRefusalReason.BAD_REQUEST
+                    player.setSleepTimer(duration)
+                }
+            }
+            RemoteCommand.SLEEP_AFTER_CURRENT -> player.setSleepAfterCurrent(command.boolOrNull("on") ?: return RemoteRefusalReason.BAD_REQUEST)
             else -> return RemoteRefusalReason.UNKNOWN_COMMAND
         }
+        return null
+    }
+
+    /** Sets what a `tone` command carries, nothing when any of it is out of range; the refusal reason then. */
+    private fun applyTone(command: JsonObject): String? {
+        fun level(key: String, range: ClosedFloatingPointRange<Double>): Float? = command.doubleOrNull(key)?.takeIf { it in range }?.toFloat()
+        val eq = command["eq"]
+        val bands = when {
+            eq.isAbsent() -> null
+            eq !is JsonArray || eq.size != WireTone.EQ_BANDS -> return RemoteRefusalReason.BAD_REQUEST
+            else -> eq.map { band ->
+                if (band is JsonNull) null else (band as? JsonPrimitive)?.doubleOrNull?.takeIf { it in WireTone.GAIN_DB }?.toFloat() ?: return RemoteRefusalReason.BAD_REQUEST
+            }
+        }
+        val bass = if (command["bass"].isAbsent()) null else level("bass", WireTone.GAIN_DB) ?: return RemoteRefusalReason.BAD_REQUEST
+        val virtualizer = if (command["virtualizer"].isAbsent()) null else level("virtualizer", WireTone.VIRTUALIZER) ?: return RemoteRefusalReason.BAD_REQUEST
+        val preamp = if (command["preamp"].isAbsent()) null else level("preamp", WireTone.GAIN_DB) ?: return RemoteRefusalReason.BAD_REQUEST
+        if (bands == null && bass == null && virtualizer == null && preamp == null) return RemoteRefusalReason.BAD_REQUEST
+        if (bands != null && bands.any { it != null }) {
+            val current = player.config.value.eqBands
+            player.setEqBands(List(WireTone.EQ_BANDS) { bands[it] ?: current.getOrElse(it) { 0f } })
+        }
+        bass?.let(player::setBassBoost)
+        virtualizer?.let(player::setVirtualizer)
+        preamp?.let(player::setPreamp)
         return null
     }
 
@@ -696,6 +789,8 @@ internal sealed interface HostMessage {
         private val quality: VideoQualityState,
         private val live: RemoteLiveState?,
         private val reportsLive: Boolean,
+        private val tone: WireTone,
+        private val sleep: WireSleep?,
         private val now: Long,
     ) : HostMessage {
         override fun encode(): String = buildJsonObject {
@@ -720,6 +815,24 @@ internal sealed interface HostMessage {
             put("playback", playback.toJson())
             put("quality", quality.toJson())
             if (reportsLive) put("live", live?.toJson() ?: JsonNull)
+            put("tone", tone.toJson())
+            put("sleep", sleep?.toJson() ?: JsonNull)
+        }.toString()
+    }
+
+    /** As [Quality]: the whole of it, outside the revisions. */
+    class Tone(private val tone: WireTone) : HostMessage {
+        override fun encode(): String = buildJsonObject {
+            put("t", MessageType.TONE)
+            put("tone", tone.toJson())
+        }.toString()
+    }
+
+    /** As [Quality]: the whole of it, outside the revisions. Null once neither sleep is armed. */
+    class Sleep(private val sleep: WireSleep?) : HostMessage {
+        override fun encode(): String = buildJsonObject {
+            put("t", MessageType.SLEEP)
+            put("sleep", sleep?.toJson() ?: JsonNull)
         }.toString()
     }
 
