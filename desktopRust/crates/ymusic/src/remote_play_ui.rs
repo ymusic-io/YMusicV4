@@ -456,9 +456,15 @@ impl RemotePlayPicker {
             let index = *next;
             *next += 1;
             let (mode, picked) = (self.mode.clone(), device.clone());
-            let connect = Rc::new(move |cx: &mut App| {
+            let connect = Rc::new(move |window: &mut Window, cx: &mut App| {
                 let device = picked.clone();
-                mode.update(cx, |mode, cx| mode.connect(device, cx));
+                let played_on = mode.read(cx).state().playing_on().map(|(played_on, _)| played_on.clone());
+                match played_on {
+                    Some(played_on) if played_on.id != device.id => {
+                        DisconnectDialog::open(played_on.name, Some(device), mode.clone(), window, cx)
+                    }
+                    _ => mode.update(cx, |mode, cx| mode.connect(device, false, cx)),
+                }
             });
             let on_enter = connect.clone();
             let row = div()
@@ -469,8 +475,8 @@ impl RemotePlayPicker {
                 .cursor_pointer()
                 .hover(|style| style.bg(cx.theme().primary.opacity(HOVER_ALPHA)))
                 .child(content)
-                .on_click(move |_, _, cx| connect(cx))
-                .on_action(move |_: &Confirm, _, cx| on_enter(cx));
+                .on_click(move |_, window, cx| connect(window, cx))
+                .on_action(move |_: &Confirm, window, cx| on_enter(window, cx));
             self.focus.item(index, row, cx).into_any_element()
         } else {
             div()
@@ -616,7 +622,7 @@ impl Render for RemotePlayPicker {
                 index,
                 destructive_button("remote-play-disconnect", t(Str::RemotePlayDisconnect), true, cx),
                 true,
-                move |_, window, cx| DisconnectDialog::open(name.clone(), mode.clone(), window, cx),
+                move |_, window, cx| DisconnectDialog::open(name.clone(), None, mode.clone(), window, cx),
                 cx,
             )
         });
@@ -641,29 +647,46 @@ impl Render for RemotePlayPicker {
 }
 
 /// Leaving the device (the JVM `DisconnectDialog`): Keep playing at the start, then Cancel and Stop music, which also
-/// empties its queue, at the end.
+/// empties its queue, at the end. `next` is the device picked to play on after it (the JVM `Leaving.next`), if any.
 struct DisconnectDialog {
     device: String,
+    next: Option<RemoteDevice>,
     mode: Entity<RemotePlayMode>,
     focus: FocusList,
     room: MeasuredWidth,
 }
 
 impl DisconnectDialog {
-    fn open(device: String, mode: Entity<RemotePlayMode>, window: &mut Window, cx: &mut App) {
+    fn open(
+        device: String,
+        next: Option<RemoteDevice>,
+        mode: Entity<RemotePlayMode>,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
         let view =
-            cx.new(|cx| Self { device, mode, focus: FocusList::modal(None, cx), room: MeasuredWidth::default() });
+            cx.new(|cx| Self { device, next, mode, focus: FocusList::modal(None, cx), room: MeasuredWidth::default() });
         window.open_dialog(cx, move |dialog, window, _| chrome(dialog, DEFAULT_WIDTH, window).child(view.clone()));
     }
 
-    /// Closes this dialog and the picker under it, then leaves.
-    fn leave(mode: &Entity<RemotePlayMode>, stop_playback: bool, window: &mut Window, cx: &mut App) {
+    /// Closes this dialog, then goes on to `next` with the picker still open, or else closes the picker and leaves.
+    fn answer(
+        mode: &Entity<RemotePlayMode>,
+        next: Option<RemoteDevice>,
+        stop_playback: bool,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
         window.close_dialog(cx);
-        window.close_dialog(cx);
-        mode.update(cx, |mode, cx| {
-            mode.picker_open = false;
-            mode.leave(stop_playback, cx);
-        });
+        let Some(next) = next else {
+            window.close_dialog(cx);
+            mode.update(cx, |mode, cx| {
+                mode.picker_open = false;
+                mode.leave(stop_playback, cx);
+            });
+            return;
+        };
+        mode.update(cx, |mode, cx| mode.connect(next, stop_playback, cx));
     }
 }
 
@@ -671,6 +694,7 @@ impl Render for DisconnectDialog {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let tones = Tones::of(cx);
         let (keep, stop) = (self.mode.clone(), self.mode.clone());
+        let (keep_next, stop_next) = (self.next.clone(), self.next.clone());
         let actions = [
             LeaveAction {
                 id: "remote-play-keep",
@@ -679,7 +703,9 @@ impl Render for DisconnectDialog {
                 enabled: true,
                 start: true,
                 busy: false,
-                on_press: Rc::new(move |window, cx| DisconnectDialog::leave(&keep, false, window, cx)),
+                on_press: Rc::new(move |window, cx| {
+                    DisconnectDialog::answer(&keep, keep_next.clone(), false, window, cx)
+                }),
             },
             LeaveAction {
                 id: "remote-play-cancel",
@@ -697,7 +723,9 @@ impl Render for DisconnectDialog {
                 enabled: true,
                 start: false,
                 busy: false,
-                on_press: Rc::new(move |window, cx| DisconnectDialog::leave(&stop, true, window, cx)),
+                on_press: Rc::new(move |window, cx| {
+                    DisconnectDialog::answer(&stop, stop_next.clone(), true, window, cx)
+                }),
             },
         ];
         let body = div()

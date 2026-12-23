@@ -157,7 +157,7 @@ pub type SessionEnded = Arc<dyn Fn(String) -> BoxFuture<'static, ()> + Send + Sy
 pub type ControllerId = Arc<dyn Fn() -> BoxFuture<'static, Option<String>> + Send + Sync>;
 
 enum Request {
-    Connect(RemoteDevice),
+    Connect { device: RemoteDevice, stop_playback: bool },
     Leave { stop_playback: bool },
 }
 
@@ -264,9 +264,11 @@ impl RemoteDevices {
         self.inner.list().await
     }
 
-    /// Enters the mode on `device`, leaving any other first.
-    pub fn connect(&self, device: RemoteDevice) {
-        let _ = self.inner.requests.send(Request::Connect(device));
+    /// Enters the mode on `device`, leaving any other first: with `stop_playback` that one is told to stop and to
+    /// empty its queue before its session closes, as [`Self::leave`] does; otherwise it plays on by itself.
+    /// [`Self::connection`] goes from the device left to `device` without passing [`RemoteConnection::Off`].
+    pub fn connect(&self, device: RemoteDevice, stop_playback: bool) {
+        let _ = self.inner.requests.send(Request::Connect { device, stop_playback });
     }
 
     /// Leaves the mode. With `stop_playback` the device is first told to stop and to empty its queue; otherwise it
@@ -299,7 +301,10 @@ async fn serve_requests(inner: std::sync::Weak<Inner>, mut requests: mpsc::Unbou
     while let Some(request) = requests.recv().await {
         let Some(inner) = inner.upgrade() else { return };
         match request {
-            Request::Connect(device) => {
+            Request::Connect { device, stop_playback } => {
+                if stop_playback {
+                    inner.player.stop_and_clear(STOP_ANSWER_WAIT).await;
+                }
                 if let Some(control) = control.take() {
                     control.cancel().await;
                 }

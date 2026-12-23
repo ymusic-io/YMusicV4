@@ -3,11 +3,11 @@
 //! and sends every control there; what the app shows is what the TV reports, never what was just asked of it.
 //!
 //! On the way in the local [`Playback`] is paused, keeping its queue for the way out, and that queue is offered to the
-//! TV, which takes it only while it plays nothing of its own. What the TV does not list among its capabilities is not
-//! asked of it. This computer's own live mode ends on the way in and [`RemotePlayMode::live_allowed`] keeps it from
-//! starting. A TV that follows stations for its controller ([`RemoteCapability::LIVE`]) is handed the station this
-//! computer followed, on the same terms as the queue; a TV already following a station is offered nothing and shown
-//! as it is.
+//! TV, which takes it only while it plays nothing of its own. A TV switched to from another one played on is offered
+//! nothing: the app shows what it plays. What the TV does not list among its capabilities is not asked of it. This
+//! computer's own live mode ends on the way in and [`RemotePlayMode::live_allowed`] keeps it from starting. A TV that
+//! follows stations for its controller ([`RemoteCapability::LIVE`]) is handed the station this computer followed, on
+//! the same terms as the queue; a TV already following a station is offered nothing and shown as it is.
 //!
 //! A connection that broke is given [`RECONNECT_GRACE`] to come back before the mode is left; a TV that went offline
 //! ends it at once.
@@ -131,6 +131,9 @@ pub struct RemotePlayMode {
     /// The device as a player, for every [`YmixServices`]: the routed player holds it while [`Self::state`] is on.
     remote: Option<Entity<RemotePlayback>>,
     wanted: Option<RemoteDevice>,
+    /// This computer's own playback went to a device played on, and the mode was not left since: nothing more is
+    /// offered.
+    handed_over: bool,
     grace: Option<Task<()>>,
     off: Option<Task<()>>,
     listing: Option<Task<()>>,
@@ -155,6 +158,7 @@ impl RemotePlayMode {
             services: None,
             remote: None,
             wanted: None,
+            handed_over: false,
             grace: None,
             off: None,
             listing: None,
@@ -310,8 +314,11 @@ impl RemotePlayMode {
         RemoteDeviceList::Failed(error.code().unwrap_or_else(|| LIST_UNCODED.to_owned()))
     }
 
-    /// Plays on `device` from now on, once it is reached; another device played on is left playing.
-    pub fn connect(&mut self, device: RemoteDevice, cx: &mut Context<Self>) {
+    /// Plays on `device` from now on, once it is reached. Another device played on is left: with `stop_playback` it is
+    /// first told to stop and to empty its queue, as [`Self::leave`] does; otherwise it plays on. One asked for and not
+    /// reached yet plays nothing from this computer, and is simply dropped. Only a device reached from this computer's
+    /// own playback is offered its queue.
+    pub fn connect(&mut self, device: RemoteDevice, stop_playback: bool, cx: &mut Context<Self>) {
         let Some(services) = &self.services else { return };
         if self.state.device().map(|current| current.id) == Some(device.id) {
             return;
@@ -320,13 +327,14 @@ impl RemotePlayMode {
             return;
         }
         let devices = services.remote_devices.clone();
+        let stop_playback = stop_playback && matches!(self.state, RemotePlayState::On { .. });
         self.grace = None;
         self.offering = None;
         self.failure = None;
         self.wanted = Some(device.clone());
         self.set_played_on(false, cx);
         self.state = RemotePlayState::Connecting(device.clone());
-        devices.connect(device);
+        devices.connect(device, stop_playback);
         cx.notify();
     }
 
@@ -336,6 +344,7 @@ impl RemotePlayMode {
         let Some(services) = &self.services else { return };
         let devices = services.remote_devices.clone();
         self.wanted = None;
+        self.handed_over = false;
         self.grace = None;
         self.offering = None;
         self.state = RemotePlayState::Off;
@@ -388,6 +397,7 @@ impl RemotePlayMode {
 
     fn reset(&mut self, cx: &mut Context<Self>) {
         self.wanted = None;
+        self.handed_over = false;
         self.grace = None;
         self.off = None;
         self.listing = None;
@@ -481,6 +491,10 @@ impl RemotePlayMode {
         let own_queue = !playback.queue_id.starts_with(YMIX_QUEUE_PREFIX);
         self.local.update(cx, |playback, cx| playback.pause(cx));
         self.asked_volume = None;
+        if self.handed_over {
+            return;
+        }
+        self.handed_over = true;
         if !own_queue && station.is_none() {
             return;
         }
@@ -518,6 +532,7 @@ impl RemotePlayMode {
     fn end(&mut self, devices: &RemoteDevices, lost: bool, cx: &mut Context<Self>) {
         let state = std::mem::replace(&mut self.state, RemotePlayState::Off);
         self.wanted = None;
+        self.handed_over = false;
         self.grace = None;
         self.offering = None;
         self.set_played_on(false, cx);

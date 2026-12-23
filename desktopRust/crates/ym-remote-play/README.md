@@ -32,9 +32,10 @@ In `ymusic`, `remote_play.rs` is that app side (the JVM `RemotePlay`): `Playback
 
 ## The controlling end
 
-`RemoteDevices::list` the account's devices, `connect` one, `leave(stop_playback)`; `connection()` watches a
-`RemoteConnection` (`ConnectingLan`, `WaitingForDevice`, `ConnectedLan`, `ConnectedRelay`, `Lost { reason, code,
-retry_in_ms, controller, playing_on }`, `Off`). A host controls one device at a time: `RemoteDevices::new` takes the
+`RemoteDevices::list` the account's devices, `connect(device, stop_playback)` one, `leave(stop_playback)` (with
+`stop_playback` the device left is told to stop and to empty its queue first; a `connect` goes from it to the next
+without passing `Off`); `connection()` watches a `RemoteConnection` (`ConnectingLan`, `WaitingForDevice`,
+`ConnectedLan`, `ConnectedRelay`, `Lost { reason, code, retry_in_ms, controller, playing_on }`, `Off`). A host controls one device at a time: `RemoteDevices::new` takes the
 `ControllerId` that tells this install apart (the account's install id), and a host another device controls ends the
 connection at `Lost { reason: Taken, controller }`, the other device's name, never tried again; a host that plays on
 another device itself ends it the same way with `playing_on`, that device's name. `player()` is the device as a `RemotePlayer`: watches for its status, progress, queue, config
@@ -42,5 +43,8 @@ another device itself ends it the same way with `playing_on`, that device's name
 `refusals()` for the commands the host refused, and the commands themselves (`set_queue`, `offer`, `play`, `seek_to`,
 `move_block`, `set_volume`, `set_eq_band`, `set_sleep_timer` …), which only go out while a session is up.
 `close()` ends the controlling end's work for every handle, once its ymix service goes.
+In `ymusic`, `remote_play_mode.rs` sends `offer` (or `live_join`) once, when it enters the mode from the computer's own
+playback; a TV switched to from another one played on, until the mode is left, is offered nothing and shows what it
+plays.
 
 Every future here runs on tokio; nothing blocks the caller's thread.
