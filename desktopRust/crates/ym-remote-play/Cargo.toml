@@ -1,0 +1,39 @@
+[package]
+name = "ym-remote-play"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+ym-common = { path = "../ym-common" }
+thiserror.workspace = true
+tokio = { workspace = true, features = ["net"] }
+serde_json.workspace = true
+futures.workspace = true
+p256 = { version = "0.13", default-features = false, features = ["ecdh", "std"] }
+hmac = "0.12"
+sha2 = "0.10"
+getrandom = "0.2"
+base64 = "0.22"
+flate2 = "1"
+socket2 = "0.6"
+reqwest.workspace = true
+url.workspace = true
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "rustls-tls-native-roots"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+rustls-platform-verifier = "0.7"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_Networking_WinSock",
+] }
+
+[lints]
+workspace = true
