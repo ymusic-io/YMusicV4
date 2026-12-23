@@ -1373,7 +1373,7 @@
     <string name="custom_feed_deleted">Feed %1$s je izbrisan</string>
     <string name="legacy_import_title">Uvoz iz YMusica V3</string>
     <string name="legacy_import_hint">Playliste, najbolje pjesme i drugo</string>
-    <string name="legacy_import_desc">Odaberite što želite kopirati iz YMusica 3. Ondje se ništa ne mijenja.</string>
+    <string name="legacy_import_desc">Odaberite što želite kopirati iz YMusica V3. Ondje se ništa ne mijenja.</string>
     <string name="legacy_import_searches">Povijest pretraživanja</string>
     <string name="legacy_import_no_storage">YMusic V3 ne može čitati pohranu ovog uređaja pa su njegove lokalne pjesme izostavljene. Dopustite mu pristup pohrani da biste ih uključili.</string>
     <string name="legacy_import_empty">YMusic V3 nema ništa za uvoz.</string>

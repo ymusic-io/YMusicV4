@@ -1426,7 +1426,7 @@
     <string name="custom_feed_deleted">Лента «%1$s» удалена</string>
     <string name="legacy_import_title">Импорт из YMusic V3</string>
     <string name="legacy_import_hint">Плейлисты, топ треков и другое</string>
-    <string name="legacy_import_desc">Выберите, что скопировать из YMusic 3. Там ничего не изменится.</string>
+    <string name="legacy_import_desc">Выберите, что скопировать из YMusic V3. Там ничего не изменится.</string>
     <string name="legacy_import_searches">История поиска</string>
     <string name="legacy_import_no_storage">YMusic V3 не может прочитать память устройства, поэтому его локальные треки пропущены. Чтобы включить их, разрешите ему доступ к памяти.</string>
     <string name="legacy_import_empty">В YMusic V3 нечего импортировать.</string>

@@ -1373,7 +1373,7 @@
     <string name="custom_feed_deleted">S’ha suprimit el feed %1$s</string>
     <string name="legacy_import_title">Importa des de YMusic V3</string>
     <string name="legacy_import_hint">Llistes de reproducció, cançons més escoltades i més</string>
-    <string name="legacy_import_desc">Tria què vols copiar de YMusic 3. Allà no canvia res.</string>
+    <string name="legacy_import_desc">Tria què vols copiar de YMusic V3. Allà no canvia res.</string>
     <string name="legacy_import_searches">Historial de cerques</string>
     <string name="legacy_import_no_storage">YMusic V3 no pot llegir l’emmagatzematge d’aquest dispositiu, així que les seves cançons locals no s’hi inclouen. Dona-li accés a l’emmagatzematge per incloure-les.</string>
     <string name="legacy_import_empty">YMusic V3 no té res per importar.</string>

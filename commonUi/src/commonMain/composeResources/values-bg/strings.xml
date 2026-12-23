@@ -1320,7 +1320,7 @@
     <string name="custom_feed_deleted">Емисията „%1$s“ е изтрита</string>
     <string name="legacy_import_title">Импортиране от YMusic V3</string>
     <string name="legacy_import_hint">Плейлисти, топ песни и още</string>
-    <string name="legacy_import_desc">Изберете какво да се копира от YMusic 3. Там нищо не се променя.</string>
+    <string name="legacy_import_desc">Изберете какво да се копира от YMusic V3. Там нищо не се променя.</string>
     <string name="legacy_import_searches">История на търсенето</string>
     <string name="legacy_import_no_storage">YMusic V3 не може да чете хранилището на устройството, затова локалните му песни са пропуснати. Разрешете му достъп до хранилището, за да ги включите.</string>
     <string name="legacy_import_empty">В YMusic V3 няма нищо за импортиране.</string>

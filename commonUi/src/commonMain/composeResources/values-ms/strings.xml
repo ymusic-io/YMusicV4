@@ -1267,7 +1267,7 @@
     <string name="custom_feed_deleted">Suapan %1$s dipadamkan</string>
     <string name="legacy_import_title">Import daripada YMusic V3</string>
     <string name="legacy_import_hint">Senarai main, lagu teratas dan lain-lain</string>
-    <string name="legacy_import_desc">Pilih perkara yang hendak disalin daripada YMusic 3. Tiada apa-apa diubah di sana.</string>
+    <string name="legacy_import_desc">Pilih perkara yang hendak disalin daripada YMusic V3. Tiada apa-apa diubah di sana.</string>
     <string name="legacy_import_searches">Sejarah carian</string>
     <string name="legacy_import_no_storage">YMusic V3 tidak dapat membaca storan peranti ini, jadi lagu setempatnya tidak disertakan. Benarkan akses storan untuk menyertakannya.</string>
     <string name="legacy_import_empty">YMusic V3 tiada apa-apa untuk diimport.</string>

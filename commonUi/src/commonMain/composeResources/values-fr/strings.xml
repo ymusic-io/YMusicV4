@@ -1373,7 +1373,7 @@
     <string name="custom_feed_deleted">Flux %1$s supprimé</string>
     <string name="legacy_import_title">Importer depuis YMusic V3</string>
     <string name="legacy_import_hint">Playlists, meilleurs morceaux et plus</string>
-    <string name="legacy_import_desc">Choisissez ce qu’il faut copier depuis YMusic 3. Rien n’y est modifié.</string>
+    <string name="legacy_import_desc">Choisissez ce qu’il faut copier depuis YMusic V3. Rien n’y est modifié.</string>
     <string name="legacy_import_searches">Historique de recherche</string>
     <string name="legacy_import_no_storage">YMusic V3 ne peut pas lire le stockage de cet appareil, ses morceaux locaux ne sont donc pas inclus. Autorisez-lui l’accès au stockage pour les inclure.</string>
     <string name="legacy_import_empty">YMusic V3 n’a rien à importer.</string>

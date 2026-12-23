@@ -1634,7 +1634,7 @@
     <string name="custom_feed_deleted">%1$s feed deleted</string>
     <string name="legacy_import_title">Import from YMusic V3</string>
     <string name="legacy_import_hint">Playlists, top tracks and more</string>
-    <string name="legacy_import_desc">Choose what to copy from YMusic 3. Nothing there is changed.</string>
+    <string name="legacy_import_desc">Choose what to copy from YMusic V3. Nothing there is changed.</string>
     <string name="legacy_import_searches">Search history</string>
     <string name="legacy_import_no_storage">YMusic V3 can’t read this device’s storage, so its local songs are left out. Allow it storage access to include them.</string>
     <string name="legacy_import_empty">YMusic V3 has nothing to import.</string>
