@@ -253,6 +253,7 @@ fun App(
         val direction = if (isRtlLanguage(Locale.current.language)) LayoutDirection.Rtl else LayoutDirection.Ltr
         CompositionLocalProvider(LocalLayoutDirection provides direction) {
             YMusicTheme(palette) {
+                val accountQrHost = remember(graph) { graph.api?.let { AccountQrHost(it, graph.deviceName) } }
                 val platformUriHandler = LocalUriHandler.current
                 val uriHandler = remember(platformUriHandler) { SafeUriHandler(platformUriHandler, graph.logger?.fork("uri-handler")) }
                 val liveFollowing by graph.ymixFollowing.collectAsStateWithLifecycle()
@@ -278,6 +279,7 @@ fun App(
                 }.collectAsStateWithLifecycle(null)
                 CompositionLocalProvider(
                     LocalImageLoader provides graph.imageLoader,
+                    LocalAccountQrHost provides accountQrHost,
                     LocalRefreshRequests provides graph.refreshRequests,
                     LocalUriHandler provides uriHandler,
                     LocalLiveFollowing provides liveFollowing,

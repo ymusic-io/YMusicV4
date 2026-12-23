@@ -347,7 +347,6 @@
     <string name="signin_loading">サインインを読み込み中…</string>
     <string name="signin_unavailable">このデバイスではまだサインインできません</string>
     <string name="signin_qr_title">YMusic アプリでスキャン</string>
-    <string name="signin_qr_hint">スマートフォンで YMusic → 設定 → デバイスをリンク → カメラを起動 を開き、このコードをスキャンしてください。</string>
     <string name="signin_qr_waiting">スマートフォンを待っています…</string>
     <string name="signin_qr_sas_hint">スマートフォンにも同じコードが表示されます。一致する場合のみ送信してください。</string>
     <string name="signin_or_paste">またはブラウザから Cookie を貼り付け</string>
@@ -395,6 +394,15 @@
     <string name="device_link_need_login">先にサインインが必要です。%1$s</string>
     <string name="device_link_need_login_action">ここをクリックしてサインイン</string>
     <string name="device_link_empty_cookies">送信する YouTube の Cookie がありません。このスマートフォンでサインインしてから、もう一度お試しください。</string>
+    <string name="account_link_question">%1$s で ymusicアカウントにログインしますか？</string>
+    <string name="account_link_confirm">確認</string>
+    <string name="account_link_sas_hint">このコードがもう一方のデバイスの表示と一致する必要があります。一致しない場合は「キャンセル」をタップしてください。</string>
+    <string name="account_link_unlock_hint">このスマートフォンのロックを解除すると、もう一方のデバイスが ymusic アカウントにログインします。</string>
+    <string name="account_link_need_login">先に ymusicアカウントへのログインが必要です。%1$s</string>
+    <string name="account_link_done">完了しました。もう一方のデバイスがログインします。</string>
+    <string name="account_link_error_too_many">QR コードでのログインが多すぎます。しばらくしてからもう一度お試しください。</string>
+    <string name="account_link_qr_hint">スマートフォンで YMusic → 設定 → デバイスをリンク を開き、このコードをスキャンしてください。</string>
+    <string name="account_link_qr_sas_hint">スマートフォンにも同じコードが表示されます。一致する場合のみ確認してください。</string>
     <string name="account_sign_out">サインアウト</string>
     <string name="account_switch">アカウントを切り替え</string>
     <string name="switch_account_hint">使用するアカウントを選び、戻る矢印でこの画面を閉じてください — アプリが新しいアカウントで更新されます。</string>
@@ -756,6 +764,7 @@
     <string name="ymusic_account_start_body">選んだ曲がみんなに放送されます。必要なのはymusicアカウントだけです。</string>
     <string name="ymusic_account_start_note">無料・メールアドレス不要</string>
     <string name="ymusic_account_sign_in_subtitle">YouTubeではなく、ymusicアカウントでログインします。</string>
+    <string name="ymusic_account_sign_in_here">またはここでログイン</string>
     <string name="ymusic_account_reset_note">パスワードのリセットは、アカウントにメールを追加している場合のみ使えます。</string>
     <string name="ymusic_account_sign_up_subtitle">ニックネーム、ユーザー名、パスワードだけ。メールは任意です。</string>
     <string name="ymusic_account_section_tickets">チケット</string>

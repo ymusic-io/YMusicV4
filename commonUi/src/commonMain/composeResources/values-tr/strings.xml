@@ -352,7 +352,6 @@
     <string name="signin_loading">Giriş yükleniyor…</string>
     <string name="signin_unavailable">Bu cihazda giriş henüz kullanılamıyor</string>
     <string name="signin_qr_title">YMusic uygulamasıyla tarayın</string>
-    <string name="signin_qr_hint">Telefonunuzda YMusic → Ayarlar → Cihazları bağla → Kamerayı aç'ı açın, ardından bu kodu tarayın.</string>
     <string name="signin_qr_waiting">Telefon bekleniyor…</string>
     <string name="signin_qr_sas_hint">Telefonunuz da aynı kodu gösterecek. Yalnızca eşleşiyorlarsa gönderin.</string>
     <string name="signin_or_paste">Veya bir tarayıcıdan çerezleri yapıştırın</string>
@@ -400,6 +399,15 @@
     <string name="device_link_need_login">Önce giriş yapmalısınız, %1$s</string>
     <string name="device_link_need_login_action">giriş yapmak için buraya tıklayın</string>
     <string name="device_link_empty_cookies">Gönderilecek YouTube çerezi yok. Bu telefonda giriş yapıp tekrar deneyin.</string>
+    <string name="account_link_question">%1$s cihazında ymusic hesabınıza giriş yapılsın mı?</string>
+    <string name="account_link_confirm">Onayla</string>
+    <string name="account_link_sas_hint">Bu kod diğer cihazdakiyle eşleşmelidir. Eşleşmiyorsa İptal'e dokunun.</string>
+    <string name="account_link_unlock_hint">Diğer cihazda ymusic hesabınıza giriş yapmak için bu telefonun kilidini açın.</string>
+    <string name="account_link_need_login">Önce ymusic hesabınıza giriş yapmalısınız, %1$s</string>
+    <string name="account_link_done">Tamam. Diğer cihaz giriş yapıyor.</string>
+    <string name="account_link_error_too_many">QR ile çok fazla giriş yapıldı. Daha sonra tekrar deneyin.</string>
+    <string name="account_link_qr_hint">Telefonunuzda YMusic → Ayarlar → Cihazları bağla bölümünü açın, ardından bu kodu tarayın.</string>
+    <string name="account_link_qr_sas_hint">Telefonunuz da aynı kodu gösterecek. Yalnızca eşleşiyorlarsa onaylayın.</string>
     <string name="account_sign_out">Çıkış yap</string>
     <string name="account_switch">Hesap değiştir</string>
     <string name="switch_account_hint">İstediğiniz hesabı seçin, ardından bu ekranı geri okuyla kapatın — uygulama yeni hesapla yenilenir.</string>
@@ -769,6 +777,7 @@
     <string name="ymusic_account_start_body">Şarkılarınız herkes için yayında. Yalnızca bir ymusic hesabı yeter.</string>
     <string name="ymusic_account_start_note">Ücretsiz, e-posta gerekmez</string>
     <string name="ymusic_account_sign_in_subtitle">YouTube hesabınla değil, ymusic hesabınla.</string>
+    <string name="ymusic_account_sign_in_here">Veya buradan giriş yapın</string>
     <string name="ymusic_account_reset_note">Şifre sıfırlama yalnızca hesabına e-posta eklediysen çalışır.</string>
     <string name="ymusic_account_sign_up_subtitle">Bir takma ad, bir kullanıcı adı ve bir şifre. E-posta isteğe bağlı.</string>
     <string name="ymusic_account_section_tickets">Biletler</string>

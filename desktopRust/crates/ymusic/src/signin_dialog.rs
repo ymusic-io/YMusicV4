@@ -289,8 +289,8 @@ impl SignInView {
             label("signin-qr-title", t(Str::SigninQrTitle)).text_center().font_semibold().into_any_element(),
             announced_as(
                 "signin-qr-hint",
-                t(Str::SigninQrHint),
-                format!("{}. {}", t(Str::SigninQrTitle), t(Str::SigninQrHint)),
+                t(Str::AccountLinkQrHint),
+                format!("{}. {}", t(Str::SigninQrTitle), t(Str::AccountLinkQrHint)),
             )
             .text_center()
             .text_sm()

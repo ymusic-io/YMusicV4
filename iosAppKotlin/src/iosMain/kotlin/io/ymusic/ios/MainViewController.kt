@@ -355,6 +355,7 @@ private suspend fun buildIosGraph(container: UIView): AppGraph {
         exportSessionCookies = { cookies.exportSessionCookies() },
         scanQrCode = { iosScanQrCode() },
         confirmDeviceOwner = { title, subtitle -> iosConfirmDeviceOwner(title, subtitle) },
+        deviceName = { UIDevice.currentDevice.name },
         shareText = ::iosShareText,
     ) { modifier -> IosMseVideo(mseHole, msePlayer, modifier) }
     IosPipHost.hole = mseHole

@@ -352,7 +352,6 @@
     <string name="signin_loading">Inapakia ukurasa wa kuingia…</string>
     <string name="signin_unavailable">Kuingia katika akaunti bado hakupatikani kwenye kifaa hiki</string>
     <string name="signin_qr_title">Changanua ukitumia programu ya YMusic</string>
-    <string name="signin_qr_hint">Kwenye simu yako, fungua YMusic → Mipangilio → Unganisha vifaa → Fungua kamera, kisha changanua msimbo huu.</string>
     <string name="signin_qr_waiting">Inasubiri simu…</string>
     <string name="signin_qr_sas_hint">Simu yako itaonyesha msimbo huu huu. Tuma tu ikiwa inalingana.</string>
     <string name="signin_or_paste">Au bandika vidakuzi kutoka kwenye kivinjari</string>
@@ -400,6 +399,15 @@
     <string name="device_link_need_login">Lazima uingie katika akaunti kwanza, %1$s</string>
     <string name="device_link_need_login_action">bofya hapa ili uingie</string>
     <string name="device_link_empty_cookies">Hakuna vidakuzi vya YouTube vya kutuma. Ingia kwenye simu hii, kisha ujaribu tena.</string>
+    <string name="account_link_question">Ungependa kuingia katika akaunti yako ya ymusic kwenye %1$s?</string>
+    <string name="account_link_confirm">Thibitisha</string>
+    <string name="account_link_sas_hint">Msimbo huu lazima ulingane na wa kifaa kingine. Usipolingana, gusa Ghairi.</string>
+    <string name="account_link_unlock_hint">Fungua simu hii ili kifaa kingine kiingie kwenye akaunti yako ya ymusic.</string>
+    <string name="account_link_need_login">Lazima uingie katika akaunti yako ya ymusic kwanza, %1$s</string>
+    <string name="account_link_done">Imekamilika. Kifaa kingine kinaingia katika akaunti.</string>
+    <string name="account_link_error_too_many">Umeingia kwa QR mara nyingi mno. Jaribu tena baadaye.</string>
+    <string name="account_link_qr_hint">Kwenye simu yako, fungua YMusic → Mipangilio → Unganisha vifaa, kisha changanua msimbo huu.</string>
+    <string name="account_link_qr_sas_hint">Simu yako itaonyesha msimbo huu huu. Thibitisha tu ikiwa inalingana.</string>
     <string name="account_sign_out">Ondoka</string>
     <string name="account_switch">Badilisha akaunti</string>
     <string name="switch_account_hint">Chagua akaunti unayotaka, kisha funga skrini hii kwa mshale wa kurudi nyuma — programu itaonyesha upya ikitumia akaunti mpya.</string>
@@ -769,6 +777,7 @@
     <string name="ymusic_account_start_body">Nyimbo zako, hewani kwa kila mtu. Unahitaji tu akaunti ya ymusic.</string>
     <string name="ymusic_account_start_note">Bure, barua pepe haihitajiki</string>
     <string name="ymusic_account_sign_in_subtitle">Kwa akaunti yako ya ymusic, si ya YouTube.</string>
+    <string name="ymusic_account_sign_in_here">Au ingia hapa</string>
     <string name="ymusic_account_reset_note">Kuweka upya nenosiri hufanya kazi tu ikiwa uliongeza barua pepe kwenye akaunti.</string>
     <string name="ymusic_account_sign_up_subtitle">Jina la utani, jina la mtumiaji na nenosiri. Barua pepe ni hiari.</string>
     <string name="ymusic_account_section_tickets">Tiketi</string>

@@ -352,7 +352,6 @@
     <string name="signin_loading">உள்நுழைவு ஏற்றப்படுகிறது…</string>
     <string name="signin_unavailable">இந்தச் சாதனத்தில் இன்னும் உள்நுழைவு கிடைக்கவில்லை</string>
     <string name="signin_qr_title">YMusic ஆப்ஸ் மூலம் ஸ்கேன் செய்யவும்</string>
-    <string name="signin_qr_hint">உங்கள் ஃபோனில் YMusic-ஐத் திறக்கவும் → அமைப்புகள் → சாதனங்களை இணை → கேமராவைத் திற, பின்னர் இந்தக் குறியீட்டை ஸ்கேன் செய்யவும்.</string>
     <string name="signin_qr_waiting">ஃபோனுக்காகக் காத்திருக்கிறது…</string>
     <string name="signin_qr_sas_hint">உங்கள் ஃபோனில் இதே குறியீடு காட்டப்படும். பொருந்தினால் மட்டும் அனுப்பவும்.</string>
     <string name="signin_or_paste">அல்லது உலாவியிலிருந்து குக்கீகளை ஒட்டவும்</string>
@@ -400,6 +399,15 @@
     <string name="device_link_need_login">நீங்கள் முதலில் உள்நுழைய வேண்டும், %1$s</string>
     <string name="device_link_need_login_action">உள்நுழைய இங்கே கிளிக் செய்யவும்</string>
     <string name="device_link_empty_cookies">அனுப்ப YouTube குக்கீகள் இல்லை. இந்த ஃபோனில் உள்நுழைந்து, மீண்டும் முயலவும்.</string>
+    <string name="account_link_question">%1$s சாதனத்தில் உங்கள் ymusic கணக்கில் உள்நுழையவா?</string>
+    <string name="account_link_confirm">உறுதிசெய்</string>
+    <string name="account_link_sas_hint">இந்தக் குறியீடு மற்ற சாதனத்தில் உள்ளதுடன் பொருந்த வேண்டும். பொருந்தவில்லை எனில், ரத்துசெய் என்பதைத் தட்டவும்.</string>
+    <string name="account_link_unlock_hint">மற்ற சாதனத்தை உங்கள் ymusic கணக்கில் உள்நுழைய இந்த ஃபோனைத் திறக்கவும்.</string>
+    <string name="account_link_need_login">நீங்கள் முதலில் உங்கள் ymusic கணக்கில் உள்நுழைய வேண்டும், %1$s</string>
+    <string name="account_link_done">முடிந்தது. மற்ற சாதனம் உள்நுழைகிறது.</string>
+    <string name="account_link_error_too_many">QR மூலம் மிக அதிக முறை உள்நுழையப்பட்டது. பிறகு மீண்டும் முயலவும்.</string>
+    <string name="account_link_qr_hint">உங்கள் ஃபோனில் YMusic-ஐத் திறக்கவும் → அமைப்புகள் → சாதனங்களை இணை, பின்னர் இந்தக் குறியீட்டை ஸ்கேன் செய்யவும்.</string>
+    <string name="account_link_qr_sas_hint">உங்கள் ஃபோனில் இதே குறியீடு காட்டப்படும். பொருந்தினால் மட்டும் உறுதிசெய்யவும்.</string>
     <string name="account_sign_out">வெளியேறு</string>
     <string name="account_switch">கணக்கை மாற்று</string>
     <string name="switch_account_hint">உங்களுக்கு வேண்டிய கணக்கைத் தேர்ந்தெடுத்து, பின் அம்புக்குறியால் இந்தத் திரையை மூடவும் — ஆப்ஸ் புதிய கணக்கில் புதுப்பிக்கப்படும்.</string>
@@ -769,6 +777,7 @@
     <string name="ymusic_account_start_body">உங்கள் பாடல்கள், எல்லோருக்கும் ஒலிபரப்பில். ஒரு ymusic கணக்கு மட்டும் போதும்.</string>
     <string name="ymusic_account_start_note">இலவசம், மின்னஞ்சல் தேவையில்லை</string>
     <string name="ymusic_account_sign_in_subtitle">உங்கள் ymusic கணக்கில், YouTube கணக்கில் அல்ல.</string>
+    <string name="ymusic_account_sign_in_here">அல்லது இங்கே உள்நுழையவும்</string>
     <string name="ymusic_account_reset_note">கணக்கில் மின்னஞ்சல் சேர்த்திருந்தால் மட்டுமே கடவுச்சொல் மீட்டமைப்பு வேலை செய்யும்.</string>
     <string name="ymusic_account_sign_up_subtitle">புனைபெயர், பயனர்பெயர், கடவுச்சொல். மின்னஞ்சல் விருப்பத்திற்குரியது.</string>
     <string name="ymusic_account_section_tickets">டிக்கெட்டுகள்</string>

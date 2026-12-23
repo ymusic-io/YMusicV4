@@ -362,7 +362,6 @@
     <string name="signin_loading">Загрузка страницы входа…</string>
     <string name="signin_unavailable">Вход пока недоступен на этом устройстве</string>
     <string name="signin_qr_title">Отсканируйте в приложении YMusic</string>
-    <string name="signin_qr_hint">На телефоне откройте YMusic → Настройки → Связать устройства → Открыть камеру и отсканируйте этот код.</string>
     <string name="signin_qr_waiting">Ожидание телефона…</string>
     <string name="signin_qr_sas_hint">На телефоне появится такой же код. Отправляйте, только если они совпадают.</string>
     <string name="signin_or_paste">Или вставьте cookies из браузера</string>
@@ -410,6 +409,15 @@
     <string name="device_link_need_login">Сначала нужно войти, %1$s</string>
     <string name="device_link_need_login_action">нажмите здесь, чтобы войти</string>
     <string name="device_link_empty_cookies">Нет cookies YouTube для отправки. Войдите на этом телефоне и попробуйте снова.</string>
+    <string name="account_link_question">Войти в ваш аккаунт ymusic на устройстве «%1$s»?</string>
+    <string name="account_link_confirm">Подтвердить</string>
+    <string name="account_link_sas_hint">Этот код должен совпадать с кодом на другом устройстве. Если нет — нажмите «Отмена».</string>
+    <string name="account_link_unlock_hint">Разблокируйте этот телефон, чтобы другое устройство вошло в ваш аккаунт ymusic.</string>
+    <string name="account_link_need_login">Сначала нужно войти в аккаунт ymusic, %1$s</string>
+    <string name="account_link_done">Готово. Другое устройство выполняет вход.</string>
+    <string name="account_link_error_too_many">Слишком много входов по QR-коду. Повторите попытку позже.</string>
+    <string name="account_link_qr_hint">На телефоне откройте YMusic → Настройки → Связать устройства и отсканируйте этот код.</string>
+    <string name="account_link_qr_sas_hint">На телефоне появится такой же код. Подтверждайте, только если они совпадают.</string>
     <string name="account_sign_out">Выйти</string>
     <string name="account_switch">Сменить аккаунт</string>
     <string name="switch_account_hint">Выберите нужный аккаунт, затем закройте этот экран стрелкой «Назад» — приложение обновится под новым аккаунтом.</string>
@@ -795,6 +803,7 @@
     <string name="ymusic_account_start_body">Ваши песни в эфире для всех. Нужен только аккаунт ymusic.</string>
     <string name="ymusic_account_start_note">Бесплатно, email не нужен</string>
     <string name="ymusic_account_sign_in_subtitle">Через аккаунт ymusic, а не YouTube.</string>
+    <string name="ymusic_account_sign_in_here">Или войдите здесь</string>
     <string name="ymusic_account_reset_note">Сбросить пароль можно, только если к аккаунту привязана почта.</string>
     <string name="ymusic_account_sign_up_subtitle">Никнейм, имя пользователя и пароль. Почта необязательна.</string>
     <string name="ymusic_account_section_tickets">Билеты</string>

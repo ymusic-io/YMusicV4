@@ -352,7 +352,6 @@
     <string name="signin_loading">Մուտքը բեռնվում է…</string>
     <string name="signin_unavailable">Մուտքն այս սարքում դեռ հասանելի չէ</string>
     <string name="signin_qr_title">Սկանավորեք YMusic հավելվածով</string>
-    <string name="signin_qr_hint">Ձեր հեռախոսում բացեք YMusic → Կարգավորումներ → Կապել սարքերը → Բացել տեսախցիկը, ապա սկանավորեք այս կոդը։</string>
     <string name="signin_qr_waiting">Սպասում ենք հեռախոսին…</string>
     <string name="signin_qr_sas_hint">Ձեր հեռախոսը կցուցադրի նույն կոդը։ Ուղարկեք միայն եթե դրանք համընկնում են։</string>
     <string name="signin_or_paste">Կամ տեղադրեք cookie-ները դիտարկիչից</string>
@@ -400,6 +399,15 @@
     <string name="device_link_need_login">Նախ պետք է մուտք գործեք, %1$s</string>
     <string name="device_link_need_login_action">սեղմեք այստեղ՝ մուտք գործելու համար</string>
     <string name="device_link_empty_cookies">Ուղարկելու YouTube cookie-ներ չկան։ Մուտք գործեք այս հեռախոսում և կրկին փորձեք։</string>
+    <string name="account_link_question">Մուտք գործե՞լ ձեր ymusic հաշիվ %1$s սարքում</string>
+    <string name="account_link_confirm">Հաստատել</string>
+    <string name="account_link_sas_hint">Այս կոդը պետք է համընկնի մյուս սարքի կոդի հետ։ Եթե չի համընկնում, սեղմեք Չեղարկել։</string>
+    <string name="account_link_unlock_hint">Ապակողպեք այս հեռախոսը՝ մյուս սարքը ձեր ymusic հաշիվ մուտք գործելու համար։</string>
+    <string name="account_link_need_login">Նախ պետք է մուտք գործեք ձեր ymusic հաշիվ, %1$s</string>
+    <string name="account_link_done">Պատրաստ է։ Մյուս սարքը մուտք է գործում։</string>
+    <string name="account_link_error_too_many">QR-ով չափազանց շատ մուտքեր։ Փորձեք ավելի ուշ։</string>
+    <string name="account_link_qr_hint">Ձեր հեռախոսում բացեք YMusic → Կարգավորումներ → Կապել սարքերը, ապա սկանավորեք այս կոդը։</string>
+    <string name="account_link_qr_sas_hint">Ձեր հեռախոսը կցուցադրի նույն կոդը։ Հաստատեք միայն եթե դրանք համընկնում են։</string>
     <string name="account_sign_out">Դուրս գալ</string>
     <string name="account_switch">Փոխել հաշիվը</string>
     <string name="switch_account_hint">Ընտրեք ցանկալի հաշիվը, ապա փակեք այս էկրանը հետ սլաքով — հավելվածը կթարմացվի նոր հաշվով։</string>
@@ -769,6 +777,7 @@
     <string name="ymusic_account_start_body">Ձեր երգերը՝ եթերում բոլորի համար։ Միայն ymusic հաշիվ է պետք։</string>
     <string name="ymusic_account_start_note">Անվճար, առանց էլ. փոստի</string>
     <string name="ymusic_account_sign_in_subtitle">Ձեր ymusic հաշվով, ոչ թե YouTube-ի հաշվով։</string>
+    <string name="ymusic_account_sign_in_here">Կամ մուտք գործեք այստեղ</string>
     <string name="ymusic_account_reset_note">Գաղտնաբառի վերակայումն աշխատում է միայն եթե հաշվին էլ. փոստ եք ավելացրել։</string>
     <string name="ymusic_account_sign_up_subtitle">Մականուն, օգտանուն և գաղտնաբառ։ Էլ. փոստը պարտադիր չէ։</string>
     <string name="ymusic_account_section_tickets">Տոմսեր</string>

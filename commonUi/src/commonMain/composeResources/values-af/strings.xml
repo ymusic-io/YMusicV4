@@ -352,7 +352,6 @@
     <string name="signin_loading">Laai tans aanmelding…</string>
     <string name="signin_unavailable">Aanmelding is nog nie op hierdie toestel beskikbaar nie</string>
     <string name="signin_qr_title">Skandeer met die YMusic-app</string>
-    <string name="signin_qr_hint">Maak op jou foon YMusic → Instellings → Koppel toestelle → Maak kamera oop, en skandeer dan hierdie kode.</string>
     <string name="signin_qr_waiting">Wag vir die foon…</string>
     <string name="signin_qr_sas_hint">Jou foon sal dieselfde kode wys. Stuur net as hulle ooreenstem.</string>
     <string name="signin_or_paste">Of plak koekies uit 'n blaaier</string>
@@ -400,6 +399,15 @@
     <string name="device_link_need_login">Jy moet eers aanmeld, %1$s</string>
     <string name="device_link_need_login_action">klik hier om aan te meld</string>
     <string name="device_link_empty_cookies">Geen YouTube-koekies om te stuur nie. Meld op hierdie foon aan en probeer dan weer.</string>
+    <string name="account_link_question">Meld aan by jou ymusic-rekening op %1$s?</string>
+    <string name="account_link_confirm">Bevestig</string>
+    <string name="account_link_sas_hint">Hierdie kode moet ooreenstem met dié op die ander toestel. Indien nie, tik Kanselleer.</string>
+    <string name="account_link_unlock_hint">Ontsluit hierdie foon om die ander toestel by jou ymusic-rekening aan te meld.</string>
+    <string name="account_link_need_login">Jy moet eers by jou ymusic-rekening aanmeld, %1$s</string>
+    <string name="account_link_done">Klaar. Die ander toestel meld nou aan.</string>
+    <string name="account_link_error_too_many">Te veel QR-aanmeldings. Probeer later weer.</string>
+    <string name="account_link_qr_hint">Maak op jou foon YMusic → Instellings → Koppel toestelle oop, en skandeer dan hierdie kode.</string>
+    <string name="account_link_qr_sas_hint">Jou foon sal dieselfde kode wys. Bevestig net as hulle ooreenstem.</string>
     <string name="account_sign_out">Meld af</string>
     <string name="account_switch">Wissel rekening</string>
     <string name="switch_account_hint">Kies die rekening wat jy wil hê en maak dan hierdie skerm met die terugpyl toe — die app verfris onder die nuwe rekening.</string>
@@ -769,6 +777,7 @@
     <string name="ymusic_account_start_body">Jou liedjies, op die lug vir almal. Jy het net 'n ymusic-rekening nodig.</string>
     <string name="ymusic_account_start_note">Gratis, geen e-pos nodig nie</string>
     <string name="ymusic_account_sign_in_subtitle">Met jou ymusic-rekening, nie jou YouTube-rekening nie.</string>
+    <string name="ymusic_account_sign_in_here">Of meld hier aan</string>
     <string name="ymusic_account_reset_note">Wagwoordherstel werk net as jy ’n e-pos by jou rekening gevoeg het.</string>
     <string name="ymusic_account_sign_up_subtitle">'n Bynaam, 'n gebruikersnaam en 'n wagwoord. E-pos is opsioneel.</string>
     <string name="ymusic_account_section_tickets">Kaartjies</string>

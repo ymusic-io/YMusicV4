@@ -836,6 +836,7 @@ class YMusicApplication : Application() {
                 val fn = deviceOwnerAuth ?: error("no-lock")
                 fn(title, subtitle)
             },
+            deviceName = { android.os.Build.MODEL },
             downloads = downloadService,
             captureFeedbackReport = captureFeedbackReportAction.takeIf { BuildConfig.SENTRY_DSN.isNotEmpty() },
             platformInfo = listOfNotNull("Android ${android.os.Build.VERSION.RELEASE}", android.os.Build.SUPPORTED_ABIS.firstOrNull()).joinToString(" · "),

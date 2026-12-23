@@ -352,7 +352,6 @@
     <string name="signin_loading">সাইন ইন লোড হচ্ছে…</string>
     <string name="signin_unavailable">এই ডিভাইসে এখনও সাইন ইন উপলব্ধ নয়</string>
     <string name="signin_qr_title">YMusic অ্যাপ দিয়ে স্ক্যান করুন</string>
-    <string name="signin_qr_hint">আপনার ফোনে YMusic খুলুন → সেটিংস → ডিভাইস লিঙ্ক করুন → ক্যামেরা খুলুন, তারপর এই কোডটি স্ক্যান করুন।</string>
     <string name="signin_qr_waiting">ফোনের জন্য অপেক্ষা করা হচ্ছে…</string>
     <string name="signin_qr_sas_hint">আপনার ফোনে এই একই কোড দেখাবে। মিললে তবেই পাঠান।</string>
     <string name="signin_or_paste">অথবা ব্রাউজার থেকে কুকি পেস্ট করুন</string>
@@ -400,6 +399,15 @@
     <string name="device_link_need_login">আপনাকে আগে সাইন ইন করতে হবে, %1$s</string>
     <string name="device_link_need_login_action">সাইন ইন করতে এখানে ক্লিক করুন</string>
     <string name="device_link_empty_cookies">পাঠানোর মতো কোনো YouTube কুকি নেই। এই ফোনে সাইন ইন করে আবার চেষ্টা করুন।</string>
+    <string name="account_link_question">%1$s-এ আপনার ymusic অ্যাকাউন্টে সাইন ইন করবেন?</string>
+    <string name="account_link_confirm">নিশ্চিত করুন</string>
+    <string name="account_link_sas_hint">এই কোডটি অন্য ডিভাইসের কোডের সাথে মিলতে হবে। না মিললে বাতিল-এ ট্যাপ করুন।</string>
+    <string name="account_link_unlock_hint">অন্য ডিভাইসটিকে আপনার ymusic অ্যাকাউন্টে সাইন ইন করাতে এই ফোনটি আনলক করুন।</string>
+    <string name="account_link_need_login">আপনাকে আগে আপনার ymusic অ্যাকাউন্টে সাইন ইন করতে হবে, %1$s</string>
+    <string name="account_link_done">হয়ে গেছে। অন্য ডিভাইসটি সাইন ইন করছে।</string>
+    <string name="account_link_error_too_many">QR দিয়ে অনেক বেশিবার সাইন ইন করা হয়েছে। পরে আবার চেষ্টা করুন।</string>
+    <string name="account_link_qr_hint">আপনার ফোনে YMusic খুলুন → সেটিংস → ডিভাইস লিঙ্ক করুন, তারপর এই কোডটি স্ক্যান করুন।</string>
+    <string name="account_link_qr_sas_hint">আপনার ফোনে এই একই কোড দেখাবে। মিললে তবেই নিশ্চিত করুন।</string>
     <string name="account_sign_out">সাইন আউট</string>
     <string name="account_switch">অ্যাকাউন্ট বদলান</string>
     <string name="switch_account_hint">যে অ্যাকাউন্ট চান সেটি বেছে নিন, তারপর পেছনের তীর দিয়ে এই স্ক্রিন বন্ধ করুন — অ্যাপটি নতুন অ্যাকাউন্টে রিফ্রেশ হবে।</string>
@@ -769,6 +777,7 @@
     <string name="ymusic_account_start_body">আপনার গান, সবার জন্য সম্প্রচারে। শুধু একটি ymusic অ্যাকাউন্ট লাগবে।</string>
     <string name="ymusic_account_start_note">বিনামূল্যে, ইমেইল লাগবে না</string>
     <string name="ymusic_account_sign_in_subtitle">আপনার ymusic অ্যাকাউন্ট দিয়ে, YouTube অ্যাকাউন্ট দিয়ে নয়।</string>
+    <string name="ymusic_account_sign_in_here">অথবা এখানে সাইন ইন করুন</string>
     <string name="ymusic_account_reset_note">অ্যাকাউন্টে ইমেল যোগ করলে তবেই পাসওয়ার্ড রিসেট কাজ করে।</string>
     <string name="ymusic_account_sign_up_subtitle">একটি ডাকনাম, একটি ইউজারনেম আর একটি পাসওয়ার্ড। ইমেল ঐচ্ছিক।</string>
     <string name="ymusic_account_section_tickets">টিকিট</string>

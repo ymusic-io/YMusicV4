@@ -347,7 +347,6 @@
     <string name="signin_loading">正在載入登入頁面…</string>
     <string name="signin_unavailable">這部裝置目前尚不支援登入</string>
     <string name="signin_qr_title">使用 YMusic 應用程式掃描</string>
-    <string name="signin_qr_hint">在手機上開啟 YMusic → 設定 → 連結裝置 → 開啟相機，然後掃描這個條碼。</string>
     <string name="signin_qr_waiting">正在等待手機…</string>
     <string name="signin_qr_sas_hint">你的手機會顯示相同的代碼。只有在兩者相符時才傳送。</string>
     <string name="signin_or_paste">或從瀏覽器貼上 Cookie</string>
@@ -395,6 +394,15 @@
     <string name="device_link_need_login">你必須先登入，%1$s</string>
     <string name="device_link_need_login_action">按這裡登入</string>
     <string name="device_link_empty_cookies">沒有可傳送的 YouTube Cookie。請在這支手機上登入，然後再試一次。</string>
+    <string name="account_link_question">要在「%1$s」上登入你的 ymusic 帳號嗎？</string>
+    <string name="account_link_confirm">確認</string>
+    <string name="account_link_sas_hint">這組代碼必須與另一部裝置上的相符。如果不符，請輕觸「取消」。</string>
+    <string name="account_link_unlock_hint">解鎖這部手機，讓另一部裝置登入你的 ymusic 帳號。</string>
+    <string name="account_link_need_login">你必須先登入 ymusic 帳號，%1$s</string>
+    <string name="account_link_done">完成。另一部裝置正在登入。</string>
+    <string name="account_link_error_too_many">QR 圖碼登入次數過多，請稍後再試。</string>
+    <string name="account_link_qr_hint">在手機上開啟 YMusic → 設定 → 連結裝置，然後掃描這個條碼。</string>
+    <string name="account_link_qr_sas_hint">你的手機會顯示相同的代碼。只有在兩者相符時才確認。</string>
     <string name="account_sign_out">登出</string>
     <string name="account_switch">切換帳戶</string>
     <string name="switch_account_hint">選擇你要使用的帳戶，然後按返回箭頭關閉這個畫面 — 應用程式會以新帳戶重新整理。</string>
@@ -756,6 +764,7 @@
     <string name="ymusic_account_start_body">你的歌曲，為所有人播出。只需要一個 ymusic 帳號。</string>
     <string name="ymusic_account_start_note">免費，不需要電子郵件</string>
     <string name="ymusic_account_sign_in_subtitle">使用 ymusic 帳號，不是 YouTube 帳號。</string>
+    <string name="ymusic_account_sign_in_here">或在此登入</string>
     <string name="ymusic_account_reset_note">只有在帳號新增了電子郵件時才能重設密碼。</string>
     <string name="ymusic_account_sign_up_subtitle">暱稱、使用者名稱和密碼，電子郵件可選。</string>
     <string name="ymusic_account_section_tickets">票</string>

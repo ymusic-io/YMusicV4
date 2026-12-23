@@ -352,7 +352,6 @@
     <string name="signin_loading">Inloggen laden…</string>
     <string name="signin_unavailable">Inloggen is nog niet beschikbaar op dit apparaat</string>
     <string name="signin_qr_title">Scan met de YMusic-app</string>
-    <string name="signin_qr_hint">Open op je telefoon YMusic → Instellingen → Apparaten koppelen → Camera openen en scan deze code.</string>
     <string name="signin_qr_waiting">Wachten op de telefoon…</string>
     <string name="signin_qr_sas_hint">Je telefoon toont dezelfde code. Verstuur alleen als ze overeenkomen.</string>
     <string name="signin_or_paste">Of plak cookies uit een browser</string>
@@ -400,6 +399,15 @@
     <string name="device_link_need_login">Je moet eerst inloggen, %1$s</string>
     <string name="device_link_need_login_action">klik hier om in te loggen</string>
     <string name="device_link_empty_cookies">Geen YouTube-cookies om te versturen. Log in op deze telefoon en probeer het opnieuw.</string>
+    <string name="account_link_question">Inloggen op je ymusic-account op %1$s?</string>
+    <string name="account_link_confirm">Bevestigen</string>
+    <string name="account_link_sas_hint">Deze code moet overeenkomen met die op het andere apparaat. Zo niet, tik op Annuleren.</string>
+    <string name="account_link_unlock_hint">Ontgrendel deze telefoon om het andere apparaat aan te melden bij je ymusic-account.</string>
+    <string name="account_link_need_login">Je moet eerst inloggen op je ymusic-account, %1$s</string>
+    <string name="account_link_done">Klaar. Het andere apparaat logt nu in.</string>
+    <string name="account_link_error_too_many">Te veel aanmeldingen met QR. Probeer het later opnieuw.</string>
+    <string name="account_link_qr_hint">Open op je telefoon YMusic → Instellingen → Apparaten koppelen en scan deze code.</string>
+    <string name="account_link_qr_sas_hint">Je telefoon toont dezelfde code. Bevestig alleen als ze overeenkomen.</string>
     <string name="account_sign_out">Uitloggen</string>
     <string name="account_switch">Account wisselen</string>
     <string name="switch_account_hint">Kies het gewenste account en sluit dit scherm met de terugpijl — de app vernieuwt met het nieuwe account.</string>
@@ -769,6 +777,7 @@
     <string name="ymusic_account_start_body">Jouw nummers, in de lucht voor iedereen. Je hebt alleen een ymusic-account nodig.</string>
     <string name="ymusic_account_start_note">Gratis, geen e-mail nodig</string>
     <string name="ymusic_account_sign_in_subtitle">Met je ymusic-account, niet je YouTube-account.</string>
+    <string name="ymusic_account_sign_in_here">Of log hier in</string>
     <string name="ymusic_account_reset_note">Wachtwoord herstellen werkt alleen als je een e-mailadres aan je account hebt toegevoegd.</string>
     <string name="ymusic_account_sign_up_subtitle">Een bijnaam, een gebruikersnaam en een wachtwoord. E-mail is optioneel.</string>
     <string name="ymusic_account_section_tickets">Tickets</string>

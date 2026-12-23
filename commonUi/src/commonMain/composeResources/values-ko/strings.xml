@@ -347,7 +347,6 @@
     <string name="signin_loading">로그인 불러오는 중…</string>
     <string name="signin_unavailable">이 기기에서는 아직 로그인할 수 없습니다</string>
     <string name="signin_qr_title">YMusic 앱으로 스캔</string>
-    <string name="signin_qr_hint">휴대전화에서 YMusic → 설정 → 기기 연결 → 카메라 열기를 선택한 후 이 코드를 스캔하세요.</string>
     <string name="signin_qr_waiting">휴대전화를 기다리는 중…</string>
     <string name="signin_qr_sas_hint">휴대전화에도 같은 코드가 표시됩니다. 일치할 때만 보내세요.</string>
     <string name="signin_or_paste">또는 브라우저에서 쿠키 붙여넣기</string>
@@ -395,6 +394,15 @@
     <string name="device_link_need_login">먼저 로그인해야 합니다. %1$s</string>
     <string name="device_link_need_login_action">여기를 클릭하여 로그인</string>
     <string name="device_link_empty_cookies">보낼 YouTube 쿠키가 없습니다. 이 휴대전화에서 로그인한 후 다시 시도하세요.</string>
+    <string name="account_link_question">%1$s에서 내 ymusic 계정으로 로그인할까요?</string>
+    <string name="account_link_confirm">확인</string>
+    <string name="account_link_sas_hint">이 코드가 다른 기기의 코드와 일치해야 합니다. 일치하지 않으면 취소를 탭하세요.</string>
+    <string name="account_link_unlock_hint">다른 기기를 내 ymusic 계정에 로그인하려면 이 휴대전화의 잠금을 해제하세요.</string>
+    <string name="account_link_need_login">먼저 ymusic 계정에 로그인해야 합니다. %1$s</string>
+    <string name="account_link_done">완료되었습니다. 다른 기기에서 로그인하는 중입니다.</string>
+    <string name="account_link_error_too_many">QR 로그인 횟수가 너무 많습니다. 나중에 다시 시도하세요.</string>
+    <string name="account_link_qr_hint">휴대전화에서 YMusic → 설정 → 기기 연결을 선택한 후 이 코드를 스캔하세요.</string>
+    <string name="account_link_qr_sas_hint">휴대전화에도 같은 코드가 표시됩니다. 일치할 때만 확인하세요.</string>
     <string name="account_sign_out">로그아웃</string>
     <string name="account_switch">계정 전환</string>
     <string name="switch_account_hint">원하는 계정을 선택한 후 뒤로 화살표로 이 화면을 닫으세요 — 앱이 새 계정으로 새로고침됩니다.</string>
@@ -756,6 +764,7 @@
     <string name="ymusic_account_start_body">내가 고른 곡이 모두에게 방송돼요. ymusic 계정만 있으면 돼요.</string>
     <string name="ymusic_account_start_note">무료, 이메일 필요 없음</string>
     <string name="ymusic_account_sign_in_subtitle">YouTube 계정이 아니라 ymusic 계정으로 로그인해요.</string>
+    <string name="ymusic_account_sign_in_here">또는 여기에서 로그인</string>
     <string name="ymusic_account_reset_note">계정에 이메일을 추가한 경우에만 비밀번호를 재설정할 수 있어요.</string>
     <string name="ymusic_account_sign_up_subtitle">닉네임, 사용자 이름, 비밀번호만 있으면 돼요. 이메일은 선택이에요.</string>
     <string name="ymusic_account_section_tickets">티켓</string>

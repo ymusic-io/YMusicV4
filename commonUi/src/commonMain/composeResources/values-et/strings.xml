@@ -352,7 +352,6 @@
     <string name="signin_loading">Sisselogimise laadimine…</string>
     <string name="signin_unavailable">Sisselogimine pole selles seadmes veel saadaval</string>
     <string name="signin_qr_title">Skanni YMusicu rakendusega</string>
-    <string name="signin_qr_hint">Ava telefonis YMusic → Sätted → Seo seadmed → Ava kaamera ja skanni see kood.</string>
     <string name="signin_qr_waiting">Telefoni ootamine…</string>
     <string name="signin_qr_sas_hint">Telefon näitab sama koodi. Saada ainult siis, kui need ühtivad.</string>
     <string name="signin_or_paste">Või kleebi küpsised brauserist</string>
@@ -400,6 +399,15 @@
     <string name="device_link_need_login">Pead esmalt sisse logima, %1$s</string>
     <string name="device_link_need_login_action">klõpsa sisselogimiseks siia</string>
     <string name="device_link_empty_cookies">Saatmiseks pole YouTube'i küpsiseid. Logi sellel telefonil sisse ja proovi uuesti.</string>
+    <string name="account_link_question">Kas logida seadmes %1$s sisse sinu ymusicu kontole?</string>
+    <string name="account_link_confirm">Kinnita</string>
+    <string name="account_link_sas_hint">See kood peab ühtima teises seadmes olevaga. Kui ei ühti, puuduta Tühista.</string>
+    <string name="account_link_unlock_hint">Ava see telefon, et logida teine seade sisse sinu ymusicu kontole.</string>
+    <string name="account_link_need_login">Pead esmalt oma ymusicu kontole sisse logima, %1$s</string>
+    <string name="account_link_done">Valmis. Teine seade logib sisse.</string>
+    <string name="account_link_error_too_many">Liiga palju QR-koodiga sisselogimisi. Proovi hiljem uuesti.</string>
+    <string name="account_link_qr_hint">Ava telefonis YMusic → Sätted → Seo seadmed ja skanni see kood.</string>
+    <string name="account_link_qr_sas_hint">Telefon näitab sama koodi. Kinnita ainult siis, kui need ühtivad.</string>
     <string name="account_sign_out">Logi välja</string>
     <string name="account_switch">Vaheta kontot</string>
     <string name="switch_account_hint">Vali soovitud konto ja sulge see ekraan tagasinoolega — rakendus värskendub uue kontoga.</string>
@@ -769,6 +777,7 @@
     <string name="ymusic_account_start_body">Sinu lood, kõigile eetris. Vaja on ainult ymusicu kontot.</string>
     <string name="ymusic_account_start_note">Tasuta, e-posti pole vaja</string>
     <string name="ymusic_account_sign_in_subtitle">Sinu ymusicu kontoga, mitte YouTube'i kontoga.</string>
+    <string name="ymusic_account_sign_in_here">Või logi siin sisse</string>
     <string name="ymusic_account_reset_note">Parooli lähtestamine töötab ainult siis, kui oled kontole e-posti lisanud.</string>
     <string name="ymusic_account_sign_up_subtitle">Hüüdnimi, kasutajanimi ja parool. E-post on valikuline.</string>
     <string name="ymusic_account_section_tickets">Piletid</string>

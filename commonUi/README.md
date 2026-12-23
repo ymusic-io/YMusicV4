@@ -53,7 +53,24 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   (hidden in a guest launch) shows the avatar, channel name and email or handle and opens Discover's Library tab;
   signed out it carries a Sign in pill and opens the shell's YouTube sign-in. The ymusic row (hidden while the ymix
   service says ymix is off) shows the nickname and badge and opens `YmusicAccountDialog`, signed out or in. Link
-  devices (where the shell has a scanner) sends the YouTube session as above.
+  devices (where the shell has a scanner) opens the camera at once and the QR decides what follows (`parseLinkQr`):
+  `ymusic-link:2:` sends the YouTube session as above, `ymusic-account:1:` signs the other device in to the ymusic
+  account. Which account the phone must be signed in to is asked after the scan.
+
+- **ymusic QR sign-in** (`AccountLink.kt`, `YmusicQrSignIn.kt`) — Android TV only (where `AppGraph.api` exists):
+  the TV's ymusic sign-in page shows the QR beside the form ("Or sign in here"), two panes on the whole screen at most
+  880dp wide, focus on Back so no keyboard comes up. While the page is open a relay slot is open and the QR shows
+  `ymusic-account:1:<slot>|k=<key>|i=<installId>|p=<platform>|n=<device name, base64url>` with the same matching
+  code as the YouTube QR (`DeviceLinkQrPanel`, shared with the shell's YouTube QR screen). Phones, tablets, iOS and
+  desktop sign in with the form alone. The phone's Link devices
+  confirm dialog names the device (`AppGraph.deviceName`: the model on Android, the host name on desktop; made one
+  line of at most 40 code points before it goes into the QR, the service's rule) and the
+  phone's nickname; Confirm asks for the device-owner unlock (`confirmDeviceOwner`, as the YouTube link does; a
+  cancelled unlock sends nothing), then asks the account service for a session for that device
+  (`YmusicAccounts.createDeviceSession`; its `too_many`, 10 an hour per account, has its own sentence) and puts
+  `{"token":…}` in the slot under the QR's key. The waiting device
+  polls, signs in with it (`signInWithToken`) and closes the slot. The phone's own token goes nowhere new and the
+  relay sees ciphertext only; a session that could not be delivered is ended.
 
 - **Outside links** — shells hand every url they are opened with to `IncomingLinks.open` (Android VIEW intents for
   youtube.com / youtu.be / ymusic.io / ymusicapp.com / `ymusic://`; desktop macOS + iOS `ymusic://` only — no

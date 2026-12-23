@@ -357,7 +357,6 @@
     <string name="signin_loading">Se încarcă conectarea…</string>
     <string name="signin_unavailable">Conectarea nu este încă disponibilă pe acest dispozitiv</string>
     <string name="signin_qr_title">Scanează cu aplicația YMusic</string>
-    <string name="signin_qr_hint">Pe telefon, deschide YMusic → Setări → Conectează dispozitive → Deschide camera, apoi scanează acest cod.</string>
     <string name="signin_qr_waiting">Se așteaptă telefonul…</string>
     <string name="signin_qr_sas_hint">Telefonul va afișa același cod. Trimite doar dacă se potrivesc.</string>
     <string name="signin_or_paste">Sau lipește cookie-uri dintr-un browser</string>
@@ -405,6 +404,15 @@
     <string name="device_link_need_login">Trebuie să te conectezi mai întâi, %1$s</string>
     <string name="device_link_need_login_action">dă clic aici pentru a te conecta</string>
     <string name="device_link_empty_cookies">Nu există cookie-uri YouTube de trimis. Conectează-te pe acest telefon, apoi încearcă din nou.</string>
+    <string name="account_link_question">Te conectezi la contul tău ymusic pe %1$s?</string>
+    <string name="account_link_confirm">Confirmă</string>
+    <string name="account_link_sas_hint">Acest cod trebuie să fie identic cu cel de pe celălalt dispozitiv. Dacă nu este, atinge Anulează.</string>
+    <string name="account_link_unlock_hint">Deblochează acest telefon pentru a conecta celălalt dispozitiv la contul tău ymusic.</string>
+    <string name="account_link_need_login">Trebuie să te conectezi mai întâi la contul tău ymusic, %1$s</string>
+    <string name="account_link_done">Gata. Celălalt dispozitiv se conectează.</string>
+    <string name="account_link_error_too_many">Prea multe conectări cu QR. Încearcă din nou mai târziu.</string>
+    <string name="account_link_qr_hint">Pe telefon, deschide YMusic → Setări → Conectează dispozitive, apoi scanează acest cod.</string>
+    <string name="account_link_qr_sas_hint">Telefonul va afișa același cod. Confirmă doar dacă se potrivesc.</string>
     <string name="account_sign_out">Deconectează-te</string>
     <string name="account_switch">Schimbă contul</string>
     <string name="switch_account_hint">Alege contul dorit, apoi închide acest ecran cu săgeata înapoi — aplicația se reîmprospătează cu noul cont.</string>
@@ -782,6 +790,7 @@
     <string name="ymusic_account_start_body">Melodiile tale, în emisie pentru toată lumea. Ai nevoie doar de un cont ymusic.</string>
     <string name="ymusic_account_start_note">Gratuit, fără e-mail</string>
     <string name="ymusic_account_sign_in_subtitle">Cu contul ymusic, nu cu cel de YouTube.</string>
+    <string name="ymusic_account_sign_in_here">Sau conectează-te aici</string>
     <string name="ymusic_account_reset_note">Resetarea parolei funcționează doar dacă ai adăugat un e-mail în cont.</string>
     <string name="ymusic_account_sign_up_subtitle">O poreclă, un nume de utilizator și o parolă. E-mailul e opțional.</string>
     <string name="ymusic_account_section_tickets">Bilete</string>

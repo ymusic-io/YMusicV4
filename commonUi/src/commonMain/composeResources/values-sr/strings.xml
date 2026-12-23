@@ -357,7 +357,6 @@
     <string name="signin_loading">Учитавање пријављивања…</string>
     <string name="signin_unavailable">Пријављивање још није доступно на овом уређају</string>
     <string name="signin_qr_title">Скенирајте апликацијом YMusic</string>
-    <string name="signin_qr_hint">На телефону отворите YMusic → Подешавања → Повежи уређаје → Отвори камеру, па скенирајте овај кôд.</string>
     <string name="signin_qr_waiting">Чека се телефон…</string>
     <string name="signin_qr_sas_hint">Телефон ће приказати исти кôд. Пошаљите само ако се подударају.</string>
     <string name="signin_or_paste">Или налепите колачиће из прегледача</string>
@@ -405,6 +404,15 @@
     <string name="device_link_need_login">Прво морате да се пријавите, %1$s</string>
     <string name="device_link_need_login_action">кликните овде да бисте се пријавили</string>
     <string name="device_link_empty_cookies">Нема YouTube колачића за слање. Пријавите се на овом телефону, па покушајте поново.</string>
+    <string name="account_link_question">Желите ли да се пријавите на свој ymusic налог на уређају %1$s?</string>
+    <string name="account_link_confirm">Потврди</string>
+    <string name="account_link_sas_hint">Овај кôд мора да се подудара са оним на другом уређају. Ако се не подудара, додирните Откажи.</string>
+    <string name="account_link_unlock_hint">Откључајте овај телефон да бисте други уређај пријавили на свој ymusic налог.</string>
+    <string name="account_link_need_login">Прво морате да се пријавите на свој ymusic налог, %1$s</string>
+    <string name="account_link_done">Готово. Други уређај се пријављује.</string>
+    <string name="account_link_error_too_many">Превише пријава QR кодом. Покушајте поново касније.</string>
+    <string name="account_link_qr_hint">На телефону отворите YMusic → Подешавања → Повежи уређаје, па скенирајте овај кôд.</string>
+    <string name="account_link_qr_sas_hint">Телефон ће приказати исти кôд. Потврдите само ако се подударају.</string>
     <string name="account_sign_out">Одјави се</string>
     <string name="account_switch">Промени налог</string>
     <string name="switch_account_hint">Изаберите жељени налог, па затворите овај екран стрелицом назад — апликација ће се освежити под новим налогом.</string>
@@ -782,6 +790,7 @@
     <string name="ymusic_account_start_body">Ваше песме у етру за све. Потребан вам је само ymusic налог.</string>
     <string name="ymusic_account_start_note">Бесплатно, имејл није потребан</string>
     <string name="ymusic_account_sign_in_subtitle">Својим ymusic налогом, не YouTube налогом.</string>
+    <string name="ymusic_account_sign_in_here">Или се пријавите овде</string>
     <string name="ymusic_account_reset_note">Ресетовање лозинке ради само ако си налогу додао имејл.</string>
     <string name="ymusic_account_sign_up_subtitle">Надимак, корисничко име и лозинка. Имејл није обавезан.</string>
     <string name="ymusic_account_section_tickets">Карте</string>

@@ -28,20 +28,24 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.ymusic.ui.resources.Res
+import io.ymusic.ui.resources.account_link_qr_hint
 import io.ymusic.ui.resources.cd_device_link_qr
 import io.ymusic.ui.resources.retry
-import io.ymusic.ui.resources.signin_qr_hint
 import io.ymusic.ui.resources.signin_qr_title
 import io.ymusic.ui.resources.signin_qr_waiting
 import org.jetbrains.compose.resources.stringResource
 
+internal val DeviceLinkQrSize = 220.dp
+
 /**
  * The QR a phone scans to sign this device in, as the rows of a centred column: what to do, the code ([payload],
  * a spinner while the slot opens with [opening]), the matching code [sas] with [sasHint], then how the wait goes:
- * [error], or "Waiting for the phone…" while [waiting]. [onRetry] offers a new code once this one ended.
+ * [error], or "Waiting for the phone…" while [waiting]. [onRetry] offers a new code once this one ended. [qrSize] is
+ * the room the code takes, held while there is none.
  */
 @Composable
 internal fun DeviceLinkQrPanel(
@@ -52,6 +56,7 @@ internal fun DeviceLinkQrPanel(
     error: String?,
     waiting: Boolean,
     onRetry: (() -> Unit)?,
+    qrSize: Dp = DeviceLinkQrSize,
 ) {
     Text(
         stringResource(Res.string.signin_qr_title),
@@ -60,17 +65,17 @@ internal fun DeviceLinkQrPanel(
         modifier = Modifier.fillMaxWidth(),
     )
     Text(
-        stringResource(Res.string.signin_qr_hint),
+        stringResource(Res.string.account_link_qr_hint),
         style = TextStyle(fontSize = 13.sp, color = DesignColors.InkMuted),
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
     )
     val qrCd = stringResource(Res.string.cd_device_link_qr)
-    Box(Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth().height(qrSize), contentAlignment = Alignment.Center) {
         if (payload != null) {
             DeviceLinkQrCode(
                 payload,
-                Modifier.size(220.dp).padding(DesignSpacing.Space8).semantics { contentDescription = qrCd },
+                Modifier.size(qrSize).padding(DesignSpacing.Space8).semantics { contentDescription = qrCd },
             )
         } else if (opening) {
             CircularProgressIndicator(Modifier.size(28.dp), color = DesignColors.Accent)

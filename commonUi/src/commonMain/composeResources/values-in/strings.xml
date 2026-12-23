@@ -347,7 +347,6 @@
     <string name="signin_loading">Memuat halaman masuk…</string>
     <string name="signin_unavailable">Fitur masuk belum tersedia di perangkat ini</string>
     <string name="signin_qr_title">Pindai dengan aplikasi YMusic</string>
-    <string name="signin_qr_hint">Di ponsel Anda, buka YMusic → Setelan → Tautkan perangkat → Buka kamera, lalu pindai kode ini.</string>
     <string name="signin_qr_waiting">Menunggu ponsel…</string>
     <string name="signin_qr_sas_hint">Ponsel Anda akan menampilkan kode yang sama. Kirim hanya jika keduanya cocok.</string>
     <string name="signin_or_paste">Atau tempel cookie dari browser</string>
@@ -395,6 +394,15 @@
     <string name="device_link_need_login">Anda harus masuk terlebih dahulu, %1$s</string>
     <string name="device_link_need_login_action">klik di sini untuk masuk</string>
     <string name="device_link_empty_cookies">Tidak ada cookie YouTube untuk dikirim. Masuk di ponsel ini, lalu coba lagi.</string>
+    <string name="account_link_question">Masuk ke akun ymusic Anda di %1$s?</string>
+    <string name="account_link_confirm">Konfirmasi</string>
+    <string name="account_link_sas_hint">Kode ini harus sama dengan di perangkat lain. Jika tidak, ketuk Batal.</string>
+    <string name="account_link_unlock_hint">Buka kunci ponsel ini untuk memasukkan perangkat lain ke akun ymusic Anda.</string>
+    <string name="account_link_need_login">Anda harus masuk ke akun ymusic terlebih dahulu, %1$s</string>
+    <string name="account_link_done">Selesai. Perangkat lain sedang masuk.</string>
+    <string name="account_link_error_too_many">Terlalu banyak login dengan QR. Coba lagi nanti.</string>
+    <string name="account_link_qr_hint">Di ponsel Anda, buka YMusic → Setelan → Tautkan perangkat, lalu pindai kode ini.</string>
+    <string name="account_link_qr_sas_hint">Ponsel Anda akan menampilkan kode yang sama. Konfirmasi hanya jika keduanya cocok.</string>
     <string name="account_sign_out">Keluar</string>
     <string name="account_switch">Ganti akun</string>
     <string name="switch_account_hint">Pilih akun yang Anda inginkan, lalu tutup layar ini dengan panah kembali — aplikasi akan dimuat ulang dengan akun baru.</string>
@@ -756,6 +764,7 @@
     <string name="ymusic_account_start_body">Lagu-lagu Anda, mengudara untuk semua orang. Anda hanya perlu akun ymusic.</string>
     <string name="ymusic_account_start_note">Gratis, tanpa email</string>
     <string name="ymusic_account_sign_in_subtitle">Dengan akun ymusic, bukan akun YouTube.</string>
+    <string name="ymusic_account_sign_in_here">Atau masuk di sini</string>
     <string name="ymusic_account_reset_note">Reset kata sandi hanya bisa jika kamu sudah menambahkan email ke akun.</string>
     <string name="ymusic_account_sign_up_subtitle">Nama panggilan, nama pengguna, dan kata sandi. Email opsional.</string>
     <string name="ymusic_account_section_tickets">Tiket</string>

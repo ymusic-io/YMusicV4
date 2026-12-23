@@ -352,7 +352,6 @@
     <string name="signin_loading">साइन इन लोड करत आहे…</string>
     <string name="signin_unavailable">या डिव्हाइसवर साइन इन अद्याप उपलब्ध नाही</string>
     <string name="signin_qr_title">YMusic ॲपने स्कॅन करा</string>
-    <string name="signin_qr_hint">तुमच्या फोनवर YMusic उघडा → सेटिंग्ज → डिव्हाइस लिंक करा → कॅमेरा उघडा, नंतर हा कोड स्कॅन करा.</string>
     <string name="signin_qr_waiting">फोनची प्रतीक्षा करत आहे…</string>
     <string name="signin_qr_sas_hint">तुमचा फोन हाच कोड दाखवेल. जुळला तरच पाठवा.</string>
     <string name="signin_or_paste">किंवा ब्राउझरमधून कुकीज पेस्ट करा</string>
@@ -400,6 +399,15 @@
     <string name="device_link_need_login">तुम्हाला आधी साइन इन करावे लागेल, %1$s</string>
     <string name="device_link_need_login_action">साइन इन करण्यासाठी इथे क्लिक करा</string>
     <string name="device_link_empty_cookies">पाठवण्यासाठी YouTube कुकीज नाहीत. या फोनवर साइन इन करा, नंतर पुन्हा प्रयत्न करा.</string>
+    <string name="account_link_question">%1$s वर तुमच्या ymusic खात्यात साइन इन करायचे?</string>
+    <string name="account_link_confirm">पुष्टी करा</string>
+    <string name="account_link_sas_hint">हा कोड दुसऱ्या डिव्हाइसवरील कोडशी जुळला पाहिजे. जुळत नसल्यास, रद्द करा वर टॅप करा.</string>
+    <string name="account_link_unlock_hint">दुसऱ्या डिव्हाइसला तुमच्या ymusic खात्यात साइन इन करण्यासाठी हा फोन अनलॉक करा.</string>
+    <string name="account_link_need_login">तुम्हाला आधी तुमच्या ymusic खात्यात साइन इन करावे लागेल, %1$s</string>
+    <string name="account_link_done">झाले. दुसरे डिव्हाइस साइन इन करत आहे.</string>
+    <string name="account_link_error_too_many">QR ने खूप वेळा साइन इन केले. नंतर पुन्हा प्रयत्न करा.</string>
+    <string name="account_link_qr_hint">तुमच्या फोनवर YMusic उघडा → सेटिंग्ज → डिव्हाइस लिंक करा, नंतर हा कोड स्कॅन करा.</string>
+    <string name="account_link_qr_sas_hint">तुमचा फोन हाच कोड दाखवेल. जुळला तरच पुष्टी करा.</string>
     <string name="account_sign_out">साइन आउट करा</string>
     <string name="account_switch">खाते बदला</string>
     <string name="switch_account_hint">हवे असलेले खाते निवडा, नंतर मागील बाणाने ही स्क्रीन बंद करा — ॲप नवीन खात्यासह रिफ्रेश होईल.</string>
@@ -769,6 +777,7 @@
     <string name="ymusic_account_start_body">तुमची गाणी, सर्वांसाठी प्रसारणावर. फक्त ymusic खाते लागते.</string>
     <string name="ymusic_account_start_note">मोफत, ईमेलची गरज नाही</string>
     <string name="ymusic_account_sign_in_subtitle">तुमच्या ymusic खात्याने, YouTube खात्याने नाही.</string>
+    <string name="ymusic_account_sign_in_here">किंवा येथे साइन इन करा</string>
     <string name="ymusic_account_reset_note">खात्यात ईमेल जोडला असेल तरच पासवर्ड रीसेट चालतो.</string>
     <string name="ymusic_account_sign_up_subtitle">टोपणनाव, वापरकर्तानाव आणि पासवर्ड. ईमेल ऐच्छिक आहे.</string>
     <string name="ymusic_account_section_tickets">तिकिटे</string>

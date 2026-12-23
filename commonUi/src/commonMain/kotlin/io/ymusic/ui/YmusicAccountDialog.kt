@@ -199,6 +199,7 @@ import io.ymusic.ui.resources.ymusic_account_send_code
 import io.ymusic.ui.resources.ymusic_account_set_password
 import io.ymusic.ui.resources.ymusic_account_show_password
 import io.ymusic.ui.resources.ymusic_account_sign_in
+import io.ymusic.ui.resources.ymusic_account_sign_in_here
 import io.ymusic.ui.resources.ymusic_account_sign_in_subtitle
 import io.ymusic.ui.resources.ymusic_account_sign_out
 import io.ymusic.ui.resources.ymusic_account_sign_up
@@ -281,7 +282,7 @@ internal fun YmusicAccountDialog(
     ymix: AccountYmix? = null,
     purchases: YmixPurchases? = null,
     onDismiss: () -> Unit,
-) = YmusicAccountPages(accounts, logger, startOnEmail, ymix, purchases, closeOnSignIn, onDismiss) { onBack, content -> AccountSheet(onBack, content) }
+) = YmusicAccountPages(accounts, logger, startOnEmail, ymix, purchases, closeOnSignIn, onDismiss) { onBack, wide, content -> AccountSheet(onBack, wide, content) }
 
 /**
  * The account pages in a screen's place, as Search opens in Discover: each page's back arrow and title take the app bar,
@@ -296,11 +297,11 @@ internal fun YmusicAccountInScreen(
     purchases: YmixPurchases?,
     closeOnSignIn: Boolean,
     onClose: () -> Unit,
-) = YmusicAccountPages(accounts, logger, startOnEmail, ymix, purchases, closeOnSignIn, onClose) { onBack, content ->
+) = YmusicAccountPages(accounts, logger, startOnEmail, ymix, purchases, closeOnSignIn, onClose) { onBack, wide, content ->
     PlatformBackHandler(enabled = true, onBack = onBack)
     CompositionLocalProvider(LocalAccountInScreen provides true) {
         Box(Modifier.fillMaxSize().background(DesignColors.Surface).padding(bottom = LocalMiniPlayerInset.current), contentAlignment = Alignment.TopCenter) {
-            Box(Modifier.widthIn(max = AccountMetrics.ScreenMaxWidth).fillMaxSize()) { content() }
+            Box(Modifier.widthIn(max = if (wide) AccountMetrics.WidePageWidth else AccountMetrics.ScreenMaxWidth).fillMaxSize()) { content() }
         }
     }
 }
@@ -316,7 +317,8 @@ private fun TrackPageScroll(scrolled: () -> Boolean) {
 
 /**
  * The ymusic account as pages: the start page leading to create / sign in / recover while signed out, the account and its
- * settings while signed in ([startOnEmail] opens on adding an email), hosted by [container] with what back does. Opened
+ * settings while signed in ([startOnEmail] opens on adding an email), hosted by [container] with what back does and
+ * whether the page needs more than a phone's width. Opened
  * signed out with [closeOnSignIn] (to sign in for what the opener does next: a vote, a purchase), they close once signed
  * in instead of going on to the account. A call the service guards with a captcha opens [YmusicCaptchaDialog] over it and
  * continues once solved. Signed out on a page of the account, they close.
@@ -330,7 +332,7 @@ private fun YmusicAccountPages(
     purchases: YmixPurchases?,
     closeOnSignIn: Boolean,
     onDismiss: () -> Unit,
-    container: @Composable (onBack: () -> Unit, content: @Composable () -> Unit) -> Unit,
+    container: @Composable (onBack: () -> Unit, wide: Boolean, content: @Composable () -> Unit) -> Unit,
 ) {
     val state by accounts.state.collectAsStateWithLifecycle()
     val first = when {
@@ -377,7 +379,7 @@ private fun YmusicAccountPages(
         notice = null
         if (closeOnSignIn && openedSignedOut) onDismiss() else page = AccountPage.ACCOUNT
     }
-    container(back) {
+    container(back, page == AccountPage.SIGN_IN && qrBesideSignInForm()) {
         when {
             page == AccountPage.SIGN_UP -> SignUpPage(
                 context,
@@ -442,22 +444,27 @@ private fun YmusicAccountPages(
     captcha?.let { YmusicCaptchaDialog(accounts, logger, it) }
 }
 
-/** The pages' window: the whole screen below [ACCOUNT_PANEL_FROM] wide, else a panel in the middle. Back / outside goes [onBack]. */
+/**
+ * The pages' window: the whole screen below [ACCOUNT_PANEL_FROM] wide or for a [wide] page (two panes, centred at
+ * [AccountMetrics.WidePageWidth] at most), else a panel in the middle. Back / outside goes [onBack].
+ */
 @Composable
-internal fun AccountSheet(onBack: () -> Unit, content: @Composable () -> Unit) {
+internal fun AccountSheet(onBack: () -> Unit, wide: Boolean = false, content: @Composable () -> Unit) {
     Dialog(onDismissRequest = onBack, properties = wideDialogProperties(dismissOnClickOutside = false)) {
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            val compact = maxWidth < ACCOUNT_PANEL_FROM
+            val fullScreen = wide || maxWidth < ACCOUNT_PANEL_FROM
             Surface(
                 color = DesignColors.Surface,
-                shape = if (compact) RectangleShape else RoundedCornerShape(AccountMetrics.PanelCorner),
-                modifier = if (compact) {
+                shape = if (fullScreen) RectangleShape else RoundedCornerShape(AccountMetrics.PanelCorner),
+                modifier = if (fullScreen) {
                     Modifier.fillMaxSize()
                 } else {
                     Modifier.width(AccountMetrics.PanelWidth).height(minOf(AccountMetrics.PanelHeight, maxHeight * 0.92f))
                 },
             ) {
-                Box(if (compact) Modifier.safeDrawingPadding() else Modifier) { content() }
+                Box(if (fullScreen) Modifier.safeDrawingPadding() else Modifier, contentAlignment = Alignment.TopCenter) {
+                    Box(if (wide) Modifier.widthIn(max = AccountMetrics.WidePageWidth).fillMaxSize() else Modifier) { content() }
+                }
             }
         }
     }
@@ -473,6 +480,9 @@ private object AccountMetrics {
 
     /** In a screen: the pages keep a phone's width, centred, on a wide window. */
     val ScreenMaxWidth = 560.dp
+
+    /** A page of two panes (a TV's sign-in): within a 960dp TV screen, and beside its collapsed rail in a screen. */
+    val WidePageWidth = 880.dp
     val FieldHeight = 52.dp
     val FieldCorner = 12.dp
     val ButtonHeight = 52.dp
@@ -525,13 +535,15 @@ private fun AccountPageFrame(
     trailing: (@Composable () -> Unit)? = null,
     footer: (@Composable ColumnScope.() -> Unit)? = null,
     scroll: Boolean = true,
+    backFocus: FocusRequester? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val inScreen = LocalAccountInScreen.current
+    val backModifier = backFocus?.let { Modifier.focusRequester(it) } ?: Modifier
     ReplaceAppBar(enabled = inScreen) {
         ElevatedBarColumn {
             AppBarRow {
-                ActionIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.cd_back), onClick = onBack)
+                ActionIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.cd_back), backModifier, onClick = onBack)
                 if (title != null) AppBarTitle(title) else Spacer(Modifier.weight(1f))
                 trailing?.invoke()
             }
@@ -544,7 +556,7 @@ private fun AccountPageFrame(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space4),
             ) {
-                ActionIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.cd_back), tint = DesignColors.Ink, onClick = onBack)
+                ActionIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.cd_back), backModifier, tint = DesignColors.Ink, onClick = onBack)
                 if (title != null) {
                     Text(
                         title,
@@ -598,11 +610,17 @@ private fun PageHeading(title: String, subtitle: String?) {
     }
 }
 
+/** A page's fields and buttons; [compact] tightens their rhythm to fit beside another pane on a TV's height. */
 @Composable
-private fun Form(content: @Composable ColumnScope.() -> Unit) {
+private fun Form(compact: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.fillMaxWidth().padding(start = AccountMetrics.PageInset, end = AccountMetrics.PageInset, top = AccountMetrics.FormTop, bottom = DesignSpacing.Space24),
-        verticalArrangement = Arrangement.spacedBy(AccountMetrics.FormGap),
+        Modifier.fillMaxWidth().padding(
+            start = AccountMetrics.PageInset,
+            end = AccountMetrics.PageInset,
+            top = if (compact) DesignSpacing.Space16 else AccountMetrics.FormTop,
+            bottom = if (compact) DesignSpacing.Space16 else DesignSpacing.Space24,
+        ),
+        verticalArrangement = Arrangement.spacedBy(if (compact) DesignSpacing.Space16 else AccountMetrics.FormGap),
         content = content,
     )
 }
@@ -981,6 +999,30 @@ private fun SignInPage(context: AccountContext, onBack: () -> Unit, onSignedIn: 
         }
     }
 
+    val qrBeside = qrBesideSignInForm()
+    val backFocus = remember { FocusRequester() }
+    val form: @Composable ColumnScope.() -> Unit = {
+        PageHeading(
+            stringResource(if (qrBeside) Res.string.ymusic_account_sign_in_here else Res.string.ymusic_account_sign_in),
+            stringResource(Res.string.ymusic_account_sign_in_subtitle),
+        )
+        Form(compact = qrBeside) {
+            val passwordFocus = remember { FocusRequester() }
+            LabeledField(
+                stringResource(Res.string.ymusic_account_username_or_email),
+                login,
+                { login = it },
+                FieldKind.USERNAME_OR_EMAIL,
+                next = passwordFocus,
+                autoFocus = !qrBeside,
+            )
+            LabeledField(stringResource(Res.string.ymusic_account_password), password, { password = it }, FieldKind.PASSWORD, focus = passwordFocus, onDone = ::submit)
+            TextLink(stringResource(Res.string.ymusic_account_forgot), Modifier.align(Alignment.End), onClick = toRecover)
+            ErrorLine(error)
+            PillButton(stringResource(Res.string.ymusic_account_sign_in), enabled = login.isNotBlank() && password.isNotEmpty(), busy = busy, onClick = ::submit)
+        }
+    }
+
     AccountPageFrame(
         title = null,
         onBack = onBack,
@@ -993,31 +1035,44 @@ private fun SignInPage(context: AccountContext, onBack: () -> Unit, onSignedIn: 
                 onClick = toSignUp,
             )
         },
-        footer = {
-            Text(
-                stringResource(Res.string.ymusic_account_reset_note),
-                style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp, color = DesignColors.InkSoft, textAlign = TextAlign.Center),
-                modifier = Modifier.widthIn(max = 300.dp),
-            )
-        },
+        footer = if (qrBeside) null else { { ResetNote() } },
+        scroll = !qrBeside,
+        backFocus = backFocus.takeIf { qrBeside },
     ) {
-        PageHeading(stringResource(Res.string.ymusic_account_sign_in), stringResource(Res.string.ymusic_account_sign_in_subtitle))
-        Form {
-            val passwordFocus = remember { FocusRequester() }
-            LabeledField(
-                stringResource(Res.string.ymusic_account_username_or_email),
-                login,
-                { login = it },
-                FieldKind.USERNAME_OR_EMAIL,
-                next = passwordFocus,
-                autoFocus = true,
-            )
-            LabeledField(stringResource(Res.string.ymusic_account_password), password, { password = it }, FieldKind.PASSWORD, focus = passwordFocus, onDone = ::submit)
-            TextLink(stringResource(Res.string.ymusic_account_forgot), Modifier.align(Alignment.End), onClick = toRecover)
-            ErrorLine(error)
-            PillButton(stringResource(Res.string.ymusic_account_sign_in), enabled = login.isNotBlank() && password.isNotEmpty(), busy = busy, onClick = ::submit)
+        if (qrBeside) {
+            val scrollState = rememberScrollState()
+            TrackPageScroll { scrollState.canScrollBackward }
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                Row(
+                    Modifier.fillMaxWidth().verticalScroll(scrollState).heightIn(min = maxHeight).padding(start = AccountMetrics.PageInset),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.weight(1f).clip(RoundedCornerShape(AccountMetrics.CardCorner)).background(DesignColors.SettingsCard)) {
+                        YmusicQrSignIn(context.accounts, context.log, backFocus, onSignedIn)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        form()
+                        ResetNote(Modifier.align(Alignment.CenterHorizontally))
+                    }
+                }
+            }
+        } else {
+            form()
         }
     }
+}
+
+/** A TV shows the QR beside the sign-in form: the code is up at once, and no field takes the focus to pop its keyboard. */
+@Composable
+private fun qrBesideSignInForm(): Boolean = platformIsTelevision && LocalAccountQrHost.current != null
+
+@Composable
+private fun ResetNote(modifier: Modifier = Modifier) {
+    Text(
+        stringResource(Res.string.ymusic_account_reset_note),
+        style = TextStyle(fontSize = 13.sp, lineHeight = 19.sp, color = DesignColors.InkSoft, textAlign = TextAlign.Center),
+        modifier = modifier.widthIn(max = 300.dp),
+    )
 }
 
 /** A solved sign-up captcha: the service lets it cover 3 sign-up calls within 10 minutes. */

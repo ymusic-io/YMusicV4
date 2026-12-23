@@ -362,7 +362,6 @@
     <string name="signin_loading">Načítava sa prihlásenie…</string>
     <string name="signin_unavailable">Prihlásenie zatiaľ na tomto zariadení nie je dostupné</string>
     <string name="signin_qr_title">Naskenujte aplikáciou YMusic</string>
-    <string name="signin_qr_hint">V telefóne otvorte YMusic → Nastavenia → Prepojiť zariadenia → Otvoriť fotoaparát a naskenujte tento kód.</string>
     <string name="signin_qr_waiting">Čaká sa na telefón…</string>
     <string name="signin_qr_sas_hint">Telefón zobrazí rovnaký kód. Odošlite, len ak sa zhodujú.</string>
     <string name="signin_or_paste">Alebo vložte cookies z prehliadača</string>
@@ -410,6 +409,15 @@
     <string name="device_link_need_login">Najprv sa musíte prihlásiť, %1$s</string>
     <string name="device_link_need_login_action">kliknite sem a prihláste sa</string>
     <string name="device_link_empty_cookies">Žiadne cookies YouTube na odoslanie. Prihláste sa na tomto telefóne a skúste to znova.</string>
+    <string name="account_link_question">Prihlásiť sa do vášho účtu ymusic na zariadení %1$s?</string>
+    <string name="account_link_confirm">Potvrdiť</string>
+    <string name="account_link_sas_hint">Tento kód sa musí zhodovať s kódom na druhom zariadení. Ak nie, ťuknite na Zrušiť.</string>
+    <string name="account_link_unlock_hint">Odomknite tento telefón, aby sa druhé zariadenie prihlásilo do vášho účtu ymusic.</string>
+    <string name="account_link_need_login">Najprv sa musíte prihlásiť do účtu ymusic, %1$s</string>
+    <string name="account_link_done">Hotovo. Druhé zariadenie sa prihlasuje.</string>
+    <string name="account_link_error_too_many">Príliš veľa prihlásení pomocou QR kódu. Skúste to neskôr.</string>
+    <string name="account_link_qr_hint">V telefóne otvorte YMusic → Nastavenia → Prepojiť zariadenia a naskenujte tento kód.</string>
+    <string name="account_link_qr_sas_hint">Telefón zobrazí rovnaký kód. Potvrďte, len ak sa zhodujú.</string>
     <string name="account_sign_out">Odhlásiť sa</string>
     <string name="account_switch">Prepnúť účet</string>
     <string name="switch_account_hint">Vyberte požadovaný účet a potom túto obrazovku zatvorte šípkou späť — aplikácia sa obnoví pod novým účtom.</string>
@@ -795,6 +803,7 @@
     <string name="ymusic_account_start_body">Vaše skladby vo vysielaní pre všetkých. Stačí účet ymusic.</string>
     <string name="ymusic_account_start_note">Zadarmo, bez e-mailu</string>
     <string name="ymusic_account_sign_in_subtitle">Pomocou účtu ymusic, nie účtu YouTube.</string>
+    <string name="ymusic_account_sign_in_here">Alebo sa prihláste tu</string>
     <string name="ymusic_account_reset_note">Obnovenie hesla funguje, len ak ste k účtu pridali e-mail.</string>
     <string name="ymusic_account_sign_up_subtitle">Prezývka, používateľské meno a heslo. E-mail je voliteľný.</string>
     <string name="ymusic_account_section_tickets">Lístky</string>

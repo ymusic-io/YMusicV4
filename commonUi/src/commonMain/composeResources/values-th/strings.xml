@@ -347,7 +347,6 @@
     <string name="signin_loading">กำลังโหลดการลงชื่อเข้าใช้…</string>
     <string name="signin_unavailable">ยังลงชื่อเข้าใช้บนอุปกรณ์นี้ไม่ได้</string>
     <string name="signin_qr_title">สแกนด้วยแอป YMusic</string>
-    <string name="signin_qr_hint">บนโทรศัพท์ ให้เปิด YMusic → การตั้งค่า → ลิงก์อุปกรณ์ → เปิดกล้อง แล้วสแกนโค้ดนี้</string>
     <string name="signin_qr_waiting">กำลังรอโทรศัพท์…</string>
     <string name="signin_qr_sas_hint">โทรศัพท์ของคุณจะแสดงโค้ดเดียวกันนี้ ส่งเฉพาะเมื่อโค้ดตรงกัน</string>
     <string name="signin_or_paste">หรือวางคุกกี้จากเบราว์เซอร์</string>
@@ -395,6 +394,15 @@
     <string name="device_link_need_login">คุณต้องลงชื่อเข้าใช้ก่อน %1$s</string>
     <string name="device_link_need_login_action">คลิกที่นี่เพื่อลงชื่อเข้าใช้</string>
     <string name="device_link_empty_cookies">ไม่มีคุกกี้ YouTube ให้ส่ง ลงชื่อเข้าใช้บนโทรศัพท์เครื่องนี้ แล้วลองอีกครั้ง</string>
+    <string name="account_link_question">ลงชื่อเข้าใช้บัญชี ymusic ของคุณบน %1$s ใช่ไหม</string>
+    <string name="account_link_confirm">ยืนยัน</string>
+    <string name="account_link_sas_hint">โค้ดนี้ต้องตรงกับบนอุปกรณ์อีกเครื่อง หากไม่ตรง ให้แตะยกเลิก</string>
+    <string name="account_link_unlock_hint">ปลดล็อกโทรศัพท์เครื่องนี้เพื่อให้อุปกรณ์อีกเครื่องลงชื่อเข้าใช้บัญชี ymusic ของคุณ</string>
+    <string name="account_link_need_login">คุณต้องลงชื่อเข้าใช้บัญชี ymusic ก่อน %1$s</string>
+    <string name="account_link_done">เสร็จแล้ว อุปกรณ์อีกเครื่องกำลังลงชื่อเข้าใช้</string>
+    <string name="account_link_error_too_many">ลงชื่อเข้าใช้ด้วย QR บ่อยเกินไป โปรดลองอีกครั้งในภายหลัง</string>
+    <string name="account_link_qr_hint">บนโทรศัพท์ ให้เปิด YMusic → การตั้งค่า → ลิงก์อุปกรณ์ แล้วสแกนโค้ดนี้</string>
+    <string name="account_link_qr_sas_hint">โทรศัพท์ของคุณจะแสดงโค้ดเดียวกันนี้ ยืนยันเฉพาะเมื่อโค้ดตรงกัน</string>
     <string name="account_sign_out">ออกจากระบบ</string>
     <string name="account_switch">สลับบัญชี</string>
     <string name="switch_account_hint">เลือกบัญชีที่ต้องการ แล้วปิดหน้าจอนี้ด้วยลูกศรย้อนกลับ — แอปจะรีเฟรชด้วยบัญชีใหม่</string>
@@ -756,6 +764,7 @@
     <string name="ymusic_account_start_body">เพลงของคุณ ออกอากาศให้ทุกคนฟัง แค่มีบัญชี ymusic ก็พอ</string>
     <string name="ymusic_account_start_note">ฟรี ไม่ต้องใช้อีเมล</string>
     <string name="ymusic_account_sign_in_subtitle">ด้วยบัญชี ymusic ไม่ใช่บัญชี YouTube</string>
+    <string name="ymusic_account_sign_in_here">หรือเข้าสู่ระบบที่นี่</string>
     <string name="ymusic_account_reset_note">รีเซ็ตรหัสผ่านได้เฉพาะเมื่อคุณเพิ่มอีเมลในบัญชีแล้ว</string>
     <string name="ymusic_account_sign_up_subtitle">ชื่อเล่น ชื่อผู้ใช้ และรหัสผ่าน อีเมลไม่บังคับ</string>
     <string name="ymusic_account_section_tickets">ตั๋ว</string>

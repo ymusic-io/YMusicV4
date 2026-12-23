@@ -352,7 +352,6 @@
     <string name="signin_loading">ಸೈನ್ ಇನ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ…</string>
     <string name="signin_unavailable">ಈ ಸಾಧನದಲ್ಲಿ ಇನ್ನೂ ಸೈನ್ ಇನ್ ಲಭ್ಯವಿಲ್ಲ</string>
     <string name="signin_qr_title">YMusic ಆ್ಯಪ್ ಮೂಲಕ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ</string>
-    <string name="signin_qr_hint">ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ YMusic ತೆರೆಯಿರಿ → ಸೆಟ್ಟಿಂಗ್‌ಗಳು → ಸಾಧನಗಳನ್ನು ಲಿಂಕ್ ಮಾಡಿ → ಕ್ಯಾಮರಾ ತೆರೆಯಿರಿ, ನಂತರ ಈ ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.</string>
     <string name="signin_qr_waiting">ಫೋನ್‌ಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ…</string>
     <string name="signin_qr_sas_hint">ನಿಮ್ಮ ಫೋನ್ ಇದೇ ಕೋಡ್ ತೋರಿಸುತ್ತದೆ. ಹೊಂದಿಕೆಯಾದರೆ ಮಾತ್ರ ಕಳುಹಿಸಿ.</string>
     <string name="signin_or_paste">ಅಥವಾ ಬ್ರೌಸರ್‌ನಿಂದ ಕುಕೀಗಳನ್ನು ಅಂಟಿಸಿ</string>
@@ -400,6 +399,15 @@
     <string name="device_link_need_login">ನೀವು ಮೊದಲು ಸೈನ್ ಇನ್ ಮಾಡಬೇಕು, %1$s</string>
     <string name="device_link_need_login_action">ಸೈನ್ ಇನ್ ಮಾಡಲು ಇಲ್ಲಿ ಕ್ಲಿಕ್ ಮಾಡಿ</string>
     <string name="device_link_empty_cookies">ಕಳುಹಿಸಲು ಯಾವುದೇ YouTube ಕುಕೀಗಳಿಲ್ಲ. ಈ ಫೋನ್‌ನಲ್ಲಿ ಸೈನ್ ಇನ್ ಮಾಡಿ, ನಂತರ ಮರುಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="account_link_question">%1$s ನಲ್ಲಿ ನಿಮ್ಮ ymusic ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಮಾಡಬೇಕೇ?</string>
+    <string name="account_link_confirm">ದೃಢೀಕರಿಸಿ</string>
+    <string name="account_link_sas_hint">ಈ ಕೋಡ್ ಇನ್ನೊಂದು ಸಾಧನದಲ್ಲಿರುವ ಕೋಡ್‌ನೊಂದಿಗೆ ಹೊಂದಿಕೆಯಾಗಬೇಕು. ಆಗದಿದ್ದರೆ, ರದ್ದುಮಾಡಿ ಟ್ಯಾಪ್ ಮಾಡಿ.</string>
+    <string name="account_link_unlock_hint">ಇನ್ನೊಂದು ಸಾಧನವನ್ನು ನಿಮ್ಮ ymusic ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಮಾಡಲು ಈ ಫೋನ್ ಅನ್‌ಲಾಕ್ ಮಾಡಿ.</string>
+    <string name="account_link_need_login">ನೀವು ಮೊದಲು ನಿಮ್ಮ ymusic ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಮಾಡಬೇಕು, %1$s</string>
+    <string name="account_link_done">ಮುಗಿದಿದೆ. ಇನ್ನೊಂದು ಸಾಧನ ಸೈನ್ ಇನ್ ಆಗುತ್ತಿದೆ.</string>
+    <string name="account_link_error_too_many">QR ಮೂಲಕ ತುಂಬಾ ಹೆಚ್ಚು ಬಾರಿ ಸೈನ್ ಇನ್ ಮಾಡಲಾಗಿದೆ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="account_link_qr_hint">ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ YMusic ತೆರೆಯಿರಿ → ಸೆಟ್ಟಿಂಗ್‌ಗಳು → ಸಾಧನಗಳನ್ನು ಲಿಂಕ್ ಮಾಡಿ, ನಂತರ ಈ ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.</string>
+    <string name="account_link_qr_sas_hint">ನಿಮ್ಮ ಫೋನ್ ಇದೇ ಕೋಡ್ ತೋರಿಸುತ್ತದೆ. ಹೊಂದಿಕೆಯಾದರೆ ಮಾತ್ರ ದೃಢೀಕರಿಸಿ.</string>
     <string name="account_sign_out">ಸೈನ್ ಔಟ್</string>
     <string name="account_switch">ಖಾತೆ ಬದಲಿಸಿ</string>
     <string name="switch_account_hint">ನಿಮಗೆ ಬೇಕಾದ ಖಾತೆಯನ್ನು ಆರಿಸಿ, ನಂತರ ಹಿಂದಿನ ಬಾಣದ ಮೂಲಕ ಈ ಪರದೆಯನ್ನು ಮುಚ್ಚಿ — ಆ್ಯಪ್ ಹೊಸ ಖಾತೆಯಡಿ ರಿಫ್ರೆಶ್ ಆಗುತ್ತದೆ.</string>
@@ -769,6 +777,7 @@
     <string name="ymusic_account_start_body">ನಿಮ್ಮ ಹಾಡುಗಳು, ಎಲ್ಲರಿಗಾಗಿ ಪ್ರಸಾರದಲ್ಲಿ. ನಿಮಗೆ ymusic ಖಾತೆ ಮಾತ್ರ ಬೇಕು.</string>
     <string name="ymusic_account_start_note">ಉಚಿತ, ಇಮೇಲ್ ಬೇಕಿಲ್ಲ</string>
     <string name="ymusic_account_sign_in_subtitle">ನಿಮ್ಮ ymusic ಖಾತೆಯಿಂದ, YouTube ಖಾತೆಯಿಂದ ಅಲ್ಲ.</string>
+    <string name="ymusic_account_sign_in_here">ಅಥವಾ ಇಲ್ಲಿ ಸೈನ್ ಇನ್ ಮಾಡಿ</string>
     <string name="ymusic_account_reset_note">ಖಾತೆಗೆ ಇಮೇಲ್ ಸೇರಿಸಿದ್ದರೆ ಮಾತ್ರ ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಕೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ.</string>
     <string name="ymusic_account_sign_up_subtitle">ಅಡ್ಡಹೆಸರು, ಬಳಕೆದಾರ ಹೆಸರು ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್. ಇಮೇಲ್ ಐಚ್ಛಿಕ.</string>
     <string name="ymusic_account_section_tickets">ಟಿಕೆಟ್‌ಗಳು</string>

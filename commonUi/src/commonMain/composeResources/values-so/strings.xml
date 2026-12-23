@@ -352,7 +352,6 @@
     <string name="signin_loading">Soo kicinaya galitaanka…</string>
     <string name="signin_unavailable">Galitaanku weli kama shaqeeyo aaladdan</string>
     <string name="signin_qr_title">Ku baadh app-ka YMusic</string>
-    <string name="signin_qr_hint">Taleefankaaga, fur YMusic → Fadhiga → Isku xidh aaladaha → Fur kamarada, kadibna baadh koodhkan.</string>
     <string name="signin_qr_waiting">Sugaya taleefanka…</string>
     <string name="signin_qr_sas_hint">Taleefankaagu wuxuu tusi doonaa isla koodhkan. Dir kaliya haddii ay is waafaqaan.</string>
     <string name="signin_or_paste">Ama ku dheji cookies-ka biraawsarka</string>
@@ -400,6 +399,15 @@
     <string name="device_link_need_login">Waa inaad marka hore gashaa, %1$s</string>
     <string name="device_link_need_login_action">halkan guji si aad u gasho</string>
     <string name="device_link_empty_cookies">Ma jiraan cookies YouTube ah oo la diro. Taleefankan ku gal, kadib markale isku day.</string>
+    <string name="account_link_question">Ma gashaa akoonkaaga ymusic qalabka %1$s?</string>
+    <string name="account_link_confirm">Xaqiiji</string>
+    <string name="account_link_sas_hint">Koodhkani waa inuu la mid yahay kan qalabka kale. Haddii aanu ahayn, taabo Ka noqo.</string>
+    <string name="account_link_unlock_hint">Fur taleefankan si aad aaladda kale ugu gasho akoonkaaga ymusic.</string>
+    <string name="account_link_need_login">Waa inaad marka hore gashaa akoonkaaga ymusic, %1$s</string>
+    <string name="account_link_done">Waa la dhammeeyay. Qalabka kale ayaa galaya.</string>
+    <string name="account_link_error_too_many">Soo gelitaan QR oo aad u badan. Mar dambe isku day.</string>
+    <string name="account_link_qr_hint">Taleefankaaga, fur YMusic → Fadhiga → Isku xidh aaladaha, kadibna baadh koodhkan.</string>
+    <string name="account_link_qr_sas_hint">Taleefankaagu wuxuu tusi doonaa isla koodhkan. Xaqiiji kaliya haddii ay is waafaqaan.</string>
     <string name="account_sign_out">Ka bax</string>
     <string name="account_switch">Baddal akoonka</string>
     <string name="switch_account_hint">Dooro akoonka aad rabto, kadibna shaashaddan ku xidh fallaadha dib-u-noqoshada — app-ku wuxuu isku cusboonaysiinayaa akoonka cusub.</string>
@@ -769,6 +777,7 @@
     <string name="ymusic_account_start_body">Heesahaaga oo hawada ugu jira qof walba. Waxaad u baahan tahay oo keliya akoon ymusic.</string>
     <string name="ymusic_account_start_note">Bilaash, iimayl looma baahna</string>
     <string name="ymusic_account_sign_in_subtitle">Akoonkaaga ymusic, maaha kan YouTube.</string>
+    <string name="ymusic_account_sign_in_here">Ama halkan ka gal</string>
     <string name="ymusic_account_reset_note">Dib-u-dejinta furaha waxay shaqaysaa oo kaliya haddii aad akoonka ku dartay iimayl.</string>
     <string name="ymusic_account_sign_up_subtitle">Naanays, magac isticmaale iyo fure. Iimaylku waa ikhtiyaari.</string>
     <string name="ymusic_account_section_tickets">Tigidhada</string>

@@ -352,7 +352,6 @@
     <string name="signin_loading">സൈൻ ഇൻ ലോഡ് ചെയ്യുന്നു…</string>
     <string name="signin_unavailable">ഈ ഉപകരണത്തിൽ സൈൻ ഇൻ ഇതുവരെ ലഭ്യമല്ല</string>
     <string name="signin_qr_title">YMusic ആപ്പ് ഉപയോഗിച്ച് സ്കാൻ ചെയ്യുക</string>
-    <string name="signin_qr_hint">നിങ്ങളുടെ ഫോണിൽ YMusic തുറക്കുക → ക്രമീകരണങ്ങൾ → ഉപകരണങ്ങൾ ലിങ്ക് ചെയ്യുക → ക്യാമറ തുറക്കുക, തുടർന്ന് ഈ കോഡ് സ്കാൻ ചെയ്യുക.</string>
     <string name="signin_qr_waiting">ഫോണിനായി കാത്തിരിക്കുന്നു…</string>
     <string name="signin_qr_sas_hint">നിങ്ങളുടെ ഫോണിൽ ഇതേ കോഡ് കാണിക്കും. പൊരുത്തപ്പെട്ടാൽ മാത്രം അയയ്ക്കുക.</string>
     <string name="signin_or_paste">അല്ലെങ്കിൽ ബ്രൗസറിൽ നിന്ന് കുക്കികൾ ഒട്ടിക്കുക</string>
@@ -400,6 +399,15 @@
     <string name="device_link_need_login">നിങ്ങൾ ആദ്യം സൈൻ ഇൻ ചെയ്യണം, %1$s</string>
     <string name="device_link_need_login_action">സൈൻ ഇൻ ചെയ്യാൻ ഇവിടെ ക്ലിക്ക് ചെയ്യുക</string>
     <string name="device_link_empty_cookies">അയയ്ക്കാൻ YouTube കുക്കികളൊന്നുമില്ല. ഈ ഫോണിൽ സൈൻ ഇൻ ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="account_link_question">%1$s എന്നതിൽ നിങ്ങളുടെ ymusic അക്കൗണ്ടിലേക്ക് സൈൻ ഇൻ ചെയ്യണോ?</string>
+    <string name="account_link_confirm">സ്ഥിരീകരിക്കുക</string>
+    <string name="account_link_sas_hint">ഈ കോഡ് മറ്റേ ഉപകരണത്തിലേതുമായി പൊരുത്തപ്പെടണം. ഇല്ലെങ്കിൽ, റദ്ദാക്കുക ടാപ്പ് ചെയ്യുക.</string>
+    <string name="account_link_unlock_hint">മറ്റേ ഉപകരണം നിങ്ങളുടെ ymusic അക്കൗണ്ടിൽ സൈൻ ഇൻ ചെയ്യാൻ ഈ ഫോൺ അൺലോക്ക് ചെയ്യുക.</string>
+    <string name="account_link_need_login">നിങ്ങൾ ആദ്യം നിങ്ങളുടെ ymusic അക്കൗണ്ടിലേക്ക് സൈൻ ഇൻ ചെയ്യണം, %1$s</string>
+    <string name="account_link_done">പൂർത്തിയായി. മറ്റേ ഉപകരണം സൈൻ ഇൻ ചെയ്യുന്നു.</string>
+    <string name="account_link_error_too_many">QR വഴി വളരെയധികം തവണ സൈൻ ഇൻ ചെയ്തു. പിന്നീട് വീണ്ടും ശ്രമിക്കുക.</string>
+    <string name="account_link_qr_hint">നിങ്ങളുടെ ഫോണിൽ YMusic തുറക്കുക → ക്രമീകരണങ്ങൾ → ഉപകരണങ്ങൾ ലിങ്ക് ചെയ്യുക, തുടർന്ന് ഈ കോഡ് സ്കാൻ ചെയ്യുക.</string>
+    <string name="account_link_qr_sas_hint">നിങ്ങളുടെ ഫോണിൽ ഇതേ കോഡ് കാണിക്കും. പൊരുത്തപ്പെട്ടാൽ മാത്രം സ്ഥിരീകരിക്കുക.</string>
     <string name="account_sign_out">സൈൻ ഔട്ട്</string>
     <string name="account_switch">അക്കൗണ്ട് മാറുക</string>
     <string name="switch_account_hint">നിങ്ങൾക്ക് വേണ്ട അക്കൗണ്ട് തിരഞ്ഞെടുക്കുക, തുടർന്ന് ബാക്ക് ആരോ ഉപയോഗിച്ച് ഈ സ്ക്രീൻ അടയ്ക്കുക — ആപ്പ് പുതിയ അക്കൗണ്ടിൽ പുതുക്കും.</string>
@@ -769,6 +777,7 @@
     <string name="ymusic_account_start_body">നിങ്ങളുടെ പാട്ടുകൾ, എല്ലാവർക്കുമായി പ്രക്ഷേപണത്തിൽ. ഒരു ymusic അക്കൗണ്ട് മാത്രം മതി.</string>
     <string name="ymusic_account_start_note">സൗജന്യം, ഇമെയിൽ വേണ്ട</string>
     <string name="ymusic_account_sign_in_subtitle">നിങ്ങളുടെ ymusic അക്കൗണ്ട് ഉപയോഗിച്ച്, YouTube അക്കൗണ്ട് അല്ല.</string>
+    <string name="ymusic_account_sign_in_here">അല്ലെങ്കിൽ ഇവിടെ സൈൻ ഇൻ ചെയ്യുക</string>
     <string name="ymusic_account_reset_note">അക്കൗണ്ടിൽ ഇമെയിൽ ചേർത്തിട്ടുണ്ടെങ്കിൽ മാത്രമേ പാസ്‌വേഡ് റീസെറ്റ് പ്രവർത്തിക്കൂ.</string>
     <string name="ymusic_account_sign_up_subtitle">ഒരു വിളിപ്പേരും ഉപയോക്തൃനാമവും പാസ്‌വേഡും. ഇമെയിൽ ഓപ്ഷണലാണ്.</string>
     <string name="ymusic_account_section_tickets">ടിക്കറ്റുകൾ</string>

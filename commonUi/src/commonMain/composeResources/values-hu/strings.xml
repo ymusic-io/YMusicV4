@@ -352,7 +352,6 @@
     <string name="signin_loading">Bejelentkezés betöltése…</string>
     <string name="signin_unavailable">A bejelentkezés még nem érhető el ezen az eszközön</string>
     <string name="signin_qr_title">Olvasd be a YMusic alkalmazással</string>
-    <string name="signin_qr_hint">A telefonodon nyisd meg: YMusic → Beállítások → Eszközök összekapcsolása → Kamera megnyitása, majd olvasd be ezt a kódot.</string>
     <string name="signin_qr_waiting">Várakozás a telefonra…</string>
     <string name="signin_qr_sas_hint">A telefonod ugyanezt a kódot fogja mutatni. Csak akkor küldd el, ha egyeznek.</string>
     <string name="signin_or_paste">Vagy illessz be sütiket egy böngészőből</string>
@@ -400,6 +399,15 @@
     <string name="device_link_need_login">Előbb be kell jelentkezned, %1$s</string>
     <string name="device_link_need_login_action">kattints ide a bejelentkezéshez</string>
     <string name="device_link_empty_cookies">Nincsenek elküldhető YouTube-sütik. Jelentkezz be ezen a telefonon, majd próbáld újra.</string>
+    <string name="account_link_question">Bejelentkezel a ymusic-fiókodba ezen az eszközön: %1$s?</string>
+    <string name="account_link_confirm">Megerősítés</string>
+    <string name="account_link_sas_hint">Ennek a kódnak egyeznie kell a másik eszközön lévővel. Ha nem egyezik, koppints a Mégse gombra.</string>
+    <string name="account_link_unlock_hint">Oldd fel a telefont, hogy a másik eszköz bejelentkezzen a ymusic-fiókodba.</string>
+    <string name="account_link_need_login">Előbb be kell jelentkezned a ymusic-fiókodba, %1$s</string>
+    <string name="account_link_done">Kész. A másik eszköz bejelentkezik.</string>
+    <string name="account_link_error_too_many">Túl sok QR-kódos bejelentkezés. Próbáld újra később.</string>
+    <string name="account_link_qr_hint">A telefonodon nyisd meg: YMusic → Beállítások → Eszközök összekapcsolása, majd olvasd be ezt a kódot.</string>
+    <string name="account_link_qr_sas_hint">A telefonod ugyanezt a kódot fogja mutatni. Csak akkor erősítsd meg, ha egyeznek.</string>
     <string name="account_sign_out">Kijelentkezés</string>
     <string name="account_switch">Fiókváltás</string>
     <string name="switch_account_hint">Válaszd ki a kívánt fiókot, majd zárd be ezt a képernyőt a vissza nyíllal — az alkalmazás az új fiókkal frissül.</string>
@@ -769,6 +777,7 @@
     <string name="ymusic_account_start_body">A te dalaid, adásban mindenkinek. Csak egy ymusic-fiók kell hozzá.</string>
     <string name="ymusic_account_start_note">Ingyenes, e-mail nem kell</string>
     <string name="ymusic_account_sign_in_subtitle">A ymusic-fiókoddal, nem a YouTube-fiókoddal.</string>
+    <string name="ymusic_account_sign_in_here">Vagy jelentkezz be itt</string>
     <string name="ymusic_account_reset_note">A jelszó visszaállítása csak akkor működik, ha adtál meg e-mailt a fiókhoz.</string>
     <string name="ymusic_account_sign_up_subtitle">Becenév, felhasználónév és jelszó. Az e-mail nem kötelező.</string>
     <string name="ymusic_account_section_tickets">Jegyek</string>

@@ -206,6 +206,11 @@ class AppGraph(
      */
     val confirmDeviceOwner: (suspend (title: String, subtitle: String) -> Boolean)? = null,
     /**
+     * This device's name (the model on Android, the host name on desktop), shown by a phone asked to sign it in to
+     * the ymusic account. Called off the main thread (it may block); null names it by its platform.
+     */
+    val deviceName: (() -> String?)? = null,
+    /**
      * The offline-download queue service; null on a shell that can't download (headless test
      * graph) — the Downloads screen then shows an unavailable note. Built once per shell,
      * like [mediaStore].

@@ -1254,6 +1254,7 @@ private suspend fun buildGraph(
             YmixClients(HttpYmusicAccountApi(http.engine, baseUrl, desktopOsKey()), HttpYmixApi(http.engine, baseUrl, desktopOsKey()))
         },
         devYmixUrl = DEV_YMIX_URL.ifEmpty { null },
+        deviceName = ::desktopHostName,
         remoteConfig = remoteConfig.config,
         captureFeedbackReport = captureFeedbackReportAction.takeIf { SENTRY_DSN.isNotEmpty() },
         platformInfo = "${System.getProperty("os.name")} ${System.getProperty("os.version")} · ${desktopArch()}",
@@ -1780,6 +1781,16 @@ internal fun desktopOsKey(): String {
         os.contains("mac") || os.contains("darwin") -> "macos"
         os.contains("win") -> "windows"
         else -> "linux"
+    }
+}
+
+/** The computer's name; null when the system gives none. Blocks on a name lookup. */
+private fun desktopHostName(): String? {
+    System.getenv("COMPUTERNAME")?.ifBlank { null }?.let { return it }
+    return try {
+        java.net.InetAddress.getLocalHost().hostName.removeSuffix(".local").ifBlank { null }
+    } catch (_: java.net.UnknownHostException) {
+        null
     }
 }
 

@@ -352,7 +352,6 @@
     <string name="signin_loading">Се вчитува најавата…</string>
     <string name="signin_unavailable">Најавата сè уште не е достапна на овој уред</string>
     <string name="signin_qr_title">Скенирајте со апликацијата YMusic</string>
-    <string name="signin_qr_hint">На телефонот отворете YMusic → Поставки → Поврзи уреди → Отвори камера, па скенирајте го овој код.</string>
     <string name="signin_qr_waiting">Се чека телефонот…</string>
     <string name="signin_qr_sas_hint">Телефонот ќе го прикаже истиот код. Испратете само ако се совпаѓаат.</string>
     <string name="signin_or_paste">Или залепете колачиња од прелистувач</string>
@@ -400,6 +399,15 @@
     <string name="device_link_need_login">Прво мора да се најавите, %1$s</string>
     <string name="device_link_need_login_action">кликнете тука за најава</string>
     <string name="device_link_empty_cookies">Нема колачиња од YouTube за испраќање. Најавете се на овој телефон, па обидете се повторно.</string>
+    <string name="account_link_question">Да се најавите на вашиот ymusic профил на %1$s?</string>
+    <string name="account_link_confirm">Потврди</string>
+    <string name="account_link_sas_hint">Овој код мора да се совпаѓа со оној на другиот уред. Ако не се совпаѓа, допрете „Откажи“.</string>
+    <string name="account_link_unlock_hint">Отклучете го телефонов за да го најавите другиот уред на вашиот ymusic профил.</string>
+    <string name="account_link_need_login">Прво мора да се најавите на вашиот ymusic профил, %1$s</string>
+    <string name="account_link_done">Готово. Другиот уред се најавува.</string>
+    <string name="account_link_error_too_many">Премногу најави со QR-код. Обидете се повторно подоцна.</string>
+    <string name="account_link_qr_hint">На телефонот отворете YMusic → Поставки → Поврзи уреди, па скенирајте го овој код.</string>
+    <string name="account_link_qr_sas_hint">Телефонот ќе го прикаже истиот код. Потврдете само ако се совпаѓаат.</string>
     <string name="account_sign_out">Одјави се</string>
     <string name="account_switch">Промени сметка</string>
     <string name="switch_account_hint">Изберете ја сметката што ја сакате, па затворете го екранот со стрелката назад — апликацијата ќе се освежи со новата сметка.</string>
@@ -769,6 +777,7 @@
     <string name="ymusic_account_start_body">Вашите песни во етер за сите. Ви треба само ymusic профил.</string>
     <string name="ymusic_account_start_note">Бесплатно, без е-пошта</string>
     <string name="ymusic_account_sign_in_subtitle">Со вашиот ymusic профил, не со оној на YouTube.</string>
+    <string name="ymusic_account_sign_in_here">Или најавете се тука</string>
     <string name="ymusic_account_reset_note">Ресетирањето лозинка работи само ако додадовте е-пошта во сметката.</string>
     <string name="ymusic_account_sign_up_subtitle">Прекар, корисничко име и лозинка. Е-поштата не е задолжителна.</string>
     <string name="ymusic_account_section_tickets">Билети</string>

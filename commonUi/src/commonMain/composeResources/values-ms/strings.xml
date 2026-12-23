@@ -347,7 +347,6 @@
     <string name="signin_loading">Memuatkan log masuk…</string>
     <string name="signin_unavailable">Log masuk belum tersedia pada peranti ini</string>
     <string name="signin_qr_title">Imbas dengan apl YMusic</string>
-    <string name="signin_qr_hint">Pada telefon anda, buka YMusic → Tetapan → Pautkan peranti → Buka kamera, kemudian imbas kod ini.</string>
     <string name="signin_qr_waiting">Menunggu telefon…</string>
     <string name="signin_qr_sas_hint">Telefon anda akan menunjukkan kod yang sama. Hantar hanya jika kedua-duanya sepadan.</string>
     <string name="signin_or_paste">Atau tampal kuki daripada penyemak imbas</string>
@@ -395,6 +394,15 @@
     <string name="device_link_need_login">Anda mesti log masuk dahulu, %1$s</string>
     <string name="device_link_need_login_action">klik di sini untuk log masuk</string>
     <string name="device_link_empty_cookies">Tiada kuki YouTube untuk dihantar. Log masuk pada telefon ini, kemudian cuba lagi.</string>
+    <string name="account_link_question">Log masuk ke akaun ymusic anda pada %1$s?</string>
+    <string name="account_link_confirm">Sahkan</string>
+    <string name="account_link_sas_hint">Kod ini mesti sepadan dengan kod pada peranti satu lagi. Jika tidak, ketik Batal.</string>
+    <string name="account_link_unlock_hint">Buka kunci telefon ini untuk log masuk peranti lain ke akaun ymusic anda.</string>
+    <string name="account_link_need_login">Anda mesti log masuk ke akaun ymusic anda dahulu, %1$s</string>
+    <string name="account_link_done">Selesai. Peranti satu lagi sedang log masuk.</string>
+    <string name="account_link_error_too_many">Terlalu banyak log masuk dengan QR. Cuba lagi nanti.</string>
+    <string name="account_link_qr_hint">Pada telefon anda, buka YMusic → Tetapan → Pautkan peranti, kemudian imbas kod ini.</string>
+    <string name="account_link_qr_sas_hint">Telefon anda akan menunjukkan kod yang sama. Sahkan hanya jika kedua-duanya sepadan.</string>
     <string name="account_sign_out">Log keluar</string>
     <string name="account_switch">Tukar akaun</string>
     <string name="switch_account_hint">Pilih akaun yang anda mahu, kemudian tutup skrin ini dengan anak panah kembali — apl akan dimuat semula di bawah akaun baharu.</string>
@@ -756,6 +764,7 @@
     <string name="ymusic_account_start_body">Lagu-lagu anda, bersiaran untuk semua orang. Anda hanya perlukan akaun ymusic.</string>
     <string name="ymusic_account_start_note">Percuma, tanpa e-mel</string>
     <string name="ymusic_account_sign_in_subtitle">Dengan akaun ymusic anda, bukan akaun YouTube.</string>
+    <string name="ymusic_account_sign_in_here">Atau log masuk di sini</string>
     <string name="ymusic_account_reset_note">Tetapan semula kata laluan hanya berfungsi jika anda menambah e-mel pada akaun.</string>
     <string name="ymusic_account_sign_up_subtitle">Nama panggilan, nama pengguna dan kata laluan. E-mel adalah pilihan.</string>
     <string name="ymusic_account_section_tickets">Tiket</string>

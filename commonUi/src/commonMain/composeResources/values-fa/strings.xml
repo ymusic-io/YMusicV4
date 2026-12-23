@@ -352,7 +352,6 @@
     <string name="signin_loading">در حال بارگذاری صفحه ورود…</string>
     <string name="signin_unavailable">ورود هنوز در این دستگاه در دسترس نیست</string>
     <string name="signin_qr_title">با برنامه YMusic اسکن کنید</string>
-    <string name="signin_qr_hint">در گوشی، YMusic را باز کنید ← تنظیمات ← اتصال دستگاه‌ها ← باز کردن دوربین، سپس این کد را اسکن کنید.</string>
     <string name="signin_qr_waiting">در انتظار گوشی…</string>
     <string name="signin_qr_sas_hint">گوشی شما همین کد را نشان می‌دهد. فقط در صورت یکسان بودن ارسال کنید.</string>
     <string name="signin_or_paste">یا کوکی‌ها را از مرورگر جای‌گذاری کنید</string>
@@ -400,6 +399,15 @@
     <string name="device_link_need_login">ابتدا باید وارد شوید، %1$s</string>
     <string name="device_link_need_login_action">برای ورود اینجا کلیک کنید</string>
     <string name="device_link_empty_cookies">کوکی YouTube برای ارسال وجود ندارد. در این گوشی وارد شوید، سپس دوباره تلاش کنید.</string>
+    <string name="account_link_question">در %1$s وارد حساب ymusic شما شود؟</string>
+    <string name="account_link_confirm">تأیید</string>
+    <string name="account_link_sas_hint">این کد باید با کد دستگاه دیگر یکسان باشد. اگر نیست، روی لغو بزنید.</string>
+    <string name="account_link_unlock_hint">قفل این گوشی را باز کنید تا دستگاه دیگر وارد حساب ymusic شما شود.</string>
+    <string name="account_link_need_login">ابتدا باید وارد حساب ymusic خود شوید، %1$s</string>
+    <string name="account_link_done">انجام شد. دستگاه دیگر در حال ورود است.</string>
+    <string name="account_link_error_too_many">تعداد ورود با QR بیش از حد است. بعداً دوباره امتحان کنید.</string>
+    <string name="account_link_qr_hint">در گوشی، YMusic را باز کنید ← تنظیمات ← اتصال دستگاه‌ها، سپس این کد را اسکن کنید.</string>
+    <string name="account_link_qr_sas_hint">گوشی شما همین کد را نشان می‌دهد. فقط در صورت یکسان بودن تأیید کنید.</string>
     <string name="account_sign_out">خروج از حساب</string>
     <string name="account_switch">تغییر حساب</string>
     <string name="switch_account_hint">حساب مورد نظر را انتخاب کنید، سپس این صفحه را با پیکان بازگشت ببندید — برنامه با حساب جدید تازه‌سازی می‌شود.</string>
@@ -769,6 +777,7 @@
     <string name="ymusic_account_start_body">آهنگ‌های شما، روی آنتن برای همه. فقط یک حساب ymusic لازم دارید.</string>
     <string name="ymusic_account_start_note">رایگان، بدون نیاز به ایمیل</string>
     <string name="ymusic_account_sign_in_subtitle">با حساب ymusic خود، نه حساب YouTube.</string>
+    <string name="ymusic_account_sign_in_here">یا اینجا وارد شوید</string>
     <string name="ymusic_account_reset_note">بازنشانی رمز فقط وقتی کار می‌کند که ایمیلی به حسابتان افزوده باشید.</string>
     <string name="ymusic_account_sign_up_subtitle">یک نام مستعار، یک نام کاربری و یک رمز. ایمیل اختیاری است.</string>
     <string name="ymusic_account_section_tickets">بلیت‌ها</string>

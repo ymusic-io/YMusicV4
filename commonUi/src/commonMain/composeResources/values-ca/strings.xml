@@ -357,7 +357,6 @@
     <string name="signin_loading">S'està carregant l'inici de sessió…</string>
     <string name="signin_unavailable">L'inici de sessió encara no està disponible en aquest dispositiu</string>
     <string name="signin_qr_title">Escaneja amb l'aplicació YMusic</string>
-    <string name="signin_qr_hint">Al telèfon, obre YMusic → Configuració → Vincula dispositius → Obre la càmera i escaneja aquest codi.</string>
     <string name="signin_qr_waiting">S'està esperant el telèfon…</string>
     <string name="signin_qr_sas_hint">El telèfon mostrarà aquest mateix codi. Envia només si coincideixen.</string>
     <string name="signin_or_paste">O enganxa galetes d'un navegador</string>
@@ -405,6 +404,15 @@
     <string name="device_link_need_login">Primer has d'iniciar la sessió, %1$s</string>
     <string name="device_link_need_login_action">fes clic aquí per iniciar la sessió</string>
     <string name="device_link_empty_cookies">No hi ha galetes de YouTube per enviar. Inicia la sessió en aquest telèfon i torna-ho a provar.</string>
+    <string name="account_link_question">Vols iniciar la sessió al teu compte de ymusic a %1$s?</string>
+    <string name="account_link_confirm">Confirma</string>
+    <string name="account_link_sas_hint">Aquest codi ha de coincidir amb el de l'altre dispositiu. Si no coincideix, toca Cancel·la.</string>
+    <string name="account_link_unlock_hint">Desbloqueja aquest telèfon per iniciar la sessió del teu compte de ymusic a l’altre dispositiu.</string>
+    <string name="account_link_need_login">Primer has d'iniciar la sessió al teu compte de ymusic, %1$s</string>
+    <string name="account_link_done">Fet. L'altre dispositiu està iniciant la sessió.</string>
+    <string name="account_link_error_too_many">Massa inicis de sessió amb QR. Torna-ho a provar més tard.</string>
+    <string name="account_link_qr_hint">Al telèfon, obre YMusic → Configuració → Vincula dispositius i escaneja aquest codi.</string>
+    <string name="account_link_qr_sas_hint">El telèfon mostrarà aquest mateix codi. Confirma només si coincideixen.</string>
     <string name="account_sign_out">Tanca la sessió</string>
     <string name="account_switch">Canvia de compte</string>
     <string name="switch_account_hint">Tria el compte que vulguis i tanca aquesta pantalla amb la fletxa enrere — l'aplicació s'actualitza amb el compte nou.</string>
@@ -782,6 +790,7 @@
     <string name="ymusic_account_start_body">Les teves cançons, en antena per a tothom. Només et cal un compte de ymusic.</string>
     <string name="ymusic_account_start_note">Gratis, no cal correu</string>
     <string name="ymusic_account_sign_in_subtitle">Amb el teu compte de ymusic, no amb el de YouTube.</string>
+    <string name="ymusic_account_sign_in_here">O inicia la sessió aquí</string>
     <string name="ymusic_account_reset_note">El restabliment de la contrasenya només funciona si has afegit un correu al compte.</string>
     <string name="ymusic_account_sign_up_subtitle">Un sobrenom, un nom d'usuari i una contrasenya. El correu és opcional.</string>
     <string name="ymusic_account_section_tickets">Entrades</string>

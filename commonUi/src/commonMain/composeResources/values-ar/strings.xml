@@ -443,7 +443,6 @@
     <string name="signin_loading">جارٍ تحميل تسجيل الدخول…</string>
     <string name="signin_unavailable">تسجيل الدخول غير متاح على هذا الجهاز بعد</string>
     <string name="signin_qr_title">امسح بتطبيق YMusic</string>
-    <string name="signin_qr_hint">على هاتفك، افتح YMusic ← الإعدادات ← ربط الأجهزة ← فتح الكاميرا، ثم امسح هذا الرمز.</string>
     <string name="signin_qr_waiting">بانتظار الهاتف…</string>
     <string name="signin_qr_sas_hint">سيظهر هاتفك الرمز نفسه. أرسل فقط إذا تطابقا.</string>
     <string name="signin_or_paste">أو الصق ملفات تعريف الارتباط من المتصفح</string>
@@ -492,6 +491,15 @@
     <string name="device_link_need_login">يجب تسجيل الدخول أولاً، %1$s</string>
     <string name="device_link_need_login_action">اضغط هنا لتسجيل الدخول</string>
     <string name="device_link_empty_cookies">لا توجد ملفات تعريف ارتباط لـ YouTube لإرسالها. سجّل الدخول على هذا الهاتف ثم أعد المحاولة.</string>
+    <string name="account_link_question">هل تريد تسجيل الدخول إلى حسابك في ymusic على %1$s؟</string>
+    <string name="account_link_confirm">تأكيد</string>
+    <string name="account_link_sas_hint">يجب أن يطابق هذا الرمز الرمز على الجهاز الآخر. إن لم يطابق، ألغِ.</string>
+    <string name="account_link_unlock_hint">افتح قفل هذا الهاتف لتسجيل دخول الجهاز الآخر إلى حسابك في ymusic.</string>
+    <string name="account_link_need_login">يجب تسجيل الدخول إلى حساب ymusic أولاً، %1$s</string>
+    <string name="account_link_done">تم. الجهاز الآخر يسجّل الدخول الآن.</string>
+    <string name="account_link_error_too_many">عدد كبير جدًا من عمليات تسجيل الدخول برمز QR. حاول لاحقًا.</string>
+    <string name="account_link_qr_hint">على هاتفك، افتح YMusic ← الإعدادات ← ربط الأجهزة، ثم امسح هذا الرمز.</string>
+    <string name="account_link_qr_sas_hint">سيظهر هاتفك الرمز نفسه. أكّد فقط إذا تطابقا.</string>
     <string name="account_sign_out">تسجيل الخروج</string>
     <string name="account_switch">تبديل الحساب</string>
     <string name="switch_account_hint">اختر الحساب الذي تريده، ثم أغلق هذه الشاشة بسهم الرجوع — سيتم تحديث التطبيق بالحساب الجديد.</string>
@@ -953,6 +961,7 @@
     <string name="ymusic_account_start_body">أغانيك تُبث للجميع. كل ما تحتاجه هو حساب ymusic.</string>
     <string name="ymusic_account_start_note">مجانًا، دون بريد إلكتروني</string>
     <string name="ymusic_account_sign_in_subtitle">بحساب ymusic، وليس حساب YouTube.</string>
+    <string name="ymusic_account_sign_in_here">أو سجّل الدخول هنا</string>
     <string name="ymusic_account_reset_note">لا تعمل إعادة تعيين كلمة المرور إلا إذا أضفت بريدًا إلكترونيًا إلى حسابك.</string>
     <string name="ymusic_account_sign_up_subtitle">اسم مستعار واسم مستخدم وكلمة مرور. البريد الإلكتروني اختياري.</string>
     <string name="ymusic_account_section_tickets">التذاكر</string>

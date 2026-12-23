@@ -352,7 +352,6 @@
     <string name="signin_loading">Φόρτωση σύνδεσης…</string>
     <string name="signin_unavailable">Η σύνδεση δεν είναι ακόμη διαθέσιμη σε αυτήν τη συσκευή</string>
     <string name="signin_qr_title">Σάρωση με την εφαρμογή YMusic</string>
-    <string name="signin_qr_hint">Στο τηλέφωνό σας, ανοίξτε YMusic → Ρυθμίσεις → Σύνδεση συσκευών → Άνοιγμα κάμερας και σαρώστε αυτόν τον κωδικό.</string>
     <string name="signin_qr_waiting">Αναμονή για το τηλέφωνο…</string>
     <string name="signin_qr_sas_hint">Το τηλέφωνό σας θα δείξει τον ίδιο κωδικό. Στείλτε μόνο αν ταιριάζουν.</string>
     <string name="signin_or_paste">Ή επικολλήστε cookies από ένα πρόγραμμα περιήγησης</string>
@@ -400,6 +399,15 @@
     <string name="device_link_need_login">Πρέπει πρώτα να συνδεθείτε, %1$s</string>
     <string name="device_link_need_login_action">πατήστε εδώ για σύνδεση</string>
     <string name="device_link_empty_cookies">Δεν υπάρχουν cookies YouTube για αποστολή. Συνδεθείτε σε αυτό το τηλέφωνο και δοκιμάστε ξανά.</string>
+    <string name="account_link_question">Σύνδεση στον λογαριασμό ymusic σας στη συσκευή %1$s;</string>
+    <string name="account_link_confirm">Επιβεβαίωση</string>
+    <string name="account_link_sas_hint">Αυτός ο κωδικός πρέπει να ταιριάζει με αυτόν στην άλλη συσκευή. Αν όχι, πατήστε Ακύρωση.</string>
+    <string name="account_link_unlock_hint">Ξεκλειδώστε αυτό το τηλέφωνο για να συνδεθεί η άλλη συσκευή στον λογαριασμό ymusic σας.</string>
+    <string name="account_link_need_login">Πρέπει πρώτα να συνδεθείτε στον λογαριασμό ymusic σας, %1$s</string>
+    <string name="account_link_done">Έγινε. Η άλλη συσκευή συνδέεται.</string>
+    <string name="account_link_error_too_many">Πάρα πολλές συνδέσεις με QR. Δοκιμάστε ξανά αργότερα.</string>
+    <string name="account_link_qr_hint">Στο τηλέφωνό σας, ανοίξτε YMusic → Ρυθμίσεις → Σύνδεση συσκευών και σαρώστε αυτόν τον κωδικό.</string>
+    <string name="account_link_qr_sas_hint">Το τηλέφωνό σας θα δείξει τον ίδιο κωδικό. Επιβεβαιώστε μόνο αν ταιριάζουν.</string>
     <string name="account_sign_out">Αποσύνδεση</string>
     <string name="account_switch">Εναλλαγή λογαριασμού</string>
     <string name="switch_account_hint">Επιλέξτε τον λογαριασμό που θέλετε και κλείστε αυτήν την οθόνη με το βέλος επιστροφής — η εφαρμογή ανανεώνεται με τον νέο λογαριασμό.</string>
@@ -769,6 +777,7 @@
     <string name="ymusic_account_start_body">Τα τραγούδια σας στον αέρα για όλους. Χρειάζεστε μόνο έναν λογαριασμό ymusic.</string>
     <string name="ymusic_account_start_note">Δωρεάν, χωρίς email</string>
     <string name="ymusic_account_sign_in_subtitle">Με τον λογαριασμό ymusic, όχι με τον λογαριασμό YouTube.</string>
+    <string name="ymusic_account_sign_in_here">Ή συνδεθείτε εδώ</string>
     <string name="ymusic_account_reset_note">Η επαναφορά κωδικού λειτουργεί μόνο αν έχεις προσθέσει email στον λογαριασμό.</string>
     <string name="ymusic_account_sign_up_subtitle">Ένα ψευδώνυμο, ένα όνομα χρήστη και ένας κωδικός. Το email είναι προαιρετικό.</string>
     <string name="ymusic_account_section_tickets">Εισιτήρια</string>

@@ -352,7 +352,6 @@
     <string name="signin_loading">Saio-hasiera kargatzen…</string>
     <string name="signin_unavailable">Saioa hastea ez dago erabilgarri gailu honetan oraindik</string>
     <string name="signin_qr_title">Eskaneatu YMusic aplikazioarekin</string>
-    <string name="signin_qr_hint">Telefonoan, ireki YMusic → Ezarpenak → Lotu gailuak → Ireki kamera, eta eskaneatu kode hau.</string>
     <string name="signin_qr_waiting">Telefonoaren zain…</string>
     <string name="signin_qr_sas_hint">Telefonoak kode bera erakutsiko du. Bidali bat badatoz soilik.</string>
     <string name="signin_or_paste">Edo itsatsi arakatzaile bateko cookieak</string>
@@ -400,6 +399,15 @@
     <string name="device_link_need_login">Saioa hasi behar duzu lehenik, %1$s</string>
     <string name="device_link_need_login_action">egin klik hemen saioa hasteko</string>
     <string name="device_link_empty_cookies">Ez dago bidaltzeko YouTube cookierik. Hasi saioa telefono honetan eta saiatu berriro.</string>
+    <string name="account_link_question">%1$s gailuan zure ymusic kontuan saioa hasi nahi duzu?</string>
+    <string name="account_link_confirm">Berretsi</string>
+    <string name="account_link_sas_hint">Kode honek beste gailukoarekin bat etorri behar du. Bestela, sakatu Utzi.</string>
+    <string name="account_link_unlock_hint">Desblokeatu telefono hau beste gailuan zure ymusic kontuan saioa hasteko.</string>
+    <string name="account_link_need_login">Zure ymusic kontuan saioa hasi behar duzu lehenik, %1$s</string>
+    <string name="account_link_done">Eginda. Beste gailua saioa hasten ari da.</string>
+    <string name="account_link_error_too_many">QR bidezko saio-hasiera gehiegi. Saiatu berriro geroago.</string>
+    <string name="account_link_qr_hint">Telefonoan, ireki YMusic → Ezarpenak → Lotu gailuak, eta eskaneatu kode hau.</string>
+    <string name="account_link_qr_sas_hint">Telefonoak kode bera erakutsiko du. Berretsi bat badatoz soilik.</string>
     <string name="account_sign_out">Amaitu saioa</string>
     <string name="account_switch">Aldatu kontua</string>
     <string name="switch_account_hint">Aukeratu nahi duzun kontua eta itxi pantaila hau atzera-geziarekin — aplikazioa kontu berriarekin freskatuko da.</string>
@@ -769,6 +777,7 @@
     <string name="ymusic_account_start_body">Zure abestiak, denentzat emanaldian. ymusic kontu bat besterik ez duzu behar.</string>
     <string name="ymusic_account_start_note">Doan, postarik gabe</string>
     <string name="ymusic_account_sign_in_subtitle">Zure ymusic kontuarekin, ez YouTubekoarekin.</string>
+    <string name="ymusic_account_sign_in_here">Edo hasi saioa hemen</string>
     <string name="ymusic_account_reset_note">Pasahitza berrezartzeak kontuan posta elektroniko bat gehitu baduzu bakarrik funtzionatzen du.</string>
     <string name="ymusic_account_sign_up_subtitle">Ezizen bat, erabiltzaile-izen bat eta pasahitz bat. Posta elektronikoa aukerakoa da.</string>
     <string name="ymusic_account_section_tickets">Txartelak</string>

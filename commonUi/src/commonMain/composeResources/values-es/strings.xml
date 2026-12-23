@@ -357,7 +357,6 @@
     <string name="signin_loading">Cargando inicio de sesión…</string>
     <string name="signin_unavailable">El inicio de sesión aún no está disponible en este dispositivo</string>
     <string name="signin_qr_title">Escanea con la app YMusic</string>
-    <string name="signin_qr_hint">En tu teléfono, abre YMusic → Ajustes → Vincular dispositivos → Abrir cámara y escanea este código.</string>
     <string name="signin_qr_waiting">Esperando al teléfono…</string>
     <string name="signin_qr_sas_hint">Tu teléfono mostrará este mismo código. Envía solo si coinciden.</string>
     <string name="signin_or_paste">O pega las cookies de un navegador</string>
@@ -405,6 +404,15 @@
     <string name="device_link_need_login">Primero debes iniciar sesión, %1$s</string>
     <string name="device_link_need_login_action">haz clic aquí para iniciar sesión</string>
     <string name="device_link_empty_cookies">No hay cookies de YouTube para enviar. Inicia sesión en este teléfono e inténtalo de nuevo.</string>
+    <string name="account_link_question">¿Iniciar sesión en tu cuenta de ymusic en %1$s?</string>
+    <string name="account_link_confirm">Confirmar</string>
+    <string name="account_link_sas_hint">Este código debe coincidir con el del otro dispositivo. Si no coincide, toca Cancelar.</string>
+    <string name="account_link_unlock_hint">Desbloquea este teléfono para iniciar sesión en tu cuenta de ymusic en el otro dispositivo.</string>
+    <string name="account_link_need_login">Primero debes iniciar sesión en tu cuenta de ymusic, %1$s</string>
+    <string name="account_link_done">Listo. El otro dispositivo está iniciando sesión.</string>
+    <string name="account_link_error_too_many">Demasiados inicios de sesión con QR. Inténtalo más tarde.</string>
+    <string name="account_link_qr_hint">En tu teléfono, abre YMusic → Ajustes → Vincular dispositivos y escanea este código.</string>
+    <string name="account_link_qr_sas_hint">Tu teléfono mostrará este mismo código. Confirma solo si coinciden.</string>
     <string name="account_sign_out">Cerrar sesión</string>
     <string name="account_switch">Cambiar de cuenta</string>
     <string name="switch_account_hint">Elige la cuenta que quieras y cierra esta pantalla con la flecha atrás — la app se actualizará con la nueva cuenta.</string>
@@ -782,6 +790,7 @@
     <string name="ymusic_account_start_body">Tus canciones, al aire para todos. Solo necesitas una cuenta de ymusic.</string>
     <string name="ymusic_account_start_note">Gratis, sin necesidad de correo</string>
     <string name="ymusic_account_sign_in_subtitle">Con tu cuenta de ymusic, no con la de YouTube.</string>
+    <string name="ymusic_account_sign_in_here">O inicia sesión aquí</string>
     <string name="ymusic_account_reset_note">Restablecer la contraseña solo funciona si añadiste un correo a tu cuenta.</string>
     <string name="ymusic_account_sign_up_subtitle">Un apodo, un nombre de usuario y una contraseña. El correo es opcional.</string>
     <string name="ymusic_account_section_tickets">Tickets</string>

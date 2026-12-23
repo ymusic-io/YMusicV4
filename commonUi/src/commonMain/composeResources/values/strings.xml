@@ -424,7 +424,6 @@
     <string name="signin_loading">Loading sign-in…</string>
     <string name="signin_unavailable">Sign-in isn’t available on this device yet</string>
     <string name="signin_qr_title">Scan with the YMusic app</string>
-    <string name="signin_qr_hint">On your phone, open YMusic → Settings → Link devices → Open camera, then scan this code.</string>
     <string name="signin_qr_waiting">Waiting for the phone…</string>
     <string name="signin_qr_sas_hint">Your phone will show this same code. Send only if they match.</string>
     <string name="signin_or_paste">Or paste cookies from a browser</string>
@@ -473,6 +472,15 @@
     <string name="device_link_need_login">You must sign in first, %1$s</string>
     <string name="device_link_need_login_action">click here to sign in</string>
     <string name="device_link_empty_cookies">No YouTube cookies to send. Sign in on this phone, then try again.</string>
+    <string name="account_link_question">Sign in to your ymusic account on %1$s?</string>
+    <string name="account_link_confirm">Confirm</string>
+    <string name="account_link_sas_hint">This code must match the one on the other device. If it doesn’t, tap Cancel.</string>
+    <string name="account_link_unlock_hint">Unlock this phone to sign the other device in to your ymusic account.</string>
+    <string name="account_link_need_login">You must sign in to your ymusic account first, %1$s</string>
+    <string name="account_link_done">Done. The other device is signing in.</string>
+    <string name="account_link_error_too_many">Too many QR sign-ins. Try again later.</string>
+    <string name="account_link_qr_hint">On your phone, open YMusic → Settings → Link devices, then scan this code.</string>
+    <string name="account_link_qr_sas_hint">Your phone will show this same code. Confirm only if they match.</string>
     <string name="account_sign_out">Sign out</string>
     <string name="account_switch">Switch account</string>
     <string name="switch_account_hint">Pick the account you want, then close this screen with the back arrow — the app refreshes under the new account.</string>
@@ -930,6 +938,7 @@
     <string name="ymusic_account_start_body">Your songs, on air for everyone. You only need a ymusic account.</string>
     <string name="ymusic_account_start_note">Free, no email needed</string>
     <string name="ymusic_account_sign_in_subtitle">With your ymusic account, not your YouTube one.</string>
+    <string name="ymusic_account_sign_in_here">Or sign in here</string>
     <string name="ymusic_account_reset_note">Password reset works only if you added an email to your account.</string>
     <string name="ymusic_account_sign_up_subtitle">A nickname, a username and a password. Email is optional.</string>
     <string name="ymusic_account_section_tickets">Tickets</string>

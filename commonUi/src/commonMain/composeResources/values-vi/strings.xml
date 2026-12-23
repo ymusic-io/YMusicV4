@@ -418,7 +418,6 @@
     <string name="signin_loading">Đang tải trang đăng nhập…</string>
     <string name="signin_unavailable">Thiết bị này chưa hỗ trợ đăng nhập</string>
     <string name="signin_qr_title">Quét bằng ứng dụng YMusic</string>
-    <string name="signin_qr_hint">Trên điện thoại, mở YMusic → Cài đặt → Liên kết thiết bị → Mở camera, rồi quét mã này.</string>
     <string name="signin_qr_waiting">Đang chờ điện thoại…</string>
     <string name="signin_qr_sas_hint">Điện thoại sẽ hiện cùng mã này. Chỉ gửi khi hai mã trùng nhau.</string>
     <string name="signin_or_paste">Hoặc dán cookie từ trình duyệt</string>
@@ -467,6 +466,15 @@
     <string name="device_link_need_login">Bạn phải đăng nhập trước, %1$s</string>
     <string name="device_link_need_login_action">nhấn vào đây để đăng nhập</string>
     <string name="device_link_empty_cookies">Không có cookie YouTube để gửi. Đăng nhập trên điện thoại này rồi thử lại.</string>
+    <string name="account_link_question">Đăng nhập tài khoản ymusic của bạn trên %1$s?</string>
+    <string name="account_link_confirm">Xác nhận</string>
+    <string name="account_link_sas_hint">Mã này phải trùng với mã trên thiết bị kia. Nếu không, hãy nhấn Hủy.</string>
+    <string name="account_link_unlock_hint">Mở khóa điện thoại này để đăng nhập tài khoản ymusic của bạn trên thiết bị kia.</string>
+    <string name="account_link_need_login">Bạn phải đăng nhập tài khoản ymusic trước, %1$s</string>
+    <string name="account_link_done">Xong. Thiết bị kia đang đăng nhập.</string>
+    <string name="account_link_error_too_many">Đăng nhập bằng mã QR quá nhiều lần. Hãy thử lại sau.</string>
+    <string name="account_link_qr_hint">Trên điện thoại, mở YMusic → Cài đặt → Liên kết thiết bị, rồi quét mã này.</string>
+    <string name="account_link_qr_sas_hint">Điện thoại sẽ hiện cùng mã này. Chỉ xác nhận khi hai mã trùng nhau.</string>
     <string name="account_sign_out">Đăng xuất</string>
     <string name="account_switch">Chuyển tài khoản</string>
     <string name="switch_account_hint">Chọn tài khoản bạn muốn, rồi đóng màn hình này bằng nút quay lại — ứng dụng sẽ làm mới theo tài khoản mới.</string>
@@ -877,6 +885,7 @@
     <string name="ymusic_account_start_body">Những bài bạn chọn, phát sóng cho mọi người. Bạn chỉ cần tài khoản ymusic.</string>
     <string name="ymusic_account_start_note">Miễn phí, không cần email</string>
     <string name="ymusic_account_sign_in_subtitle">Bằng tài khoản ymusic, không phải tài khoản YouTube.</string>
+    <string name="ymusic_account_sign_in_here">Hoặc đăng nhập tại đây</string>
     <string name="ymusic_account_reset_note">Chỉ đặt lại mật khẩu được nếu bạn đã thêm email vào tài khoản.</string>
     <string name="ymusic_account_sign_up_subtitle">Biệt danh, tên người dùng và mật khẩu. Email là tùy chọn.</string>
     <string name="ymusic_account_section_tickets">Vé</string>

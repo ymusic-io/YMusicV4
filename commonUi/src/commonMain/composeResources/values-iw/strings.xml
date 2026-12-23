@@ -357,7 +357,6 @@
     <string name="signin_loading">טוען את מסך הכניסה…</string>
     <string name="signin_unavailable">הכניסה עדיין לא זמינה במכשיר הזה</string>
     <string name="signin_qr_title">סרוק עם אפליקציית YMusic</string>
-    <string name="signin_qr_hint">בטלפון, פתח את YMusic ← הגדרות ← קישור מכשירים ← פתח מצלמה, ואז סרוק את הקוד הזה.</string>
     <string name="signin_qr_waiting">ממתין לטלפון…</string>
     <string name="signin_qr_sas_hint">הטלפון שלך יציג את אותו הקוד. שלח רק אם הם תואמים.</string>
     <string name="signin_or_paste">או הדבק קובצי Cookie מדפדפן</string>
@@ -405,6 +404,15 @@
     <string name="device_link_need_login">עליך להיכנס לחשבון קודם, %1$s</string>
     <string name="device_link_need_login_action">לחץ כאן כדי להיכנס</string>
     <string name="device_link_empty_cookies">אין קובצי Cookie של YouTube לשליחה. היכנס לחשבון בטלפון הזה ונסה שוב.</string>
+    <string name="account_link_question">להיכנס לחשבון ymusic שלך במכשיר %1$s?</string>
+    <string name="account_link_confirm">אישור</string>
+    <string name="account_link_sas_hint">הקוד הזה חייב להתאים לקוד במכשיר השני. אם לא, הקש על ביטול.</string>
+    <string name="account_link_unlock_hint">בטל את נעילת הטלפון כדי להכניס את המכשיר השני לחשבון ה-ymusic שלך.</string>
+    <string name="account_link_need_login">עליך להיכנס קודם לחשבון ymusic שלך, %1$s</string>
+    <string name="account_link_done">בוצע. המכשיר השני נכנס לחשבון.</string>
+    <string name="account_link_error_too_many">יותר מדי כניסות באמצעות QR. נסו שוב מאוחר יותר.</string>
+    <string name="account_link_qr_hint">בטלפון, פתח את YMusic ← הגדרות ← קישור מכשירים, ואז סרוק את הקוד הזה.</string>
+    <string name="account_link_qr_sas_hint">הטלפון שלך יציג את אותו הקוד. אשר רק אם הם תואמים.</string>
     <string name="account_sign_out">יציאה מהחשבון</string>
     <string name="account_switch">החלפת חשבון</string>
     <string name="switch_account_hint">בחר את החשבון הרצוי, ואז סגור את המסך הזה בחץ החזרה — האפליקציה תתרענן עם החשבון החדש.</string>
@@ -782,6 +790,7 @@
     <string name="ymusic_account_start_body">השירים שלך, בשידור לכולם. צריך רק חשבון ymusic.</string>
     <string name="ymusic_account_start_note">חינם, בלי אימייל</string>
     <string name="ymusic_account_sign_in_subtitle">עם חשבון ymusic שלך, לא עם חשבון YouTube.</string>
+    <string name="ymusic_account_sign_in_here">או התחבר כאן</string>
     <string name="ymusic_account_reset_note">איפוס סיסמה עובד רק אם הוספת אימייל לחשבון.</string>
     <string name="ymusic_account_sign_up_subtitle">כינוי, שם משתמש וסיסמה. האימייל אופציונלי.</string>
     <string name="ymusic_account_section_tickets">כרטיסים</string>

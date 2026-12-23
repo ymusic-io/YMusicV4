@@ -72,7 +72,7 @@ internal fun AccountsSection(
     SettingsSection(Res.string.settings_section_accounts) {
         if (!graph.guest) YouTubeAccountRow(youtube, onYouTubeLogin, onOpenYouTubeAccount)
         services?.let { key(it) { YmusicAccountRow(graph, it) } }
-        if (linksDevices) LinkDevicesRow(graph, youtube.signedIn, onYouTubeLogin)
+        if (linksDevices) LinkDevicesRow(graph, services, youtube.signedIn, onYouTubeLogin)
     }
 }
 

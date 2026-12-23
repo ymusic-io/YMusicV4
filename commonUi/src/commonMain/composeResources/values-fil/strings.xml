@@ -352,7 +352,6 @@
     <string name="signin_loading">Nilo-load ang pag-sign in…</string>
     <string name="signin_unavailable">Hindi pa available ang pag-sign in sa device na ito</string>
     <string name="signin_qr_title">I-scan gamit ang YMusic app</string>
-    <string name="signin_qr_hint">Sa iyong phone, buksan ang YMusic → Mga setting → I-link ang mga device → Buksan ang camera, pagkatapos ay i-scan ang code na ito.</string>
     <string name="signin_qr_waiting">Hinihintay ang phone…</string>
     <string name="signin_qr_sas_hint">Ipapakita ng iyong phone ang parehong code. Ipadala lang kung magkatugma ang mga ito.</string>
     <string name="signin_or_paste">O i-paste ang cookies mula sa browser</string>
@@ -400,6 +399,15 @@
     <string name="device_link_need_login">Kailangan mo munang mag-sign in, %1$s</string>
     <string name="device_link_need_login_action">i-click dito para mag-sign in</string>
     <string name="device_link_empty_cookies">Walang YouTube cookies na maipapadala. Mag-sign in sa phone na ito, pagkatapos ay subukang muli.</string>
+    <string name="account_link_question">Mag-sign in sa ymusic account mo sa %1$s?</string>
+    <string name="account_link_confirm">Kumpirmahin</string>
+    <string name="account_link_sas_hint">Dapat tumugma ang code na ito sa nasa kabilang device. Kung hindi, i-tap ang Kanselahin.</string>
+    <string name="account_link_unlock_hint">I-unlock ang phone na ito para ma-sign in ang kabilang device sa iyong ymusic account.</string>
+    <string name="account_link_need_login">Kailangan mo munang mag-sign in sa ymusic account mo, %1$s</string>
+    <string name="account_link_done">Tapos na. Nagsa-sign in na ang kabilang device.</string>
+    <string name="account_link_error_too_many">Masyadong maraming pag-sign in gamit ang QR. Subukan ulit mamaya.</string>
+    <string name="account_link_qr_hint">Sa iyong phone, buksan ang YMusic → Mga setting → I-link ang mga device, pagkatapos ay i-scan ang code na ito.</string>
+    <string name="account_link_qr_sas_hint">Ipapakita ng iyong phone ang parehong code. Kumpirmahin lang kung magkatugma ang mga ito.</string>
     <string name="account_sign_out">Mag-sign out</string>
     <string name="account_switch">Lumipat ng account</string>
     <string name="switch_account_hint">Piliin ang account na gusto mo, pagkatapos ay isara ang screen na ito gamit ang back arrow — magre-refresh ang app sa ilalim ng bagong account.</string>
@@ -769,6 +777,7 @@
     <string name="ymusic_account_start_body">Mga kanta mo, nasa ere para sa lahat. Kailangan mo lang ng ymusic account.</string>
     <string name="ymusic_account_start_note">Libre, hindi kailangan ng email</string>
     <string name="ymusic_account_sign_in_subtitle">Gamit ang ymusic account mo, hindi ang YouTube account mo.</string>
+    <string name="ymusic_account_sign_in_here">O mag-sign in dito</string>
     <string name="ymusic_account_reset_note">Gumagana lang ang pag-reset ng password kung nagdagdag ka ng email sa account mo.</string>
     <string name="ymusic_account_sign_up_subtitle">Palayaw, username at password. Opsyonal ang email.</string>
     <string name="ymusic_account_section_tickets">Tickets</string>
