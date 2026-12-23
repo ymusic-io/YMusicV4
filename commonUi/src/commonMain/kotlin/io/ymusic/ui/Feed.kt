@@ -264,31 +264,41 @@ class Pager(
         val ready = _state.value as? State.Ready ?: return load(chipToken, source)
         // Another chip takes over a chip reload; a pull, or the same chip again, waits for it.
         if (ready.refreshing && (chipToken == null || chipToken == ready.reloadingChipToken)) return
-        // The cancel below ends any custom feed submit, so its spinner must not survive a failed reload.
-        val current = ready.copy(refreshing = false, reloadingChipToken = null, customFeedSubmitting = false)
         job?.cancel()
+        // The cancel ends any custom feed submit and [loadMore], so their spinners must not survive a failed reload.
+        _state.value = ready.copy(refreshing = true, reloadingChipToken = chipToken, customFeedSubmitting = false, loadingMore = false)
         val carryOver = chipToken != null
-        val previousChips = if (carryOver) current.chips else emptyList()
-        val previousSort = if (carryOver) current.sort else emptyList()
-        val previousWrap = carryOver && current.chipsWrap
-        val previousFilters = if (carryOver) current.filterGroups else emptyList()
-        _state.value = current.copy(refreshing = true, reloadingChipToken = chipToken)
         val load = _loads.updateAndGet { it + 1 }
         job = scope.launch {
-            _state.value = try {
+            try {
                 val page = withTimeout(fetchTimeoutMs) { source(chipToken) }
-                readyFrom(page, load, chipToken, previousChips, previousSort, previousWrap, previousFilters)
+                updateReady { now ->
+                    readyFrom(
+                        page,
+                        load,
+                        chipToken,
+                        previousChips = if (carryOver) now.chips else emptyList(),
+                        previousSort = if (carryOver) now.sort else emptyList(),
+                        previousWrap = carryOver && now.chipsWrap,
+                        previousFilters = if (carryOver) now.filterGroups else emptyList(),
+                    ).copy(customFeedDeleting = now.customFeedDeleting)
+                }
             } catch (e: CancellationException) {
                 if (e !is TimeoutCancellationException) throw e
                 logger?.log(Logger.Level.WARN, "reload timed out after ${fetchTimeoutMs}ms", e)
                 _errors.tryEmit(TIMEOUT_CODE)
-                current
+                updateReady { it.copy(refreshing = false, reloadingChipToken = null) }
             } catch (e: Exception) {
                 logger?.captureUnlessEnvironmental(e)
                 _errors.tryEmit(e.errorCode() ?: "E20033")
-                current
+                updateReady { it.copy(refreshing = false, reloadingChipToken = null) }
             }
         }
+    }
+
+    /** [change] on the page as it is now: a custom feed's delete can settle while a load is in flight. */
+    private inline fun updateReady(change: (State.Ready) -> State.Ready) {
+        _state.update { state -> if (state is State.Ready) change(state) else state }
     }
 
     private fun readyFrom(
@@ -353,17 +363,22 @@ class Pager(
         val prompt = ready.customFeedPrompt.trim()
         if (prompt.isEmpty() || ready.customFeedSubmitting) return
         job?.cancel()
-        val submitting = ready.copy(refreshing = false, reloadingChipToken = null, customFeedSubmitting = true, customFeedFailure = null)
-        _state.value = submitting
+        _state.value = ready.copy(
+            refreshing = false,
+            reloadingChipToken = null,
+            loadingMore = false,
+            customFeedSubmitting = true,
+            customFeedFailure = null,
+        )
         val load = _loads.updateAndGet { it + 1 }
         job = scope.launch {
-            _state.value = try {
+            try {
                 val page = withTimeout(CUSTOM_FEED_CREATE_TIMEOUT_MS) { source.create(form.submitToken, prompt) }
-                withCreatedFeed(submitting, page, load)
+                updateReady { withCreatedFeed(it, page, load) }
             } catch (e: CancellationException) {
                 if (e !is TimeoutCancellationException) throw e
                 logger?.log(Logger.Level.WARN, "custom feed create timed out after ${CUSTOM_FEED_CREATE_TIMEOUT_MS}ms", e)
-                submitting.copy(customFeedSubmitting = false, customFeedFailure = CustomFeedFailure(TIMEOUT_CODE, null))
+                updateReady { it.copy(customFeedSubmitting = false, customFeedFailure = CustomFeedFailure(TIMEOUT_CODE, null)) }
             } catch (e: Exception) {
                 val coded = e.codedError()
                 // YouTube turning the prompt down in its own words is an answer, not a crash.
@@ -372,10 +387,8 @@ class Pager(
                 } else {
                     logger?.captureUnlessEnvironmental(e)
                 }
-                submitting.copy(
-                    customFeedSubmitting = false,
-                    customFeedFailure = CustomFeedFailure(coded?.code ?: "E20170", coded?.userMessage),
-                )
+                val failure = CustomFeedFailure(coded?.code ?: "E20170", coded?.userMessage)
+                updateReady { it.copy(customFeedSubmitting = false, customFeedFailure = failure) }
             }
         }
     }
@@ -385,6 +398,7 @@ class Pager(
         val chips = from.chips.map { it.copy(selected = false) }.toMutableList()
         if (inserted != null) chips.add((page.insertedChipIndex ?: 0).coerceIn(0, chips.size), inserted)
         return readyFrom(page, load, inserted?.token, chips, from.sort, from.chipsWrap, from.filterGroups)
+            .copy(customFeedDeleting = from.customFeedDeleting)
     }
 
     /** Delete a saved custom feed ([YtChip.deleteToken]): its chip leaves the row and the surface
