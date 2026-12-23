@@ -1207,7 +1207,7 @@ impl Playback {
         cx.notify();
     }
 
-    /// Replaces the queue with `item` and its radio. The video playing now plays on.
+    /// Replaces the queue with `item` and its radio. The video playing now plays on; paused, it resumes.
     pub fn start_radio(&mut self, item: QueueItem, cx: &mut Context<Self>) {
         let Some(video_id) = item.video_id().map(str::to_owned) else { return };
         let items = vec![item];
@@ -1216,6 +1216,9 @@ impl Playback {
             let source = Some(NextQueueSource::radio(&video_id, queue_source_log(cx)));
             if playback.current().and_then(QueueItem::video_id) == Some(video_id.as_str()) {
                 playback.set_queue_around(items, 0, source, QueueOrigin::Radio, cx);
+                if !playback.play_when_ready {
+                    playback.play(cx);
+                }
             } else {
                 playback.queue = items;
                 playback.index = 0;
