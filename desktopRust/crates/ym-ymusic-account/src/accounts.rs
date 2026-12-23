@@ -8,7 +8,7 @@ use ym_settings::SettingsStore;
 
 use crate::api::{
     BoxError, CaptchaAnswer, CaptchaChallenge, HttpYmusicAccountApi, SignUpResult, SignedInSession, TrackPoint,
-    YmusicAccount, YmusicAccountApi, YmusicAccountError, YmusicAccountRefusal, YmusicAccountResult,
+    YmusicAccount, YmusicAccountApi, YmusicAccountError, YmusicAccountRefusal, YmusicAccountResult, YmusicDevice,
 };
 
 /// The ymusic account's bearer token; empty = signed out.
@@ -139,6 +139,35 @@ impl<Api: YmusicAccountApi + 'static> YmusicAccounts<Api> {
         let install_id = self.install_id().await;
         let session = self.api.log_in(login, password, captcha_token, &install_id).await?;
         self.sign_in(&session).await;
+        Ok(())
+    }
+
+    /// This install as the service knows it: what another install needs to open a session for it
+    /// ([`Self::create_device_session`]).
+    pub async fn device(&self) -> YmusicDevice {
+        YmusicDevice { install_id: self.install_id().await, platform: self.api.platform().to_owned() }
+    }
+
+    /// A session of this account for another install ([`Self::device`]): the token it signs in with
+    /// ([`Self::sign_in_with_token`]).
+    pub async fn create_device_session(&self, device: &YmusicDevice, device_name: &str) -> YmusicAccountResult<String> {
+        self.authed(async |token| {
+            self.api.create_device_session(&token, &device.install_id, &device.platform, device_name).await
+        })
+        .await
+    }
+
+    /// Ends a session [`Self::create_device_session`] opened that never reached its device; best effort (it
+    /// expires anyway).
+    pub async fn end_device_session(&self, token: &str) {
+        self.end_on_service(token).await;
+    }
+
+    /// Signs in with a session another install of the account opened for this one; a token the service
+    /// turns down is not kept.
+    pub async fn sign_in_with_token(&self, token: &str) -> YmusicAccountResult<()> {
+        let account = self.api.me(token).await?;
+        self.sign_in(&SignedInSession { token: token.to_owned(), account }).await;
         Ok(())
     }
 

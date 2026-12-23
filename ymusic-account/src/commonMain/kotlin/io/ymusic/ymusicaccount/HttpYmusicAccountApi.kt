@@ -40,6 +40,7 @@ class HttpYmusicAccountApi(
     /** Coarse platform name, as the config call sends it: android, windows, macos, linux, ios. */
     private val os: String,
 ) : YmusicAccountApi {
+    override val platform: String get() = os
 
     override suspend fun signUp(
         nickname: String,
@@ -75,6 +76,15 @@ class HttpYmusicAccountApi(
     }
 
     override suspend fun me(token: String): YmusicAccount = parse(call("GET", "account/me", token = token)) { it.account() }
+
+    override suspend fun createDeviceSession(token: String, installId: String, platform: String, deviceName: String): String {
+        val answer = call("POST", "account/sessions/device", token = token) {
+            name("installId").value(installId)
+            name("platform").value(platform)
+            name("name").value(deviceName)
+        }
+        return parse(answer) { it.string("token") }
+    }
 
     override suspend fun setNickname(token: String, nickname: String): YmusicAccount {
         val answer = call("PUT", "account/nickname", token = token) { name("nickname").value(nickname) }

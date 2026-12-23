@@ -12,5 +12,5 @@ pub use accounts::{
 pub use api::{
     CaptchaAnswer, CaptchaChallenge, HttpYmusicAccountApi, KNOWN_REASONS, REFUSAL_PREFIX, SignUpResult,
     SignedInSession, TrackPoint, YmusicAccount, YmusicAccountApi, YmusicAccountError, YmusicAccountRefusal,
-    YmusicAccountResult,
+    YmusicAccountResult, YmusicDevice,
 };

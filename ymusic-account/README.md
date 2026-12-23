@@ -42,5 +42,14 @@ the same ticket) or expired. A ticket allows a few renders; once the service sto
 A sign-up token covers 3 calls in 10 minutes (a refused nickname or `username_taken` → change it, retry, no
 second puzzle).
 
+Signing another device in (QR sign-in): the signed-in device calls `createDeviceSession(device, deviceName)`
+(`POST /v1/account/sessions/device`, its own bearer token, body `installId` / `platform` / `name` of the other
+device, the `YmusicDevice` that device's `device()` gave) and gets a fresh session token that it hands over;
+the other device calls `signInWithToken(token)`, which reads the account with it (`me`) and only then stores it.
+`endDeviceSession` ends a token that never reached the other device. Refusals follow the contract above:
+`unauthorized` signs this device out, `too_many` (more than 10 an hour per account) is worded by the UI, and
+`invalid_install` (not a UUID) / `invalid_platform` (1..32 characters) / `invalid_name` (one line of 1..40 code
+points, no control characters) are E93003, which the UI prevents by reading a QR that breaks them as invalid.
+
 UI: `commonUi` `YmusicAccountDialog` (Settings › Accounts › ymusic account, shown while the ymix service says ymix
 is on, `YmixRoom.enabled`) and `YmusicCaptchaDialog`. The Rust desktop app mirrors both.

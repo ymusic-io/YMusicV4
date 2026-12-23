@@ -35,6 +35,13 @@ pub struct SignedInSession {
     pub account: YmusicAccount,
 }
 
+/// How the service knows an install: its id (`x-install-id`) and its platform (`x-os`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct YmusicDevice {
+    pub install_id: String,
+    pub platform: String,
+}
+
 /// What sign-up made; `email_error` is a reason the code mail for the given address did not go out.
 #[derive(Debug, Clone)]
 pub struct SignUpResult {
@@ -198,6 +205,9 @@ pub type YmusicAccountResult<T> = Result<T, YmusicAccountError>;
 /// `Refusal` for a refusal with a reason, `Network` when the service was never reached, and
 /// `Technical` (R32xxx) for any answer that is not what the contract says.
 pub trait YmusicAccountApi: Send + Sync {
+    /// The platform name every call is made under (`x-os`).
+    fn platform(&self) -> &str;
+
     fn sign_up(
         &self,
         nickname: &str,
@@ -219,6 +229,16 @@ pub trait YmusicAccountApi: Send + Sync {
     fn log_out(&self, token: &str) -> impl Future<Output = YmusicAccountResult<()>> + Send;
 
     fn me(&self, token: &str) -> impl Future<Output = YmusicAccountResult<YmusicAccount>> + Send;
+
+    /// Opens a session of `token`'s account for another install (`POST /v1/account/sessions/device`) and
+    /// answers its token, which that install signs in with. Refused `too_many` when asked too often.
+    fn create_device_session(
+        &self,
+        token: &str,
+        install_id: &str,
+        platform: &str,
+        device_name: &str,
+    ) -> impl Future<Output = YmusicAccountResult<String>> + Send;
 
     /// Sets the nickname (`PUT /v1/account/nickname`); refused `nickname_*` like sign-up,
     /// `nickname_too_soon` with its `next_at`.
@@ -329,6 +349,10 @@ impl HttpYmusicAccountApi {
 }
 
 impl YmusicAccountApi for HttpYmusicAccountApi {
+    fn platform(&self) -> &str {
+        &self.os
+    }
+
     async fn sign_up(
         &self,
         nickname: &str,
@@ -373,6 +397,18 @@ impl YmusicAccountApi for HttpYmusicAccountApi {
     async fn me(&self, token: &str) -> YmusicAccountResult<YmusicAccount> {
         let options = CallOptions { token: Some(token), ..CallOptions::default() };
         parse(self.call(Method::GET, "account/me", options).await?, account)
+    }
+
+    async fn create_device_session(
+        &self,
+        token: &str,
+        install_id: &str,
+        platform: &str,
+        device_name: &str,
+    ) -> YmusicAccountResult<String> {
+        let body = json!({ "installId": install_id, "platform": platform, "name": device_name });
+        let options = CallOptions { token: Some(token), body: Some(body), ..CallOptions::default() };
+        parse(self.call(Method::POST, "account/sessions/device", options).await?, |object| string(object, "token"))
     }
 
     async fn set_nickname(&self, token: &str, nickname: &str) -> YmusicAccountResult<YmusicAccount> {

@@ -21,6 +21,9 @@ data class YmusicAccount(
 
 class SignedInSession(val token: String, val account: YmusicAccount)
 
+/** How the service knows an install: its id (`x-install-id`) and its platform (`x-os`). */
+class YmusicDevice(val installId: String, val platform: String)
+
 /** What sign-up made; [emailError] is a reason the code mail for the given address did not go out. */
 class SignUpResult(val session: SignedInSession, val emailError: String?)
 
@@ -98,6 +101,9 @@ class CaptchaRequired(val ticket: String) : Exception("captcha required")
  * not what the contract says.
  */
 interface YmusicAccountApi {
+    /** The platform name every call is made under (`x-os`). */
+    val platform: String
+
     suspend fun signUp(nickname: String, username: String, password: String, email: String?, captchaToken: String?, installId: String): SignUpResult
 
     suspend fun logIn(login: String, password: String, captchaToken: String?, installId: String): SignedInSession
@@ -105,6 +111,12 @@ interface YmusicAccountApi {
     suspend fun logOut(token: String)
 
     suspend fun me(token: String): YmusicAccount
+
+    /**
+     * Opens a session of [token]'s account for another install (`POST /v1/account/sessions/device`) and answers its
+     * token, which that install signs in with. Refused `too_many` when asked too often.
+     */
+    suspend fun createDeviceSession(token: String, installId: String, platform: String, deviceName: String): String
 
     /** Sets the nickname (`PUT /v1/account/nickname`); refused `nickname_*` like sign-up, `nickname_too_soon` with its nextAt. */
     suspend fun setNickname(token: String, nickname: String): YmusicAccount
