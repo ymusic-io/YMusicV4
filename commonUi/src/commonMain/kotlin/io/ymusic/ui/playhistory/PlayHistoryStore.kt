@@ -137,7 +137,7 @@ class PlayHistoryStore(
             }
             metadataSaves++
             if (metadataSaves == 1 || metadataSaves % METADATA_CLEANUP_EVERY == 0) {
-                cleanupTable("yt_video_metadata", "video_id", "last_updated", metadataQuota)
+                cleanupMetadata()
             }
         }
         _changes.tryEmit(Unit)
@@ -269,6 +269,20 @@ class PlayHistoryStore(
             """.trimIndent(),
             1,
         ) { bindLong(0, keep.toLong()) }
+    }
+
+    /** Drops the cards past [metadataQuota], never one of a ranked video: the chart can't show a video without its card. */
+    private fun cleanupMetadata() {
+        driver.execute(
+            null,
+            """
+            DELETE FROM yt_video_metadata
+            WHERE video_id IN (
+                SELECT video_id FROM yt_video_metadata ORDER BY last_updated DESC LIMIT 999 OFFSET ?
+            ) AND video_id NOT IN (SELECT video_id FROM yt_play_history)
+            """.trimIndent(),
+            1,
+        ) { bindLong(0, metadataQuota.toLong()) }
     }
 
     companion object {

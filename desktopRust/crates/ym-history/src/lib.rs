@@ -238,7 +238,7 @@ impl PlayHistory {
         let mut state = self.state.lock().unwrap();
         state.metadata_saves += 1;
         if state.metadata_saves == 1 || state.metadata_saves.is_multiple_of(METADATA_CLEANUP_EVERY) {
-            cleanup(&connection, "yt_video_metadata", "video_id", "last_updated", METADATA_QUOTA)?;
+            cleanup_metadata(&connection)?;
         }
         Ok(())
     }
@@ -435,6 +435,17 @@ fn cleanup(
                  SELECT {id_column} FROM {table} ORDER BY {order_column} DESC LIMIT 999 OFFSET ?)"
         ),
         [keep as i64],
+    )?;
+    Ok(())
+}
+
+/// Drops the cards past [`METADATA_QUOTA`], never one of a ranked video: the chart can't show a video without its card.
+fn cleanup_metadata(connection: &Connection) -> rusqlite::Result<()> {
+    connection.execute(
+        "DELETE FROM yt_video_metadata WHERE video_id IN (
+             SELECT video_id FROM yt_video_metadata ORDER BY last_updated DESC LIMIT 999 OFFSET ?)
+         AND video_id NOT IN (SELECT video_id FROM yt_play_history)",
+        [METADATA_QUOTA as i64],
     )?;
     Ok(())
 }
