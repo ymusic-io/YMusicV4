@@ -2770,11 +2770,15 @@ impl Render for FeedView {
                 if deletable && !self.custom_feed_deleting {
                     button = button.child(self.chip_more_button(index, chip.clone(), cx));
                 }
-                let button = button.selected(chip.selected).on_click(cx.listener(move |view, _, window, cx| {
-                    if let Some(token) = token.clone() {
-                        view.refilter(Refilter::Chip(index), token, window, cx);
-                    }
-                }));
+                let button =
+                    button.selected(chip.selected).on_click(cx.listener(
+                        move |view, _, window, cx| match token.clone() {
+                            Some(token) => view.refilter(Refilter::Chip(index), token, window, cx),
+                            // The default chip ("All") has no token: the top of the feed, the JVM `pager.reload(null)`.
+                            None if view.refiltering.is_none() && !view.refreshing => view.refresh(window, cx),
+                            None => {}
+                        },
+                    ));
                 let row = (!wrap).then(|| self.chips_drag.scroll().clone());
                 chips = chips.child(self.chips.button_in(index, button, row, cx));
             }
