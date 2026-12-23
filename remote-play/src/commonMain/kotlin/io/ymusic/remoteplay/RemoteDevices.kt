@@ -158,7 +158,7 @@ class RemoteDevices(
     val player = RemotePlayer(scope, clockMs)
 
     private sealed interface Request {
-        class Connect(val device: RemoteDevice) : Request
+        class Connect(val device: RemoteDevice, val stopPlayback: Boolean) : Request
 
         class Leave(val stopPlayback: Boolean) : Request
     }
@@ -172,6 +172,7 @@ class RemoteDevices(
             for (request in requests) {
                 when (request) {
                     is Request.Connect -> {
+                        if (request.stopPlayback) player.stopAndClear(STOP_ANSWER_WAIT_MS)
                         control?.cancelAndJoin()
                         player.clear()
                         controlled?.let { withdraw(it.id) }
@@ -198,9 +199,13 @@ class RemoteDevices(
         return authed(token) { api.devices(token) }
     }
 
-    /** Enters the mode on [device], leaving any other first. */
-    fun connect(device: RemoteDevice) {
-        requests.trySend(Request.Connect(device))
+    /**
+     * Enters the mode on [device], leaving any other first: with [stopPlayback] that one is told to stop and to empty
+     * its queue before its session closes, as [leave] does; otherwise it plays on by itself. [connection] goes from the
+     * device left to [device] without passing [RemoteConnection.Off].
+     */
+    fun connect(device: RemoteDevice, stopPlayback: Boolean) {
+        requests.trySend(Request.Connect(device, stopPlayback))
     }
 
     /**

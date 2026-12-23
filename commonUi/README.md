@@ -328,7 +328,8 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   focus, effects, PiP, the surface, SponsorBlock, play history, the desktop's queue clear on quit) binds to
   `localPlayer`. `RemotePlayMode` owns the mode: the device list, only the devices this one plays on (read at start,
   when the side menu or the picker opens or the rail expands, every 10 s while the picker is open; never on a TV),
-  `connect` (pauses the local player, stops its live station, offers the local queue or that station),
+  `connect` (pauses the local player, stops its live station, offers the local queue or that station; a device
+  switched to from another one played on, until the mode is left, is offered nothing and shows what it plays),
   `leave(stopPlayback)`, the 30 s it keeps showing a device that dropped before it gives up, a device another one
   controls (the account's install id tells controllers apart; the picker's row or the snackbar names the device in
   control, and it is not tried again) or that plays on a TV itself (the row or the snackbar names that TV), the volume keys
@@ -338,7 +339,10 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   opens `RemotePlayPicker`;
   `RemotePlayHost` holds the picker, the leave dialog, the volume pill and the snackbar. The leave dialog uses the
   shared `LeaveButtons` (`ElevatedBarDialog.kt`): Keep playing at the start, Cancel and Stop music at the end; Stop
-  music is `leave(true)`, after which the device is stopped with an empty queue. While another device plays, Now
+  music is `leave(true)`, after which the device is stopped with an empty queue. Picking another device in the picker
+  while one is played on (reconnecting included) asks the same about that one first, then
+  `connect(next, stopPlayback)` leaves it as asked and dials the next, the picker staying open; a device still being
+  connected to is given up without asking. While another device plays, Now
   Playing's quality menu lists that device's qualities and picks for it (shown only when the device reports any);
   speed stays, and so do pitch, the equalizer (its preset menu, faders and knobs, and Settings' Equalizer row) and the
   sleep timer where the device lists `sound` (`PlayingOn.takesSound`): they set the device's own, it runs the timer,

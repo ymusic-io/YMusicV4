@@ -95,11 +95,12 @@ sealed interface RemotePlayMessage {
  * every control there; what the app shows is what that device reports, never what was just asked of it.
  *
  * On the way in [localPlayer] is paused, keeping its queue for the way out, and that queue is offered to the device,
- * which takes it only while it plays nothing of its own. What the device does not list among its capabilities is not
- * asked of it. This device's own live mode ends on the way in and [liveAllowed] keeps it from starting. A device
- * that follows stations for its controller ([RemoteCapability.LIVE]) is handed the station this one followed, on the
- * same terms as the queue, and steered from then on ([YmixServices.live]); a device already following a station is
- * offered nothing and shown as it is. To any other device a station is not offered and cannot be played.
+ * which takes it only while it plays nothing of its own. A device switched to from another one played on is offered
+ * nothing: the app shows what it plays. What the device does not list among its capabilities is not asked of it.
+ * This device's own live mode ends on the way in and [liveAllowed] keeps it from starting. A device that follows
+ * stations for its controller ([RemoteCapability.LIVE]) is handed the station this one followed, on the same terms as
+ * the queue, and steered from then on ([YmixServices.live]); a device already following a station is offered nothing
+ * and shown as it is. To any other device a station is not offered and cannot be played.
  *
  * A connection that broke is given [RECONNECT_GRACE_MS] to come back before the mode is left; a device that went
  * offline ends it at once. [scope] is a main one.
@@ -147,6 +148,9 @@ class RemotePlayMode internal constructor(
 
     private var services: YmixServices? = null
     private var wanted: RemoteDevice? = null
+
+    /** This device's own playback went to a device played on, and the mode was not left since: nothing more is offered. */
+    private var handedOver = false
     private var graceJob: Job? = null
     private var offJob: Job? = null
     private var listJob: Job? = null
@@ -201,10 +205,16 @@ class RemotePlayMode internal constructor(
         }
     }
 
-    /** Plays on [device] from now on, once it is reached; another device played on is left playing. */
-    fun connect(device: RemoteDevice) {
+    /**
+     * Plays on [device] from now on, once it is reached. Another device played on is left: with [stopPlayback] it is
+     * first told to stop and to empty its queue, as [leave] does; otherwise it plays on. One asked for and not reached
+     * yet plays nothing from this device, and is simply dropped. Only a device reached from this device's own
+     * playback is offered its queue.
+     */
+    fun connect(device: RemoteDevice, stopPlayback: Boolean) {
         val remote = services?.remotePlay ?: return
-        val current = when (val state = mutableState.value) {
+        val state = mutableState.value
+        val current = when (state) {
             is RemotePlayState.On -> state.device
             is RemotePlayState.Connecting -> state.device
             RemotePlayState.Off -> null
@@ -217,7 +227,7 @@ class RemotePlayMode internal constructor(
         wanted = device
         mutablePlayer.value = null
         mutableState.value = RemotePlayState.Connecting(device)
-        remote.devices.connect(device)
+        remote.devices.connect(device, stopPlayback = stopPlayback && state is RemotePlayState.On)
     }
 
     /**
@@ -227,6 +237,7 @@ class RemotePlayMode internal constructor(
     fun leave(stopPlayback: Boolean) {
         val remote = services?.remotePlay ?: return
         wanted = null
+        handedOver = false
         graceJob?.cancel()
         offerJob?.cancel()
         mutablePlayer.value = null
@@ -270,6 +281,7 @@ class RemotePlayMode internal constructor(
 
     private fun reset() {
         wanted = null
+        handedOver = false
         graceJob?.cancel()
         offJob?.cancel()
         listJob?.cancel()
@@ -348,6 +360,8 @@ class RemotePlayMode internal constructor(
         val positionMs = localPlayer.progress.value.positionMs
         localPlayer.pause()
         askedVolume = null
+        if (handedOver) return
+        handedOver = true
         val ownQueue = queue.queueId?.startsWith(YMIX_QUEUE_PREFIX) != true
         if (!ownQueue && station == null) return
         offerJob = scope.launch {
@@ -373,6 +387,7 @@ class RemotePlayMode internal constructor(
     private fun end(devices: RemoteDevices, lost: Boolean) {
         val state = mutableState.value
         wanted = null
+        handedOver = false
         graceJob?.cancel()
         offerJob?.cancel()
         mutablePlayer.value = null

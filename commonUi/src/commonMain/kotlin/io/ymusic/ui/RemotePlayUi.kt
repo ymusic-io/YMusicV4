@@ -178,33 +178,30 @@ internal fun RemotePlayHost(graph: AppGraph, showSnackbar: (String) -> Unit) {
     LaunchedEffect(mode) {
         mode.messages.collect { showSnackbar(it.text(isComputer = graph.remotePlay.value?.hosts == true)) }
     }
-    var leaving by remember { mutableStateOf<RemoteDevice?>(null) }
+    var leaving by remember { mutableStateOf<Leaving?>(null) }
     var signingIn by remember { mutableStateOf(false) }
     val remotePlay by graph.remotePlay.collectAsStateWithLifecycle()
     if (mode.pickerOpen.value) {
         RemotePlayPicker(
             mode,
             tvsOnly = remotePlay?.hosts == true,
-            onDisconnect = { leaving = it },
+            onSwitch = { from, to -> leaving = Leaving(from, next = to) },
+            onDisconnect = { leaving = Leaving(it, next = null) },
             onSignIn = { signingIn = true },
             onDismiss = { mode.pickerOpen.value = false },
         )
     }
-    leaving?.let { device ->
-        DisconnectDialog(
-            device.name,
-            onStop = {
-                leaving = null
+    leaving?.let { asked ->
+        val answer = { stopPlayback: Boolean ->
+            leaving = null
+            if (asked.next != null) {
+                mode.connect(asked.next, stopPlayback)
+            } else {
                 mode.pickerOpen.value = false
-                mode.leave(stopPlayback = true)
-            },
-            onKeep = {
-                leaving = null
-                mode.pickerOpen.value = false
-                mode.leave(stopPlayback = false)
-            },
-            onDismiss = { leaving = null },
-        )
+                mode.leave(stopPlayback)
+            }
+        }
+        DisconnectDialog(asked.device.name, onStop = { answer(true) }, onKeep = { answer(false) }, onDismiss = { leaving = null })
     }
     val ymix = graph.ymix.collectAsStateWithLifecycle().value
     if (signingIn && ymix != null) {
@@ -213,9 +210,22 @@ internal fun RemotePlayHost(graph: AppGraph, showSnackbar: (String) -> Unit) {
     RemoteVolume(graph)
 }
 
-/** [tvsOnly]: this device plays on TVs only ([RemotePlay.playsOn]), as a computer does. */
+/** The disconnect dialog's question about [device]; [next] is the device picked to play on after it, if any. */
+private class Leaving(val device: RemoteDevice, val next: RemoteDevice?)
+
+/**
+ * [tvsOnly]: this device plays on TVs only ([RemotePlay.playsOn]), as a computer does. A device picked while another is
+ * played on goes to [onSwitch], which asks about the one played on first.
+ */
 @Composable
-internal fun RemotePlayPicker(mode: RemotePlayMode, tvsOnly: Boolean, onDisconnect: (RemoteDevice) -> Unit, onSignIn: () -> Unit, onDismiss: () -> Unit) {
+internal fun RemotePlayPicker(
+    mode: RemotePlayMode,
+    tvsOnly: Boolean,
+    onSwitch: (from: RemoteDevice, to: RemoteDevice) -> Unit,
+    onDisconnect: (RemoteDevice) -> Unit,
+    onSignIn: () -> Unit,
+    onDismiss: () -> Unit,
+) {
     val state by mode.state.collectAsStateWithLifecycle()
     val listing by mode.devices.collectAsStateWithLifecycle()
     val failure by mode.failure.collectAsStateWithLifecycle()
@@ -226,7 +236,11 @@ internal fun RemotePlayPicker(mode: RemotePlayMode, tvsOnly: Boolean, onDisconne
             delay(PICKER_REFRESH_MS)
         }
     }
-    RemotePlayPickerDialog(state, listing, failure, signedIn, tvsOnly, mode::connect, mode::refresh, onDisconnect, onSignIn, onDismiss)
+    val onConnect = { device: RemoteDevice ->
+        val playedOn = (mode.state.value as? RemotePlayState.On)?.device
+        if (playedOn != null && playedOn.id != device.id) onSwitch(playedOn, device) else mode.connect(device, stopPlayback = false)
+    }
+    RemotePlayPickerDialog(state, listing, failure, signedIn, tvsOnly, onConnect, mode::refresh, onDisconnect, onSignIn, onDismiss)
 }
 
 @Composable

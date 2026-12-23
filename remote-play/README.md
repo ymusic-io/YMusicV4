@@ -23,7 +23,7 @@ No UI lives here. The module has no Compose dependency.
 
 | Type | What it is |
 |---|---|
-| `RemoteDevices` | Both ends against one account service. Host: `publish(host, identity)` (record, LAN listener, relay pairs) until cancelled, `unpublish()` when it stops being a device. Controller: `list()`, `connect(device)`, `leave(stopPlayback)`, `connection: StateFlow<RemoteConnection>`, `player: RemotePlayer`. |
+| `RemoteDevices` | Both ends against one account service. Host: `publish(host, identity)` (record, LAN listener, relay pairs) until cancelled, `unpublish()` when it stops being a device. Controller: `list()`, `connect(device, stopPlayback)`, `leave(stopPlayback)`, `connection: StateFlow<RemoteConnection>`, `player: RemotePlayer`. |
 | `RemoteHost` | Binds a `Player` to its controllers, of one device at a time ([One controller at a time](#one-controller-at-a-time)): `serve(pipe, key, transport, log)` per connection, `controllers: StateFlow<List<RemoteController>>`. `playingOn: StateFlow<String?>` names the device the host itself plays on, and while it does nobody controls the host. `onPlayTaken` runs on the player's thread each time a controller's command put a song up (see [Commands](#commands)). Given a `RemoteLiveHost` it reports and steers the host's [live station](#live-station). |
 | `RemotePlayer` | The host as a `Player`: state from the wire, mutators become commands. `device`, `refusals`, `capabilities`, `offer(queue, positionMs)`, and for a live station `live`, `liveJoin`, `liveSync`, `livePick`. With `sound` its `config` carries the host's pitch and [tone](#sound) and `sleepTimerMs`/`sleepAfterCurrent` its sleeps, all set through the `Player` setters. |
 | `RemoteLiveHost`, `RemoteLiveState` | A host's own live mode as `RemoteHost` drives it, and the station it follows as it reports it. The module knows nothing of ymix: the app adapts its live mode to the interface. |
@@ -543,7 +543,8 @@ Nothing above is shown by the controller before the host reports it.
   entry; for `play` when playback was stopped or had ended on an entry; for any other command only when the current
   entry is another one after it. `pause`, `seek`, `volume`, `speed`, `pitch`, `tone`, the sleeps, `loop`, `shuffle` and edits that leave the
   current entry are not that.
-- `offer` is what a controller sends once when it connects: its own queue, current index and position. The host
+- `offer` is what a controller sends once when it connects from its own playback: its own queue, current index and
+  position; a controller that switches to this host from another one it played on sends none. The host
   decides. While it plays (it has a current item and `playWhenReady` is true) it keeps its queue and refuses with
   `busy`; otherwise it takes the offer exactly as a `setQueue` with `play` true. A controller with an empty queue, or
   whose current item is a file of its own, offers nothing; its other device-only entries are left out. Either way the
@@ -694,6 +695,8 @@ Off ─ connect ─► ConnectingLan ─ a local address wins ─► ConnectedLa
 - While `Lost` the last state stays on show, the play-head stands still and commands are refused `not_connected`.
 - `leave(stopPlayback = true)` sends `stop` then `clear` and waits up to 2 s for their answers, so the host ends
   stopped with an empty queue (a voting room's queue refuses the `clear` and stays, stopped); `false` lets the host play on.
+  `connect(device, stopPlayback)` does the same to the device it leaves before it dials the next, and `connection`
+  goes from the one to the other without passing `Off`.
 
 ## Budget
 
