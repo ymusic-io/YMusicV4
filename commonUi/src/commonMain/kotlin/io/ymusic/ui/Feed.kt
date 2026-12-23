@@ -580,7 +580,7 @@ fun FeedList(
             is Pager.State.Ready -> {
                 val form = s.customFeedForm
                 if (form != null) {
-                    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = LocalMiniPlayerInset.current)) {
                         topContent?.invoke()
                         FeedChips(s, pager)
                         CustomFeedFormPane(form, s, pager)
