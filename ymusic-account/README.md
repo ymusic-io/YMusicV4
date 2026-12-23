@@ -42,5 +42,5 @@ the same ticket) or expired. A ticket allows a few renders; once the service sto
 A sign-up token covers 3 calls in 10 minutes (a refused nickname or `username_taken` → change it, retry, no
 second puzzle).
 
-UI: `commonUi` `YmusicAccountDialog` (Settings › ymix › ymusic account, shown while the ymix service says ymix
+UI: `commonUi` `YmusicAccountDialog` (Settings › Accounts › ymusic account, shown while the ymix service says ymix
 is on, `YmixRoom.enabled`) and `YmusicCaptchaDialog`. The Rust desktop app mirrors both.

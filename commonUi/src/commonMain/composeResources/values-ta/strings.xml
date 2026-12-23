@@ -561,6 +561,8 @@
     <string name="settings_section_playback">இயக்கம்</string>
     <string name="settings_section_downloads">பதிவிறக்கங்கள்</string>
     <string name="settings_section_devices">சாதனங்கள்</string>
+    <string name="settings_section_accounts">கணக்குகள்</string>
+    <string name="settings_youtube_account">YouTube கணக்கு</string>
     <string name="settings_section_privacy">தனியுரிமை</string>
     <string name="settings_section_about">அறிமுகம்</string>
     <string name="settings_quick_download">விரைவுப் பதிவிறக்கம்</string>

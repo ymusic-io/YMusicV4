@@ -561,6 +561,8 @@
     <string name="settings_section_playback">වාදනය</string>
     <string name="settings_section_downloads">බාගැනීම්</string>
     <string name="settings_section_devices">උපාංග</string>
+    <string name="settings_section_accounts">ගිණුම්</string>
+    <string name="settings_youtube_account">YouTube ගිණුම</string>
     <string name="settings_section_privacy">පෞද්ගලිකත්වය</string>
     <string name="settings_section_about">පිළිබඳ</string>
     <string name="settings_quick_download">ඉක්මන් බාගැනීම</string>

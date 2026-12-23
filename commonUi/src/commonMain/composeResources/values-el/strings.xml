@@ -561,6 +561,8 @@
     <string name="settings_section_playback">Αναπαραγωγή</string>
     <string name="settings_section_downloads">Λήψεις</string>
     <string name="settings_section_devices">Συσκευές</string>
+    <string name="settings_section_accounts">Λογαριασμοί</string>
+    <string name="settings_youtube_account">Λογαριασμός YouTube</string>
     <string name="settings_section_privacy">Απόρρητο</string>
     <string name="settings_section_about">Σχετικά</string>
     <string name="settings_quick_download">Γρήγορη λήψη</string>
@@ -697,7 +699,7 @@
     <string name="downloads_cancel_selected_keep">Διατήρηση</string>
     <string name="data_dir_unusable">Το YMusic δεν μπορεί να ανοίξει τον φάκελο δεδομένων του, %1$s. Βεβαιωθείτε ότι είναι φάκελος στον οποίο μπορείτε να γράψετε και ανοίξτε ξανά το YMusic. (%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
-    <string name="ymusic_account_title">λογαριασμός ymusic</string>
+    <string name="ymusic_account_title">Λογαριασμός ymusic</string>
     <string name="ymusic_account_row_signed_out">Συνδεθείτε για να φτιάξετε τους δικούς σας σταθμούς</string>
     <string name="ymusic_account_row_signed_in">Συνδεδεμένος ως %1$s</string>
     <string name="ymusic_account_nickname">Ψευδώνυμο</string>

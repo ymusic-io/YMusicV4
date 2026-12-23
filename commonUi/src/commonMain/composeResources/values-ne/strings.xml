@@ -561,6 +561,8 @@
     <string name="settings_section_playback">प्लेब्याक</string>
     <string name="settings_section_downloads">डाउनलोडहरू</string>
     <string name="settings_section_devices">डिभाइसहरू</string>
+    <string name="settings_section_accounts">खाताहरू</string>
+    <string name="settings_youtube_account">YouTube खाता</string>
     <string name="settings_section_privacy">गोपनीयता</string>
     <string name="settings_section_about">बारेमा</string>
     <string name="settings_quick_download">द्रुत डाउनलोड</string>

@@ -570,6 +570,8 @@
     <string name="settings_section_playback">Riproduzione</string>
     <string name="settings_section_downloads">Download</string>
     <string name="settings_section_devices">Dispositivi</string>
+    <string name="settings_section_accounts">Account</string>
+    <string name="settings_youtube_account">Account YouTube</string>
     <string name="settings_section_privacy">Privacy</string>
     <string name="settings_section_about">Informazioni</string>
     <string name="settings_quick_download">Download rapido</string>
@@ -710,7 +712,7 @@
     <string name="downloads_cancel_selected_keep">Mantieni</string>
     <string name="data_dir_unusable">YMusic non riesce ad aprire la sua cartella dei dati, %1$s. Assicurati che sia una cartella in cui puoi scrivere, poi riapri YMusic. (%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
-    <string name="ymusic_account_title">account ymusic</string>
+    <string name="ymusic_account_title">Account ymusic</string>
     <string name="ymusic_account_row_signed_out">Accedi per creare le tue stazioni</string>
     <string name="ymusic_account_row_signed_in">Accesso come %1$s</string>
     <string name="ymusic_account_nickname">Nickname</string>

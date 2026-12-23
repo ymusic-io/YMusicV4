@@ -570,6 +570,8 @@
     <string name="settings_section_playback">Репродукција</string>
     <string name="settings_section_downloads">Преузимања</string>
     <string name="settings_section_devices">Уређаји</string>
+    <string name="settings_section_accounts">Налози</string>
+    <string name="settings_youtube_account">YouTube налог</string>
     <string name="settings_section_privacy">Приватност</string>
     <string name="settings_section_about">О апликацији</string>
     <string name="settings_quick_download">Брзо преузимање</string>

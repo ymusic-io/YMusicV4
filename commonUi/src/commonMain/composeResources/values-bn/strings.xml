@@ -561,6 +561,8 @@
     <string name="settings_section_playback">প্লেব্যাক</string>
     <string name="settings_section_downloads">ডাউনলোড</string>
     <string name="settings_section_devices">ডিভাইস</string>
+    <string name="settings_section_accounts">অ্যাকাউন্ট</string>
+    <string name="settings_youtube_account">YouTube অ্যাকাউন্ট</string>
     <string name="settings_section_privacy">গোপনীয়তা</string>
     <string name="settings_section_about">সম্পর্কে</string>
     <string name="settings_quick_download">দ্রুত ডাউনলোড</string>

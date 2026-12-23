@@ -45,9 +45,15 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
 - **AppGraph** — shells construct `AppGraph` (engines + `Player` facade + optional mediaStore/scan callback + the
   platform `playerSurface(modifier)` composable, which hosts the one shared video container the shell handed the
   engines) — nothing platform-specific in common. Desktop YouTube sign-in is a shell screen (`cookieSignIn`: QR /
-  DevTools paste in `:desktopApp`). Mobile exposes Settings → Link devices (`exportSessionCookies` + `scanQrCode`
-  + `confirmDeviceOwner`) so the phone can confirm a matching code, unlock, encrypt the jar, and POST it to that
-  inbox. The desktop deletes the inbox as soon as it receives the payload.
+  DevTools paste in `:desktopApp`). Mobile exposes Settings → Accounts → Link devices (`exportSessionCookies` +
+  `scanQrCode` + `confirmDeviceOwner`) so the phone can confirm a matching code, unlock, encrypt the jar, and POST it
+  to that inbox. The desktop deletes the inbox as soon as it receives the payload.
+
+- **Settings › Accounts** (`SettingsAccounts.kt`) — one group for both accounts and the scanner. The YouTube row
+  (hidden in a guest launch) shows the avatar, channel name and email or handle and opens Discover's Library tab;
+  signed out it carries a Sign in pill and opens the shell's YouTube sign-in. The ymusic row (hidden while the ymix
+  service says ymix is off) shows the nickname and badge and opens `YmusicAccountDialog`, signed out or in. Link
+  devices (where the shell has a scanner) sends the YouTube session as above.
 
 - **Outside links** — shells hand every url they are opened with to `IncomingLinks.open` (Android VIEW intents for
   youtube.com / youtu.be / ymusic.io / ymusicapp.com / `ymusic://`; desktop macOS + iOS `ymusic://` only — no

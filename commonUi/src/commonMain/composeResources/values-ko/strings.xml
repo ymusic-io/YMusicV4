@@ -552,6 +552,8 @@
     <string name="settings_section_playback">재생</string>
     <string name="settings_section_downloads">다운로드</string>
     <string name="settings_section_devices">기기</string>
+    <string name="settings_section_accounts">계정</string>
+    <string name="settings_youtube_account">YouTube 계정</string>
     <string name="settings_section_privacy">개인정보 보호</string>
     <string name="settings_section_about">정보</string>
     <string name="settings_quick_download">빠른 다운로드</string>

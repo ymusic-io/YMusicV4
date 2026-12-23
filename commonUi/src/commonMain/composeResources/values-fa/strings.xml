@@ -561,6 +561,8 @@
     <string name="settings_section_playback">پخش</string>
     <string name="settings_section_downloads">دانلودها</string>
     <string name="settings_section_devices">دستگاه‌ها</string>
+    <string name="settings_section_accounts">حساب‌ها</string>
+    <string name="settings_youtube_account">حساب YouTube</string>
     <string name="settings_section_privacy">حریم خصوصی</string>
     <string name="settings_section_about">درباره</string>
     <string name="settings_quick_download">دانلود سریع</string>

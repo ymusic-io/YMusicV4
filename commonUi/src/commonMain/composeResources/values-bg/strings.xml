@@ -561,6 +561,8 @@
     <string name="settings_section_playback">Възпроизвеждане</string>
     <string name="settings_section_downloads">Изтегляния</string>
     <string name="settings_section_devices">Устройства</string>
+    <string name="settings_section_accounts">Акаунти</string>
+    <string name="settings_youtube_account">Акаунт в YouTube</string>
     <string name="settings_section_privacy">Поверителност</string>
     <string name="settings_section_about">Информация</string>
     <string name="settings_quick_download">Бързо изтегляне</string>
@@ -697,7 +699,7 @@
     <string name="downloads_cancel_selected_keep">Запазване</string>
     <string name="data_dir_unusable">YMusic не може да отвори папката си с данни, %1$s. Уверете се, че е папка, в която можете да записвате, след което отворете YMusic отново. (%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
-    <string name="ymusic_account_title">акаунт в ymusic</string>
+    <string name="ymusic_account_title">Акаунт в ymusic</string>
     <string name="ymusic_account_row_signed_out">Влезте, за да създавате свои станции</string>
     <string name="ymusic_account_row_signed_in">Влязъл като %1$s</string>
     <string name="ymusic_account_nickname">Псевдоним</string>

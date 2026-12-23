@@ -379,6 +379,16 @@ private val AppLayer.log: kmpcommon.log.Logger?
         is AppLayer.LibrarySearch, is AppLayer.Login, is AppLayer.Verify, is AppLayer.PlaylistDownload -> null
     }
 
+/** Ends what the layer holds once it leaves its stack. */
+private fun AppLayer.close() = when (this) {
+    is AppLayer.Search -> session.close()
+    is AppLayer.Playlist -> session.close()
+    is AppLayer.Channel -> session.close()
+    is AppLayer.Feed -> session.close()
+    is AppLayer.MusicBrowse -> session.close()
+    is AppLayer.LibrarySearch, is AppLayer.Login, is AppLayer.Verify, is AppLayer.PlaylistDownload -> Unit
+}
+
 /** Tells the player whether the picture is on screen. */
 @Composable
 private fun PictureHidden(graph: AppGraph, hidden: Boolean) {
@@ -665,14 +675,7 @@ private fun AppRoot(
         var afterSignIn by remember { mutableStateOf<(() -> Unit)?>(null) }
         val popLayer: () -> Unit = popLayer@{
             val top = layers.removeLastOrNull() ?: return@popLayer
-            when (top) {
-                is AppLayer.Search -> top.session.close()
-                is AppLayer.Playlist -> top.session.close()
-                is AppLayer.Channel -> top.session.close()
-                is AppLayer.Feed -> top.session.close()
-                is AppLayer.MusicBrowse -> top.session.close()
-                is AppLayer.LibrarySearch, is AppLayer.Login, is AppLayer.Verify, is AppLayer.PlaylistDownload -> Unit
-            }
+            top.close()
             if (top is AppLayer.Login) afterSignIn = null
             // Closing the account-switcher browser IS its completion (no cookie gate flips while
             // switching): refresh session + account + feeds under whatever identity was picked.
@@ -925,6 +928,15 @@ private fun AppRoot(
                 },
                 onCancel = { askFeedbackConsent = false },
             )
+        }
+        // Settings' YouTube account row lands on Discover's Library tab itself: the pages open over Discover close.
+        val openAccountLibrary: () -> Unit = {
+            sectionLayers[AppSection.Discover]?.let { stack ->
+                stack.forEach { it.close() }
+                stack.clear()
+            }
+            discoverTab = DiscoverTab.Account
+            onSection(AppSection.Discover)
         }
         // The song menus' cross-screen jumps land on the Library's root, over Now Playing and any search layer.
         fun openLibraryRoot() {
@@ -1386,8 +1398,9 @@ private fun AppRoot(
                                                 AppSection.Downloads -> DownloadsScreen(graph, coordinator)
                                                 AppSection.Settings -> SettingsScreen(
                                                     graph,
-                                                    signedIn = signedIn,
+                                                    YouTubeAccountUi(profileReady, signedIn, account),
                                                     onLogin = openLogin,
+                                                    onOpenYouTubeAccount = openAccountLibrary,
                                                 )
                                                 AppSection.Feedback -> FeedbackScreen(graph, onDismiss = { onSection(AppSection.Discover) })
                                                 AppSection.Coffee -> ymix?.let { services -> key(services) { CoffeeScreen(graph, services) } }

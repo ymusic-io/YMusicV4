@@ -662,6 +662,8 @@
     <string name="settings_section_playback">التشغيل</string>
     <string name="settings_section_downloads">التنزيلات</string>
     <string name="settings_section_devices">الأجهزة</string>
+    <string name="settings_section_accounts">الحسابات</string>
+    <string name="settings_youtube_account">حساب YouTube</string>
     <string name="settings_section_privacy">الخصوصية</string>
     <string name="settings_section_about">حول</string>
     <string name="settings_quick_download">تنزيل سريع</string>

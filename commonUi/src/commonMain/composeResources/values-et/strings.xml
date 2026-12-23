@@ -561,6 +561,8 @@
     <string name="settings_section_playback">Esitus</string>
     <string name="settings_section_downloads">Allalaadimised</string>
     <string name="settings_section_devices">Seadmed</string>
+    <string name="settings_section_accounts">Kontod</string>
+    <string name="settings_youtube_account">YouTube'i konto</string>
     <string name="settings_section_privacy">Privaatsus</string>
     <string name="settings_section_about">Teave</string>
     <string name="settings_quick_download">Kiirallalaadimine</string>

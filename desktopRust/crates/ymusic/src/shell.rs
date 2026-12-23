@@ -36,6 +36,7 @@ use crate::playback::{Playback, PlaybackState, QueueItem};
 use crate::player_transport::PlayerTransport;
 use crate::playlist_download::{OpenPlaylistDownload, PlaylistDownload, PlaylistDownloadDone};
 use crate::search_view::{SearchEvent, SearchMode, SearchView};
+use crate::settings_accounts::OpenYouTubeAccount;
 use crate::settings_view::HOVER_ALPHA;
 use crate::settings_view::{LocaleChanged, SettingsView};
 use crate::signin::AccountChanged;
@@ -1251,7 +1252,8 @@ impl Shell {
                 root.update(cx, |root, cx| root.reload(cx));
             }
         });
-        self._subscriptions.push(locale);
+        let account = cx.subscribe(&view, |shell, _, _: &OpenYouTubeAccount, cx| shell.open_account_library(cx));
+        self._subscriptions.extend([locale, account]);
         self.settings = Some(view.clone());
         view
     }
@@ -2646,6 +2648,13 @@ impl Shell {
     fn set_music_tab(&mut self, tab: MusicTab, cx: &mut Context<Self>) {
         self.music_tab = tab;
         persist_setting(cx, LAST_YTMUSIC_TAB_KEY, tab.key().to_owned());
+    }
+
+    /// Settings' YouTube account row lands on Discover's Library tab itself: the pages open over Discover close.
+    fn open_account_library(&mut self, cx: &mut Context<Self>) {
+        self.stacks.entry(Section::Discover).or_default().pushed.clear();
+        self.set_discover_tab(DiscoverTab::Account, cx);
+        self.select_section(Section::Discover, cx);
     }
 
     /// Recommended and Top tracks are built from local play, so they rebuild on every visit.

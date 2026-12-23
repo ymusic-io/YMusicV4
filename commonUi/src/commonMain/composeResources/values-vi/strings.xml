@@ -631,6 +631,8 @@
     <string name="settings_section_playback">Phát lại</string>
     <string name="settings_section_downloads">Tải xuống</string>
     <string name="settings_section_devices">Thiết bị</string>
+    <string name="settings_section_accounts">Tài khoản</string>
+    <string name="settings_youtube_account">Tài khoản YouTube</string>
     <string name="settings_section_privacy">Quyền riêng tư</string>
     <string name="settings_section_about">Giới thiệu</string>
     <string name="settings_quick_download">Tải nhanh</string>
@@ -805,7 +807,7 @@
     <string name="downloads_cancel_selected_keep">Giữ lại</string>
     <string name="data_dir_unusable">YMusic không thể mở thư mục dữ liệu của ứng dụng, %1$s. Hãy đảm bảo đó là thư mục bạn có thể ghi vào, rồi mở lại YMusic. (%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
-    <string name="ymusic_account_title">tài khoản ymusic</string>
+    <string name="ymusic_account_title">Tài khoản ymusic</string>
     <string name="ymusic_account_row_signed_out">Đăng nhập để tạo đài của riêng bạn</string>
     <string name="ymusic_account_row_signed_in">Đã đăng nhập với tên %1$s</string>
     <string name="ymusic_account_nickname">Biệt danh</string>

@@ -552,6 +552,8 @@
     <string name="settings_section_playback">再生</string>
     <string name="settings_section_downloads">ダウンロード</string>
     <string name="settings_section_devices">デバイス</string>
+    <string name="settings_section_accounts">アカウント</string>
+    <string name="settings_youtube_account">YouTube アカウント</string>
     <string name="settings_section_privacy">プライバシー</string>
     <string name="settings_section_about">アプリについて</string>
     <string name="settings_quick_download">クイックダウンロード</string>

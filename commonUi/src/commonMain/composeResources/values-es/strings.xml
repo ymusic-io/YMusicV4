@@ -570,6 +570,8 @@
     <string name="settings_section_playback">Reproducción</string>
     <string name="settings_section_downloads">Descargas</string>
     <string name="settings_section_devices">Dispositivos</string>
+    <string name="settings_section_accounts">Cuentas</string>
+    <string name="settings_youtube_account">Cuenta de YouTube</string>
     <string name="settings_section_privacy">Privacidad</string>
     <string name="settings_section_about">Acerca de</string>
     <string name="settings_quick_download">Descarga rápida</string>
@@ -710,7 +712,7 @@
     <string name="downloads_cancel_selected_keep">Conservar</string>
     <string name="data_dir_unusable">YMusic no puede abrir su carpeta de datos, %1$s. Asegúrate de que sea una carpeta en la que puedas escribir y vuelve a abrir YMusic. (%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
-    <string name="ymusic_account_title">cuenta de ymusic</string>
+    <string name="ymusic_account_title">Cuenta de ymusic</string>
     <string name="ymusic_account_row_signed_out">Inicia sesión para crear tus propias emisoras</string>
     <string name="ymusic_account_row_signed_in">Sesión iniciada como %1$s</string>
     <string name="ymusic_account_nickname">Apodo</string>

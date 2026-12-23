@@ -561,6 +561,8 @@
     <string name="settings_section_playback">ಪ್ಲೇಬ್ಯಾಕ್</string>
     <string name="settings_section_downloads">ಡೌನ್‌ಲೋಡ್‌ಗಳು</string>
     <string name="settings_section_devices">ಸಾಧನಗಳು</string>
+    <string name="settings_section_accounts">ಖಾತೆಗಳು</string>
+    <string name="settings_youtube_account">YouTube ಖಾತೆ</string>
     <string name="settings_section_privacy">ಗೌಪ್ಯತೆ</string>
     <string name="settings_section_about">ಕುರಿತು</string>
     <string name="settings_quick_download">ತ್ವರಿತ ಡೌನ್‌ಲೋಡ್</string>

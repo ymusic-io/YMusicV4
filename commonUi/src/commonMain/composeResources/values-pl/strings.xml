@@ -579,6 +579,8 @@
     <string name="settings_section_playback">Odtwarzanie</string>
     <string name="settings_section_downloads">Pobieranie</string>
     <string name="settings_section_devices">Urządzenia</string>
+    <string name="settings_section_accounts">Konta</string>
+    <string name="settings_youtube_account">Konto YouTube</string>
     <string name="settings_section_privacy">Prywatność</string>
     <string name="settings_section_about">Informacje</string>
     <string name="settings_quick_download">Szybkie pobieranie</string>
@@ -723,7 +725,7 @@
     <string name="downloads_cancel_selected_keep">Zachowaj</string>
     <string name="data_dir_unusable">YMusic nie może otworzyć swojego folderu danych, %1$s. Upewnij się, że to folder, w którym możesz zapisywać, a następnie ponownie otwórz YMusic. (%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
-    <string name="ymusic_account_title">konto ymusic</string>
+    <string name="ymusic_account_title">Konto ymusic</string>
     <string name="ymusic_account_row_signed_out">Zaloguj się, aby tworzyć własne stacje</string>
     <string name="ymusic_account_row_signed_in">Zalogowano jako %1$s</string>
     <string name="ymusic_account_nickname">Pseudonim</string>

@@ -187,13 +187,13 @@ class AppGraph(
      */
     val cookieSignIn: CookieSignIn? = null,
     /**
-     * Reads the current YouTube/Google cookies from the shell's store. Null hides Settings →
-     * Link devices together with [scanQrCode].
+     * Reads the current YouTube/Google cookies from the shell's store. Null hides Settings ›
+     * Accounts › Link devices together with [scanQrCode].
      */
     val exportSessionCookies: (suspend () -> List<SessionCookie>)? = null,
     /**
      * Opens the camera, scans one QR, and returns its raw payload (null if the user canceled).
-     * Null hides Settings → Link devices together with [exportSessionCookies].
+     * Null hides Settings › Accounts › Link devices together with [exportSessionCookies].
      */
     val scanQrCode: (suspend () -> String?)? = null,
     /** Listens for one spoken query (see [SpeechEvent]); canceling the collection stops listening.
@@ -201,8 +201,8 @@ class AppGraph(
     val speechToText: (() -> kotlinx.coroutines.flow.Flow<SpeechEvent>)? = null,
     /**
      * OS PIN / biometric / passcode prompt. True if the user unlocked, false if they canceled.
-     * Throws with message `no-lock` when the phone has no screen lock. Null hides Settings →
-     * Link devices together with [exportSessionCookies] and [scanQrCode].
+     * Throws with message `no-lock` when the phone has no screen lock. Null hides Settings ›
+     * Accounts › Link devices together with [exportSessionCookies] and [scanQrCode].
      */
     val confirmDeviceOwner: (suspend (title: String, subtitle: String) -> Boolean)? = null,
     /**

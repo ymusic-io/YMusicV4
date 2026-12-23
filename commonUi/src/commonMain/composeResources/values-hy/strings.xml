@@ -561,6 +561,8 @@
     <string name="settings_section_playback">Նվագարկում</string>
     <string name="settings_section_downloads">Ներբեռնումներ</string>
     <string name="settings_section_devices">Սարքեր</string>
+    <string name="settings_section_accounts">Հաշիվներ</string>
+    <string name="settings_youtube_account">YouTube հաշիվ</string>
     <string name="settings_section_privacy">Գաղտնիություն</string>
     <string name="settings_section_about">Հավելվածի մասին</string>
     <string name="settings_quick_download">Արագ ներբեռնում</string>

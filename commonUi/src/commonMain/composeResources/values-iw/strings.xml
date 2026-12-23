@@ -570,6 +570,8 @@
     <string name="settings_section_playback">השמעה</string>
     <string name="settings_section_downloads">הורדות</string>
     <string name="settings_section_devices">מכשירים</string>
+    <string name="settings_section_accounts">חשבונות</string>
+    <string name="settings_youtube_account">חשבון YouTube</string>
     <string name="settings_section_privacy">פרטיות</string>
     <string name="settings_section_about">אודות</string>
     <string name="settings_quick_download">הורדה מהירה</string>

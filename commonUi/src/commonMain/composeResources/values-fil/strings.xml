@@ -561,6 +561,8 @@
     <string name="settings_section_playback">Playback</string>
     <string name="settings_section_downloads">Mga download</string>
     <string name="settings_section_devices">Mga device</string>
+    <string name="settings_section_accounts">Mga account</string>
+    <string name="settings_youtube_account">YouTube account</string>
     <string name="settings_section_privacy">Privacy</string>
     <string name="settings_section_about">Tungkol sa</string>
     <string name="settings_quick_download">Quick download</string>

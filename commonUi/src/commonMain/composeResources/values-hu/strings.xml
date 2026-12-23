@@ -561,6 +561,8 @@
     <string name="settings_section_playback">Lejátszás</string>
     <string name="settings_section_downloads">Letöltések</string>
     <string name="settings_section_devices">Eszközök</string>
+    <string name="settings_section_accounts">Fiókok</string>
+    <string name="settings_youtube_account">YouTube-fiók</string>
     <string name="settings_section_privacy">Adatvédelem</string>
     <string name="settings_section_about">Névjegy</string>
     <string name="settings_quick_download">Gyors letöltés</string>

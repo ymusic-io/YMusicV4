@@ -570,6 +570,8 @@
     <string name="settings_section_playback">Reprodução</string>
     <string name="settings_section_downloads">Downloads</string>
     <string name="settings_section_devices">Dispositivos</string>
+    <string name="settings_section_accounts">Contas</string>
+    <string name="settings_youtube_account">Conta do YouTube</string>
     <string name="settings_section_privacy">Privacidade</string>
     <string name="settings_section_about">Sobre</string>
     <string name="settings_quick_download">Download rápido</string>
@@ -710,7 +712,7 @@
     <string name="downloads_cancel_selected_keep">Manter</string>
     <string name="data_dir_unusable">O YMusic não consegue abrir sua pasta de dados, %1$s. Verifique se é uma pasta na qual você pode gravar e abra o YMusic novamente. (%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
-    <string name="ymusic_account_title">conta ymusic</string>
+    <string name="ymusic_account_title">Conta ymusic</string>
     <string name="ymusic_account_row_signed_out">Faça login para criar suas próprias estações</string>
     <string name="ymusic_account_row_signed_in">Conectado como %1$s</string>
     <string name="ymusic_account_nickname">Apelido</string>

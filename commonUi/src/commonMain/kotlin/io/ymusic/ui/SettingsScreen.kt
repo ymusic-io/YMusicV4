@@ -68,11 +68,9 @@ import io.ymusic.ui.resources.settings_licenses_intro
 import io.ymusic.ui.resources.settings_section_about
 import io.ymusic.ui.resources.settings_section_appearance
 import io.ymusic.ui.resources.settings_section_content
-import io.ymusic.ui.resources.settings_section_devices
 import io.ymusic.ui.resources.settings_section_downloads
 import io.ymusic.ui.resources.settings_section_playback
 import io.ymusic.ui.resources.settings_section_privacy
-import io.ymusic.ui.resources.settings_section_ymix
 import io.ymusic.ui.resources.settings_show_fps
 import io.ymusic.ui.resources.settings_show_fps_hint
 import io.ymusic.ui.resources.settings_source_code
@@ -97,7 +95,6 @@ import io.ymusic.ui.resources.sound_eq
 import io.ymusic.ui.resources.sound_speed
 import kmpcommon.log.Logger
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -108,7 +105,7 @@ import projectcommon.error.runSuspendCatching
 import projectcommon.log.captureUnlessEnvironmental
 
 @Composable
-fun SettingsScreen(graph: AppGraph, signedIn: Boolean = false, onLogin: () -> Unit = {}) {
+internal fun SettingsScreen(graph: AppGraph, youtube: YouTubeAccountUi, onLogin: () -> Unit, onOpenYouTubeAccount: () -> Unit) {
     val scope = rememberCoroutineScope()
     val uiLanguage by remember(graph) { graph.settings.flow(AppSettings.uiLanguage) }.collectAsStateWithLifecycle()
     val theme by remember(graph) { graph.settings.flow(AppSettings.theme) }.collectAsStateWithLifecycle()
@@ -199,18 +196,7 @@ fun SettingsScreen(graph: AppGraph, signedIn: Boolean = false, onLogin: () -> Un
         if (graph.downloads != null) {
             SettingsSection(Res.string.settings_section_downloads) { DownloadSettingsRows(graph) }
         }
-        if (graph.exportSessionCookies != null && graph.scanQrCode != null &&
-            graph.confirmDeviceOwner != null && graph.api != null
-        ) {
-            SettingsSection(Res.string.settings_section_devices) {
-                LinkDevicesRow(graph, signedIn = signedIn, onLogin = onLogin)
-            }
-        }
-        val ymix by graph.ymix.collectAsStateWithLifecycle()
-        val ymixEnabled by remember(ymix) { ymix?.room?.enabled ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
-        ymix?.takeIf { ymixEnabled }?.let { services ->
-            key(services) { SettingsSection(Res.string.settings_section_ymix) { YmusicAccountRow(graph, services.accounts, services.purchases) } }
-        }
+        AccountsSection(graph, youtube, onLogin, onOpenYouTubeAccount)
         // Both telemetry consents are LIVE: the shells mirror them into the send-gates, so nothing
         // leaves the app while a switch is off, and no restart is needed either way.
         SettingsSection(Res.string.settings_section_privacy) {

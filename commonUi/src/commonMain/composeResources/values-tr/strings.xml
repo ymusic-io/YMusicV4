@@ -561,6 +561,8 @@
     <string name="settings_section_playback">Oynatma</string>
     <string name="settings_section_downloads">İndirmeler</string>
     <string name="settings_section_devices">Cihazlar</string>
+    <string name="settings_section_accounts">Hesaplar</string>
+    <string name="settings_youtube_account">YouTube hesabı</string>
     <string name="settings_section_privacy">Gizlilik</string>
     <string name="settings_section_about">Hakkında</string>
     <string name="settings_quick_download">Hızlı indirme</string>

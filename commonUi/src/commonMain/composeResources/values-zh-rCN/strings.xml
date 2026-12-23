@@ -552,6 +552,8 @@
     <string name="settings_section_playback">播放</string>
     <string name="settings_section_downloads">下载</string>
     <string name="settings_section_devices">设备</string>
+    <string name="settings_section_accounts">账号</string>
+    <string name="settings_youtube_account">YouTube 账号</string>
     <string name="settings_section_privacy">隐私</string>
     <string name="settings_section_about">关于</string>
     <string name="settings_quick_download">快速下载</string>

@@ -579,6 +579,8 @@
     <string name="settings_section_playback">Přehrávání</string>
     <string name="settings_section_downloads">Stahování</string>
     <string name="settings_section_devices">Zařízení</string>
+    <string name="settings_section_accounts">Účty</string>
+    <string name="settings_youtube_account">Účet YouTube</string>
     <string name="settings_section_privacy">Soukromí</string>
     <string name="settings_section_about">O aplikaci</string>
     <string name="settings_quick_download">Rychlé stažení</string>
@@ -723,7 +725,7 @@
     <string name="downloads_cancel_selected_keep">Ponechat</string>
     <string name="data_dir_unusable">YMusic nemůže otevřít svou složku s daty, %1$s. Ujistěte se, že je to složka, do které můžete zapisovat, a pak YMusic otevřete znovu. (%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
-    <string name="ymusic_account_title">účet ymusic</string>
+    <string name="ymusic_account_title">Účet ymusic</string>
     <string name="ymusic_account_row_signed_out">Přihlaste se a vytvářejte vlastní stanice</string>
     <string name="ymusic_account_row_signed_in">Přihlášen jako %1$s</string>
     <string name="ymusic_account_nickname">Přezdívka</string>

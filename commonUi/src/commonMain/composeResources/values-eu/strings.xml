@@ -561,6 +561,8 @@
     <string name="settings_section_playback">Erreprodukzioa</string>
     <string name="settings_section_downloads">Deskargak</string>
     <string name="settings_section_devices">Gailuak</string>
+    <string name="settings_section_accounts">Kontuak</string>
+    <string name="settings_youtube_account">YouTube kontua</string>
     <string name="settings_section_privacy">Pribatutasuna</string>
     <string name="settings_section_about">Honi buruz</string>
     <string name="settings_quick_download">Deskarga azkarra</string>

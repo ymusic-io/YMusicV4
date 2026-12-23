@@ -552,6 +552,8 @@
     <string name="settings_section_playback">Pemutaran</string>
     <string name="settings_section_downloads">Unduhan</string>
     <string name="settings_section_devices">Perangkat</string>
+    <string name="settings_section_accounts">Akun</string>
+    <string name="settings_youtube_account">Akun YouTube</string>
     <string name="settings_section_privacy">Privasi</string>
     <string name="settings_section_about">Tentang</string>
     <string name="settings_quick_download">Unduhan cepat</string>
@@ -684,7 +686,7 @@
     <string name="downloads_cancel_selected_keep">Pertahankan</string>
     <string name="data_dir_unusable">YMusic tidak dapat membuka folder datanya, %1$s. Pastikan itu folder yang dapat Anda tulisi, lalu buka YMusic lagi. (%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
-    <string name="ymusic_account_title">akun ymusic</string>
+    <string name="ymusic_account_title">Akun ymusic</string>
     <string name="ymusic_account_row_signed_out">Masuk untuk membuat stasiun sendiri</string>
     <string name="ymusic_account_row_signed_in">Masuk sebagai %1$s</string>
     <string name="ymusic_account_nickname">Nama panggilan</string>

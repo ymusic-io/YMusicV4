@@ -561,6 +561,8 @@
     <string name="settings_section_playback">പ്ലേബാക്ക്</string>
     <string name="settings_section_downloads">ഡൗൺലോഡുകൾ</string>
     <string name="settings_section_devices">ഉപകരണങ്ങൾ</string>
+    <string name="settings_section_accounts">അക്കൗണ്ടുകൾ</string>
+    <string name="settings_youtube_account">YouTube അക്കൗണ്ട്</string>
     <string name="settings_section_privacy">സ്വകാര്യത</string>
     <string name="settings_section_about">വിവരം</string>
     <string name="settings_quick_download">ദ്രുത ഡൗൺലോഡ്</string>

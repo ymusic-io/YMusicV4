@@ -561,6 +561,8 @@
     <string name="settings_section_playback">Daarridda</string>
     <string name="settings_section_downloads">Dajinta</string>
     <string name="settings_section_devices">Aaladaha</string>
+    <string name="settings_section_accounts">Akoonnada</string>
+    <string name="settings_youtube_account">Akoonka YouTube</string>
     <string name="settings_section_privacy">Sirdhawrka</string>
     <string name="settings_section_about">Ku saabsan</string>
     <string name="settings_quick_download">Dajin degdeg ah</string>
@@ -697,7 +699,7 @@
     <string name="downloads_cancel_selected_keep">Hay</string>
     <string name="data_dir_unusable">YMusic ma furi karto galkadeeda xogta, %1$s. Hubi inay tahay gal aad wax ku qori karto, kadibna mar kale fur YMusic. (%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
-    <string name="ymusic_account_title">akoonka ymusic</string>
+    <string name="ymusic_account_title">Akoonka ymusic</string>
     <string name="ymusic_account_row_signed_out">Gal si aad u samayso idaacadahaaga</string>
     <string name="ymusic_account_row_signed_in">Waxaad ku gashay sidii %1$s</string>
     <string name="ymusic_account_nickname">Naanays</string>

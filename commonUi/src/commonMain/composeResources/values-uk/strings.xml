@@ -677,6 +677,8 @@
     <string name="settings_section_playback">Відтворення</string>
     <string name="settings_section_downloads">Завантаження</string>
     <string name="settings_section_devices">Пристрої</string>
+    <string name="settings_section_accounts">Облікові записи</string>
+    <string name="settings_youtube_account">Обліковий запис YouTube</string>
     <string name="settings_section_privacy">Конфіденційність</string>
     <string name="settings_section_about">Про застосунок</string>
     <string name="settings_quick_download">Швидке завантаження</string>
@@ -879,7 +881,7 @@
     <string name="downloads_cancel_selected_keep">Залишити</string>
     <string name="data_dir_unusable">YMusic не вдається відкрити свою папку з даними %1$s. Переконайтеся, що це папка, у яку можна записувати, і знову відкрийте YMusic. (%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
-    <string name="ymusic_account_title">обліковий запис ymusic</string>
+    <string name="ymusic_account_title">Обліковий запис ymusic</string>
     <string name="ymusic_account_row_signed_out">Увійдіть, щоб створювати власні станції</string>
     <string name="ymusic_account_row_signed_in">Ви увійшли як %1$s</string>
     <string name="ymusic_account_nickname">Нікнейм</string>

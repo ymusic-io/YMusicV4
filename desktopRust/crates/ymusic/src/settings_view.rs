@@ -1,4 +1,4 @@
-//! Settings: appearance, playback, downloads, privacy and about.
+//! Settings: appearance, playback, downloads, accounts, privacy and about.
 
 use std::cell::Cell;
 use std::path::PathBuf;
@@ -525,6 +525,7 @@ pub struct SettingsView {
     scroll: ScrollHandle,
     focus: FocusList,
     _ymix_changed: Subscription,
+    _account_changed: Subscription,
 }
 
 impl EventEmitter<LocaleChanged> for SettingsView {}
@@ -536,6 +537,7 @@ impl SettingsView {
             Self::follow_ymix(cx);
             cx.notify();
         });
+        let account_changed = cx.observe(&crate::account::AccountController::global(cx), |_, _, cx| cx.notify());
         let mut view = Self {
             playback,
             locales: None,
@@ -544,6 +546,7 @@ impl SettingsView {
             scroll: scroll.clone(),
             focus: FocusList::new(Some(scroll)),
             _ymix_changed: ymix_changed,
+            _account_changed: account_changed,
         };
         view.load_locales(cx);
         view.refresh_cache_used(None, cx);
@@ -551,10 +554,11 @@ impl SettingsView {
         view
     }
 
-    /// Redraws with the account of ymix's current service and its answer whether ymix is on.
+    /// Redraws with the account of ymix's current service, its badge and the service's answer whether ymix is on.
     fn follow_ymix(cx: &mut Context<Self>) {
         let Some(ymix) = crate::ymix_services::current(cx) else { return };
         crate::ymusic_account_dialog::follow(ymix.accounts.subscribe(), cx, |_, _, cx| cx.notify());
+        crate::ymusic_account_dialog::follow(ymix.room.subscribe_me(), cx, |_, _, cx| cx.notify());
         crate::ymusic_account_dialog::follow(ymix.room.subscribe_enabled(), cx, |_, _, cx| cx.notify());
     }
 
@@ -892,9 +896,6 @@ impl Render for SettingsView {
         let can_update = graph.updates.is_some();
         let cache_saved = graph.player_cache.as_ref().map(|cache| cache.hit_bytes());
         let cache_max_mb = crate::player_cache::saved_max_mb(settings.as_ref());
-        let ymix_services = crate::ymix_services::current(cx);
-        let graph_accounts = ymix_services.as_ref().map(|ymix| ymix.accounts.clone());
-        let ymusic_account_enabled = ymix_services.is_some_and(|ymix| ymix.room.enabled());
 
         let stops = Cell::new(0);
         let next = || stops.replace(stops.get() + 1);
@@ -1074,27 +1075,7 @@ impl Render for SettingsView {
             self.wide(self.focus.row_button(next(), quick_row, cx)),
         ];
 
-        let ymix = graph_accounts.filter(|_| ymusic_account_enabled).map(|accounts| {
-            let status = match accounts.state() {
-                ym_ymusic_account::YmusicAccountState::SignedIn(account) => {
-                    tf(Str::YmusicAccountRowSignedIn, &[&account.nickname])
-                }
-                ym_ymusic_account::YmusicAccountState::SignedOut => t(Str::YmusicAccountRowSignedOut).to_owned(),
-            };
-            let account_row =
-                button_row("ymusic-account", t(Str::YmusicAccountTitle), Some(status.clone()), chevron(cx), cx)
-                    .accessibility_label(spoken(t(Str::YmusicAccountTitle), &status))
-                    .on_click(move |_, window, cx| {
-                        crate::ymusic_account_dialog::YmusicAccountDialog::open(
-                            accounts.clone(),
-                            None,
-                            false,
-                            window,
-                            cx,
-                        );
-                    });
-            vec![self.wide(self.focus.row_button(next(), account_row, cx))]
-        });
+        let accounts = crate::settings_accounts::accounts_rows(&self.focus, &next, cx);
 
         let privacy = vec![
             self.toggle(next(), CRASH_REPORTS_KEY, t(Str::SettingsCrashReports), t(Str::SettingsCrashReportsHint), cx),
@@ -1140,7 +1121,7 @@ impl Render for SettingsView {
             .child(section(t(Str::SettingsSectionContent), content, cx))
             .child(section(t(Str::SettingsSectionPlayback), playback, cx))
             .child(section(t(Str::SettingsSectionDownloads), downloads, cx))
-            .when_some(ymix, |content, ymix| content.child(section(t(Str::SettingsSectionYmix), ymix, cx)))
+            .when_some(accounts, |content, rows| content.child(section(t(Str::SettingsSectionAccounts), rows, cx)))
             .child(section(t(Str::SettingsSectionPrivacy), privacy, cx))
             .child(section(t(Str::SettingsSectionAbout), about, cx))
             .child(section(t(Str::SettingsDebug), debug, cx));

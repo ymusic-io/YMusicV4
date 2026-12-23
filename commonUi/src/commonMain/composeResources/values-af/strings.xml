@@ -561,6 +561,8 @@
     <string name="settings_section_playback">Terugspeel</string>
     <string name="settings_section_downloads">Aflaaie</string>
     <string name="settings_section_devices">Toestelle</string>
+    <string name="settings_section_accounts">Rekeninge</string>
+    <string name="settings_youtube_account">YouTube-rekening</string>
     <string name="settings_section_privacy">Privaatheid</string>
     <string name="settings_section_about">Meer oor</string>
     <string name="settings_quick_download">Vinnige aflaai</string>

@@ -552,6 +552,8 @@
     <string name="settings_section_playback">การเล่น</string>
     <string name="settings_section_downloads">การดาวน์โหลด</string>
     <string name="settings_section_devices">อุปกรณ์</string>
+    <string name="settings_section_accounts">บัญชี</string>
+    <string name="settings_youtube_account">บัญชี YouTube</string>
     <string name="settings_section_privacy">ความเป็นส่วนตัว</string>
     <string name="settings_section_about">เกี่ยวกับ</string>
     <string name="settings_quick_download">ดาวน์โหลดด่วน</string>

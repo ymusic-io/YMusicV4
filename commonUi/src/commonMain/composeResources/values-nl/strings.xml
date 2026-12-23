@@ -561,6 +561,8 @@
     <string name="settings_section_playback">Afspelen</string>
     <string name="settings_section_downloads">Downloads</string>
     <string name="settings_section_devices">Apparaten</string>
+    <string name="settings_section_accounts">Accounts</string>
+    <string name="settings_youtube_account">YouTube-account</string>
     <string name="settings_section_privacy">Privacy</string>
     <string name="settings_section_about">Over</string>
     <string name="settings_quick_download">Snelle download</string>

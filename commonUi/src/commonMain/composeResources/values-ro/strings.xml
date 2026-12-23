@@ -570,6 +570,8 @@
     <string name="settings_section_playback">Redare</string>
     <string name="settings_section_downloads">Descărcări</string>
     <string name="settings_section_devices">Dispozitive</string>
+    <string name="settings_section_accounts">Conturi</string>
+    <string name="settings_youtube_account">Cont YouTube</string>
     <string name="settings_section_privacy">Confidențialitate</string>
     <string name="settings_section_about">Despre</string>
     <string name="settings_quick_download">Descărcare rapidă</string>
@@ -710,7 +712,7 @@
     <string name="downloads_cancel_selected_keep">Păstrează</string>
     <string name="data_dir_unusable">YMusic nu își poate deschide dosarul de date, %1$s. Asigură-te că este un dosar în care poți scrie, apoi deschide din nou YMusic. (%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
-    <string name="ymusic_account_title">cont ymusic</string>
+    <string name="ymusic_account_title">Cont ymusic</string>
     <string name="ymusic_account_row_signed_out">Conectează-te ca să-ți creezi propriile stații</string>
     <string name="ymusic_account_row_signed_in">Conectat ca %1$s</string>
     <string name="ymusic_account_nickname">Poreclă</string>

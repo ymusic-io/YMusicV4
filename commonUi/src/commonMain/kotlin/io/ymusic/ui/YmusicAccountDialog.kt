@@ -193,8 +193,6 @@ import io.ymusic.ui.resources.ymusic_account_recovery_email
 import io.ymusic.ui.resources.ymusic_account_resend_code
 import io.ymusic.ui.resources.ymusic_account_resend_in
 import io.ymusic.ui.resources.ymusic_account_reset_note
-import io.ymusic.ui.resources.ymusic_account_row_signed_in
-import io.ymusic.ui.resources.ymusic_account_row_signed_out
 import io.ymusic.ui.resources.ymusic_account_section_sign_in
 import io.ymusic.ui.resources.ymusic_account_section_tickets
 import io.ymusic.ui.resources.ymusic_account_send_code
@@ -249,36 +247,6 @@ import projectcommon.log.captureUnlessEnvironmental
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TimeSource
-
-/** Settings › ymix › ymusic account: who is signed in, and the account pages. */
-@Composable
-internal fun YmusicAccountRow(graph: AppGraph, accounts: YmusicAccounts, purchases: YmixPurchases?) {
-    var open by remember { mutableStateOf(false) }
-    val state by accounts.state.collectAsStateWithLifecycle()
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable { open = true }
-            .padding(horizontal = DesignSpacing.SettingsRowHorizontal, vertical = DesignSpacing.SettingsRowVertical),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                stringResource(Res.string.ymusic_account_title),
-                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Ink),
-            )
-            Text(
-                when (val current = state) {
-                    is YmusicAccountState.SignedIn -> stringResource(Res.string.ymusic_account_row_signed_in, current.account.nickname)
-                    YmusicAccountState.SignedOut -> stringResource(Res.string.ymusic_account_row_signed_out)
-                },
-                style = TextStyle(fontSize = 12.sp, color = DesignColors.InkSecondary),
-                modifier = Modifier.padding(top = DesignSpacing.Space2),
-            )
-        }
-    }
-    if (open) YmusicAccountDialog(accounts, graph.logger, closeOnSignIn = false, purchases = purchases, onDismiss = { open = false })
-}
 
 /** What the account page shows of ymix when opened from a room: the badge, the tickets, and the store. */
 internal class AccountYmix(

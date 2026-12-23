@@ -561,6 +561,8 @@
     <string name="settings_section_playback">Uchezaji</string>
     <string name="settings_section_downloads">Vipakuliwa</string>
     <string name="settings_section_devices">Vifaa</string>
+    <string name="settings_section_accounts">Akaunti</string>
+    <string name="settings_youtube_account">Akaunti ya YouTube</string>
     <string name="settings_section_privacy">Faragha</string>
     <string name="settings_section_about">Kuhusu</string>
     <string name="settings_quick_download">Upakuaji wa haraka</string>
@@ -697,7 +699,7 @@
     <string name="downloads_cancel_selected_keep">Usighairi</string>
     <string name="data_dir_unusable">YMusic haiwezi kufungua folda yake ya data, %1$s. Hakikisha ni folda unayoweza kuandika ndani yake, kisha ufungue YMusic tena. (%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
-    <string name="ymusic_account_title">akaunti ya ymusic</string>
+    <string name="ymusic_account_title">Akaunti ya ymusic</string>
     <string name="ymusic_account_row_signed_out">Ingia ili uunde vituo vyako</string>
     <string name="ymusic_account_row_signed_in">Umeingia kama %1$s</string>
     <string name="ymusic_account_nickname">Jina la utani</string>

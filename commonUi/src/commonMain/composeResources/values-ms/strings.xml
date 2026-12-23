@@ -552,6 +552,8 @@
     <string name="settings_section_playback">Main balik</string>
     <string name="settings_section_downloads">Muat turun</string>
     <string name="settings_section_devices">Peranti</string>
+    <string name="settings_section_accounts">Akaun</string>
+    <string name="settings_youtube_account">Akaun YouTube</string>
     <string name="settings_section_privacy">Privasi</string>
     <string name="settings_section_about">Perihal</string>
     <string name="settings_quick_download">Muat turun pantas</string>
@@ -684,7 +686,7 @@
     <string name="downloads_cancel_selected_keep">Kekalkan</string>
     <string name="data_dir_unusable">YMusic tidak dapat membuka folder datanya, %1$s. Pastikan ia folder yang boleh anda tulis, kemudian buka YMusic semula. (%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
-    <string name="ymusic_account_title">akaun ymusic</string>
+    <string name="ymusic_account_title">Akaun ymusic</string>
     <string name="ymusic_account_row_signed_out">Log masuk untuk mencipta stesen anda sendiri</string>
     <string name="ymusic_account_row_signed_in">Log masuk sebagai %1$s</string>
     <string name="ymusic_account_nickname">Nama panggilan</string>

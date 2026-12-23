@@ -579,6 +579,8 @@
     <string name="settings_section_playback">Prehrávanie</string>
     <string name="settings_section_downloads">Sťahovanie</string>
     <string name="settings_section_devices">Zariadenia</string>
+    <string name="settings_section_accounts">Účty</string>
+    <string name="settings_youtube_account">Účet YouTube</string>
     <string name="settings_section_privacy">Súkromie</string>
     <string name="settings_section_about">O aplikácii</string>
     <string name="settings_quick_download">Rýchle stiahnutie</string>
@@ -723,7 +725,7 @@
     <string name="downloads_cancel_selected_keep">Ponechať</string>
     <string name="data_dir_unusable">YMusic nemôže otvoriť svoj priečinok s údajmi, %1$s. Uistite sa, že je to priečinok, do ktorého môžete zapisovať, a potom YMusic otvorte znova. (%2$s)</string>
     <string name="settings_section_ymix">ymix</string>
-    <string name="ymusic_account_title">účet ymusic</string>
+    <string name="ymusic_account_title">Účet ymusic</string>
     <string name="ymusic_account_row_signed_out">Prihláste sa a vytvárajte vlastné stanice</string>
     <string name="ymusic_account_row_signed_in">Prihlásený ako %1$s</string>
     <string name="ymusic_account_nickname">Prezývka</string>
