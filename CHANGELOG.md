@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+### NEW
+- ymix stations: put your playlist on air and everyone hears the same song at the same time ([b781b8ac1](https://github.com/ymusic-io/YMusicV4/commit/b781b8ac18065709fed76aae2eb67adeaccfdb54))
+- Play on TV: control the music on your TV or computer from your phone, or on your TV from your computer ([8d6d34ba3](https://github.com/ymusic-io/YMusicV4/commit/8d6d34ba394c06b16235158c57eeb1abf81cbbcf))
+- TV: sign in to your ymusic account by scanning a QR code with your phone ([8d6d34ba3](https://github.com/ymusic-io/YMusicV4/commit/8d6d34ba394c06b16235158c57eeb1abf81cbbcf))
+- Android: import playlists, top tracks and more from YMusic V3 ([a211776a0](https://github.com/ymusic-io/YMusicV4/commit/a211776a0d46135126ec84167c3e4c412622db47))
+- Home: create your own custom feeds, like on YouTube ([7b76b0d8d](https://github.com/ymusic-io/YMusicV4/commit/7b76b0d8d991363dddf894062f88e1eca561db98))
+- Library: a "Recently added" playlist ([#467](https://github.com/ymusic-io/YMusicV4/issues/467), [3656be63a](https://github.com/ymusic-io/YMusicV4/commit/3656be63a5a8876476d1d8c779c05277ae476b08))
+
+### FIXED
+- ymix: live playback kept jumping on slow devices ([b28358cb3](https://github.com/ymusic-io/YMusicV4/commit/b28358cb3a08f1a6e9e1a5053b908b14901ca83a))
+- Mac and Windows: the screen went to sleep while a video played ([#470](https://github.com/ymusic-io/YMusicV4/issues/470), [12e3cd866](https://github.com/ymusic-io/YMusicV4/commit/12e3cd86652d30d67d9acc3671d944e50ebae193))
+- Start radio on the song playing now restarted it ([#469](https://github.com/ymusic-io/YMusicV4/issues/469), [19df3ccec](https://github.com/ymusic-io/YMusicV4/commit/19df3ccec209303226c5dbb31d3f6da7e2c8b60a))
+- A video with a SponsorBlock intro started over instead of where you left it ([b781b8ac1](https://github.com/ymusic-io/YMusicV4/commit/b781b8ac18065709fed76aae2eb67adeaccfdb54))
+- Library: sorting songs by "Date added" ignored the file's date ([3656be63a](https://github.com/ymusic-io/YMusicV4/commit/3656be63a5a8876476d1d8c779c05277ae476b08))
+- Desktop: "All" on Home didn't go back to the full feed ([7b76b0d8d](https://github.com/ymusic-io/YMusicV4/commit/7b76b0d8d991363dddf894062f88e1eca561db98))
+- Top tracks left out some videos ([a211776a0](https://github.com/ymusic-io/YMusicV4/commit/a211776a0d46135126ec84167c3e4c412622db47))
+
+### IMPROVED
+- Android: the download is about 2 MB smaller ([a02bdb393](https://github.com/ymusic-io/YMusicV4/commit/a02bdb39398306b0d4684447f16f3961d3217cab))
+- ymix chat: several songs played in a row take one line ([bcc3fcb62](https://github.com/ymusic-io/YMusicV4/commit/bcc3fcb62fb8203912c4e3a9213e01927dd1c5ce))
+
 ## 4.0.29
 
 ### NEW
