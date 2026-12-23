@@ -32,6 +32,7 @@ import io.ymusic.ui.resources.ymix_claim_title
 import io.ymusic.ui.resources.ymix_claim_update_body
 import io.ymusic.ui.resources.ymix_store_app_open
 import io.ymusic.ui.resources.ymusic_account_row_signed_in
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymix.YmixPurchaseResult
 import io.ymusic.ymix.YmixRefusal
 import io.ymusic.ymix.YmixStore
@@ -46,7 +47,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 
 /**
  * "Claim Premium": this device has the Support Development app, and no ymusic account has claimed with its Play license.

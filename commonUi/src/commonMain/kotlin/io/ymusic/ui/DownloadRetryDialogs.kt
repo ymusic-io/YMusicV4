@@ -15,7 +15,7 @@ import io.ymusic.ui.resources.downloads_unavailable_message
 import io.ymusic.ui.resources.downloads_unavailable_title
 import io.ymusic.ui.resources.menu_remove
 import io.ymusic.ui.resources.signin_button
-import org.jetbrains.compose.resources.stringResource
+import io.ymusic.ui.strings.stringResource
 
 /** Retry on a sign-in-required failure: [onSignIn] opens the YouTube sign-in, which re-queues on success. */
 @Composable

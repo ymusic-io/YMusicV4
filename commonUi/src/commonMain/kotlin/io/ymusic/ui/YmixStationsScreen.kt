@@ -80,12 +80,12 @@ import io.ymusic.ui.resources.ymix_sort_popular_hint
 import io.ymusic.ui.resources.ymix_sort_recommended
 import io.ymusic.ui.resources.ymix_sort_recommended_hint
 import io.ymusic.ui.resources.ymix_stations_empty
+import io.ymusic.ui.strings.StringResource
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymix.YmixStation
 import io.ymusic.ymix.YmixStationSort
 import io.ymusic.ymusicaccount.YmusicAccountState
 import kotlinx.coroutines.flow.distinctUntilChanged
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 
 /**
  * The ymix section (ST-*.dc.html): the station list, with the pages opened over it (search, a station, and the

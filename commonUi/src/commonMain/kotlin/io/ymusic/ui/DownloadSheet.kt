@@ -120,8 +120,8 @@ import io.ymusic.ui.resources.playback_sign_in_required
 import io.ymusic.ui.resources.playback_unavailable
 import io.ymusic.ui.resources.retry
 import io.ymusic.ui.resources.signin_button
+import io.ymusic.ui.strings.stringResource
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.Playability
 import projectcommon.error.playabilityOf
 

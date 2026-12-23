@@ -50,7 +50,7 @@ import io.ymusic.ui.resources.shortcuts_switch_tabs
 import io.ymusic.ui.resources.shortcuts_title
 import io.ymusic.ui.resources.shortcuts_volume_down
 import io.ymusic.ui.resources.shortcuts_volume_up
-import org.jetbrains.compose.resources.stringResource
+import io.ymusic.ui.strings.stringResource
 
 @Composable
 internal fun ShortcutsHelpDialog(onDismiss: () -> Unit) {

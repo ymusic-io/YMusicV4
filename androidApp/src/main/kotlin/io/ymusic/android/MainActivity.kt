@@ -94,7 +94,7 @@ import kotlinx.coroutines.withContext
 import projectcommon.error.TechnicalException
 import java.lang.ref.WeakReference
 import kotlin.math.roundToInt
-import org.jetbrains.compose.resources.stringResource as resString
+import io.ymusic.ui.strings.stringResource as resString
 
 /**
  * The Android UI shell: boots the shared :commonUi [App] over the application-scoped [AppGraph]

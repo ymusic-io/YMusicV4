@@ -99,6 +99,10 @@ import io.ymusic.ui.resources.ymix_store_purchase_blocked
 import io.ymusic.ui.resources.ymix_store_thanks_added
 import io.ymusic.ui.resources.ymix_tickets_word
 import io.ymusic.ui.resources.ymusic_account_add_email
+import io.ymusic.ui.strings.getPluralString
+import io.ymusic.ui.strings.getString
+import io.ymusic.ui.strings.pluralStringResource
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymix.YmixMe
 import io.ymusic.ymix.YmixProduct
 import io.ymusic.ymix.YmixProductGroup
@@ -110,10 +114,6 @@ import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getPluralString
-import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.NETWORK_CODE
 import projectcommon.error.errorCode
 

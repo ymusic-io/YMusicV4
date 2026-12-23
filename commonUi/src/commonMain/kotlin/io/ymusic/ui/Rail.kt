@@ -90,7 +90,7 @@ import io.ymusic.ui.resources.cd_play
 import io.ymusic.ui.resources.cd_stop_dismiss
 import io.ymusic.ui.resources.remote_play_menu
 import io.ymusic.ui.resources.remote_play_playing_on
-import org.jetbrains.compose.resources.stringResource
+import io.ymusic.ui.strings.stringResource
 
 private val RailMinWindowWidth = 750.dp
 private val RailMinWindowHeight = 480.dp

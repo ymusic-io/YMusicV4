@@ -190,6 +190,8 @@ import io.ymusic.ui.showsPause
 import io.ymusic.ui.sponsorblock.SqliteSponsorBlockStore
 import io.ymusic.ui.sponsorblock.sponsorBlockJdbcDriver
 import io.ymusic.ui.startupFailedMessage
+import io.ymusic.ui.strings.getString
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymix.HttpYmixApi
 import io.ymusic.ymusicaccount.HttpYmusicAccountApi
 import io.ymusic.ytmedia.YOUTUBE_USER_AGENT
@@ -227,9 +229,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import okio.FileSystem
 import okio.Path.Companion.toOkioPath
 import okio.Path.Companion.toPath
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.PLAYBACK_UNAVAILABLE_CODE
 import projectcommon.error.TechnicalException
 import java.awt.BorderLayout

@@ -150,7 +150,7 @@ class AppGraph(
      *  which hides every "Reveal in …" action. */
     val revealInFolder: (suspend (uri: String) -> Unit)? = null,
     /** That action's label in the host OS's own words ("Reveal in Finder" / "… in File Explorer"). */
-    val revealInFolderLabel: org.jetbrains.compose.resources.StringResource? = null,
+    val revealInFolderLabel: io.ymusic.ui.strings.StringResource? = null,
     /** Opens the system share sheet with a text (a link). Null = the UI copies it to the clipboard instead. */
     val shareText: ((text: String) -> Unit)? = null,
     /** Renames downloaded files in place (Downloads' "Rename"); null hides the action. */

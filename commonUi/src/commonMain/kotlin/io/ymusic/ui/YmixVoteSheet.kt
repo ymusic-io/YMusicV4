@@ -56,10 +56,10 @@ import io.ymusic.ui.resources.ymix_vote_more
 import io.ymusic.ui.resources.ymix_vote_n
 import io.ymusic.ui.resources.ymix_vote_sheet_amount
 import io.ymusic.ui.resources.ymix_vote_yours
+import io.ymusic.ui.strings.pluralStringResource
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymix.YmixMe
 import io.ymusic.ymix.YmixRoom
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 /** Sizes of the vote sheet (VT-vote). */

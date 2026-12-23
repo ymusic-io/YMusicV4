@@ -72,11 +72,11 @@ import io.ymusic.ui.resources.subscribe
 import io.ymusic.ui.resources.subscribed
 import io.ymusic.ui.resources.ymix_create_station
 import io.ymusic.ui.resources.yt_playlist_removed_video
+import io.ymusic.ui.strings.stringResource
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.errorCode
 
 /**

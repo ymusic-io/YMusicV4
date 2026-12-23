@@ -48,10 +48,10 @@ import io.ymusic.ui.resources.playlist_create_confirm
 import io.ymusic.ui.resources.playlist_load_more
 import io.ymusic.ui.resources.playlist_name_exists
 import io.ymusic.ui.resources.playlist_name_hint
+import io.ymusic.ui.strings.getPluralString
+import io.ymusic.ui.strings.pluralStringResource
+import io.ymusic.ui.strings.stringResource
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getPluralString
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 
 /**
  * "Create local playlist" from a YouTube playlist page: a Library playlist of the page's videos the

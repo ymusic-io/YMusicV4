@@ -125,9 +125,9 @@ import io.ymusic.ui.resources.cd_more_tabs
 import io.ymusic.ui.resources.cd_search
 import io.ymusic.ui.resources.cd_voice_search
 import io.ymusic.ui.resources.search_youtube
+import io.ymusic.ui.strings.stringResource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.exp
 

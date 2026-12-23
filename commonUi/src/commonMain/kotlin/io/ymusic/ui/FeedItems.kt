@@ -98,7 +98,7 @@ import io.ymusic.ui.resources.chart_top_songs_weekly
 import io.ymusic.ui.resources.chart_trending_music_videos
 import io.ymusic.ui.resources.play_all
 import io.ymusic.ui.resources.section_subscribed_channels
-import org.jetbrains.compose.resources.stringResource
+import io.ymusic.ui.strings.stringResource
 
 /**
  * The feed building blocks from design/final/feed-components.html: one SectionHeader + the six

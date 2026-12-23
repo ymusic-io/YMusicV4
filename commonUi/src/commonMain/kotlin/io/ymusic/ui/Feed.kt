@@ -115,6 +115,8 @@ import io.ymusic.ui.resources.subscribe
 import io.ymusic.ui.resources.subscribed
 import io.ymusic.ui.resources.unsubscribe
 import io.ymusic.ui.resources.unsubscribed
+import io.ymusic.ui.strings.getString
+import io.ymusic.ui.strings.stringResource
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -128,8 +130,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
-import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.DISK_FULL_CODE
 import projectcommon.error.PLAYBACK_UNAVAILABLE_CODE
 import projectcommon.error.codedError

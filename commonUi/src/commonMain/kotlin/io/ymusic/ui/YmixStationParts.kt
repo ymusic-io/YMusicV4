@@ -51,9 +51,9 @@ import io.ymusic.ui.resources.ymix_listening
 import io.ymusic.ui.resources.ymix_station_by
 import io.ymusic.ui.resources.ymix_station_likes
 import io.ymusic.ui.resources.ymix_station_listened
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymix.YmixPlay
 import io.ymusic.ymix.YmixStation
-import org.jetbrains.compose.resources.stringResource
 
 /** Sizes of the station screens' own parts (ST-*.dc.html); spacing comes from [DesignSpacing]. */
 internal object StationMetrics {

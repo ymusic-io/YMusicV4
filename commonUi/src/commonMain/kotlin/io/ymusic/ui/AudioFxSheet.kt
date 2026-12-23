@@ -43,8 +43,8 @@ import io.ymusic.ui.resources.sound_playback
 import io.ymusic.ui.resources.sound_reset
 import io.ymusic.ui.resources.sound_speed
 import io.ymusic.ui.resources.sound_volume
+import io.ymusic.ui.strings.stringResource
 import kotlinx.coroutines.delay
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.round
 

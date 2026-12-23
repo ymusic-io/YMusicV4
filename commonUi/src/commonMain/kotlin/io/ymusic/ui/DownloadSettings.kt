@@ -32,12 +32,12 @@ import io.ymusic.ui.resources.download_location_prompt_not_now
 import io.ymusic.ui.resources.download_location_prompt_set_default
 import io.ymusic.ui.resources.download_location_read_only
 import io.ymusic.ui.resources.menu_download_location
+import io.ymusic.ui.strings.StringResource
+import io.ymusic.ui.strings.getString
+import io.ymusic.ui.strings.stringResource
 import kmpcommon.uri.Uri
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.stringResource
 
 /**
  * The Settings screen's "Downloads" group: where finished downloads land (a Library folder) and the Quick

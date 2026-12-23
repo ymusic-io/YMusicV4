@@ -39,7 +39,7 @@ import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.a11y_duration_hours
 import io.ymusic.ui.resources.a11y_duration_minutes
 import io.ymusic.ui.resources.a11y_duration_seconds
-import org.jetbrains.compose.resources.pluralStringResource
+import io.ymusic.ui.strings.pluralStringResource
 import kotlin.math.roundToInt
 
 /** A length in words, "1 hour 5 minutes 3 seconds": a clock like "1:05:03" reads digit by digit. */

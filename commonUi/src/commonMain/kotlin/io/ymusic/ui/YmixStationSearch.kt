@@ -46,6 +46,7 @@ import io.ymusic.ui.resources.ymix_nothing_found
 import io.ymusic.ui.resources.ymix_search_stations
 import io.ymusic.ui.resources.ymix_section
 import io.ymusic.ui.resources.ymix_station_listened
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymix.YmixStation
 import io.ymusic.ymix.YmixStationSongs
 import io.ymusic.ymusicaccount.YmusicAccountState
@@ -57,7 +58,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 
 /**
  * Stations by title, by creator and by a song in their playlist, as the list's cards in the list's grid. A phone has

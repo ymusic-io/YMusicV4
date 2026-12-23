@@ -58,10 +58,10 @@ import io.ymusic.ui.resources.ytmusic_tab_explore
 import io.ymusic.ui.resources.ytmusic_tab_home
 import io.ymusic.ui.resources.ytmusic_tab_library
 import io.ymusic.ui.resources.ytmusic_tab_new_releases
+import io.ymusic.ui.strings.StringResource
+import io.ymusic.ui.strings.stringResource
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CoroutineScope
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.max
 
 /** The engine-composed music detail link prefix ("/ytmusic/browse?id=…", see musicParse.ts) — the

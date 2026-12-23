@@ -67,9 +67,9 @@ import io.ymusic.ui.resources.up_next
 import io.ymusic.ui.resources.ymix_live_now_for_everyone
 import io.ymusic.ui.resources.ymix_sync
 import io.ymusic.ui.resources.ymix_sync_with_everyone
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymix.YmixPlay
 import kotlinx.coroutines.delay
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import kotlin.time.TimeSource
 

@@ -88,9 +88,9 @@ import io.ymusic.ui.resources.ymix_not_music_skipped
 import io.ymusic.ui.resources.ymix_search_countries
 import io.ymusic.ui.resources.ymix_shop_you_have
 import io.ymusic.ui.resources.ymix_unavailable_skipped
+import io.ymusic.ui.strings.pluralStringResource
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymix.YmixStationVideo
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 
 /** Sizes of the creator's screens' own parts (ST-create, ST-add, ST-mine, ST-host); spacing comes from [DesignSpacing]. */
 internal object CreatorMetrics {

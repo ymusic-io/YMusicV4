@@ -77,7 +77,7 @@ import io.ymusic.ui.resources.download_save_to
 import io.ymusic.ui.resources.download_subtitles
 import io.ymusic.ui.resources.download_title
 import io.ymusic.ui.resources.download_video
-import org.jetbrains.compose.resources.stringResource
+import io.ymusic.ui.strings.stringResource
 
 /** Design D: the download options as a two-pane dialog (desktop). */
 @Composable

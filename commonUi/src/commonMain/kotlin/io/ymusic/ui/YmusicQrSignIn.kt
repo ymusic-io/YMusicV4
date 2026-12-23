@@ -23,6 +23,7 @@ import io.ymusic.ui.resources.device_link_error_network
 import io.ymusic.ui.resources.device_link_error_no_lock
 import io.ymusic.ui.resources.device_link_error_payload
 import io.ymusic.ui.resources.device_link_error_timeout
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymusicaccount.YmusicAccountRefusal
 import io.ymusic.ymusicaccount.YmusicAccounts
 import kmpcommon.log.Logger
@@ -31,7 +32,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.log.captureUnlessEnvironmental
 
 /** What signing in to the ymusic account by QR takes of the app: the relay, and what this device is called. */

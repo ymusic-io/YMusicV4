@@ -106,14 +106,14 @@ import io.ymusic.ui.resources.ymix_thanks_support_body
 import io.ymusic.ui.resources.ymix_thanks_tickets_body
 import io.ymusic.ui.resources.ymix_thanks_title
 import io.ymusic.ui.resources.ymix_tickets_word
+import io.ymusic.ui.strings.pluralStringResource
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymix.YmixBadge
 import io.ymusic.ymix.YmixMe
 import io.ymusic.ymix.YmixProduct
 import io.ymusic.ymix.YmixProductGroup
 import io.ymusic.ymix.YmixProductKind
 import io.ymusic.ymusicaccount.YmusicAccountState
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 
 /**
  * Buy me a coffee's shades of the theme accent (CF2): [plate] behind the cup, [chosen] a picked card's fill, and the accent

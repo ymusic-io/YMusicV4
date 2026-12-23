@@ -44,10 +44,10 @@ import io.ymusic.ui.resources.ytmusic_tab_charts
 import io.ymusic.ui.resources.ytmusic_tab_explore
 import io.ymusic.ui.resources.ytmusic_tab_home
 import io.ymusic.ui.resources.ytmusic_tab_new_releases
+import io.ymusic.ui.strings.getString
 import io.ymusic.ui.toLocalMedia
 import io.ymusic.ui.toYtMedia
 import io.ymusic.ui.youtubeThumbUrl
-import org.jetbrains.compose.resources.getString
 
 /**
  * The Android Auto browse hierarchy over the [AppGraph] — three root tabs (the host renders root

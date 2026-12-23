@@ -49,7 +49,7 @@ import io.ymusic.ui.resources.account_subscriptions
 import io.ymusic.ui.resources.account_switch
 import io.ymusic.ui.resources.account_watch_history
 import io.ymusic.ui.resources.account_watch_later
-import org.jetbrains.compose.resources.stringResource
+import io.ymusic.ui.strings.stringResource
 
 /**
  * The signed-in Discover "Library" tab (design/final/library.html): the account header (avatar ·

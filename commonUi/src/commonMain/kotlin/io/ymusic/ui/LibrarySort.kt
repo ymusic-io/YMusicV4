@@ -39,9 +39,9 @@ import io.ymusic.ui.resources.arrange_songs
 import io.ymusic.ui.resources.cd_sort
 import io.ymusic.ui.resources.cd_sort_ascending
 import io.ymusic.ui.resources.cd_sort_descending
+import io.ymusic.ui.strings.StringResource
+import io.ymusic.ui.strings.stringResource
 import kotlinx.coroutines.flow.drop
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 
 /** One sort choice: a localized [label] and the ascending [comparator] it sorts by. A non-[directional]
  *  option (a list's own manual order) ignores the direction toggle. */

@@ -92,9 +92,9 @@ import io.ymusic.ui.resources.signin_paste_guide_right_click
 import io.ymusic.ui.resources.signin_paste_hint
 import io.ymusic.ui.resources.signin_paste_hint_firefox
 import io.ymusic.ui.resources.signin_paste_hint_safari
+import io.ymusic.ui.strings.StringResource
+import io.ymusic.ui.strings.stringResource
 import kotlinx.coroutines.isActive
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.roundToInt
 import kotlin.math.sin

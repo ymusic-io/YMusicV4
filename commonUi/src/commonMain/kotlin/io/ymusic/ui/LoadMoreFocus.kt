@@ -27,7 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.a11y_loading
-import org.jetbrains.compose.resources.stringResource
+import io.ymusic.ui.strings.stringResource
 
 /**
  * Keeps keyboard and screen-reader focus in place across a "load more". Activating the control

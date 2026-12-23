@@ -49,7 +49,7 @@ import io.ymusic.ui.resources.play_again_track_of
 import io.ymusic.ui.resources.settings_accent_color
 import io.ymusic.ui.resources.sound_ok
 import io.ymusic.ui.resources.sound_reset
-import org.jetbrains.compose.resources.stringResource
+import io.ymusic.ui.strings.stringResource
 import kotlin.math.max
 import kotlin.math.min
 
