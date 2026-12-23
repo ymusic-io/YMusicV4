@@ -148,9 +148,6 @@ class RemoteDevices(
 ) {
     private val log = logger?.fork("remote-play")
 
-    /** This run's record key: new at every start of the app, so an old listing stops working. */
-    private val recordKey: ByteString by lazy { secureRandomBytes(SecureChannel.KEY_BYTES).toByteString() }
-
     private val mutableConnection = MutableStateFlow<RemoteConnection>(RemoteConnection.Off)
     val connection: StateFlow<RemoteConnection> = mutableConnection.asStateFlow()
 
@@ -565,6 +562,8 @@ class RemoteDevices(
     suspend fun publish(host: RemoteHost, identity: () -> RemoteDeviceIdentity) {
         val token = sessionToken() ?: return
         publishedAs = token
+        // New at every sign-in too: whoever knew this device through another account must not reach it with the old key.
+        val recordKey = secureRandomBytes(SecureChannel.KEY_BYTES).toByteString()
         val log = log?.fork("publish")
         val listener = try {
             withContext(Dispatchers.IO) { openLanListener() }
@@ -574,7 +573,7 @@ class RemoteDevices(
         }
         try {
             coroutineScope {
-                listener?.let { launch { acceptLan(it, host, log) } }
+                listener?.let { launch { acceptLan(it, host, recordKey, log) } }
                 // One socket per pair: an asked pair stays listed until this device is on it.
                 val joined = HashMap<String, Job>()
                 val failures = CaptureOnce()
@@ -605,7 +604,7 @@ class RemoteDevices(
                     joined.values.removeAll { !it.isActive }
                     for (want in poll?.want.orEmpty()) {
                         if (want.pair in joined || joined.size >= MAX_RELAY_PAIRS) continue
-                        joined[want.pair] = launch { serveRelay(host, token, want, restarted, log) }
+                        joined[want.pair] = launch { serveRelay(host, recordKey, token, want, restarted, log) }
                     }
                     val pollMs = poll?.pollMs?.coerceIn(MIN_POLL_MS, MAX_POLL_MS) ?: DEFAULT_POLL_MS
                     val waitMs = if (clockMs() < quickUntil) minOf(pollMs, RESTART_POLL_MS) else pollMs
@@ -637,7 +636,7 @@ class RemoteDevices(
         }
     }
 
-    private suspend fun acceptLan(listener: LanListener, host: RemoteHost, log: Logger?) = coroutineScope {
+    private suspend fun acceptLan(listener: LanListener, host: RemoteHost, recordKey: ByteString, log: Logger?) = coroutineScope {
         val strangers = Semaphore(MAX_UNAUTHENTICATED)
         var count = 0
         while (true) {
@@ -674,7 +673,14 @@ class RemoteDevices(
     }
 
     /** Joins the relay pair a phone asked for and serves it there, through its rejoins, until it stays away. */
-    private suspend fun serveRelay(host: RemoteHost, token: String, want: PairRequest, restarted: Channel<Unit>, log: Logger?) = coroutineScope {
+    private suspend fun serveRelay(
+        host: RemoteHost,
+        recordKey: ByteString,
+        token: String,
+        want: PairRequest,
+        restarted: Channel<Unit>,
+        log: Logger?,
+    ) = coroutineScope {
         val connectionLog = log?.fork("controller", mapOf("transport" to "relay", "from" to (want.from ?: -1L)))
         var failures = 0
         var strangers = 0

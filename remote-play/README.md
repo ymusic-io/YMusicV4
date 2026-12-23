@@ -64,8 +64,8 @@ Record fields:
 - `protoMin`: the oldest wire version it still speaks, the `min` of its hello. A record without it speaks every
   version from 1 to `proto`, so a build sends it only once it has dropped version 1. See
   [Compatibility](#compatibility).
-- `key`: 32 random bytes as 43 characters of unpadded base64url. A device makes a new key at every start of the app
-  and keeps it in memory only.
+- `key`: 32 random bytes as 43 characters of unpadded base64url. A device makes a new key each time it starts
+  publishing (the app's start, a sign-in, control allowed again) and keeps it in memory only.
 - `lan`: `null`, or `{"addrs":[1 to 4 IPv4 literals],"port":n}`. An IPv4 literal is a dotted quad of octets 0 to
   255 without leading zeros; no other address is published, connected to or stored (the service refuses a record
   holding one with `invalid_lan`). A device with no usable IPv4 address sends `null` and is reached through the relay.
