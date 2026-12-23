@@ -39,7 +39,7 @@ internal val OssComponents: List<OssComponent> = listOf(
     OssComponent("libvpx (linked into FFmpeg)", "BSD-3-Clause", "https://chromium.googlesource.com/webm/libvpx"),
     OssComponent("dav1d (linked into FFmpeg)", "BSD-2-Clause", "https://code.videolan.org/videolan/dav1d", scope = "Desktop / iOS"),
     OssComponent("LAME (linked into FFmpeg)", "LGPL-2.0+", "https://lame.sourceforge.io", scope = "Android / Desktop"),
-    OssComponent("Shine (linked into FFmpeg)", "LGPL-2.0+", "https://github.com/toots/shine", scope = "Android / Desktop"),
+    OssComponent("Shine (linked into FFmpeg)", "LGPL-2.0+", "https://github.com/toots/shine", scope = "Desktop"),
     OssComponent("NVIDIA codec headers (in FFmpeg)", "MIT", "https://github.com/FFmpeg/nv-codec-headers", scope = "Desktop (Linux)"),
     OssComponent("Vulkan-Headers (in FFmpeg)", "Apache-2.0", "https://github.com/KhronosGroup/Vulkan-Headers", scope = "Desktop (Linux)"),
     OssComponent("Sentry SDK", "MIT", "https://github.com/getsentry/sentry-kotlin-multiplatform", scope = "Android / Desktop"),
