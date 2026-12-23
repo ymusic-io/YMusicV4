@@ -89,6 +89,15 @@ interface Player {
      *  [currentIndex]. For the queue's owner, [queueLocked] or not. */
     fun replaceAround(items: List<PlayableItem>, currentIndex: Int)
 
+    /** [setQueue] from [currentIndex], except that the current item, which [items] holds at [currentIndex], plays on
+     *  as it is (position, play/pause, loading) unless it has ended or failed. Its entry keeps its id. */
+    fun setQueueAround(
+        items: List<PlayableItem>,
+        currentIndex: Int,
+        source: QueueSource? = null,
+        origin: QueueOrigin = QueueOrigin.Unknown,
+    )
+
     /** Prepares the item an auto-advance plays now, not only near the current item's end: for a next
      *  item known well ahead. Holds until the current item changes, the next item changing included. */
     fun preloadNext()

@@ -204,12 +204,18 @@ internal class QueueController(private val random: Random = Random.Default) {
         state = state.copy(items = items, currentIndex = shift(state.currentIndex).coerceAtLeast(-1), entryIds = entryIds)
     }
 
-    /** The queue becomes [items], the current item staying as it is at [index]; the played history restarts from it. */
-    fun replaceAround(items: List<PlayableItem>, index: Int) {
+    /** The queue becomes [items], named [queueId], the current item staying as it is at [index]; the played history
+     *  restarts from it. */
+    fun replaceAround(items: List<PlayableItem>, index: Int, queueId: String? = state.queueId) {
         val current = state.currentItem ?: return
         val currentId = state.entryIds.getOrNull(state.currentIndex)
         val entryIds = mintEntryIds(items.size).toMutableList().also { if (currentId != null) it[index] = currentId }
-        state = state.copy(items = items.toMutableList().also { it[index] = current }, currentIndex = index, entryIds = entryIds)
+        state = state.copy(
+            items = items.toMutableList().also { it[index] = current },
+            currentIndex = index,
+            queueId = queueId,
+            entryIds = entryIds,
+        )
         upNext.clear()
         played.clear()
         played += index

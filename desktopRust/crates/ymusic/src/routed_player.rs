@@ -873,8 +873,14 @@ impl RoutedPlayer {
         let items = vec![item];
         let request = QueueRequest::new("radio", &items, 0, Some(format!("radio:{video_id}")), None);
         let token = NextQueueSource::radio(&video_id, queue_source_log(cx)).resume_token();
+        let plays_on = self.remote.as_ref().and_then(|shown| shown.read(cx).current().and_then(QueueItem::video_id))
+            == Some(video_id.as_str());
         self.start_once(request, &remote, cx, || {
-            remote.set_queue(&remote_items(&items), 0, 0, true, None, token.as_deref(), QueueOrigin::Radio);
+            if plays_on {
+                remote.set_queue_around(&remote_items(&items), 0, token.as_deref(), QueueOrigin::Radio);
+            } else {
+                remote.set_queue(&remote_items(&items), 0, 0, true, None, token.as_deref(), QueueOrigin::Radio);
+            }
         });
     }
 

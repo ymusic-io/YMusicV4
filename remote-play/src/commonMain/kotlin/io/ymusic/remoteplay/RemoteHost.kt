@@ -756,19 +756,31 @@ class RemoteHost(
         val start = command.intOrNull("start") ?: 0
         val items = ArrayList<PlayableItem>(entries.size)
         var playIndex = 0
+        var startKept = false
         entries.forEachIndexed { index, entry ->
             if (index == start) playIndex = items.size
-            entry.toHostItem()?.let(items::add)
+            entry.toHostItem()?.let { item ->
+                if (index == start) startKept = true
+                items += item
+            }
         }
         if (items.isEmpty()) return RemoteRefusalReason.UNPLAYABLE
+        val index = playIndex.coerceAtMost(items.lastIndex)
+        val source = command.stringOrNull("source")?.let { token -> queueSource?.invoke(token, items) }
+        val origin = originOf(command.stringOrNull("origin"))
+        val keep = command.longOrNull("keep")
+        if (startKept && keep != null && keep == currentEntry()) {
+            player.setQueueAround(items, index, source, origin)
+            return null
+        }
         player.setQueue(
             items = items,
-            playIndex = playIndex.coerceAtMost(items.lastIndex),
+            playIndex = index,
             startPositionMs = command.longOrNull("pos")?.coerceAtLeast(0L) ?: 0L,
             playWhenReady = command.boolOrNull("play") ?: true,
             queueId = command.stringOrNull("queueId"),
-            source = command.stringOrNull("source")?.let { token -> queueSource?.invoke(token, items) },
-            origin = originOf(command.stringOrNull("origin")),
+            source = source,
+            origin = origin,
         )
         return null
     }

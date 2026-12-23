@@ -576,6 +576,14 @@ impl HostPlayer for AppPlayer<'_> {
         });
     }
 
+    fn set_queue_around(&mut self, request: HostQueueRequest) {
+        let items: Vec<QueueItem> = request.items.into_iter().map(queue_item).collect();
+        let source =
+            request.source_token.and_then(|token| NextQueueSource::resume(&token, &items, queue_source_log(self.cx)));
+        let HostQueueRequest { play_index, origin, .. } = request;
+        self.update(|playback, cx| playback.set_queue_around(items, play_index, source, origin, cx));
+    }
+
     fn clear_queue(&mut self) {
         self.update(|playback, cx| playback.clear_queue(cx));
     }

@@ -1157,6 +1157,31 @@ impl Playback {
         cx.notify();
     }
 
+    /// The JVM `Player.setQueueAround`: [`Self::set_queue`] from `index`, except that the current item, which `items`
+    /// holds at `index`, plays on as it is (position, play/pause, loading) unless it has ended or failed. Its entry
+    /// keeps its id.
+    pub fn set_queue_around(
+        &mut self,
+        items: Vec<QueueItem>,
+        index: usize,
+        source: Option<NextQueueSource>,
+        origin: QueueOrigin,
+        cx: &mut Context<Self>,
+    ) {
+        if items.is_empty()
+            || self.current().is_none()
+            || self.state.is_ended()
+            || matches!(self.state, PlaybackState::Error(_))
+        {
+            return self.set_queue(items, index, 0, None, true, source, origin, cx);
+        }
+        self.origin = origin;
+        self.attach_source(source);
+        self.queue_id = uuid::Uuid::new_v4().to_string();
+        let index = index.min(items.len() - 1);
+        self.replace_around(items, index, cx);
+    }
+
     /// Prepares the item an auto-advance plays now, not only near the current item's end: for a next
     /// item known well ahead. Holds until the current item changes, the next item changing included
     /// (the JVM `Player.preloadNext`).
@@ -1182,15 +1207,20 @@ impl Playback {
         cx.notify();
     }
 
-    /// Replaces the queue with `item` and its radio.
+    /// Replaces the queue with `item` and its radio. The video playing now plays on.
     pub fn start_radio(&mut self, item: QueueItem, cx: &mut Context<Self>) {
         let Some(video_id) = item.video_id().map(str::to_owned) else { return };
         let items = vec![item];
         let request = QueueRequest::new("radio", &items, 0, Some(format!("radio:{video_id}")), None);
         self.start_once(request, cx, move |playback, cx| {
-            playback.queue = items;
-            playback.index = 0;
-            playback.start_queue(Some(NextQueueSource::radio(&video_id, queue_source_log(cx))), QueueOrigin::Radio, cx);
+            let source = Some(NextQueueSource::radio(&video_id, queue_source_log(cx)));
+            if playback.current().and_then(QueueItem::video_id) == Some(video_id.as_str()) {
+                playback.set_queue_around(items, 0, source, QueueOrigin::Radio, cx);
+            } else {
+                playback.queue = items;
+                playback.index = 0;
+                playback.start_queue(source, QueueOrigin::Radio, cx);
+            }
         });
     }
 

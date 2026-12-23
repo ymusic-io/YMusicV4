@@ -81,7 +81,9 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
 
 - **PlaybackCoordinator** — play actions + display metadata for queue items. Play-now starts the video's
   radio and a playlist page's Play continues past the loaded page, both as a `NextQueueSource` (the engine's
-  `yt/queue` = /next playlist panel; a video with no radio gets its related videos and stops).
+  `yt/queue` = /next playlist panel; a video with no radio gets its related videos and stops). Play-now on the
+  video playing now (Start radio from Now Playing) keeps it playing: `Player.setQueueAround` replaces only the rest
+  of the queue.
   Watch-time ranking (Library Recent play / Top tracks, Discover Top tracks) lives in
   `PlayHistoryStore` (its own SQLite file), not `:media-store`.
 
