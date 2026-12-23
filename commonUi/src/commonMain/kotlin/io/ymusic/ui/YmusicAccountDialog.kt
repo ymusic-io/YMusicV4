@@ -461,6 +461,7 @@ private fun YmusicAccountPages(
 @Composable
 internal fun AccountSheet(onBack: () -> Unit, wide: Boolean = false, content: @Composable () -> Unit) {
     Dialog(onDismissRequest = onBack, properties = wideDialogProperties(dismissOnClickOutside = false)) {
+        DialogVolumeKeys()
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val fullScreen = wide || maxWidth < ACCOUNT_PANEL_FROM
             Surface(

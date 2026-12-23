@@ -100,6 +100,7 @@ fun ElevatedBarDialog(
         DialogProperties(usePlatformDefaultWidth = true, dismissOnClickOutside = dismissOnClickOutside)
     }
     Dialog(onDismissRequest = onDismiss, properties = properties) {
+        DialogVolumeKeys()
         // Measured inside the Dialog: its constraints are the window. Outside, a caller in a scrolling
         // column has no height bound at all.
         BoxWithConstraints(if (wide) Modifier.safeDrawingPadding() else Modifier) {

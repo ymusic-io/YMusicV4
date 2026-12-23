@@ -283,6 +283,7 @@ fun App(
                 CompositionLocalProvider(
                     LocalImageLoader provides graph.imageLoader,
                     LocalPlayingOn provides remotePlayState.playingOn(remoteCapabilities),
+                    LocalVolumeKeys provides graph.remotePlayMode,
                     LocalRemoteControl provides remoteControl,
                     LocalAccountQrHost provides accountQrHost,
                     LocalRefreshRequests provides graph.refreshRequests,

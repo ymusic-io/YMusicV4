@@ -832,7 +832,10 @@ private fun DeleteCommentConfirm(state: VideoDetailsState) {
     AlertDialog(
         onDismissRequest = { state.pendingDelete = null },
         title = { Text(stringResource(Res.string.video_details_delete_title)) },
-        text = { Text(stringResource(Res.string.video_details_delete_message)) },
+        text = {
+            DialogVolumeKeys()
+            Text(stringResource(Res.string.video_details_delete_message))
+        },
         confirmButton = {
             TextButton(onClick = {
                 state.pendingDelete = null
