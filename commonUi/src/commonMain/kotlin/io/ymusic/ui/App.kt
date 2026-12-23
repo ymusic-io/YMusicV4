@@ -170,6 +170,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -1482,9 +1483,15 @@ private fun AppRoot(
                     val movableShell = remember { movableContentOf { latestShellContent() } }
                     if (!shellHidden) shellFrame(movableShell)
                 }
-                UpdateDialog(graph, recheck = updateRecheck)
+                var updatePrompt by remember { mutableStateOf(false) }
+                UpdateDialog(graph, recheck = updateRecheck, onShowing = { updatePrompt = it })
                 UpgradeSnackbar(graph, snackbarHostState)
                 ymix?.takeIf { showYmix }?.let { services -> key(services) { SupporterClaimDialog(graph, services, onOpenYmix = { openSection(AppSection.Ymix) }) } }
+                val claim = ymix?.supporterClaim
+                val claimPrompt by remember(claim) {
+                    if (claim == null) flowOf(false) else combine(claim.prompting, claim.updating) { prompting, updating -> prompting || updating }
+                }.collectAsStateWithLifecycle(false)
+                LegacyImportDialog(graph, otherPrompt = updatePrompt || checkingUpdate || claimPrompt)
                 if (checkingUpdate) {
                     CheckUpdateDialog(graph) { found ->
                         checkingUpdate = false

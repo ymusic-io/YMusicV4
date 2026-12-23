@@ -1265,4 +1265,15 @@
     <string name="custom_feed_delete_title">ลบฟีดใช่ไหม</string>
     <string name="custom_feed_delete_message">การดำเนินการนี้จะลบฟีดของคุณอย่างถาวร</string>
     <string name="custom_feed_deleted">ลบฟีด %1$s แล้ว</string>
+    <string name="legacy_import_title">นำเข้าจาก YMusic V3</string>
+    <string name="legacy_import_hint">เพลย์ลิสต์ เพลงยอดนิยม และอื่นๆ</string>
+    <string name="legacy_import_desc">เลือกสิ่งที่จะคัดลอกจาก YMusic V3 ข้อมูลในแอปนั้นจะไม่เปลี่ยนแปลง</string>
+    <string name="legacy_import_searches">ประวัติการค้นหา</string>
+    <string name="legacy_import_no_storage">YMusic V3 อ่านพื้นที่เก็บข้อมูลของอุปกรณ์นี้ไม่ได้ จึงไม่รวมเพลงในเครื่อง หากต้องการรวมเพลงเหล่านั้น ให้อนุญาตให้แอปเข้าถึงพื้นที่เก็บข้อมูล</string>
+    <string name="legacy_import_empty">YMusic V3 ไม่มีข้อมูลให้นำเข้า</string>
+    <string name="legacy_import_update_first">อัปเดต YMusic V3 เป็นเวอร์ชันล่าสุดก่อน แล้วนำเข้าอีกครั้ง</string>
+    <string name="legacy_import_done">นำเข้าจาก YMusic V3 แล้ว</string>
+    <string name="legacy_import_folders_title">เพิ่มโฟลเดอร์เพลงของคุณ</string>
+    <string name="legacy_import_folders_desc">YMusic V3 เคยใช้เพลงจากโฟลเดอร์เหล่านี้ เพิ่มลงในคลังเพลงเพื่อดูเพลงเหล่านั้นที่นี่</string>
+    <string name="legacy_import_confirm">นำเข้า</string>
 </resources>

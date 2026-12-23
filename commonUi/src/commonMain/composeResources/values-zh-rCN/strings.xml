@@ -1265,4 +1265,15 @@
     <string name="custom_feed_delete_title">要删除信息流吗？</string>
     <string name="custom_feed_delete_message">此操作将永久删除你的信息流</string>
     <string name="custom_feed_deleted">已删除信息流“%1$s”</string>
+    <string name="legacy_import_title">从 YMusic V3 导入</string>
+    <string name="legacy_import_hint">播放列表、最常播放等</string>
+    <string name="legacy_import_desc">选择要从 YMusic V3 复制的内容。YMusic V3 中的数据不会改变。</string>
+    <string name="legacy_import_searches">搜索记录</string>
+    <string name="legacy_import_no_storage">YMusic V3 无法读取此设备的存储空间，因此不包含其本地歌曲。如需包含，请允许它访问存储空间。</string>
+    <string name="legacy_import_empty">YMusic V3 中没有可导入的内容。</string>
+    <string name="legacy_import_update_first">请先将 YMusic V3 更新到最新版本，然后再次导入。</string>
+    <string name="legacy_import_done">已从 YMusic V3 导入</string>
+    <string name="legacy_import_folders_title">添加您的音乐文件夹</string>
+    <string name="legacy_import_folders_desc">YMusic V3 使用过这些文件夹中的音乐。将它们添加到音乐库，即可在此查看这些歌曲。</string>
+    <string name="legacy_import_confirm">导入</string>
 </resources>

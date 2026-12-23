@@ -1318,4 +1318,15 @@
     <string name="custom_feed_delete_title">Akış silinsin mi?</string>
     <string name="custom_feed_delete_message">Bu işlem akışınızı kalıcı olarak siler</string>
     <string name="custom_feed_deleted">%1$s akışı silindi</string>
+    <string name="legacy_import_title">YMusic V3’ten içe aktar</string>
+    <string name="legacy_import_hint">Çalma listeleri, hit parçalar ve daha fazlası</string>
+    <string name="legacy_import_desc">YMusic V3’ten neyin kopyalanacağını seçin. Orada hiçbir şey değişmez.</string>
+    <string name="legacy_import_searches">Arama geçmişi</string>
+    <string name="legacy_import_no_storage">YMusic V3 bu cihazın depolama alanını okuyamıyor, bu yüzden yerel şarkıları dahil edilmiyor. Eklemek için ona depolama erişimi verin.</string>
+    <string name="legacy_import_empty">YMusic V3’te içe aktarılacak bir şey yok.</string>
+    <string name="legacy_import_update_first">Önce YMusic V3’ü en son sürüme güncelleyin, sonra yeniden içe aktarın.</string>
+    <string name="legacy_import_done">YMusic V3’ten içe aktarıldı</string>
+    <string name="legacy_import_folders_title">Müzik klasörlerinizi ekleyin</string>
+    <string name="legacy_import_folders_desc">YMusic V3 bu klasörlerdeki müzikleri kullanıyordu. O şarkıları burada görmek için klasörleri Kitaplığa ekleyin.</string>
+    <string name="legacy_import_confirm">İçe aktar</string>
 </resources>

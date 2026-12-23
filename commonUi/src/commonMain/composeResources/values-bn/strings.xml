@@ -1318,4 +1318,15 @@
     <string name="custom_feed_delete_title">ফিড মুছবেন?</string>
     <string name="custom_feed_delete_message">এটি আপনার ফিড স্থায়ীভাবে মুছে ফেলবে</string>
     <string name="custom_feed_deleted">%1$s ফিড মুছে ফেলা হয়েছে</string>
+    <string name="legacy_import_title">YMusic V3 থেকে ইমপোর্ট করুন</string>
+    <string name="legacy_import_hint">প্লেলিস্ট, শীর্ষ ট্র্যাক ও আরও অনেক কিছু</string>
+    <string name="legacy_import_desc">YMusic V3 থেকে কী কপি করবেন তা বেছে নিন। সেখানে কিছুই বদলাবে না।</string>
+    <string name="legacy_import_searches">সার্চের ইতিহাস</string>
+    <string name="legacy_import_no_storage">YMusic V3 এই ডিভাইসের স্টোরেজ পড়তে পারে না, তাই এর লোকাল গানগুলো বাদ পড়েছে। সেগুলো যোগ করতে অ্যাপটিকে স্টোরেজ অ্যাক্সেস দিন।</string>
+    <string name="legacy_import_empty">YMusic V3-এ ইমপোর্ট করার মতো কিছু নেই।</string>
+    <string name="legacy_import_update_first">আগে YMusic V3 সর্বশেষ সংস্করণে আপডেট করুন, তারপর আবার ইমপোর্ট করুন।</string>
+    <string name="legacy_import_done">YMusic V3 থেকে ইমপোর্ট করা হয়েছে</string>
+    <string name="legacy_import_folders_title">আপনার মিউজিক ফোল্ডার যোগ করুন</string>
+    <string name="legacy_import_folders_desc">YMusic V3 এই ফোল্ডারগুলোর গান ব্যবহার করত। গানগুলো এখানে দেখতে ফোল্ডারগুলো লাইব্রেরিতে যোগ করুন।</string>
+    <string name="legacy_import_confirm">ইমপোর্ট করুন</string>
 </resources>

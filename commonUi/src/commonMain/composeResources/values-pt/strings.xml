@@ -1371,4 +1371,15 @@
     <string name="custom_feed_delete_title">Excluir feed?</string>
     <string name="custom_feed_delete_message">Isso vai excluir seu feed permanentemente</string>
     <string name="custom_feed_deleted">Feed %1$s excluído</string>
+    <string name="legacy_import_title">Importar do YMusic V3</string>
+    <string name="legacy_import_hint">Playlists, mais ouvidas e muito mais</string>
+    <string name="legacy_import_desc">Escolha o que copiar do YMusic 3. Nada é alterado lá.</string>
+    <string name="legacy_import_searches">Histórico de pesquisa</string>
+    <string name="legacy_import_no_storage">O YMusic V3 não consegue ler o armazenamento deste dispositivo, por isso as músicas locais ficam de fora. Permita o acesso ao armazenamento para incluí-las.</string>
+    <string name="legacy_import_empty">O YMusic V3 não tem nada para importar.</string>
+    <string name="legacy_import_update_first">Primeiro atualize o YMusic V3 para a versão mais recente e depois importe novamente.</string>
+    <string name="legacy_import_done">Importado do YMusic V3</string>
+    <string name="legacy_import_folders_title">Adicione as suas pastas de música</string>
+    <string name="legacy_import_folders_desc">O YMusic V3 usava músicas destas pastas. Adicione-as à Biblioteca para ver essas músicas aqui.</string>
+    <string name="legacy_import_confirm">Importar</string>
 </resources>

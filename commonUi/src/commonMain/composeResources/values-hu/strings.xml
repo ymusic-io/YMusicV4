@@ -1318,4 +1318,15 @@
     <string name="custom_feed_delete_title">Törli a hírfolyamot?</string>
     <string name="custom_feed_delete_message">Ezzel véglegesen törli a hírfolyamát</string>
     <string name="custom_feed_deleted">A(z) %1$s hírfolyam törölve</string>
+    <string name="legacy_import_title">Importálás a YMusic V3-ból</string>
+    <string name="legacy_import_hint">Lejátszási listák, legjobb számok és egyebek</string>
+    <string name="legacy_import_desc">Válaszd ki, mit másoljunk át a YMusic V3-ból. Ott semmi sem változik.</string>
+    <string name="legacy_import_searches">Keresési előzmények</string>
+    <string name="legacy_import_no_storage">A YMusic V3 nem tudja olvasni az eszköz tárhelyét, ezért a helyi számai kimaradnak. Engedélyezd neki a tárhely-hozzáférést, hogy bekerüljenek.</string>
+    <string name="legacy_import_empty">A YMusic V3-ban nincs mit importálni.</string>
+    <string name="legacy_import_update_first">Előbb frissítsd a YMusic V3-at a legújabb verzióra, majd importálj újra.</string>
+    <string name="legacy_import_done">Importálva a YMusic V3-ból</string>
+    <string name="legacy_import_folders_title">Add hozzá a zenei mappáidat</string>
+    <string name="legacy_import_folders_desc">A YMusic V3 ezekből a mappákból használt zenét. Add hozzá őket a Könyvtárhoz, hogy itt is lásd a számokat.</string>
+    <string name="legacy_import_confirm">Importálás</string>
 </resources>

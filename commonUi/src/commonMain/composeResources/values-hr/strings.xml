@@ -1371,4 +1371,15 @@
     <string name="custom_feed_delete_title">Izbrisati feed?</string>
     <string name="custom_feed_delete_message">Time ćete trajno izbrisati svoj feed</string>
     <string name="custom_feed_deleted">Feed %1$s je izbrisan</string>
+    <string name="legacy_import_title">Uvoz iz YMusica V3</string>
+    <string name="legacy_import_hint">Playliste, najbolje pjesme i drugo</string>
+    <string name="legacy_import_desc">Odaberite što želite kopirati iz YMusica 3. Ondje se ništa ne mijenja.</string>
+    <string name="legacy_import_searches">Povijest pretraživanja</string>
+    <string name="legacy_import_no_storage">YMusic V3 ne može čitati pohranu ovog uređaja pa su njegove lokalne pjesme izostavljene. Dopustite mu pristup pohrani da biste ih uključili.</string>
+    <string name="legacy_import_empty">YMusic V3 nema ništa za uvoz.</string>
+    <string name="legacy_import_update_first">Prvo ažurirajte YMusic V3 na najnoviju verziju, a zatim ponovite uvoz.</string>
+    <string name="legacy_import_done">Uvezeno iz YMusica V3</string>
+    <string name="legacy_import_folders_title">Dodajte svoje mape s glazbom</string>
+    <string name="legacy_import_folders_desc">YMusic V3 koristio je glazbu iz ovih mapa. Dodajte ih u Zbirku da biste te pjesme vidjeli ovdje.</string>
+    <string name="legacy_import_confirm">Uvezi</string>
 </resources>

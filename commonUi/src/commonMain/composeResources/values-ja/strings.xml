@@ -1265,4 +1265,15 @@
     <string name="custom_feed_delete_title">フィードを削除しますか？</string>
     <string name="custom_feed_delete_message">フィードは完全に削除されます</string>
     <string name="custom_feed_deleted">フィード「%1$s」を削除しました</string>
+    <string name="legacy_import_title">YMusic V3 からインポート</string>
+    <string name="legacy_import_hint">プレイリスト、トップトラックなど</string>
+    <string name="legacy_import_desc">YMusic V3 からコピーする項目を選択してください。YMusic V3 側は変更されません。</string>
+    <string name="legacy_import_searches">検索履歴</string>
+    <string name="legacy_import_no_storage">YMusic V3 がこのデバイスのストレージを読み取れないため、ローカルの曲は含まれません。含めるには、YMusic V3 にストレージへのアクセスを許可してください。</string>
+    <string name="legacy_import_empty">YMusic V3 にインポートできるものはありません。</string>
+    <string name="legacy_import_update_first">先に YMusic V3 を最新バージョンに更新してから、もう一度インポートしてください。</string>
+    <string name="legacy_import_done">YMusic V3 からインポートしました</string>
+    <string name="legacy_import_folders_title">音楽フォルダを追加</string>
+    <string name="legacy_import_folders_desc">YMusic V3 はこれらのフォルダの音楽を使用していました。ライブラリに追加すると、それらの曲がここに表示されます。</string>
+    <string name="legacy_import_confirm">インポート</string>
 </resources>

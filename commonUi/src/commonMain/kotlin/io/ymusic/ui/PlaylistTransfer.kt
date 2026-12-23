@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -445,7 +446,7 @@ private fun ImportDevicePlaylistsDialog(
 }
 
 @Composable
-private fun CheckRow(checked: Boolean, enabled: Boolean, onToggle: () -> Unit, content: @Composable () -> Unit) {
+internal fun CheckRow(checked: Boolean, enabled: Boolean, onToggle: () -> Unit, content: @Composable RowScope.() -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()

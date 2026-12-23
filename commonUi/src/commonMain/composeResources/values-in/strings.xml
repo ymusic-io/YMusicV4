@@ -1265,4 +1265,15 @@
     <string name="custom_feed_delete_title">Hapus feed?</string>
     <string name="custom_feed_delete_message">Tindakan ini akan menghapus feed Anda secara permanen</string>
     <string name="custom_feed_deleted">Feed %1$s dihapus</string>
+    <string name="legacy_import_title">Impor dari YMusic V3</string>
+    <string name="legacy_import_hint">Playlist, lagu teratas, dan lainnya</string>
+    <string name="legacy_import_desc">Pilih yang ingin disalin dari YMusic 3. Tidak ada yang diubah di sana.</string>
+    <string name="legacy_import_searches">Riwayat pencarian</string>
+    <string name="legacy_import_no_storage">YMusic V3 tidak dapat membaca penyimpanan perangkat ini, jadi lagu lokalnya tidak disertakan. Izinkan akses penyimpanan untuk menyertakannya.</string>
+    <string name="legacy_import_empty">Tidak ada yang bisa diimpor dari YMusic 3.</string>
+    <string name="legacy_import_update_first">Perbarui YMusic V3 ke versi terbaru dulu, lalu impor lagi.</string>
+    <string name="legacy_import_done">Diimpor dari YMusic V3</string>
+    <string name="legacy_import_folders_title">Tambahkan folder musik Anda</string>
+    <string name="legacy_import_folders_desc">YMusic V3 menggunakan musik dari folder ini. Tambahkan ke Perpustakaan untuk melihat lagu-lagu itu di sini.</string>
+    <string name="legacy_import_confirm">Impor</string>
 </resources>

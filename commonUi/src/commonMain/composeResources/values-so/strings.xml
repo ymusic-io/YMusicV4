@@ -1318,4 +1318,15 @@
     <string name="custom_feed_delete_title">Ma tirtirtaa quudinta?</string>
     <string name="custom_feed_delete_message">Tani waxay si joogto ah u tirtiri doontaa quudintaada</string>
     <string name="custom_feed_deleted">Quudinta %1$s waa la tirtiray</string>
+    <string name="legacy_import_title">Ka soo deji YMusic V3</string>
+    <string name="legacy_import_hint">Liisaska, heesaha ugu shiddan iyo kuwo kale</string>
+    <string name="legacy_import_desc">Dooro waxa laga koobiyeynayo YMusic 3. Halkaas waxba kama beddelmayaan.</string>
+    <string name="legacy_import_searches">Taariikhda raadinta</string>
+    <string name="legacy_import_no_storage">YMusic V3 ma akhrin karo kaydka qalabkan, sidaas darteed heesaheeda gudaha lama soo dari doono. U oggolow inay gasho kaydka si loogu daro.</string>
+    <string name="legacy_import_empty">YMusic V3 ma laha wax la soo dejiyo.</string>
+    <string name="legacy_import_update_first">Marka hore YMusic V3 u cusboonaysii noocii ugu dambeeyay, kadibna mar kale soo deji.</string>
+    <string name="legacy_import_done">Waa laga soo dejiyay YMusic V3</string>
+    <string name="legacy_import_folders_title">Ku dar galalkaaga muusigga</string>
+    <string name="legacy_import_folders_desc">YMusic V3 waxay isticmaali jirtay muusigga galalkan. Ku dar Gudaha si aad heesahaas halkan ugu aragto.</string>
+    <string name="legacy_import_confirm">Soo deji</string>
 </resources>

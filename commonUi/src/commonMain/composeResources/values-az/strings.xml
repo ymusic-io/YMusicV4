@@ -1318,4 +1318,15 @@
     <string name="custom_feed_delete_title">Lent silinsin?</string>
     <string name="custom_feed_delete_message">Bu, lentinizi həmişəlik siləcək</string>
     <string name="custom_feed_deleted">%1$s lenti silindi</string>
+    <string name="legacy_import_title">YMusic V3-dən idxal et</string>
+    <string name="legacy_import_hint">Pleylistlər, top mahnılar və s.</string>
+    <string name="legacy_import_desc">YMusic V3-dən nəyi köçürəcəyinizi seçin. Orada heç nə dəyişmir.</string>
+    <string name="legacy_import_searches">Axtarış tarixçəsi</string>
+    <string name="legacy_import_no_storage">YMusic V3 bu cihazın yaddaşını oxuya bilmir, ona görə yerli mahnıları daxil edilmir. Onları əlavə etmək üçün ona yaddaşa giriş icazəsi verin.</string>
+    <string name="legacy_import_empty">YMusic V3-də idxal ediləcək heç nə yoxdur.</string>
+    <string name="legacy_import_update_first">Əvvəlcə YMusic V3-ü ən son versiyaya yeniləyin, sonra yenidən idxal edin.</string>
+    <string name="legacy_import_done">YMusic V3-dən idxal edildi</string>
+    <string name="legacy_import_folders_title">Musiqi qovluqlarınızı əlavə edin</string>
+    <string name="legacy_import_folders_desc">YMusic V3 bu qovluqlardakı musiqidən istifadə edib. Həmin mahnıları burada görmək üçün qovluqları Kitabxanaya əlavə edin.</string>
+    <string name="legacy_import_confirm">İdxal et</string>
 </resources>

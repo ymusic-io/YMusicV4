@@ -196,6 +196,9 @@ object AppSettings {
     /** The versionCode a blocked native library was last reported for: one event per version, not per launch. */
     val nativeBlockReportedVersion = IntSetting("telemetry.nativeBlockReportedVersion", 0)
 
+    /** The one-time offer to import from YMusic V3 was answered (Android); Settings keeps offering it. */
+    val legacyImportAnswered = BoolSetting("legacyImport.answered", false)
+
     /**
      * Theme: "light" | "dark" | "amoled" (dark on pure black), or empty to follow the system appearance.
      *

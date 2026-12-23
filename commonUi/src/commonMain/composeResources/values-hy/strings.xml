@@ -1318,4 +1318,15 @@
     <string name="custom_feed_delete_title">Ջնջե՞լ լրահոսը</string>
     <string name="custom_feed_delete_message">Ձեր լրահոսն ընդմիշտ կջնջվի</string>
     <string name="custom_feed_deleted">«%1$s» լրահոսը ջնջվեց</string>
+    <string name="legacy_import_title">Ներմուծել YMusic V3-ից</string>
+    <string name="legacy_import_hint">Փլեյլիստներ, լավագույն երգեր և ավելին</string>
+    <string name="legacy_import_desc">Ընտրեք, թե ինչ պատճենել YMusic V3-ից։ Այնտեղ ոչինչ չի փոխվի։</string>
+    <string name="legacy_import_searches">Որոնումների պատմություն</string>
+    <string name="legacy_import_no_storage">YMusic V3-ը չի կարող կարդալ այս սարքի հիշողությունը, ուստի նրա տեղական երգերը բաց են թողնված։ Դրանք ներառելու համար թույլատրեք նրան մուտք գործել հիշողություն։</string>
+    <string name="legacy_import_empty">YMusic V3-ում ներմուծելու բան չկա։</string>
+    <string name="legacy_import_update_first">Նախ թարմացրեք YMusic V3-ը մինչև վերջին տարբերակը, ապա նորից ներմուծեք։</string>
+    <string name="legacy_import_done">Ներմուծվեց YMusic V3-ից</string>
+    <string name="legacy_import_folders_title">Ավելացրեք ձեր երաժշտության թղթապանակները</string>
+    <string name="legacy_import_folders_desc">YMusic V3-ն օգտագործել է այս թղթապանակների երաժշտությունը։ Ավելացրեք դրանք Գրադարան, որպեսզի այդ երգերը երևան այստեղ։</string>
+    <string name="legacy_import_confirm">Ներմուծել</string>
 </resources>

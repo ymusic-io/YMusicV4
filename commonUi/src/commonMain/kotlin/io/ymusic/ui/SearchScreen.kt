@@ -83,8 +83,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private const val SearchHistoryKey = "search.history"
-private const val HistoryLimit = 500
+internal const val SearchHistoryKey = "search.history"
+internal const val HistoryLimit = 500
 
 /** History rows shown above the live suggestions while typing, so a long history never buries them. */
 private const val TypedHistoryMatches = 5

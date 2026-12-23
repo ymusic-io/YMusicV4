@@ -1424,4 +1424,15 @@
     <string name="custom_feed_delete_title">Smazat zdroj?</string>
     <string name="custom_feed_delete_message">Tímto se váš zdroj trvale smaže</string>
     <string name="custom_feed_deleted">Zdroj %1$s byl smazán</string>
+    <string name="legacy_import_title">Import z YMusic V3</string>
+    <string name="legacy_import_hint">Playlisty, nejpřehrávanější skladby a další</string>
+    <string name="legacy_import_desc">Vyberte, co se má z YMusic V3 zkopírovat. Nic se tam nezmění.</string>
+    <string name="legacy_import_searches">Historie hledání</string>
+    <string name="legacy_import_no_storage">YMusic V3 nemůže číst úložiště tohoto zařízení, takže jeho místní skladby jsou vynechány. Chcete-li je zahrnout, povolte mu přístup k úložišti.</string>
+    <string name="legacy_import_empty">YMusic V3 nemá nic k importu.</string>
+    <string name="legacy_import_update_first">Nejdřív aktualizujte YMusic V3 na nejnovější verzi a pak import zopakujte.</string>
+    <string name="legacy_import_done">Importováno z YMusic V3</string>
+    <string name="legacy_import_folders_title">Přidejte složky s hudbou</string>
+    <string name="legacy_import_folders_desc">YMusic V3 používal hudbu z těchto složek. Přidejte je do Knihovny, aby se skladby zobrazily tady.</string>
+    <string name="legacy_import_confirm">Importovat</string>
 </resources>

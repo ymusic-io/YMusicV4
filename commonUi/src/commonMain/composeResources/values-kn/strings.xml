@@ -1318,4 +1318,15 @@
     <string name="custom_feed_delete_title">ಫೀಡ್ ಅಳಿಸಬೇಕೇ?</string>
     <string name="custom_feed_delete_message">ಇದು ನಿಮ್ಮ ಫೀಡ್ ಅನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸುತ್ತದೆ</string>
     <string name="custom_feed_deleted">%1$s ಫೀಡ್ ಅಳಿಸಲಾಗಿದೆ</string>
+    <string name="legacy_import_title">YMusic V3 ನಿಂದ ಆಮದು ಮಾಡಿ</string>
+    <string name="legacy_import_hint">ಪ್ಲೇಪಟ್ಟಿಗಳು, ಟಾಪ್ ಟ್ರ್ಯಾಕ್‌ಗಳು ಮತ್ತು ಇನ್ನಷ್ಟು</string>
+    <string name="legacy_import_desc">YMusic V3 ನಿಂದ ಏನನ್ನು ನಕಲಿಸಬೇಕೆಂದು ಆಯ್ಕೆಮಾಡಿ. ಅಲ್ಲಿ ಏನೂ ಬದಲಾಗುವುದಿಲ್ಲ.</string>
+    <string name="legacy_import_searches">ಹುಡುಕಾಟ ಇತಿಹಾಸ</string>
+    <string name="legacy_import_no_storage">YMusic V3 ಈ ಸಾಧನದ ಸಂಗ್ರಹಣೆಯನ್ನು ಓದಲು ಸಾಧ್ಯವಿಲ್ಲ, ಆದ್ದರಿಂದ ಅದರ ಸ್ಥಳೀಯ ಹಾಡುಗಳನ್ನು ಸೇರಿಸಿಲ್ಲ. ಅವುಗಳನ್ನು ಸೇರಿಸಲು ಅದಕ್ಕೆ ಸಂಗ್ರಹಣೆ ಪ್ರವೇಶವನ್ನು ಅನುಮತಿಸಿ.</string>
+    <string name="legacy_import_empty">YMusic V3 ನಲ್ಲಿ ಆಮದು ಮಾಡಲು ಏನೂ ಇಲ್ಲ.</string>
+    <string name="legacy_import_update_first">ಮೊದಲು YMusic V3 ಅನ್ನು ಇತ್ತೀಚಿನ ಆವೃತ್ತಿಗೆ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ, ನಂತರ ಮತ್ತೆ ಆಮದು ಮಾಡಿ.</string>
+    <string name="legacy_import_done">YMusic V3 ನಿಂದ ಆಮದು ಮಾಡಲಾಗಿದೆ</string>
+    <string name="legacy_import_folders_title">ನಿಮ್ಮ ಸಂಗೀತ ಫೋಲ್ಡರ್‌ಗಳನ್ನು ಸೇರಿಸಿ</string>
+    <string name="legacy_import_folders_desc">YMusic V3 ಈ ಫೋಲ್ಡರ್‌ಗಳ ಸಂಗೀತವನ್ನು ಬಳಸುತ್ತಿತ್ತು. ಆ ಹಾಡುಗಳನ್ನು ಇಲ್ಲಿ ನೋಡಲು ಅವುಗಳನ್ನು ಲೈಬ್ರರಿಗೆ ಸೇರಿಸಿ.</string>
+    <string name="legacy_import_confirm">ಆಮದು ಮಾಡಿ</string>
 </resources>

@@ -1386,4 +1386,15 @@
     <string name="custom_feed_delete_title">Xóa nguồn cấp dữ liệu?</string>
     <string name="custom_feed_delete_message">Thao tác này sẽ xóa vĩnh viễn nguồn cấp dữ liệu của bạn</string>
     <string name="custom_feed_deleted">Đã xóa nguồn cấp dữ liệu %1$s</string>
+    <string name="legacy_import_title">Nhập từ YMusic V3</string>
+    <string name="legacy_import_hint">Danh sách phát, bài hát nổi bật và hơn thế nữa</string>
+    <string name="legacy_import_desc">Chọn những gì cần sao chép từ YMusic 3. Dữ liệu bên đó không thay đổi.</string>
+    <string name="legacy_import_searches">Lịch sử tìm kiếm</string>
+    <string name="legacy_import_no_storage">YMusic V3 không đọc được bộ nhớ của thiết bị này nên các bài hát trên máy không được nhập. Hãy cho phép YMusic V3 truy cập bộ nhớ để nhập cả những bài đó.</string>
+    <string name="legacy_import_empty">YMusic V3 không có gì để nhập.</string>
+    <string name="legacy_import_update_first">Hãy cập nhật YMusic V3 lên phiên bản mới nhất trước, rồi nhập lại.</string>
+    <string name="legacy_import_done">Đã nhập từ YMusic V3</string>
+    <string name="legacy_import_folders_title">Thêm các thư mục nhạc của bạn</string>
+    <string name="legacy_import_folders_desc">YMusic V3 từng dùng nhạc trong các thư mục này. Thêm chúng vào Thư viện để thấy những bài hát đó ở đây.</string>
+    <string name="legacy_import_confirm">Nhập</string>
 </resources>

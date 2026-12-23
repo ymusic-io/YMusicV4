@@ -1318,4 +1318,15 @@
     <string name="custom_feed_delete_title">Jarioa ezabatu nahi duzu?</string>
     <string name="custom_feed_delete_message">Betiko ezabatuko da zure jarioa</string>
     <string name="custom_feed_deleted">%1$s jarioa ezabatu da</string>
+    <string name="legacy_import_title">Inportatu YMusic V3-tik</string>
+    <string name="legacy_import_hint">Zerrendak, abesti entzunenak eta gehiago</string>
+    <string name="legacy_import_desc">Aukeratu zer kopiatu YMusic V3-tik. Han ez da ezer aldatzen.</string>
+    <string name="legacy_import_searches">Bilaketa-historia</string>
+    <string name="legacy_import_no_storage">YMusic V3-k ezin du irakurri gailu honen biltegiratzea, eta bertako abestiak kanpoan geratuko dira. Eman biltegiratzerako sarbidea abestiak sartzeko.</string>
+    <string name="legacy_import_empty">YMusic V3-k ez du ezer inportatzeko.</string>
+    <string name="legacy_import_update_first">Eguneratu lehenik YMusic V3 azken bertsiora, eta inportatu berriro.</string>
+    <string name="legacy_import_done">YMusic V3-tik inportatuta</string>
+    <string name="legacy_import_folders_title">Gehitu zure musika-karpetak</string>
+    <string name="legacy_import_folders_desc">YMusic V3-k karpeta hauetako musika erabiltzen zuen. Gehitu Liburutegira abesti horiek hemen ikusteko.</string>
+    <string name="legacy_import_confirm">Inportatu</string>
 </resources>

@@ -1318,4 +1318,15 @@
     <string name="custom_feed_delete_title">ஃபீடை நீக்கவா?</string>
     <string name="custom_feed_delete_message">இது உங்கள் ஃபீடை நிரந்தரமாக நீக்கும்</string>
     <string name="custom_feed_deleted">%1$s ஃபீட் நீக்கப்பட்டது</string>
+    <string name="legacy_import_title">YMusic V3 இலிருந்து இறக்குமதி செய்</string>
+    <string name="legacy_import_hint">பிளேலிஸ்ட்கள், சிறந்த பாடல்கள் மற்றும் பல</string>
+    <string name="legacy_import_desc">YMusic V3 இலிருந்து எதை நகலெடுக்க வேண்டும் என்பதைத் தேர்வுசெய்யவும். அங்கு எதுவும் மாறாது.</string>
+    <string name="legacy_import_searches">தேடல் வரலாறு</string>
+    <string name="legacy_import_no_storage">YMusic V3 இந்தச் சாதனத்தின் சேமிப்பகத்தைப் படிக்க முடியாததால், அதன் உள்ளூர் பாடல்கள் விடுபட்டுள்ளன. அவற்றைச் சேர்க்க, அதற்குச் சேமிப்பக அணுகலை அனுமதிக்கவும்.</string>
+    <string name="legacy_import_empty">YMusic V3 இல் இறக்குமதி செய்ய எதுவும் இல்லை.</string>
+    <string name="legacy_import_update_first">முதலில் YMusic V3 ஐ சமீபத்திய பதிப்பிற்குப் புதுப்பித்து, மீண்டும் இறக்குமதி செய்யவும்.</string>
+    <string name="legacy_import_done">YMusic V3 இலிருந்து இறக்குமதி செய்யப்பட்டது</string>
+    <string name="legacy_import_folders_title">உங்கள் இசைக் கோப்புறைகளைச் சேர்க்கவும்</string>
+    <string name="legacy_import_folders_desc">YMusic V3 இந்தக் கோப்புறைகளிலுள்ள இசையைப் பயன்படுத்தியது. அந்தப் பாடல்களை இங்கே காண, அவற்றை லைப்ரரியில் சேர்க்கவும்.</string>
+    <string name="legacy_import_confirm">இறக்குமதி செய்</string>
 </resources>

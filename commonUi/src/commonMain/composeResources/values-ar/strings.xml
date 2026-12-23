@@ -1662,4 +1662,15 @@
     <string name="custom_feed_delete_title">هل تريد حذف الخلاصة؟</string>
     <string name="custom_feed_delete_message">سيؤدي هذا إلى حذف خلاصتك نهائيًا</string>
     <string name="custom_feed_deleted">تم حذف خلاصة %1$s</string>
+    <string name="legacy_import_title">الاستيراد من YMusic V3</string>
+    <string name="legacy_import_hint">قوائم التشغيل وأفضل المقاطع والمزيد</string>
+    <string name="legacy_import_desc">اختر ما تريد نسخه من YMusic 3. لن يتغير أي شيء هناك.</string>
+    <string name="legacy_import_searches">سجل البحث</string>
+    <string name="legacy_import_no_storage">لا يستطيع YMusic V3 قراءة مساحة تخزين هذا الجهاز، لذلك لن تُستورد أغانيه المحلية. اسمح له بالوصول إلى مساحة التخزين لتضمينها.</string>
+    <string name="legacy_import_empty">لا يوجد في YMusic V3 ما يمكن استيراده.</string>
+    <string name="legacy_import_update_first">حدّث YMusic V3 إلى أحدث إصدار أولاً، ثم أعد الاستيراد.</string>
+    <string name="legacy_import_done">تم الاستيراد من YMusic V3</string>
+    <string name="legacy_import_folders_title">أضف مجلدات الموسيقى</string>
+    <string name="legacy_import_folders_desc">استخدم YMusic V3 موسيقى من هذه المجلدات. أضفها إلى المكتبة لتظهر تلك الأغاني هنا.</string>
+    <string name="legacy_import_confirm">استيراد</string>
 </resources>

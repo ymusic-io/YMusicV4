@@ -177,6 +177,7 @@ internal fun SettingsScreen(graph: AppGraph, youtube: YouTubeAccountUi, onLogin:
                 loading = loadingOptions,
                 onSelect = { code -> pickLocale(gl = code) },
             )
+            LegacyImportRow(graph)
         }
         SettingsSection(Res.string.settings_section_playback) {
             SoundRow(graph, speed = true)

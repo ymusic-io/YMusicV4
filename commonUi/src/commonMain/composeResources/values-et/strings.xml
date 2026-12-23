@@ -1318,4 +1318,15 @@
     <string name="custom_feed_delete_title">Kas kustutada voog?</string>
     <string name="custom_feed_delete_message">See kustutab sinu voo jäädavalt</string>
     <string name="custom_feed_deleted">Voog %1$s kustutati</string>
+    <string name="legacy_import_title">Impordi YMusic V3-st</string>
+    <string name="legacy_import_hint">Esitusloendid, parimad palad ja muud</string>
+    <string name="legacy_import_desc">Vali, mida YMusic V3-st kopeerida. Seal ei muudeta midagi.</string>
+    <string name="legacy_import_searches">Otsinguajalugu</string>
+    <string name="legacy_import_no_storage">YMusic V3 ei saa lugeda selle seadme salvestusruumi, seega jäävad selle kohalikud lood välja. Nende lisamiseks luba talle juurdepääs salvestusruumile.</string>
+    <string name="legacy_import_empty">YMusic V3-s pole midagi importida.</string>
+    <string name="legacy_import_update_first">Uuenda esmalt YMusic V3 uusimale versioonile ja impordi siis uuesti.</string>
+    <string name="legacy_import_done">Imporditud YMusic V3-st</string>
+    <string name="legacy_import_folders_title">Lisa oma muusikakaustad</string>
+    <string name="legacy_import_folders_desc">YMusic V3 kasutas muusikat nendest kaustadest. Lisa need Kogusse, et neid lugusid siin näha.</string>
+    <string name="legacy_import_confirm">Impordi</string>
 </resources>

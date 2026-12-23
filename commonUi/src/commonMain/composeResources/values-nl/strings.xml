@@ -1318,4 +1318,15 @@
     <string name="custom_feed_delete_title">Feed verwijderen?</string>
     <string name="custom_feed_delete_message">Hiermee wordt je feed definitief verwijderd</string>
     <string name="custom_feed_deleted">Feed %1$s verwijderd</string>
+    <string name="legacy_import_title">Importeren uit YMusic V3</string>
+    <string name="legacy_import_hint">Playlists, toptracks en meer</string>
+    <string name="legacy_import_desc">Kies wat je uit YMusic V3 wilt kopiëren. Daar verandert niets.</string>
+    <string name="legacy_import_searches">Zoekgeschiedenis</string>
+    <string name="legacy_import_no_storage">YMusic V3 kan de opslag van dit apparaat niet lezen, dus de lokale nummers ontbreken. Geef de app toegang tot de opslag om ze mee te nemen.</string>
+    <string name="legacy_import_empty">YMusic V3 heeft niets om te importeren.</string>
+    <string name="legacy_import_update_first">Werk YMusic V3 eerst bij naar de nieuwste versie en importeer daarna opnieuw.</string>
+    <string name="legacy_import_done">Geïmporteerd uit YMusic V3</string>
+    <string name="legacy_import_folders_title">Voeg je muziekmappen toe</string>
+    <string name="legacy_import_folders_desc">YMusic V3 gebruikte muziek uit deze mappen. Voeg ze toe aan je Bibliotheek om die nummers hier te zien.</string>
+    <string name="legacy_import_confirm">Importeren</string>
 </resources>

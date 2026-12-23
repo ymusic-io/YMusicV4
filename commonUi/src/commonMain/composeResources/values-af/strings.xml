@@ -1318,4 +1318,15 @@
     <string name="custom_feed_delete_title">Vee voer uit?</string>
     <string name="custom_feed_delete_message">Dit sal jou voer permanent uitvee</string>
     <string name="custom_feed_deleted">Voer %1$s uitgevee</string>
+    <string name="legacy_import_title">Voer in vanaf YMusic V3</string>
+    <string name="legacy_import_hint">Snitlyste, topsnitte en meer</string>
+    <string name="legacy_import_desc">Kies wat om uit YMusic V3 te kopieer. Niks word daar verander nie.</string>
+    <string name="legacy_import_searches">Soekgeskiedenis</string>
+    <string name="legacy_import_no_storage">YMusic V3 kan nie hierdie toestel se berging lees nie, so sy plaaslike liedjies word uitgelaat. Gee dit bergingtoegang om hulle in te sluit.</string>
+    <string name="legacy_import_empty">YMusic V3 het niks om in te voer nie.</string>
+    <string name="legacy_import_update_first">Dateer YMusic V3 eers op na die nuutste weergawe en voer dan weer in.</string>
+    <string name="legacy_import_done">Ingevoer vanaf YMusic V3</string>
+    <string name="legacy_import_folders_title">Voeg jou musiekvouers by</string>
+    <string name="legacy_import_folders_desc">YMusic V3 het musiek uit hierdie vouers gebruik. Voeg hulle by jou Biblioteek om daardie liedjies hier te sien.</string>
+    <string name="legacy_import_confirm">Voer in</string>
 </resources>
