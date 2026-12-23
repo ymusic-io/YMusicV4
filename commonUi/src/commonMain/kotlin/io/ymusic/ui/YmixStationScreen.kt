@@ -151,10 +151,11 @@ import kotlin.math.roundToInt
  * A station: the radio card (the square art, what plays and how far it is) and Up next | Chat, laid out by
  * [stationLayout]. Opening it plays nothing: the station shows from [YmixServices.room] when that is on it, else from
  * [YmixServices.preview] ([StationSource]), and the play button over the card tunes in, moving the played room to it;
- * the player follows its `now` through [YmixLive] and keeps the station when the screen is left. Up next is the
+ * the player follows its `now` through [LiveMode] and keeps the station when the screen is left. While the app plays
+ * on another device, that device tunes in and this screen shows what it reports. Up next is the
  * station's whole playlist, the song on for everyone marked live in it and the player's own in accent; a song tapped in
  * it plays for this listener alone, out of sync, until "ymix sync" or the live song is tapped. A video the player
- * can't play here shows why (ST-unavailable*.dc.html); [YmixLive] reports it.
+ * can't play here shows why (ST-unavailable*.dc.html); [LiveMode] reports it.
  */
 @Composable
 internal fun StationScreen(graph: AppGraph, ymix: YmixServices, page: StationPage.Station, voting: YmixVoting, onDownload: ((String, Pager) -> Unit)?, onBack: () -> Unit) {
@@ -213,16 +214,12 @@ internal fun StationScreen(graph: AppGraph, ymix: YmixServices, page: StationPag
             voting.actions,
             onSignIn = { voting.showAccount = true },
             onStore = voting.onStore,
-            onStart = {
-                room.join(stationId)
-                live.start()
-            },
+            onStart = { live.join(stationId) },
             onSync = live::syncWithEveryone,
             onPick = { track ->
                 val isLive = track.videoId == source.state.value.playingAt(source.shown.serverNow())?.videoId
                 val inSync = following.value && source.playedHere && !outOfSync.value
-                room.join(stationId)
-                if (!isLive) live.playOwn(track) else if (!inSync) live.start()
+                if (!isLive) live.pick(stationId, track) else if (!inSync) live.join(stationId)
             },
             onLike = {
                 when {

@@ -17,6 +17,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import io.ymusic.player.Player
 import io.ymusic.ui.GlobalShortcutActions
 import io.ymusic.ui.PlayerTransport
+import io.ymusic.ui.RemotePlayMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.awt.Toolkit
 import kotlin.math.roundToInt
@@ -66,18 +67,19 @@ internal fun handleGlobalShortcut(
 
 /**
  * Cmd/Ctrl + arrows: ←/→ previous/next, with Shift rewind/forward (through [transport]); ↑/↓
- * volume. For the window's onKeyEvent, not [handleGlobalShortcut]: a focused text field gets them
- * first for word moves and selection. [onVolume] gets the new volume, for the on-screen message.
+ * volume, the played-on device's through [remotePlay] while it takes one. For the window's onKeyEvent,
+ * not [handleGlobalShortcut]: a focused text field gets them first for word moves and selection.
+ * [onVolume] gets this app's new volume, for the on-screen message.
  */
-internal fun handleArrowShortcut(event: KeyEvent, transport: PlayerTransport?, onVolume: (Float) -> Unit): Boolean {
+internal fun handleArrowShortcut(event: KeyEvent, transport: PlayerTransport?, remotePlay: RemotePlayMode?, onVolume: (Float) -> Unit): Boolean {
     if (event.type != KeyEventType.KeyDown || event.isAltPressed || !(event.isMetaPressed || event.isCtrlPressed)) return false
     val shift = event.isShiftPressed
     val player = transport?.player
     when {
         event.key == Key.DirectionLeft -> if (shift) transport?.let { seekBy(it, -SEEK_STEP_MS) } else transport?.skipPrev()
         event.key == Key.DirectionRight -> if (shift) transport?.let { seekBy(it, SEEK_STEP_MS) } else transport?.skipNext()
-        !shift && event.key == Key.DirectionUp -> player?.let { onVolume(stepVolume(it, 1)) }
-        !shift && event.key == Key.DirectionDown -> player?.let { onVolume(stepVolume(it, -1)) }
+        !shift && event.key == Key.DirectionUp -> player?.let { stepVolume(it, remotePlay, up = true, onVolume) }
+        !shift && event.key == Key.DirectionDown -> player?.let { stepVolume(it, remotePlay, up = false, onVolume) }
         else -> return false
     }
     return true
@@ -89,11 +91,12 @@ private fun seekBy(transport: PlayerTransport, deltaMs: Long) {
     transport.seekTo((progress.positionMs + deltaMs).coerceIn(0, cap))
 }
 
-/** Snapped to the step so repeated presses land on whole percents. Returns the new volume. */
-private fun stepVolume(player: Player, steps: Int): Float {
-    val snapped = (((player.volume / VOLUME_STEP).roundToInt() + steps) * VOLUME_STEP).coerceIn(0f, 1f)
+/** Snapped to the step so repeated presses land on whole percents. The played-on device shows its own volume. */
+private fun stepVolume(player: Player, remotePlay: RemotePlayMode?, up: Boolean, onVolume: (Float) -> Unit) {
+    if (remotePlay?.stepVolume(up) == true) return
+    val snapped = (((player.volume / VOLUME_STEP).roundToInt() + if (up) 1 else -1) * VOLUME_STEP).coerceIn(0f, 1f)
     player.volume = snapped
-    return snapped
+    onVolume(snapped)
 }
 
 /**

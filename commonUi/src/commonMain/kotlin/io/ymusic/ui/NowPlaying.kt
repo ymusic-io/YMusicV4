@@ -346,7 +346,13 @@ fun MiniPlayer(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        PlayerArtistLine(station ?: artistText(item, status), TextStyle(fontSize = 11.sp, color = DesignColors.InkSecondary), tag = station != null)
+                        val artistStyle = TextStyle(fontSize = 11.sp, color = DesignColors.InkSecondary)
+                        val playingOn = LocalPlayingOn.current
+                        if (playingOn != null) {
+                            PlayingOnLine(playingOn, artistStyle)
+                        } else {
+                            PlayerArtistLine(station ?: artistText(item, status), artistStyle, tag = station != null)
+                        }
                     }
                     IconButton(
                         onClick = { coordinator.player.togglePlay() },
@@ -801,12 +807,14 @@ private fun PortraitNowPlaying(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         CaptionToggle(player, graph.settings, offTint = Color(0xFFDCDCDC))
-                        ActionIcon(
-                            Icons.Default.Fullscreen,
-                            stringResource(Res.string.cd_fullscreen),
-                            tint = Color(0xFFDCDCDC),
-                            onClick = onFullscreen,
-                        )
+                        if (LocalPlayingOn.current == null) {
+                            ActionIcon(
+                                Icons.Default.Fullscreen,
+                                stringResource(Res.string.cd_fullscreen),
+                                tint = Color(0xFFDCDCDC),
+                                onClick = onFullscreen,
+                            )
+                        }
                     }
                 }
             }
@@ -1328,6 +1336,7 @@ private fun QueueToggle(shown: Boolean, iconSize: Dp, hitSize: Dp, onClick: () -
 
 @Composable
 private fun FullscreenToggle(fullscreen: Boolean, iconSize: Dp, hitSize: Dp, onClick: () -> Unit) {
+    if (!fullscreen && LocalPlayingOn.current != null) return
     ActionIcon(
         if (fullscreen) Icons.Default.FullscreenExit else Icons.Default.Fullscreen,
         stringResource(if (fullscreen) Res.string.cd_exit_fullscreen else Res.string.cd_fullscreen),
@@ -1521,7 +1530,7 @@ private fun CaptionToggle(
     val config by player.config.collectAsStateWithLifecycle()
     val recentLanguages = rememberRecentCaptionLanguages(settings)
     val scope = rememberCoroutineScope()
-    if (captions.tracks.isEmpty()) return
+    if (captions.tracks.isEmpty() || LocalPlayingOn.current != null) return
     var open by remember { mutableStateOf(false) }
     var translateOpen by remember { mutableStateOf(false) }
     HoldVideoOverlay(open || translateOpen)
@@ -1796,7 +1805,7 @@ private fun SponsorBlockToggle(
     val includedMsg = stringResource(Res.string.sponsor_block_included)
     val excludedMsg = stringResource(Res.string.sponsor_block_excluded)
     val roomTrims = LocalLiveFollowing.current && (LocalLiveSync.current == null || LocalLivePlay.current != null)
-    if (sbState == SponsorBlockState.Unavailable || roomTrims) return
+    if (sbState == SponsorBlockState.Unavailable || roomTrims || LocalPlayingOn.current != null) return
     val included = sbState == SponsorBlockState.Available
     ActionIcon(
         painterResource(Res.drawable.ic_sponsor_block),
@@ -1823,6 +1832,7 @@ internal fun PlayerSleepTimerButton(
     iconSize: Dp = 24.dp,
     hitSize: Dp = 40.dp,
 ) {
+    if (LocalPlayingOn.current != null) return
     val player = coordinator.player
     val sleepMs by player.sleepTimerMs.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -1973,6 +1983,7 @@ private fun SpeedAction(player: io.ymusic.player.Player, tint: Color, iconSize: 
 /** Opens the equalizer sheet, as the ⋮ menu does. */
 @Composable
 private fun EqualizerAction(coordinator: PlaybackCoordinator, tint: Color, iconSize: Dp, hitSize: Dp) {
+    if (LocalPlayingOn.current != null) return
     var eqOpen by remember { mutableStateOf(false) }
     HoldVideoOverlay(eqOpen)
     val config by coordinator.player.config.collectAsStateWithLifecycle()
@@ -2142,6 +2153,7 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
                 }
             }
             if (ytPlaylists != null || stationCreator != null || current != null) MoreMenuDivider()
+            val playingElsewhere = LocalPlayingOn.current != null
             if (!LocalLiveFollowing.current) {
                 MoreMenuItem(
                     Icons.Outlined.Speed,
@@ -2152,13 +2164,15 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
                     open = false
                 }
             }
-            MoreMenuItem(
-                Icons.Outlined.Equalizer,
-                stringResource(Res.string.sound_eq),
-                value = if (config.inAppAudioFx) stringResource(eqPresetLabel(config.eqBands)) else null,
-            ) {
-                eqOpen = true
-                open = false
+            if (!playingElsewhere) {
+                MoreMenuItem(
+                    Icons.Outlined.Equalizer,
+                    stringResource(Res.string.sound_eq),
+                    value = if (config.inAppAudioFx) stringResource(eqPresetLabel(config.eqBands)) else null,
+                ) {
+                    eqOpen = true
+                    open = false
+                }
             }
             if (audioTracks.tracks.size > 1) {
                 MoreMenuItem(
@@ -2171,10 +2185,12 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
                     open = false
                 }
             }
-            MoreMenuDivider()
-            MoreMenuItem(Icons.Outlined.Refresh, stringResource(Res.string.menu_reload_player)) {
-                player.reload()
-                open = false
+            if (!playingElsewhere) {
+                MoreMenuDivider()
+                MoreMenuItem(Icons.Outlined.Refresh, stringResource(Res.string.menu_reload_player)) {
+                    player.reload()
+                    open = false
+                }
             }
         }
         DropdownMenu(expanded = tracksOpen, onDismissRequest = { tracksOpen = false }, modifier = Modifier.width(MoreMenuWidth)) {

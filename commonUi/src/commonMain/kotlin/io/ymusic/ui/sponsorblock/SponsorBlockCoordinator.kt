@@ -29,7 +29,7 @@ class SponsorBlockCoordinator(
         scope.launch {
             var fetchJob: Job? = null
             combine(
-                graph.player.queue.map { it.currentItem }.distinctUntilChanged(),
+                graph.localPlayer.queue.map { it.currentItem }.distinctUntilChanged(),
                 graph.sponsorBlock.changes,
                 graph.settings.flow(AppSettings.sponsorBlockEnabled),
                 graph.ymixPlayVideoId,
@@ -38,7 +38,7 @@ class SponsorBlockCoordinator(
                     fetchJob?.cancel()
                     if (item != null && item.videoId == roomVideoId) return@collect
                     if (item == null) {
-                        graph.player.clearSkipSegments()
+                        graph.localPlayer.clearSkipSegments()
                         return@collect
                     }
                     fetchJob = launch {
@@ -51,9 +51,9 @@ class SponsorBlockCoordinator(
                             emptyList()
                         }
                         // Read at the source: the room's play may have been armed since this load began.
-                        val roomVideoId = graph.ymix.value?.live?.livePlay?.value?.videoId
-                        if (graph.player.queue.value.currentItem == item && item.videoId != roomVideoId) {
-                            graph.player.setSkipSegments(item, segments.toPlayerSkipSegments())
+                        val roomVideoId = graph.ymix.value?.localLive?.livePlay?.value?.videoId
+                        if (graph.localPlayer.queue.value.currentItem == item && item.videoId != roomVideoId) {
+                            graph.localPlayer.setSkipSegments(item, segments.toPlayerSkipSegments())
                         }
                     }
                 }

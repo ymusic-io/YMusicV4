@@ -128,10 +128,10 @@ private fun IosAppRoot() {
                     g.settings.flow(AppSettings.enablePip),
                     g.pip.nowPlayingOpen,
                     g.pip.videoFullscreen,
-                    g.player.status,
-                    g.player.videoQuality,
+                    g.localPlayer.status,
+                    g.localPlayer.videoQuality,
                 ) { _, _, _, _, _ -> }
-                    .combine(g.player.config) { _, _ -> }
+                    .combine(g.localPlayer.config) { _, _ -> }
                     .combine(g.ymixLocked) { _, _ -> }
                     .collect { iosNotifyPipPrepare() }
             }

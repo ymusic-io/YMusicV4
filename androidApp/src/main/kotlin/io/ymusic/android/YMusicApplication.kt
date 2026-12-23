@@ -561,8 +561,8 @@ class YMusicApplication : Application() {
                     }
                 }
         }
-        AudioFocusCoordinator(this, graph.player, graph.settings, appScope, rootLogger.fork("audio-focus")).start()
-        SystemAudioEffects(this, graph.player, graph.settings, appScope, rootLogger.fork("system-audio-fx")).start()
+        AudioFocusCoordinator(this, graph.localPlayer, graph.remotePlayMode.state, graph.settings, appScope, rootLogger.fork("audio-focus")).start()
+        SystemAudioEffects(this, graph.localPlayer, graph.settings, appScope, rootLogger.fork("system-audio-fx")).start()
         widgets.attach(graph)
         graph.pruneUngrantedFolders?.let { prune -> scope.launch { prune() } }
         scope.launch { StartupCleanups(this@YMusicApplication, graph.settings, rootLogger).run() }

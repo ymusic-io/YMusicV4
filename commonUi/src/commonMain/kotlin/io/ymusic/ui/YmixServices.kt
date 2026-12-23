@@ -3,6 +3,7 @@ package io.ymusic.ui
 import io.ymusic.player.PlayableItem
 import io.ymusic.player.Player
 import io.ymusic.player.QueueSource
+import io.ymusic.remoteplay.RemoteCapability
 import io.ymusic.remoteplay.RemoteDevicesApi
 import io.ymusic.settings.SettingsStore
 import io.ymusic.ymix.YmixApi
@@ -21,6 +22,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -32,9 +34,11 @@ import projectcommon.log.captureUnlessEnvironmental
 class YmixClients(val accounts: YmusicAccountApi, val ymix: YmixApi, val remote: RemoteDevicesApi? = null)
 
 /**
- * ymix at one service [url]: the ymusic account, the watched room, the store and what rides them. One at a time per
- * process ([AppGraph.ymix]); [close] ends live mode and every job of them, the room's socket included, once the url
- * changes or goes. The account's session is kept in the settings, so the next instance starts signed in.
+ * ymix at one service [url]: the ymusic account, the watched room, the store and what rides them, on this device's own
+ * [player]. One at a time per process ([AppGraph.ymix]); [close] ends live mode and every job of them, the room's
+ * socket included, once the url changes or goes. The account's session is kept in the settings, so the next instance
+ * starts signed in. [playedOn] holds the device the app plays on while it plays on another ([RemotePlayMode]), and
+ * [playingOn] its name.
  */
 class YmixServices internal constructor(
     val url: String,
@@ -45,6 +49,10 @@ class YmixServices internal constructor(
     storeBilling: StoreBilling?,
     parent: CoroutineScope,
     private val logger: Logger?,
+    /** Asked before live mode takes [player]: false while the app plays on a device that follows no station for it. */
+    liveAllowed: () -> Boolean = { true },
+    playedOn: StateFlow<Player?> = MutableStateFlow(null),
+    playingOn: StateFlow<String?> = MutableStateFlow(null),
     /** A controlling device put a song up on this one ([RemotePlay]). */
     onRemotePlayTaken: () -> Unit = {},
     remoteQueueSource: (resumeToken: String, queued: List<PlayableItem>) -> QueueSource? = { _, _ -> null },
@@ -80,13 +88,25 @@ class YmixServices internal constructor(
     /** "Claim Premium" for an owner of the Support Development app; null without [StoreBilling]. */
     val supporterClaim: SupporterClaim? = storeBilling?.let { billing -> SupporterClaim(billing, store, settings, scope, logger) }
 
-    /** The player's live mode for [room]. */
-    val live = YmixLive(player, room, scope, logger)
+    /** This device's own live mode: [player] following [room]. */
+    val localLive = YmixLive(player, room, scope, logger, liveAllowed)
 
     /** Remote play among the account's devices; null where the shell gave no client for it. */
     val remotePlay: RemotePlay? = clients.remote?.let {
-        RemotePlay(it, accounts, player, settings, remoteQueueSource, scope, logger, onRemotePlayTaken, StationLiveHost(live, room))
+        RemotePlay(it, accounts, player, settings, remoteQueueSource, scope, logger, onRemotePlayTaken, StationLiveHost(localLive, room), playingOn)
     }
+
+    /**
+     * Live mode as screens and controls use it: [localLive], or the one of the device the app plays on, where that
+     * device follows stations for it ([RemoteCapability.LIVE]).
+     */
+    val live: LiveMode = remotePlay?.devices?.player?.let { remote ->
+        val elsewhere = RemoteLiveMode(remote, room, ComputedState(playedOn) { playedOn.value != null }, localLive::holdOnScreen, scope)
+        val steered = ComputedState(combine(playedOn, remote.capabilities) { _, _ -> }) {
+            elsewhere.takeIf { playedOn.value != null && RemoteCapability.LIVE in remote.capabilities.value }
+        }
+        RoutedLive(localLive, steered)
+    } ?: localLive
 
     /** The votes cast on [room], shared by every place that shows its ranking. */
     internal val votes: YmixVotes by lazy { YmixVotes(room, scope) }
@@ -130,7 +150,7 @@ class YmixServices internal constructor(
 
     /** Main thread. */
     internal fun close() {
-        live.stop()
+        localLive.stop()
         scope.cancel()
     }
 }

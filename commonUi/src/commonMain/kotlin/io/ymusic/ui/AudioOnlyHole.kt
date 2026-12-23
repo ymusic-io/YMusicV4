@@ -369,7 +369,10 @@ internal fun PlayerSurfaceHole(
     val audioOnly = showsAudioOnly(player)
     Box(modifier) {
         VideoHole(player, surface, Modifier.fillMaxSize(), fill = fill)
-        if (audioOnly) {
+        val playingOn = LocalPlayingOn.current
+        if (playingOn != null) {
+            RemotePlayCover(playingOn, artUrl, Modifier.fillMaxSize())
+        } else if (audioOnly) {
             if (wave) AudioOnlyArtWave(player, artUrl, Modifier.fillMaxSize())
             else AudioOnlyCover(artUrl, Modifier.fillMaxSize())
         } else if (settings != null) {

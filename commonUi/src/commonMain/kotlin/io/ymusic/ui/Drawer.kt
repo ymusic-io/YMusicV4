@@ -19,6 +19,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalDrawerSheet
@@ -39,6 +41,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.app_name
 import io.ymusic.ui.resources.badge_premium
+import io.ymusic.ui.resources.remote_play_menu
 import io.ymusic.ui.resources.update_check
 import io.ymusic.ui.resources.ymusic_logo_square
 import org.jetbrains.compose.resources.painterResource
@@ -97,6 +101,8 @@ fun AppDrawer(
     open: Boolean = false,
     /** The window inset the drawer's parent pads at its start: the sheet reaches under it, or a closed drawer leaves only the parent, not the window. */
     startInset: Dp = 0.dp,
+    /** "Play on TV", or null while the account has no other device to play on. */
+    playOnTv: PlayOnTvEntry? = null,
 ) {
     ModalDrawerSheet(
         modifier = Modifier.offset(x = -startInset).width(DrawerSheetWidth + startInset),
@@ -115,6 +121,7 @@ fun AppDrawer(
             LaunchedEffect(open) {
                 if (open && section in listed) activeItemFocus.requestFocus()
             }
+            val playOnTvAfter = playOnTvAnchor(listed)
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).listKeyboardNavigation().padding(vertical = 8.dp)) {
                 listed
                     .groupBy { it.group }
@@ -126,6 +133,7 @@ fun AppDrawer(
                         sections.forEach { s ->
                             val active = s == section
                             DrawerItem(s, active = active, focusRequester = if (active) activeItemFocus else null) { onSelect(s) }
+                            if (playOnTv != null && s == playOnTvAfter) PlayOnTvDrawerItem(playOnTv)
                         }
                     }
             }
@@ -220,6 +228,23 @@ internal fun DrawerItem(
     onClick: () -> Unit,
 ) = DrawerRow(section.icon, stringResource(section.label), active, focusRequester, iconStart, onClick, brandMark = section == AppSection.Ymix)
 
+/** The section "Play on TV" is listed under: ymix, or the last of ymix's group where ymix is not listed. */
+internal fun playOnTvAnchor(listed: List<AppSection>): AppSection? =
+    AppSection.Ymix.takeIf { it in listed } ?: listed.lastOrNull { it.group == AppSection.Ymix.group }
+
+/** An action, never the current section: it opens the device picker over whatever section is up. */
+@Composable
+internal fun PlayOnTvDrawerItem(entry: PlayOnTvEntry, iconStart: Dp = DrawerIconStart) = DrawerRow(
+    Icons.Outlined.Tv,
+    stringResource(Res.string.remote_play_menu),
+    active = false,
+    focusRequester = null,
+    iconStart = iconStart,
+    onClick = entry.onClick,
+    accent = entry.device != null,
+    detail = entry.device,
+)
+
 @Composable
 private fun DrawerRow(
     icon: ImageVector,
@@ -230,6 +255,10 @@ private fun DrawerRow(
     onClick: () -> Unit,
     /** The label is the ymix mark, drawn as the ymix screen's title is. */
     brandMark: Boolean = false,
+    /** Drawn in the accent colour: the row's action is on. */
+    accent: Boolean = false,
+    /** A second, smaller line under the label. */
+    detail: String? = null,
 ) {
     val scheme = androidx.compose.material3.MaterialTheme.colorScheme
     val focusMod = if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier
@@ -256,14 +285,29 @@ private fun DrawerRow(
                 icon,
                 null,
                 Modifier.size(DrawerIconSize),
-                tint = if (active) scheme.onPrimaryContainer else DesignColors.Ink,
+                tint = when {
+                    active -> scheme.onPrimaryContainer
+                    accent -> DesignColors.Accent
+                    else -> DesignColors.Ink
+                },
             )
             val labelStyle = when {
                 active -> TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold, color = scheme.onPrimaryContainer)
+                accent -> TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Accent)
                 else -> TextStyle(fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.InkStrong)
             }
             if (brandMark) {
                 Box(Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = label }) { YmixMark(DrawerBrandSize) }
+            } else if (detail != null) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DesignSpacing.Space2)) {
+                    Text(label, style = labelStyle)
+                    Text(
+                        detail,
+                        style = TextStyle(fontSize = 12.sp, color = DesignColors.Accent),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             } else {
                 Text(label, style = labelStyle, modifier = Modifier.weight(1f))
             }

@@ -3,10 +3,10 @@ package io.ymusic.ui
 import io.ymusic.player.Player
 
 /**
- * Seeks, skips and queue jumps from every control (the app's, the shortcuts', the OS media sessions'): [YmixLive] takes
- * them while it follows a room, the [player] otherwise. Main thread.
+ * Seeks, skips and queue jumps from every control (the app's, the shortcuts', the OS media sessions'): [LiveMode] takes
+ * them while this device follows a room, the [player] otherwise. Main thread.
  */
-class PlayerTransport internal constructor(val player: Player, private val live: () -> YmixLive?) {
+class PlayerTransport internal constructor(val player: Player, private val live: () -> LiveMode?) {
     fun seekTo(positionMs: Long) {
         if (live()?.seekTo(positionMs) != true) player.seekTo(positionMs)
     }

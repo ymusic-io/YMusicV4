@@ -106,7 +106,8 @@ typealias RescanAction = suspend (folderUri: String?, onProgress: (scanned: Int)
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppGraph(
     val engines: DynamicEngineManager,
-    val player: Player,
+    /** This device's own player: [localPlayer]. */
+    player: Player,
     val mediaStore: BetterMediaStore? = null,
     val playHistory: PlayHistoryStore? = null,
     /**
@@ -280,6 +281,12 @@ class AppGraph(
     // Kept last so shells pass it as the trailing lambda.
     val playerSurface: @Composable (modifier: Modifier) -> Unit,
 ) {
+    /**
+     * This device's own player, whatever [player] is routed to: what plays and sounds here, the saved playback
+     * settings, live mode, and what another device controls.
+     */
+    val localPlayer: Player = player
+
     val sponsorBlock = SponsorBlockService(sponsorBlockApi, sponsorBlockStore, settings, logger)
 
     /** The Quick download preset, [QuickDownloadPreset.default] until one is saved. Change it with [saveQuickDownload]. */
@@ -291,7 +298,7 @@ class AppGraph(
      * Bumped after a locale pick landed in the engine (SettingsScreen). The content locale itself
      * LIVES in the engine — the app only hears "it changed" and throws locale-shaped caches away.
      */
-    val pip = PipCoordinator(player, settings)
+    val pip = PipCoordinator(localPlayer, settings)
 
     /** Uris readable only through a temporary grant ("Open with" a file), kept out of Play again, which outlives the grant. */
     val temporaryUris = MutableStateFlow<Set<String>>(emptySet())
@@ -326,12 +333,22 @@ class AppGraph(
      */
     val remotePlay: StateFlow<RemotePlay?> = ymix.map { it?.remotePlay }.stateIn(processScope, SharingStarted.Eagerly, null)
 
-    /** [ymix]'s live mode follows a room or a station: its rules hold (speed, order, the room's queue). */
+    /**
+     * [ymix]'s live mode follows a room or a station: its rules hold (speed, order, the room's queue). The device the
+     * app plays on counts ([YmixServices.live]).
+     */
     val ymixFollowing: StateFlow<Boolean> = ymix.flatMapLatest { it?.live?.following ?: flowOf(false) }
         .stateIn(processScope, SharingStarted.Eagerly, false)
 
-    /** The video [ymix]'s live mode trims as the room's play; null on any other track, which SponsorBlock arms itself. */
-    val ymixPlayVideoId: StateFlow<String?> = ymix.flatMapLatest { it?.live?.livePlay ?: flowOf(null) }
+    /** This device's own player follows a room or a station ([YmixServices.localLive]). */
+    private val ownFollowing: StateFlow<Boolean> = ymix.flatMapLatest { it?.localLive?.following ?: flowOf(false) }
+        .stateIn(processScope, SharingStarted.Eagerly, false)
+
+    /**
+     * The video this device's own live mode trims as the room's play; null on any other track, which SponsorBlock arms
+     * itself.
+     */
+    val ymixPlayVideoId: StateFlow<String?> = ymix.flatMapLatest { it?.localLive?.livePlay ?: flowOf(null) }
         .map { it?.videoId }
         .stateIn(processScope, SharingStarted.Eagerly, null)
 
@@ -339,8 +356,20 @@ class AppGraph(
     val ymixLocked: StateFlow<Boolean> = ymix.flatMapLatest { it?.live?.locked ?: flowOf(false) }
         .stateIn(processScope, SharingStarted.Eagerly, false)
 
+    private val ownLocked: StateFlow<Boolean> = ymix.flatMapLatest { it?.localLive?.locked ?: flowOf(false) }
+        .stateIn(processScope, SharingStarted.Eagerly, false)
+
+    /** "Play on TV": whether the app's controls drive this device or another of the ymusic account. */
+    val remotePlayMode = RemotePlayMode(ymix, localPlayer, processScope, logger)
+
+    /**
+     * The player every screen and control drives: [localPlayer], or the device played on while [remotePlayMode] is
+     * on. The one place the two are switched.
+     */
+    val player: Player = RoutedPlayer(localPlayer, remotePlayMode.player)
+
     /** Every control's seeks, skips and queue jumps. */
-    val transport = PlayerTransport(player) { ymix.value?.live }
+    val transport = PlayerTransport(this.player) { ymix.value?.live }
 
     /** Premium, the drawer's badge: the signed-in ymusic account's [io.ymusic.ymix.YmixMe.premium], or the legacy one. */
     val premium: StateFlow<Boolean> = combine(legacyPremium, ymix.flatMapLatest { it?.room?.me ?: flowOf(null) }) { legacy, me ->
@@ -390,22 +419,22 @@ class AppGraph(
         // A room plays as published and only the room queues; the saved speed, pitch, repeat and shuffle stay
         // the user's own.
         bindings.launch {
-            ymixFollowing.collect {
-                player.setRateLocked(it)
-                player.setQueueLocked(it)
+            ownFollowing.collect {
+                localPlayer.setRateLocked(it)
+                localPlayer.setQueueLocked(it)
             }
         }
         // A station's playlist loops; a voting room's queue plays once through.
         bindings.launch {
-            combine(ymixFollowing, ymixLocked) { following, room -> if (!following) null else if (room) LoopMode.None else LoopMode.All }
-                .collect(player::setOrderLock)
+            combine(ownFollowing, ownLocked) { following, room -> if (!following) null else if (room) LoopMode.None else LoopMode.All }
+                .collect(localPlayer::setOrderLock)
         }
-        bindings.launch { pip.pictureHidden.collect { player.setVideoHidden(it) } }
-        bindings.launch { settings.flow(AppSettings.stableVolume).collect { player.setStableVolume(it) } }
+        bindings.launch { pip.pictureHidden.collect { localPlayer.setVideoHidden(it) } }
+        bindings.launch { settings.flow(AppSettings.stableVolume).collect { localPlayer.setStableVolume(it) } }
         bindPlayerCacheLimit(bindings)
         SponsorBlockCoordinator(this, bindings)
         bindings.launch {
-            player.watchNextSeen.collect { seen ->
+            localPlayer.watchNextSeen.collect { seen ->
                 // The Recommended feed's raw material; a failed hand-off must never disturb playback.
                 runSuspendCatching { engines.handleWebViewPlayNext(seen.videoId, seen.contentsJson) }
                     .onFailure { logger?.fork("watch-next-harvest")?.log(Logger.Level.WARN, "harvest hand-off failed", it) }
@@ -413,16 +442,16 @@ class AppGraph(
         }
         // Process-lifetime like the graph itself: every queue is recorded, whatever screen is up.
         playHistory?.takeUnless { guest }?.let {
-            PlayAgainRecorder(player, it.playAgain, logger?.fork("play-again")) { item ->
+            PlayAgainRecorder(localPlayer, it.playAgain, logger?.fork("play-again")) { item ->
                 item is PlayableItem.LocalMedia && item.uri in temporaryUris.value
             }
                 .start(CoroutineScope(SupervisorJob() + Dispatchers.Default))
         }
         bindings.launch {
             val savedLoop = settings.string(PlaybackLoopModeKey, "").value
-            player.setLoopMode(LoopMode.entries.firstOrNull { it.name == savedLoop } ?: LoopMode.None)
-            player.setShuffle(settings.string(PlaybackShuffleKey, "0").value == "1")
-            player.queue.map { it.shuffle to it.loopMode }.distinctUntilChanged().collect { (shuffle, loop) ->
+            localPlayer.setLoopMode(LoopMode.entries.firstOrNull { it.name == savedLoop } ?: LoopMode.None)
+            localPlayer.setShuffle(settings.string(PlaybackShuffleKey, "0").value == "1")
+            localPlayer.queue.map { it.shuffle to it.loopMode }.distinctUntilChanged().collect { (shuffle, loop) ->
                 settings.putString(PlaybackShuffleKey, if (shuffle) "1" else "0")
                 settings.putString(PlaybackLoopModeKey, loop.name)
             }
@@ -460,7 +489,7 @@ class AppGraph(
             urls.distinctUntilChanged().collect { url ->
                 mutableYmix.value?.close()
                 mutableYmix.value = url?.let {
-                    YmixServices(it, clients(it), leaves, player, settings, storeBilling, processScope, logger, ::showNowPlaying) { token, queued ->
+                    YmixServices(it, clients(it), leaves, localPlayer, settings, storeBilling, processScope, logger, remotePlayMode::liveAllowed, remotePlayMode.player, remotePlayMode.playingOn, ::showNowPlaying) { token, queued ->
                         NextQueueSource.resume(token, engines, queued, logger?.fork("queue-source"))
                     }
                 }
@@ -472,31 +501,31 @@ class AppGraph(
     private fun bindPlayerConfig(scope: CoroutineScope) {
         scope.launch {
             val quality = settings.string(PlaybackQualitySettingKey, VideoQualityState.AUTO).value
-            if (quality != VideoQualityState.AUDIO_ONLY) player.selectVideoQuality(quality)
-            player.setAudioOnly(settings.string(PlaybackAudioOnlyKey, "1").value != "0")
-            player.volume = settings.string(PlaybackVolumeKey, "1").value.toFloatOrNull()?.coerceIn(0f, 1f) ?: 1f
-            player.speed = settings.string(PlaybackSpeedKey, "1").value.toFloatOrNull()?.coerceIn(0.25f, 4f) ?: 1f
-            player.setPitch(settings.string(PlaybackPitchKey, "1").value.toFloatOrNull()?.coerceIn(0.5f, 2f) ?: 1f)
+            if (quality != VideoQualityState.AUDIO_ONLY) localPlayer.selectVideoQuality(quality)
+            localPlayer.setAudioOnly(settings.string(PlaybackAudioOnlyKey, "1").value != "0")
+            localPlayer.volume = settings.string(PlaybackVolumeKey, "1").value.toFloatOrNull()?.coerceIn(0f, 1f) ?: 1f
+            localPlayer.speed = settings.string(PlaybackSpeedKey, "1").value.toFloatOrNull()?.coerceIn(0.25f, 4f) ?: 1f
+            localPlayer.setPitch(settings.string(PlaybackPitchKey, "1").value.toFloatOrNull()?.coerceIn(0.5f, 2f) ?: 1f)
             settings.string(PlaybackEqKey, "").value.split(',').mapNotNull { it.toFloatOrNull() }.let { eq ->
                 if (eq.size >= 12) {
-                    player.setBassBoost(eq[0])
-                    player.setVirtualizer(eq[1])
-                    player.setEqBands(eq.drop(2).take(10))
-                    eq.getOrNull(12)?.let { player.setPreamp(it) }
+                    localPlayer.setBassBoost(eq[0])
+                    localPlayer.setVirtualizer(eq[1])
+                    localPlayer.setEqBands(eq.drop(2).take(10))
+                    eq.getOrNull(12)?.let { localPlayer.setPreamp(it) }
                 }
             }
             launch {
-                player.config.map { it.preferVideoQuality.first }.distinctUntilChanged()
+                localPlayer.config.map { it.preferVideoQuality.first }.distinctUntilChanged()
                     .collect { settings.putString(PlaybackQualitySettingKey, it) }
             }
             launch {
-                combine(player.config.map { it.audioOnly }, pip.demotedToAudioOnly) { audioOnly, demoted ->
+                combine(localPlayer.config.map { it.audioOnly }, pip.demotedToAudioOnly) { audioOnly, demoted ->
                     audioOnly.takeUnless { demoted }
                 }.filterNotNull().distinctUntilChanged()
                     .collect { settings.putString(PlaybackAudioOnlyKey, if (it) "1" else "0") }
             }
             launch {
-                player.config.map { listOf(it.volume, it.speed, it.pitchFactor) to Triple(it.bassBoostDb, it.virtualizer, it.eqBands to it.preampDb) }
+                localPlayer.config.map { listOf(it.volume, it.speed, it.pitchFactor) to Triple(it.bassBoostDb, it.virtualizer, it.eqBands to it.preampDb) }
                     .distinctUntilChanged()
                     .collect { (levels, eq) ->
                         settings.putString(PlaybackVolumeKey, levels[0].toString())

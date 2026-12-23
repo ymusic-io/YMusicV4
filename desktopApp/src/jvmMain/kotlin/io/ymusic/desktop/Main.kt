@@ -440,7 +440,7 @@ fun main(args: Array<String>) {
             }
             stopInstanceListening()
             windowVisible = false
-            graph?.player?.clearQueue()
+            graph?.localPlayer?.clearQueue()
             quitScope.launch {
                 delay(QUIT_SAVE_DELAY)
                 // A pinned button keeps its Jump List after exit; tasks for a closed app would only relaunch it.
@@ -516,7 +516,7 @@ fun main(args: Array<String>) {
                 if (refresh) graph?.requestRefresh()
                 refresh
             },
-            onKeyEvent = { event -> handleArrowShortcut(event, graph?.transport, showVolume) },
+            onKeyEvent = { event -> handleArrowShortcut(event, graph?.transport, graph?.remotePlayMode, showVolume) },
         ) {
             if (isWindows) followRendererTransparency() else paintWindowGround(Color.Transparent)
             LaunchedEffect(window) { window.minimumSize = minimumWindowSize() }
@@ -1275,7 +1275,7 @@ private suspend fun buildGraph(
     // keys to the other apps unless YMUSIC_DEV_MEDIA_SESSION=1.
     if (DevInstance.usesMediaSession) {
         connectMediaSession(
-            player,
+            graph.player,
             graph.transport,
             CoroutineScope(Dispatchers.Main),
             imageLoader = imageLoader,

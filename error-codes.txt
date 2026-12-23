@@ -234,3 +234,4 @@ E95003 - remote play: the device service refused with a reason this build doesn'
 E95004 - remote play: the device service answered success with a body that is not JSON (HttpRemoteDevicesApi.answer)
 E95005 - remote play: a device service success body lacks what the contract promises (HttpRemoteDevicesApi.parse)
 E95006 - remote play: the handshake with the device to control failed: an unreadable hello, a bad public key, a frame that does not open, a pipe that ends between the hello and the first state; the connection shows it as Lost(Refused). A version gap carries no code (Lost(UpdateDevice|UpdateThis)), nor does a pipe that ends before the hello (RemoteDevices.refuse)
+E95007 - remote play: listing the account's devices failed with no error code in its cause chain (RemotePlayMode.refresh)

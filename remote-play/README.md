@@ -37,7 +37,9 @@ No UI lives here. The module has no Compose dependency.
 
 `commonUi`'s `RemotePlay` (on `AppGraph.remotePlay`) owns one `RemoteDevices` per account service. On a TV or desktop
 it publishes while a ymusic account is signed in and `AppSettings.remoteControlAllowed` is on (default on), and
-withdraws (`unpublish()`) when either turns false.
+withdraws (`unpublish()`) when either turns false. On a phone or a computer, `RemotePlayMode` (on
+`AppGraph.remotePlayMode`) is "Play on TV": it lists the devices (a computer only the TVs), connects, and hands
+`RemoteDevices.player` to the app's routed player. A computer is both ends at once.
 
 ## Service
 
@@ -708,5 +710,6 @@ The frame cipher is the same HMAC-SHA256 construction as `commonUi`'s `DeviceLin
 
 Every connection logs through its own fork of the `Logger` handed to `RemoteDevices` (`remote-play` →
 `control` / `publish` → `controller`), with the device id, transport and connection number as properties. Codes:
-E95001 to E95005 for service answers off the contract, E95006 for a failed handshake; `remote:<reason>` for the
+E95001 to E95005 for service answers off the contract, E95006 for a failed handshake, E95007 (minted in `commonUi`'s
+`RemotePlayMode`) for a device list that failed with no code of its own; `remote:<reason>` for the
 service's own refusals.

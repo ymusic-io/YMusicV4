@@ -313,12 +313,46 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   `:remote-play` `RemoteDevices` per ymix service, when the shell's `YmixClients` carries a `RemoteDevicesApi`.
   A TV or desktop (`!platformUsesTouch`) publishes itself, listens on the local network and serves the graph's
   own player to its controllers, of one device at a time, while a ymusic account is signed in and `AppSettings.remoteControlAllowed` is on
-  (default on); once either turns false the listener closes and the record is withdrawn. Its switch and the
+  (default on); once either turns false the listener closes and the record is withdrawn. While the desktop itself
+  plays on a TV (`RemotePlayMode.playingOn`) it turns every controller away, and closes the ones attached as it
+  starts. Its switch and the
   "Controlled by …" line are on the ymusic account page (`RemoteControlPanel` through `LocalRemoteControl`). A
   controller's command that puts a song up opens Now Playing there (`AppGraph.showNowPlaying`, the TV's full-screen
-  player; an open dialog is left alone). A station it follows is reported to its controllers, who steer it
-  (`StationLiveHost`, handed to `RemoteHost`); a voting room is not. `RemotePlay.devices` is the controlling end;
-  nothing routes the app's own playback through it yet. Protocol: [`remote-play/README.md`](../remote-play/README.md).
+  player; an open dialog is left alone). Protocol: [`remote-play/README.md`](../remote-play/README.md).
+- **Play on TV** (`RemotePlayMode.kt`, `RemotePlayUi.kt`, `RoutedPlayer.kt`) — the controlling end
+  (`RemotePlay.controls`): a phone or tablet plays on a TV or a computer, a computer on a TV only
+  (`RemotePlay.playsOn`), and a TV on nothing. `AppGraph.player` is a `RoutedPlayer`: the device's own player
+  (`AppGraph.localPlayer`) or, while `RemotePlayMode` is on, `RemoteDevices.player`; it is the one place playback is
+  routed, so every screen, the transport and the media session (Android's, and the desktop's OS media surface, tray,
+  dock and shortcuts) follow the other device without knowing. Whatever must act on this device's own audio (audio
+  focus, effects, PiP, the surface, SponsorBlock, play history, the desktop's queue clear on quit) binds to
+  `localPlayer`. `RemotePlayMode` owns the mode: the device list, only the devices this one plays on (read at start,
+  when the side menu or the picker opens or the rail expands, every 10 s while the picker is open; never on a TV),
+  `connect` (pauses the local player, stops its live station, offers the local queue or that station),
+  `leave(stopPlayback)`, the 30 s it keeps showing a device that dropped before it gives up, a device another one
+  controls (the account's install id tells controllers apart; the picker's row or the snackbar names the device in
+  control, and it is not tried again) or that plays on a TV itself (the row or the snackbar names that TV), the volume keys
+  (`stepVolume`: the Android shell's `dispatchKeyEvent`, the desktop's Cmd/Ctrl+↑/↓), and `messages` for the
+  snackbar. Nothing here shows a command's outcome before the device reports it. The entry is the side menu's or the
+  rail's "Play on TV" item (`rememberPlayOnTvEntry`, shown once the account lists a device this one plays on), which
+  opens `RemotePlayPicker`;
+  `RemotePlayHost` holds the picker, the leave dialog, the volume pill and the snackbar. The leave dialog uses the
+  shared `LeaveButtons` (`ElevatedBarDialog.kt`): Keep playing at the start, Cancel and Stop music at the end; Stop
+  music is `leave(true)`, after which the device is stopped with an empty queue. While another device plays, Now
+  Playing's quality menu lists that device's qualities and picks for it (shown only when the device reports any);
+  speed stays, and what cannot reach the other device is hidden (`LocalPlayingOn`): captions, SponsorBlock, the
+  equalizer, pitch, the sleep timer, reload. Local files do not play on another device: they are refused with a
+  message. A station does (`LiveMode.kt`): the screens steer a `LiveMode`, and `YmixServices.live` is a `RoutedLive`,
+  this device's own `YmixLive` (`YmixServices.localLive`, what its own player's locks, SponsorBlock and the hosting
+  end bind to) or, while a device with the `live` capability plays, a `RemoteLiveMode` built on what that device
+  reports (`RemotePlayer.live`). Join, pick and "ymix sync" go to the device as `liveJoin` / `livePick` /
+  `liveSync`; pause, seek, skip and a tap in the queue are the ordinary commands, which take the device out of sync
+  exactly as they do on it; playing another queue or Stop music leaves the station. This device's `room` only
+  watches the device's station (never listens, so the device is the one listener), which is where the station
+  screen, Now Playing's station line and the live mark come from. The hosting end is `StationLiveHost`, handed to
+  `RemoteHost`: it reports a followed station, never a voting room. On `connect`, a device already following a
+  station is shown as it is; a station this device followed is handed over (`liveJoin` with `ifIdle`) unless the
+  device is playing. A device without `live` keeps the "stations can't play on another device" message.
 
 - **Play again** (legacy "Rewind playlist") — every queue a `Player.setQueue` makes is a session keyed by
   `QueueState.queueId`. `PlayAgainRecorder` (one per `AppGraph`, started when `playHistory` is set)

@@ -277,9 +277,11 @@ fun App(
                         }.distinctUntilChanged()
                     } ?: emptyFlow()
                 }.collectAsStateWithLifecycle(null)
+                val remotePlayState by graph.remotePlayMode.state.collectAsStateWithLifecycle()
                 val remoteControl = ymix?.remotePlay?.takeIf { it.hosts }?.let { remote -> remember(remote) { RemoteControlPanel(graph.settings, remote.controllers) } }
                 CompositionLocalProvider(
                     LocalImageLoader provides graph.imageLoader,
+                    LocalPlayingOn provides remotePlayState.playingOn(),
                     LocalRemoteControl provides remoteControl,
                     LocalAccountQrHost provides accountQrHost,
                     LocalRefreshRequests provides graph.refreshRequests,
@@ -416,11 +418,11 @@ private fun AppRoot(
         val coordinator = graph.playback
         val inPip by graph.pip.inPip.collectAsStateWithLifecycle()
         if (inPip) {
-            val pipStatus by graph.player.status.collectAsStateWithLifecycle()
-            KeepScreenOn(pipStatus.state.isPlaying() && !pipStatus.state.isEnded() && !showsAudioOnly(graph.player))
+            val pipStatus by graph.localPlayer.status.collectAsStateWithLifecycle()
+            KeepScreenOn(pipStatus.state.isPlaying() && !pipStatus.state.isEnded() && !showsAudioOnly(graph.localPlayer))
             PictureHidden(graph, hidden = false)
             Box(Modifier.fillMaxSize().background(Color.Black)) {
-                VideoHole(graph.player, graph.playerSurface, Modifier.fillMaxSize())
+                VideoHole(graph.localPlayer, graph.playerSurface, Modifier.fillMaxSize())
             }
             return@run
         }
@@ -975,6 +977,13 @@ private fun AppRoot(
             nowPlayingPeeking = false
             openSection(AppSection.Ymix)
         }
+        val playOnTv = rememberPlayOnTvEntry(graph)?.let { entry ->
+            PlayOnTvEntry(entry.device) {
+                scope.launch { drawer.close() }
+                entry.onClick()
+            }
+        }
+        LaunchedEffect(drawer.isOpen) { if (drawer.isOpen) graph.remotePlayMode.refresh() }
         val stationCreator = ymix?.takeIf { showYmix }?.let { services -> remember(services) { StationCreator(graph, services) { openYmix() } } }
         LaunchedEffect(section, ymix) {
             if (section != AppSection.Ymix) ymix?.stationsUi?.forgetReturns()
@@ -1020,9 +1029,9 @@ private fun AppRoot(
         // Keep the shared video surface hosted while a YouTube item or a pictured local item is
         // current. Now Playing hosts it while open; otherwise the mini player's art tile does, so
         // playback keeps going (the same single container re-parents, which the engines tolerate).
-        val queue by graph.player.queue.collectAsStateWithLifecycle()
-        val playbackConfig by graph.player.config.collectAsStateWithLifecycle()
-        val quality by graph.player.videoQuality.collectAsStateWithLifecycle()
+        val queue by graph.localPlayer.queue.collectAsStateWithLifecycle()
+        val playbackConfig by graph.localPlayer.config.collectAsStateWithLifecycle()
+        val quality by graph.localPlayer.videoQuality.collectAsStateWithLifecycle()
         val needsSurface = queue.currentItem is PlayableItem.YtMedia ||
             (queue.currentItem != null && showsVideo(playbackConfig, quality))
         val miniSurface = if (needsSurface && !nowPlayingOpen) graph.playerSurface else null
@@ -1106,11 +1115,13 @@ private fun AppRoot(
                                     onCheckUpdate = onCheckUpdate,
                                     websiteUrl = AppLinks(config).website,
                                     onSelect = selectSection,
+                                    playOnTv = playOnTv,
                                 ),
                                 expanded = railExpanded,
                                 tvRailFocused = tvRailFocused,
                                 onToggle = {
                                     val expanded = !railExpanded
+                                    if (expanded) graph.remotePlayMode.refresh()
                                     railToggled = expanded
                                     scope.launch { graph.settings.put(AppSettings.railExpanded, expanded.toString()) }
                                 },
@@ -1143,6 +1154,7 @@ private fun AppRoot(
                                         open = drawer.isOpen,
                                         startInset = WindowInsets.safeDrawing.asPaddingValues()
                                             .calculateStartPadding(LocalLayoutDirection.current),
+                                        playOnTv = playOnTv,
                                     )
                                 },
                                 content = shell,
@@ -1154,7 +1166,7 @@ private fun AppRoot(
                         { shell ->
                             Column(Modifier.fillMaxSize()) {
                                 Box(Modifier.weight(1f).fillMaxWidth()) { navFrame(shell) }
-                                if (queue.currentItem != null) {
+                                if (coordinator.player.queue.collectAsStateWithLifecycle().value.currentItem != null) {
                                     DisposableEffect(Unit) { onDispose { miniHeightPx = 0 } }
                                     DesktopPlayerBar(
                                         coordinator,
@@ -1530,6 +1542,7 @@ private fun AppRoot(
                 QuickDownloadHost(graph, pendingFormatDownload?.first, pendingFormatDownload?.second) { pendingFormatDownload = null }
                 YtPlaylistHost(graph, ytPlaylistRequest) { ytPlaylistRequest = null }
                 stationCreator?.let { StationSignInDialog(it) }
+                RemotePlayHost(graph, showSnackbar)
             }
             // Last, so messages land over everything — the shell, Now Playing — whichever screen is up.
             Box(Modifier.fillMaxSize()) {

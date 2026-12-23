@@ -4,6 +4,7 @@ import io.ymusic.player.PlayableItem
 import io.ymusic.player.Player
 import io.ymusic.player.QueueSource
 import io.ymusic.remoteplay.RemoteController
+import io.ymusic.remoteplay.RemoteDevice
 import io.ymusic.remoteplay.RemoteDeviceIdentity
 import io.ymusic.remoteplay.RemoteDevices
 import io.ymusic.remoteplay.RemoteDevicesApi
@@ -32,14 +33,16 @@ import kotlin.concurrent.Volatile
 
 /**
  * Remote play among the devices of one ymusic account, against its service: [devices] is this device controlling
- * another, and a TV or desktop ([hosts]) lets itself be controlled.
+ * another ([controls]: a phone plays on a TV or a computer, a computer on a TV), and a TV or desktop ([hosts]) lets
+ * itself be controlled.
  *
  * Such a device publishes itself, listens on the local network and serves [player] to its controllers while an
  * account is signed in and [AppSettings.remoteControlAllowed] is on; once either turns false it stops listening and
  * withdraws its record. An app that merely closes withdraws nothing: the account lists the device as offline.
  * [queueSource] rebuilds the source of a queue a controller sent, from its resume token. [onPlayTaken] runs on the
  * main thread each time a controller put a song up ([RemoteHost]). [player] is this device's
- * own, and [live] its own live mode, which a controller then steers. [scope] is a main one: the player is driven on it.
+ * own, and [live] its own live mode, which a controller then steers. [playingOn] names the device this one plays on
+ * ([RemotePlayMode]): meanwhile nobody controls this one. [scope] is a main one: the player is driven on it.
  */
 class RemotePlay internal constructor(
     api: RemoteDevicesApi,
@@ -51,9 +54,16 @@ class RemotePlay internal constructor(
     logger: Logger?,
     onPlayTaken: () -> Unit = {},
     live: RemoteLiveHost? = null,
+    playingOn: StateFlow<String?> = MutableStateFlow(null),
 ) {
     /** Whether others may control this device: a TV or a desktop. */
     val hosts: Boolean = !platformUsesTouch
+
+    /** Whether this device plays on others: a phone or a computer. A TV is only played on. */
+    val controls: Boolean = !platformIsTelevision
+
+    /** Whether this device plays on [device]: a phone on any, a computer on a TV only. */
+    internal fun playsOn(device: RemoteDevice): Boolean = controls && (!hosts || device.kind == RemoteDeviceIdentity.KIND_TV)
 
     private val kind = if (platformIsTelevision) RemoteDeviceIdentity.KIND_TV else RemoteDeviceIdentity.KIND_DESKTOP
 
@@ -66,7 +76,7 @@ class RemotePlay internal constructor(
 
     /**
      * The controlling end: the account's devices, the connection to the one picked, and that device as a player.
-     * Nothing routes the app's own playback through it yet.
+     * [RemotePlayMode] routes the app's playback through it.
      */
     val devices = RemoteDevices(
         api,
@@ -78,7 +88,11 @@ class RemotePlay internal constructor(
         controllerId = accounts::installId,
     )
 
-    private val host = if (hosts) RemoteHost(player, ::identity, scope, queueSource = queueSource, onPlayTaken = onPlayTaken, live = live) else null
+    private val host = if (hosts) {
+        RemoteHost(player, ::identity, scope, queueSource = queueSource, onPlayTaken = onPlayTaken, live = live, playingOn = playingOn)
+    } else {
+        null
+    }
 
     /** The devices controlling this one now. */
     val controllers: StateFlow<List<RemoteController>> = host?.controllers ?: MutableStateFlow(emptyList())

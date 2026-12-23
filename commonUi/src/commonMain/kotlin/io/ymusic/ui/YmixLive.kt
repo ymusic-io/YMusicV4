@@ -83,17 +83,17 @@ class YmixLive(
     private val room: YmixRoom,
     private val scope: CoroutineScope,
     logger: Logger?,
-) {
+    /** Asked before [start] and [playOwn] take the player; false leaves it alone. */
+    private val mayStart: () -> Boolean = { true },
+) : LiveMode {
     private val log = logger?.fork("ymix-live")
     private val mutableFollowing = MutableStateFlow(false)
     private val mutableBehind = MutableStateFlow(false)
     private val mutableOutOfSync = MutableStateFlow(false)
 
-    /** The player plays the room: its rules (speed, order, queue) hold, in sync or not. */
-    val following: StateFlow<Boolean> = mutableFollowing.asStateFlow()
+    override val following: StateFlow<Boolean> = mutableFollowing.asStateFlow()
 
-    /** Following a voting room: seeking and skipping are off. */
-    val locked: StateFlow<Boolean> = combine(mutableFollowing, room.state.map { it.roomId }.distinctUntilChanged()) { following, roomId ->
+    override val locked: StateFlow<Boolean> = combine(mutableFollowing, room.state.map { it.roomId }.distinctUntilChanged()) { following, roomId ->
         following && roomId != null && !YmixStation.isStationId(roomId)
     }.stateIn(scope, SharingStarted.Eagerly, false)
 
@@ -102,8 +102,7 @@ class YmixLive(
     /** Following a voting room, but paused off the live position. */
     val behind: StateFlow<Boolean> = mutableBehind.asStateFlow()
 
-    /** Following a station on the listener's own way through its playlist, off everyone's. */
-    val outOfSync: StateFlow<Boolean> = mutableOutOfSync.asStateFlow()
+    override val outOfSync: StateFlow<Boolean> = mutableOutOfSync.asStateFlow()
 
     /** The play the player was on when it left sync: its trim is known. */
     private var ownPlay: YmixPlay? = null
@@ -111,15 +110,13 @@ class YmixLive(
     private val mutableLivePlay = MutableStateFlow<YmixPlay?>(null)
 
     /**
-     * The room's play the player is on while following: its trim is the track's skip segments and what the UI's
-     * progress leaves out. Null on a song that is not the room's play.
+     * Its trim is the track's skip segments and what the UI's progress leaves out.
      */
-    val livePlay: StateFlow<YmixPlay?> = mutableLivePlay.asStateFlow()
+    override val livePlay: StateFlow<YmixPlay?> = mutableLivePlay.asStateFlow()
 
     private val mutableFailed = MutableStateFlow<LiveFailure?>(null)
 
-    /** The room's play the player failed on while following, until the room plays a later one. */
-    val failed: StateFlow<LiveFailure?> = mutableFailed.asStateFlow()
+    override val failed: StateFlow<LiveFailure?> = mutableFailed.asStateFlow()
     private var fadeOutJob: Job? = null
 
     private val startedAt = TimeSource.Monotonic.markNow()
@@ -248,8 +245,8 @@ class YmixLive(
         }
     }
 
-    /** Holds the room for a ymix screen on screen (the app started) until cancelled. */
-    suspend fun holdOnScreen(): Nothing {
+    /** For a ymix screen on screen (the app started). */
+    override suspend fun holdOnScreen(): Nothing {
         screensShown.update { it + 1 }
         try {
             awaitCancellation()
@@ -263,6 +260,7 @@ class YmixLive(
      * loaded [START_TIMEOUT_MS] later.
      */
     fun start() {
+        if (!mayStart()) return
         mutableOutOfSync.value = false
         ownPlay = null
         follow(true)
@@ -277,35 +275,26 @@ class YmixLive(
         }
     }
 
-    /** Plays station [stationId] from its live position, in sync. */
-    fun join(stationId: String) {
+    override fun join(stationId: String) {
         room.join(stationId)
         start()
     }
 
-    /** [track] of station [stationId] plays from its start, out of sync, the playlist going on from it. */
-    fun pick(stationId: String, track: YmixTrack) {
+    override fun pick(stationId: String, track: YmixTrack) {
         room.join(stationId)
         playOwn(track)
     }
 
-    /** Out of sync: back to the station's live play at its live position, in sync again. */
-    fun syncWithEveryone() = start()
+    override fun syncWithEveryone() = start()
 
-    /** A seek from any control; false when it isn't live mode's (the player takes it). */
-    fun seekTo(positionMs: Long): Boolean = onOwnWay { player.seekTo(positionMs) }
+    override fun seekTo(positionMs: Long): Boolean = onOwnWay { player.seekTo(positionMs) }
 
-    /** The next song from any control; false when it isn't live mode's. */
-    fun skipNext(): Boolean = onOwnWay { player.skipNext() }
+    override fun skipNext(): Boolean = onOwnWay { player.skipNext() }
 
-    /** The previous song from any control, or the start of this one; false when it isn't live mode's. */
-    fun skipPrev(): Boolean = onOwnWay { player.skipPrev() }
+    override fun skipPrev(): Boolean = onOwnWay { player.skipPrev() }
 
-    /**
-     * A jump to the player's queue item [index], in sync when it is the live track, which does nothing while that is
-     * [failed]; false when it isn't live mode's.
-     */
-    fun playAt(index: Int): Boolean {
+    /** In sync when it is the live track, which does nothing while that is [failed]. */
+    override fun playAt(index: Int): Boolean {
         val picked = (player.queue.value.items.getOrNull(index) as? PlayableItem.YtMedia)?.videoId
         val state = room.state.value
         val live = state.playingAt(room.serverNow())
@@ -333,6 +322,7 @@ class YmixLive(
      */
     fun playOwn(track: YmixTrack) {
         val roomId = room.state.value.roomId?.takeIf(YmixStation::isStationId) ?: return
+        if (!mayStart()) return
         follow(true)
         mutableBehind.value = false
         leaveSync()

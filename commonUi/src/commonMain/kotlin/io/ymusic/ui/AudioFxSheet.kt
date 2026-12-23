@@ -90,13 +90,15 @@ internal fun PlaybackFxSheet(player: Player, onDismiss: () -> Unit) {
                 range = 0.25f..3f,
                 onChange = { player.speed = it },
             )
-            Spacer(Modifier.height(20.dp))
-            RateBlock(
-                title = stringResource(Res.string.sound_pitch, "").trim(),
-                value = config.pitchFactor,
-                range = 0.5f..2f,
-                onChange = { player.setPitch(it) },
-            )
+            if (LocalPlayingOn.current == null) {
+                Spacer(Modifier.height(20.dp))
+                RateBlock(
+                    title = stringResource(Res.string.sound_pitch, "").trim(),
+                    value = config.pitchFactor,
+                    range = 0.5f..2f,
+                    onChange = { player.setPitch(it) },
+                )
+            }
         }
     }
 }
