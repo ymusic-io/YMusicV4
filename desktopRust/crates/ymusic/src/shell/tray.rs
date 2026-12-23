@@ -34,10 +34,10 @@ impl Shell {
             window_background: WindowBackgroundAppearance::Transparent,
             ..Default::default()
         };
-        let (playback, commands) = (self.playback.clone(), self.commands.clone());
+        let (player, commands) = (self.player.clone(), self.commands.clone());
         let shell = cx.entity().downgrade();
         let opened = cx.open_window(options, move |window, cx| {
-            let popup = cx.new(|cx| TrayPopup::new(playback, commands, window, cx));
+            let popup = cx.new(|cx| TrayPopup::new(player, commands, window, cx));
             cx.subscribe(&popup, move |_, _: &Closed, cx| {
                 shell
                     .update(cx, |shell, _| {

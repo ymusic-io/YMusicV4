@@ -156,12 +156,14 @@ private fun BarNowPlaying(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            // On the live song the seek bar's end carries the ymix tag.
-            PlayerArtistLine(
-                liveArtistText(artistText(item, status)),
-                TextStyle(fontSize = 12.sp, color = DesignColors.InkSecondary),
-                tag = !liveTagShown(item),
-            )
+            val artistStyle = TextStyle(fontSize = 12.sp, color = DesignColors.InkSecondary)
+            val playingOn = LocalPlayingOn.current
+            if (playingOn != null) {
+                PlayingOnLine(playingOn, artistStyle)
+            } else {
+                // On the live song the seek bar's end carries the ymix tag.
+                PlayerArtistLine(liveArtistText(artistText(item, status)), artistStyle, tag = !liveTagShown(item))
+            }
         }
     }
 }
@@ -248,7 +250,7 @@ private fun BarPlayPause(coordinator: PlaybackCoordinator, status: PlaybackStatu
     }
 }
 
-/** equalizer · speed and pitch (not while a room plays) · [sleep timer] · volume. */
+/** equalizer · speed and pitch (not while a room plays) · [sleep timer] · volume; no equalizer or timer on a device played on that takes none. */
 @Composable
 private fun BarSideControls(coordinator: PlaybackCoordinator, sleep: Boolean) {
     val player = coordinator.player
@@ -256,7 +258,9 @@ private fun BarSideControls(coordinator: PlaybackCoordinator, sleep: Boolean) {
     var eqOpen by remember { mutableStateOf(false) }
     var speedOpen by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        ActionIcon(Icons.Default.Tune, stringResource(Res.string.sound_eq), iconSize = BarSmallIcon, onClick = { eqOpen = true })
+        if (LocalPlayingOn.current.takesSound) {
+            ActionIcon(Icons.Default.Tune, stringResource(Res.string.sound_eq), iconSize = BarSmallIcon, onClick = { eqOpen = true })
+        }
         if (!LocalLiveFollowing.current) {
             ActionIcon(
                 Icons.Outlined.Speed,

@@ -17,7 +17,7 @@ use crate::assets::MaterialIcon;
 use crate::elevated_dialog::{DEFAULT_WIDTH, ROW_HORIZONTAL, button_bar, chrome, press, text_button, title_bar};
 use crate::graph::AppGraph;
 use crate::mini_player::clock;
-use crate::playback::Playback;
+use crate::routed_player::RoutedPlayer;
 
 /// The JVM app's key.
 const LAST_MINUTES_KEY: &str = "playback.sleepTimerMinutes";
@@ -42,7 +42,7 @@ enum Choice {
 }
 
 pub struct SleepTimerDialog {
-    playback: Entity<Playback>,
+    player: Entity<RoutedPlayer>,
     minutes: u64,
     end_of_track: bool,
     slider: Entity<SliderState>,
@@ -53,8 +53,8 @@ pub struct SleepTimerDialog {
 }
 
 impl SleepTimerDialog {
-    pub fn open(playback: Entity<Playback>, window: &mut Window, cx: &mut App) {
-        let view = cx.new(|cx| Self::new(playback, cx));
+    pub fn open(player: Entity<RoutedPlayer>, window: &mut Window, cx: &mut App) {
+        let view = cx.new(|cx| Self::new(player, cx));
         window.open_dialog(cx, move |dialog, window, _| {
             let confirm = view.downgrade();
             chrome(dialog, DEFAULT_WIDTH, window).child(view.clone()).on_ok(move |_, window, cx| {
@@ -64,7 +64,7 @@ impl SleepTimerDialog {
         });
     }
 
-    fn new(playback: Entity<Playback>, cx: &mut Context<Self>) -> Self {
+    fn new(player: Entity<RoutedPlayer>, cx: &mut Context<Self>) -> Self {
         let graph = cx.global::<AppGraph>();
         let saved = match graph.settings.int(LAST_MINUTES_KEY, DEFAULT_MINUTES) {
             Ok(minutes) => minutes,
@@ -82,7 +82,7 @@ impl SleepTimerDialog {
                 .default_value(minutes as f32)
         });
         let subscriptions = vec![
-            cx.observe(&playback, |_, _, cx| cx.notify()),
+            cx.observe(&player, |_, _, cx| cx.notify()),
             cx.subscribe(&slider, |view, _, event: &SliderEvent, cx| {
                 let (SliderEvent::Change(value) | SliderEvent::Release(value)) = event;
                 view.minutes = (value.end().round() as u64).clamp(MIN_MINUTES, MAX_MINUTES);
@@ -100,7 +100,7 @@ impl SleepTimerDialog {
             }
         });
         Self {
-            playback,
+            player,
             minutes,
             end_of_track: false,
             slider,
@@ -115,7 +115,7 @@ impl SleepTimerDialog {
     /// with Start as the default (the bar's buttons take Enter themselves).
     fn activate_focused(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let focused = (0..=STOP_START).find(|stop| self.focus.handle(*stop, cx).is_focused(window));
-        let remaining = self.playback.read(cx).sleep_remaining();
+        let remaining = self.player.read(cx).view(cx).sleep_remaining();
         match focused {
             Some(STOP_EXTEND) if let Some(left) = remaining => {
                 self.choose(Choice::Timer(left.as_secs().div_ceil(60) + EXTEND_MINUTES), window, cx)
@@ -147,8 +147,8 @@ impl SleepTimerDialog {
     fn choose(&mut self, choice: Choice, window: &mut Window, cx: &mut Context<Self>) {
         match choice {
             Choice::Timer(minutes) => {
-                self.playback
-                    .update(cx, |playback, cx| playback.set_sleep_timer(Some(Duration::from_secs(minutes * 60)), cx));
+                self.player
+                    .update(cx, |player, cx| player.set_sleep_timer(Some(Duration::from_secs(minutes * 60)), cx));
                 let graph = cx.global::<AppGraph>();
                 let (settings, log) = (graph.settings.clone(), graph.log.fork("sleep-timer"));
                 graph.tokio.spawn_blocking(move || {
@@ -157,8 +157,8 @@ impl SleepTimerDialog {
                     }
                 });
             }
-            Choice::EndOfTrack => self.playback.update(cx, |playback, cx| playback.set_sleep_after_current(true, cx)),
-            Choice::Off => self.playback.update(cx, |playback, cx| playback.set_sleep_timer(None, cx)),
+            Choice::EndOfTrack => self.player.update(cx, |player, cx| player.set_sleep_after_current(true, cx)),
+            Choice::Off => self.player.update(cx, |player, cx| player.set_sleep_timer(None, cx)),
         }
         window.close_dialog(cx);
     }
@@ -245,9 +245,9 @@ impl Render for SleepTimerDialog {
             window.defer(cx, move |window, cx| window.focus(&first, cx));
         }
         let theme = cx.theme().clone();
-        let playback = self.playback.read(cx);
-        let remaining = playback.sleep_remaining();
-        let armed = remaining.is_some() || playback.sleep_after_current;
+        let player = self.player.read(cx).view(cx);
+        let remaining = player.sleep_remaining();
+        let armed = remaining.is_some() || player.sleep_after_current();
         let (minutes, end_of_track) = (self.minutes, self.end_of_track);
         let title = if end_of_track { t(Str::SleepEndOfTrack).to_owned() } else { duration_label(minutes) };
         let subtitle = if end_of_track {

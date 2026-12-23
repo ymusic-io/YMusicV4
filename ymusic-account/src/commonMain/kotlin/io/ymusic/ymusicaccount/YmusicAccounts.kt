@@ -83,6 +83,21 @@ class YmusicAccounts(
         signIn(api.logIn(login, password, captchaToken, installId()))
     }
 
+    /** This install as the service knows it: what another install needs to open a session for it ([createDeviceSession]). */
+    suspend fun device(): YmusicDevice = YmusicDevice(installId(), api.platform)
+
+    /** A session of this account for another install ([device]): the token it signs in with ([signInWithToken]). */
+    suspend fun createDeviceSession(device: YmusicDevice, deviceName: String): String =
+        authed { api.createDeviceSession(it, device.installId, device.platform, deviceName) }
+
+    /** Ends a session [createDeviceSession] opened that never reached its device; best effort (it expires anyway). */
+    suspend fun endDeviceSession(token: String) = endOnService(token)
+
+    /** Signs in with a session another install of the account opened for this one; a token the service turns down is not kept. */
+    suspend fun signInWithToken(token: String) {
+        signIn(SignedInSession(token, api.me(token)))
+    }
+
     /** Signed out here at once; ending the session on the service is best effort (it expires anyway). */
     suspend fun logOut() {
         val token = token() ?: return

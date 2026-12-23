@@ -132,6 +132,7 @@ import io.ymusic.remoteconfig.HttpApiService
 import io.ymusic.remoteconfig.RemoteConfig
 import io.ymusic.remoteconfig.RunningBundles
 import io.ymusic.remoteconfig.StatUsage
+import io.ymusic.remoteplay.HttpRemoteDevicesApi
 import io.ymusic.settings.AppSettings
 import io.ymusic.settings.anonymousDeviceId
 import io.ymusic.settings.flow
@@ -439,7 +440,7 @@ fun main(args: Array<String>) {
             }
             stopInstanceListening()
             windowVisible = false
-            graph?.player?.clearQueue()
+            graph?.localPlayer?.clearQueue()
             quitScope.launch {
                 delay(QUIT_SAVE_DELAY)
                 // A pinned button keeps its Jump List after exit; tasks for a closed app would only relaunch it.
@@ -515,7 +516,7 @@ fun main(args: Array<String>) {
                 if (refresh) graph?.requestRefresh()
                 refresh
             },
-            onKeyEvent = { event -> handleArrowShortcut(event, graph?.transport, showVolume) },
+            onKeyEvent = { event -> handleArrowShortcut(event, graph?.transport, graph?.remotePlayMode, showVolume) },
         ) {
             if (isWindows) followRendererTransparency() else paintWindowGround(Color.Transparent)
             LaunchedEffect(window) { window.minimumSize = minimumWindowSize() }
@@ -1251,9 +1252,14 @@ private suspend fun buildGraph(
         stats = stats,
         api = api,
         ymixClients = { baseUrl ->
-            YmixClients(HttpYmusicAccountApi(http.engine, baseUrl, desktopOsKey()), HttpYmixApi(http.engine, baseUrl, desktopOsKey()))
+            YmixClients(
+                HttpYmusicAccountApi(http.engine, baseUrl, desktopOsKey()),
+                HttpYmixApi(http.engine, baseUrl, desktopOsKey()),
+                HttpRemoteDevicesApi(http.engine, baseUrl, desktopOsKey()),
+            )
         },
         devYmixUrl = DEV_YMIX_URL.ifEmpty { null },
+        deviceName = ::desktopHostName,
         remoteConfig = remoteConfig.config,
         captureFeedbackReport = captureFeedbackReportAction.takeIf { SENTRY_DSN.isNotEmpty() },
         platformInfo = "${System.getProperty("os.name")} ${System.getProperty("os.version")} · ${desktopArch()}",
@@ -1269,7 +1275,7 @@ private suspend fun buildGraph(
     // keys to the other apps unless YMUSIC_DEV_MEDIA_SESSION=1.
     if (DevInstance.usesMediaSession) {
         connectMediaSession(
-            player,
+            graph.player,
             graph.transport,
             CoroutineScope(Dispatchers.Main),
             imageLoader = imageLoader,
@@ -1780,6 +1786,16 @@ internal fun desktopOsKey(): String {
         os.contains("mac") || os.contains("darwin") -> "macos"
         os.contains("win") -> "windows"
         else -> "linux"
+    }
+}
+
+/** The computer's name; null when the system gives none. Blocks on a name lookup. */
+private fun desktopHostName(): String? {
+    System.getenv("COMPUTERNAME")?.ifBlank { null }?.let { return it }
+    return try {
+        java.net.InetAddress.getLocalHost().hostName.removeSuffix(".local").ifBlank { null }
+    } catch (_: java.net.UnknownHostException) {
+        null
     }
 }
 

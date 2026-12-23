@@ -1,4 +1,4 @@
-//! Settings: appearance, playback, downloads, privacy and about.
+//! Settings: appearance, playback, downloads, accounts, privacy and about.
 
 use std::cell::Cell;
 use std::path::PathBuf;
@@ -525,6 +525,7 @@ pub struct SettingsView {
     scroll: ScrollHandle,
     focus: FocusList,
     _ymix_changed: Subscription,
+    _account_changed: Subscription,
 }
 
 impl EventEmitter<LocaleChanged> for SettingsView {}
@@ -536,6 +537,7 @@ impl SettingsView {
             Self::follow_ymix(cx);
             cx.notify();
         });
+        let account_changed = cx.observe(&crate::account::AccountController::global(cx), |_, _, cx| cx.notify());
         let mut view = Self {
             playback,
             locales: None,
@@ -544,6 +546,7 @@ impl SettingsView {
             scroll: scroll.clone(),
             focus: FocusList::new(Some(scroll)),
             _ymix_changed: ymix_changed,
+            _account_changed: account_changed,
         };
         view.load_locales(cx);
         view.refresh_cache_used(None, cx);
@@ -551,10 +554,11 @@ impl SettingsView {
         view
     }
 
-    /// Redraws with the account of ymix's current service and its answer whether ymix is on.
+    /// Redraws with the account of ymix's current service, its badge and the service's answer whether ymix is on.
     fn follow_ymix(cx: &mut Context<Self>) {
         let Some(ymix) = crate::ymix_services::current(cx) else { return };
         crate::ymusic_account_dialog::follow(ymix.accounts.subscribe(), cx, |_, _, cx| cx.notify());
+        crate::ymusic_account_dialog::follow(ymix.room.subscribe_me(), cx, |_, _, cx| cx.notify());
         crate::ymusic_account_dialog::follow(ymix.room.subscribe_enabled(), cx, |_, _, cx| cx.notify());
     }
 
@@ -731,7 +735,12 @@ fn row(title: impl Into<SharedString>, hint: Option<String>, control: impl IntoE
     row_body(title, hint, control, cx).into_any_element()
 }
 
-fn row_body(title: impl Into<SharedString>, hint: Option<String>, control: impl IntoElement, cx: &App) -> Div {
+pub(crate) fn row_body(
+    title: impl Into<SharedString>,
+    hint: Option<String>,
+    control: impl IntoElement,
+    cx: &App,
+) -> Div {
     let theme = cx.theme();
     h_flex()
         .gap_4()
@@ -892,9 +901,6 @@ impl Render for SettingsView {
         let can_update = graph.updates.is_some();
         let cache_saved = graph.player_cache.as_ref().map(|cache| cache.hit_bytes());
         let cache_max_mb = crate::player_cache::saved_max_mb(settings.as_ref());
-        let ymix_services = crate::ymix_services::current(cx);
-        let graph_accounts = ymix_services.as_ref().map(|ymix| ymix.accounts.clone());
-        let ymusic_account_enabled = ymix_services.is_some_and(|ymix| ymix.room.enabled());
 
         let stops = Cell::new(0);
         let next = || stops.replace(stops.get() + 1);
@@ -994,15 +1000,19 @@ impl Render for SettingsView {
         let speed_row =
             button_row("speed-pitch", t(Str::SoundSpeed), Some(t(Str::SettingsSpeedHint).to_owned()), chevron(cx), cx)
                 .accessibility_label(t(Str::SoundSpeed))
-                .on_click(cx.listener(|view, _, window, cx| {
-                    crate::speed_pitch::SpeedPitchDialog::open(view.playback.clone(), window, cx)
-                }));
+                .on_click(|_, window, cx| {
+                    if let Some(player) = crate::routed_player::current(cx) {
+                        crate::speed_pitch::SpeedPitchDialog::open(player, window, cx)
+                    }
+                });
         let equalizer_row =
             button_row("equalizer", t(Str::SoundEq), Some(t(Str::SettingsEqHint).to_owned()), chevron(cx), cx)
                 .accessibility_label(t(Str::SoundEq))
-                .on_click(cx.listener(|view, _, window, cx| {
-                    crate::equalizer::EqualizerDialog::open(view.playback.clone(), window, cx)
-                }));
+                .on_click(|_, window, cx| {
+                    if let Some(player) = crate::routed_player::current(cx) {
+                        crate::equalizer::EqualizerDialog::open(player, window, cx)
+                    }
+                });
         let caption_row = button_row(
             "caption-style",
             t(Str::SettingsCaptionStyle),
@@ -1012,13 +1022,15 @@ impl Render for SettingsView {
         )
         .accessibility_label(t(Str::SettingsCaptionStyle))
         .on_click(|_, window, cx| CaptionStyleDialog::open(window, cx));
-        let mut playback = vec![
-            self.wide(self.focus.row_button(next(), speed_row, cx)),
-            self.wide(self.focus.row_button(next(), equalizer_row, cx)),
+        let mut playback = vec![self.wide(self.focus.row_button(next(), speed_row, cx))];
+        if crate::remote_play_ui::takes_sound(cx) {
+            playback.push(self.wide(self.focus.row_button(next(), equalizer_row, cx)));
+        }
+        playback.extend([
             self.wide(self.focus.row_button(next(), caption_row, cx)),
             self.toggle(next(), SPONSOR_BLOCK_KEY, t(Str::SettingsSponsorBlock), t(Str::SettingsSponsorBlockHint), cx),
             self.toggle(next(), STABLE_VOLUME_KEY, t(Str::SettingsStableVolume), t(Str::SettingsStableVolumeHint), cx),
-        ];
+        ]);
         if let Some(saved) = cache_saved {
             let summary = if cache_max_mb > 0 {
                 tf(
@@ -1074,27 +1086,7 @@ impl Render for SettingsView {
             self.wide(self.focus.row_button(next(), quick_row, cx)),
         ];
 
-        let ymix = graph_accounts.filter(|_| ymusic_account_enabled).map(|accounts| {
-            let status = match accounts.state() {
-                ym_ymusic_account::YmusicAccountState::SignedIn(account) => {
-                    tf(Str::YmusicAccountRowSignedIn, &[&account.nickname])
-                }
-                ym_ymusic_account::YmusicAccountState::SignedOut => t(Str::YmusicAccountRowSignedOut).to_owned(),
-            };
-            let account_row =
-                button_row("ymusic-account", t(Str::YmusicAccountTitle), Some(status.clone()), chevron(cx), cx)
-                    .accessibility_label(spoken(t(Str::YmusicAccountTitle), &status))
-                    .on_click(move |_, window, cx| {
-                        crate::ymusic_account_dialog::YmusicAccountDialog::open(
-                            accounts.clone(),
-                            None,
-                            false,
-                            window,
-                            cx,
-                        );
-                    });
-            vec![self.wide(self.focus.row_button(next(), account_row, cx))]
-        });
+        let accounts = crate::settings_accounts::accounts_rows(&self.focus, &next, cx);
 
         let privacy = vec![
             self.toggle(next(), CRASH_REPORTS_KEY, t(Str::SettingsCrashReports), t(Str::SettingsCrashReportsHint), cx),
@@ -1140,7 +1132,7 @@ impl Render for SettingsView {
             .child(section(t(Str::SettingsSectionContent), content, cx))
             .child(section(t(Str::SettingsSectionPlayback), playback, cx))
             .child(section(t(Str::SettingsSectionDownloads), downloads, cx))
-            .when_some(ymix, |content, ymix| content.child(section(t(Str::SettingsSectionYmix), ymix, cx)))
+            .when_some(accounts, |content, rows| content.child(section(t(Str::SettingsSectionAccounts), rows, cx)))
             .child(section(t(Str::SettingsSectionPrivacy), privacy, cx))
             .child(section(t(Str::SettingsSectionAbout), about, cx))
             .child(section(t(Str::SettingsDebug), debug, cx));

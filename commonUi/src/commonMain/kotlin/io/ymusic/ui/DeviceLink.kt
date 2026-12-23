@@ -54,11 +54,16 @@ internal fun parseDeviceLinkQr(raw: String): Pair<String, ByteArray>? {
     return id to key
 }
 
-suspend fun createDeviceLinkOffer(api: ApiService?): DeviceLinkOffer {
+suspend fun createDeviceLinkOffer(api: ApiService?): DeviceLinkOffer = DeviceLinkOffer(openDeviceLinkSlot(api), deviceLinkKey())
+
+/** Opens a relay slot and answers its id. */
+internal suspend fun openDeviceLinkSlot(api: ApiService?): String {
     val id = relay(api) { it.openDeviceLink() }
     check(LINK_ID.matches(id)) { "bad-payload" }
-    return DeviceLinkOffer(id, deviceLinkRandomBytes(KEY_LEN))
+    return id
 }
+
+internal fun deviceLinkKey(): ByteArray = deviceLinkRandomBytes(KEY_LEN)
 
 /** Gives the slot up. Failures are ignored — the slot also expires on the service. */
 suspend fun closeDeviceLink(api: ApiService?, id: String) {
@@ -83,26 +88,31 @@ fun deviceLinkSas(key: ByteArray): String {
 internal suspend fun pollDeviceLinkCookies(
     api: ApiService?,
     offer: DeviceLinkOffer,
-): List<SessionCookie>? {
-    val raw = try {
-        relay(api) { it.takeDeviceLink(offer.id) } ?: return null
-    } catch (gone: IllegalStateException) {
-        // 404: the slot expired on the service.
-        if ((gone.cause as? HttpStatusException)?.code == 404) error("timeout") else throw gone
-    }
-    val blob = raw.trim().decodeBase64Url() ?: error("bad-payload")
-    val plain = deviceLinkDecrypt(offer.key, blob)
-    return decodeCookies(plain).ifEmpty { error("bad-payload") }
-}
+): List<SessionCookie>? = takeDeviceLinkPayload(api, offer.id, offer.key)?.let { plain -> decodeCookies(plain).ifEmpty { error("bad-payload") } }
 
 internal suspend fun postDeviceLinkCookies(
     api: ApiService?,
     id: String,
     key: ByteArray,
     cookies: List<SessionCookie>,
-) {
+) = putDeviceLinkPayload(api, id, key, encodeCookies(cookies))
+
+/** What the slot holds, decrypted with [key]; null while it is empty. */
+internal suspend fun takeDeviceLinkPayload(api: ApiService?, id: String, key: ByteArray): ByteArray? {
+    val raw = try {
+        relay(api) { it.takeDeviceLink(id) } ?: return null
+    } catch (gone: IllegalStateException) {
+        // 404: the slot expired on the service.
+        if ((gone.cause as? HttpStatusException)?.code == 404) error("timeout") else throw gone
+    }
+    val blob = raw.trim().decodeBase64Url() ?: error("bad-payload")
+    return deviceLinkDecrypt(key, blob)
+}
+
+/** Puts [plaintext] in the slot, encrypted with [key]: the relay only ever holds ciphertext. */
+internal suspend fun putDeviceLinkPayload(api: ApiService?, id: String, key: ByteArray, plaintext: ByteArray) {
     check(LINK_ID.matches(id))
-    val blob = deviceLinkEncrypt(key, encodeCookies(cookies))
+    val blob = deviceLinkEncrypt(key, plaintext)
     if (!relay(api) { it.putDeviceLink(id, blob.toByteString().base64Url()) }) error("timeout")
 }
 
@@ -450,7 +460,7 @@ private fun parseExpiry(raw: String): Long? {
 
 private fun domainForName(@Suppress("UNUSED_PARAMETER") name: String): String = "youtube.com"
 
-private fun String.decodeBase64Url(): ByteArray? {
+internal fun String.decodeBase64Url(): ByteArray? {
     val padded = when (length % 4) {
         2 -> "$this=="
         3 -> "$this="
@@ -461,8 +471,8 @@ private fun String.decodeBase64Url(): ByteArray? {
 
 private const val QR_PREFIX = "ymusic-link:2:"
 private const val QR_SEP = "k="
-private val LINK_ID = Regex("^[A-Za-z0-9_-]{22}$")
-private const val KEY_LEN = 32
+internal val LINK_ID = Regex("^[A-Za-z0-9_-]{22}$")
+internal const val KEY_LEN = 32
 private const val IV_LEN = 16
 private const val MAC_LEN = 32
 private const val ENC_LABEL = "enc"
@@ -495,19 +505,22 @@ fun List<SessionCookie>.looksSignedIn(): Boolean =
 suspend fun awaitDeviceLinkCookies(
     api: ApiService?,
     offer: DeviceLinkOffer,
-): List<SessionCookie> {
+): List<SessionCookie> = awaitDeviceLink { pollDeviceLinkCookies(api, offer) }
+
+/** Polls the slot with [poll] until it answers, for as long as the service keeps a slot. */
+internal suspend fun <T : Any> awaitDeviceLink(poll: suspend () -> T?): T {
     val deadline = DEVICE_LINK_TIMEOUT_MS
     var waited = 0L
     // The wait spans minutes of short polls: one stalled poll must not end it, only a sustained outage.
     var failedPolls = 0
     while (waited <= deadline) {
-        val cookies = try {
-            pollDeviceLinkCookies(api, offer).also { failedPolls = 0 }
+        val answer = try {
+            poll().also { failedPolls = 0 }
         } catch (e: IllegalStateException) {
             if (e.message != "network" || ++failedPolls >= DEVICE_LINK_MAX_FAILED_POLLS) throw e
             null
         }
-        if (cookies != null) return cookies
+        if (answer != null) return answer
         delay(DEVICE_LINK_POLL_MS)
         waited += DEVICE_LINK_POLL_MS
     }

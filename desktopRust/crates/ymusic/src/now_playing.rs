@@ -36,6 +36,7 @@ use crate::player_transport::PlayerTransport;
 use crate::queue_nav::LoopMode;
 use crate::recent_captions::{in_recent_languages, recent_caption_languages, record_caption_language};
 use crate::reorder::{Reorder, ReorderEvent};
+use crate::routed_player::RoutedPlayer;
 use crate::settings_view::accent_choice_menu;
 use crate::spinner::Spinner;
 use crate::sponsor_block::SponsorBlock;
@@ -133,6 +134,7 @@ pub enum NowPlayingEvent {
 
 pub struct NowPlaying {
     playback: Entity<Playback>,
+    player: Entity<RoutedPlayer>,
     /// Queue items' Library rows by media id, as the JVM Up next menu looks them up: `None` while
     /// the lookup runs, `Some(false)` when the row is gone.
     live_rows: std::cell::RefCell<std::collections::HashMap<i64, Option<bool>>>,
@@ -224,7 +226,7 @@ impl Render for CachedPart {
         let part = self.part;
         self.now_playing
             .update(cx, |view, cx| match part {
-                PanePart::TopBar => match view.playback.read(cx).current().cloned() {
+                PanePart::TopBar => match view.player.read(cx).view(cx).current().cloned() {
                     Some(current) => view.render_top_bar(&current, cx),
                     None => div().into_any_element(),
                 },
@@ -388,23 +390,24 @@ fn even(size: f32) -> f32 {
 impl NowPlaying {
     pub fn new(
         playback: Entity<Playback>,
+        player: Entity<RoutedPlayer>,
         sponsor_block: Entity<SponsorBlock>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let was_playing = playback.read(cx).is_playing();
+        let was_playing = player.read(cx).view(cx).is_playing();
         let seek = cx.new(|_| SliderState::new().min(0.).max(1.).step(0.001));
         let subscriptions = vec![
             cx.observe(&sponsor_block, |_, _, cx| cx.notify()),
-            cx.observe_in(&playback, window, |view, playback, window, cx| {
-                let playing = playback.read(cx).is_playing();
+            cx.observe_in(&player, window, |view, player, window, cx| {
+                let shown = player.read(cx).view(cx);
+                let (playing, position, duration) = (shown.is_playing(), shown.position_ms(), shown.duration_ms());
                 if view.was_playing && !playing {
                     view.show_controls(cx);
                 }
                 view.was_playing = playing;
                 if !view.dragging_seek {
-                    let playback = playback.read(cx);
-                    let fraction = crate::ymix_live::live_fraction(playback.position_ms, playback.duration_ms, cx);
+                    let fraction = crate::ymix_live::live_fraction(position, duration, cx);
                     view.seek.update(cx, |slider, cx| slider.set_value(fraction, window, cx));
                 }
                 cx.notify();
@@ -412,16 +415,16 @@ impl NowPlaying {
             cx.subscribe(&seek, |view, _, event: &SliderEvent, cx| match event {
                 SliderEvent::Change(value) => {
                     view.dragging_seek = true;
-                    let duration = view.playback.read(cx).duration_ms;
+                    let duration = view.player.read(cx).view(cx).duration_ms();
                     view.scrub_ms = Some(crate::ymix_live::live_seek_position(value.end(), duration, cx));
                     view.show_controls(cx);
                 }
                 SliderEvent::Release(value) => {
                     view.dragging_seek = false;
                     view.scrub_ms = None;
-                    let target =
-                        crate::ymix_live::live_seek_position(value.end(), view.playback.read(cx).duration_ms, cx);
-                    PlayerTransport::of(&view.playback).seek_to(target, cx);
+                    let duration = view.player.read(cx).view(cx).duration_ms();
+                    let target = crate::ymix_live::live_seek_position(value.end(), duration, cx);
+                    PlayerTransport::of(&view.player).seek_to(target, cx);
                 }
             }),
         ];
@@ -444,9 +447,11 @@ impl NowPlaying {
         subscriptions.push(cx.observe_global::<YmixServicesHandle>(|_, cx| Self::follow_ymix_room(cx)));
         let queue_scroll = ScrollHandle::new();
         let video_box = Rc::new(Cell::new((0, 0)));
+        subscriptions.extend(crate::remote_play_mode::observe(cx));
         let audio_only_art = cx.new(|_| AudioOnlyArt::new(playback.clone(), video_box.clone()));
         Self {
             playback,
+            player,
             sponsor_block,
             queue_scroll: queue_scroll.clone(),
             queue_focus: FocusList::new(Some(queue_scroll.clone())),
@@ -664,7 +669,7 @@ impl NowPlaying {
     /// seek bar is held or a menu of theirs is open.
     fn auto_hide(&mut self, cx: &mut Context<Self>) {
         if self.controls_shown
-            && self.playback.read(cx).is_playing()
+            && self.player.read(cx).view(cx).is_playing()
             && !self.dragging_seek
             && self.held_menus.get() == 0
             && !self.keyboard_in_controls.get()
@@ -748,7 +753,7 @@ impl NowPlaying {
                 Icon::new(if playing { MaterialIcon::Pause } else { MaterialIcon::PlayArrow })
                     .with_size(px(even(PLAY_ICON * scale))),
             )
-            .on_click(cx.listener(|view, _, _, cx| view.playback.update(cx, |playback, cx| playback.toggle(cx))))
+            .on_click(cx.listener(|view, _, _, cx| view.player.update(cx, |player, cx| player.toggle(cx))))
     }
 
     /// Audio only by the user's pick or because the item has no picture.
@@ -762,16 +767,17 @@ impl NowPlaying {
 
     fn render_video(&mut self, current: &QueueItem, fill: bool, cx: &mut Context<Self>) -> AnyElement {
         let audio_only = self.shows_audio_only(cx);
-        let playback = self.playback.read(cx);
-        let playing = playback.is_playing();
-        let buffering = playback.is_buffering_or_loading();
+        let player = self.player.read(cx).view(cx);
+        let playing = player.is_playing();
+        let buffering = player.is_buffering_or_loading();
         let (shown_position, shown_duration) =
-            crate::ymix_live::live_shown(self.scrub_ms.unwrap_or(playback.position_ms), playback.duration_ms, cx);
-        let play_clock = PlayClock::new(shown_position, shown_duration, playback.live);
-        let (duration, seekable) = (playback.duration_ms, playback.seekable);
+            crate::ymix_live::live_shown(self.scrub_ms.unwrap_or(player.position_ms()), player.duration_ms(), cx);
+        let play_clock = PlayClock::new(shown_position, shown_duration, player.live());
+        let (duration, seekable) = (player.duration_ms(), player.seekable());
         let layer = self.video_layer.clone();
         let video_box = self.video_box.clone();
-        let show_video = !audio_only && layer.is_some();
+        let playing_on = crate::remote_play_ui::playing_on(cx);
+        let show_video = !audio_only && layer.is_some() && playing_on.is_none();
         let controls = self.controls_shown;
         let overlay =
             controls.then(|| self.render_overlay(current, playing, buffering, (&play_clock, duration, seekable), cx));
@@ -782,7 +788,16 @@ impl NowPlaying {
             .overflow_hidden()
             .map(|frame| if fill { frame.size_full() } else { frame.w_full().aspect_ratio(16. / 9.) })
             .when_some(layer.clone().filter(|_| show_video), |frame, layer| layer.underlay(frame))
-            .when(!show_video, |frame| frame.bg(black()).child(self.audio_only_art.clone()))
+            .map(|frame| match &playing_on {
+                Some(playing_on) => frame.bg(black()).child(crate::remote_play_ui::remote_play_cover(
+                    playing_on,
+                    current.display_thumbnail_url().as_deref(),
+                    true,
+                    cx,
+                )),
+                None if !show_video => frame.bg(black()).child(self.audio_only_art.clone()),
+                None => frame,
+            })
             .child(
                 canvas(
                     |_, _, _| {},
@@ -801,7 +816,7 @@ impl NowPlaying {
                 .size_full(),
             )
             .when_some(self.caption_overlay(controls, audio_only, cx), |frame, captions| frame.child(captions))
-            .when(!audio_only, |frame| frame.children(crate::fps_badge::badge(&self.playback, cx)))
+            .when(show_video, |frame| frame.children(crate::fps_badge::badge(&self.playback, cx)))
             .child(
                 div()
                     .absolute()
@@ -849,51 +864,53 @@ impl NowPlaying {
         let locked_icon = |id: &'static str, icon: MaterialIcon, label: &'static str, cx: &App| {
             transport_icon(id, icon, label, cx).disabled(live_locked)
         };
-        let transport =
-            h_flex()
-                .w_full()
-                .layout_direction(LayoutDirection::Ltr)
-                .max_w(px(480. * scale))
-                .px(px(20.))
-                .py(px(14.))
-                .justify_evenly()
-                .items_center()
-                .child(self.overlay_focus.button(
+        let transport = h_flex()
+            .w_full()
+            .layout_direction(LayoutDirection::Ltr)
+            .max_w(px(480. * scale))
+            .px(px(20.))
+            .py(px(14.))
+            .justify_evenly()
+            .items_center()
+            .child(
+                self.overlay_focus.button(
                     OVERLAY_REWIND,
                     locked_icon("np-rewind", MaterialIcon::FastRewind, t(Str::CdRewind10), cx).on_click(
-                        cx.listener(|view, _, _, cx| PlayerTransport::of(&view.playback).seek_by(-SKIP_MS, cx)),
+                        cx.listener(|view, _, _, cx| PlayerTransport::of(&view.player).seek_by(-SKIP_MS, cx)),
                     ),
                     cx,
-                ))
-                .child(
-                    self.overlay_focus.button(
-                        OVERLAY_PREVIOUS,
-                        locked_icon("np-previous", MaterialIcon::SkipPrevious, t(Str::CdPrevious), cx)
-                            .on_click(cx.listener(|view, _, _, cx| PlayerTransport::of(&view.playback).skip_prev(cx))),
-                        cx,
-                    ),
-                )
-                .child(self.render_play_button(playing, buffering, scale, cx))
-                .child(
-                    self.overlay_focus.button(
-                        OVERLAY_NEXT,
-                        locked_icon("np-next", MaterialIcon::SkipNext, t(Str::CdNext), cx)
-                            .on_click(cx.listener(|view, _, _, cx| PlayerTransport::of(&view.playback).skip_next(cx))),
-                        cx,
-                    ),
-                )
-                .child(self.overlay_focus.button(
+                ),
+            )
+            .child(
+                self.overlay_focus.button(
+                    OVERLAY_PREVIOUS,
+                    locked_icon("np-previous", MaterialIcon::SkipPrevious, t(Str::CdPrevious), cx)
+                        .on_click(cx.listener(|view, _, _, cx| PlayerTransport::of(&view.player).skip_prev(cx))),
+                    cx,
+                ),
+            )
+            .child(self.render_play_button(playing, buffering, scale, cx))
+            .child(
+                self.overlay_focus.button(
+                    OVERLAY_NEXT,
+                    locked_icon("np-next", MaterialIcon::SkipNext, t(Str::CdNext), cx)
+                        .on_click(cx.listener(|view, _, _, cx| PlayerTransport::of(&view.player).skip_next(cx))),
+                    cx,
+                ),
+            )
+            .child(
+                self.overlay_focus.button(
                     OVERLAY_FORWARD,
-                    locked_icon("np-forward", MaterialIcon::FastForward, t(Str::CdForward10), cx).on_click(
-                        cx.listener(|view, _, _, cx| PlayerTransport::of(&view.playback).seek_by(SKIP_MS, cx)),
-                    ),
+                    locked_icon("np-forward", MaterialIcon::FastForward, t(Str::CdForward10), cx)
+                        .on_click(cx.listener(|view, _, _, cx| PlayerTransport::of(&view.player).seek_by(SKIP_MS, cx))),
                     cx,
-                ));
+                ),
+            );
 
         let time_size = px(10. * scale);
         let elapsed = play_clock.elapsed.as_ref().map(|elapsed| format!("{elapsed} / "));
         let total_color = play_clock.total_color(cx.theme().primary, rgb(OVERLAY_INK).into());
-        let total = match play_clock.live_button("np-live", seekable, &self.playback) {
+        let total = match play_clock.live_button("np-live", seekable, &self.player) {
             _ if crate::ymix_live::live_tag_shown(Some(current), cx) => crate::mini_player::live_duration_tag(
                 10. * scale,
                 white().opacity(0.15),
@@ -979,38 +996,40 @@ impl NowPlaying {
                     cx,
                 ))
             })
-            .child(
-                self.overlay_focus.button(
-                    OVERLAY_FULLSCREEN,
-                    on_video(
-                        sized_action_icon(
-                            "np-fullscreen",
-                            if fullscreen { MaterialIcon::FullscreenExit } else { MaterialIcon::Fullscreen },
-                            t(if fullscreen { Str::CdExitFullscreen } else { Str::CdFullscreen }),
-                            glyph,
-                            hit,
-                        ),
+            .when(fullscreen || crate::remote_play_ui::playing_on(cx).is_none(), |row| {
+                row.child(
+                    self.overlay_focus.button(
+                        OVERLAY_FULLSCREEN,
+                        on_video(
+                            sized_action_icon(
+                                "np-fullscreen",
+                                if fullscreen { MaterialIcon::FullscreenExit } else { MaterialIcon::Fullscreen },
+                                t(if fullscreen { Str::CdExitFullscreen } else { Str::CdFullscreen }),
+                                glyph,
+                                hit,
+                            ),
+                            cx,
+                        )
+                        .on_click(cx.listener(|view, _, window, cx| view.toggle_fullscreen(window, cx))),
                         cx,
-                    )
-                    .on_click(cx.listener(|view, _, window, cx| view.toggle_fullscreen(window, cx))),
-                    cx,
-                ),
-            );
+                    ),
+                )
+            });
         let actions_row = video_only
             .then(|| h_flex().gap(px(4.)).items_center().children(self.overlay_player_actions(current, scale, cx)));
-        let playback = self.playback.clone();
+        let player = self.player.clone();
         let seek_stop = SliderStop {
             value_text: Some(play_clock.spoken.clone().into()),
             on_step: Some(Rc::new(move |delta, _, cx| {
-                PlayerTransport::of(&playback).seek_by(delta as i64 * SEEK_KEY_STEP_MS, cx)
+                PlayerTransport::of(&player).seek_by(delta as i64 * SEEK_KEY_STEP_MS, cx)
             })),
             ..SliderStop::new("np-seek", t(Str::A11yPlaybackPosition))
         };
         let (live_fraction, buffered) = {
-            let playback = self.playback.read(cx);
+            let player = self.player.read(cx).view(cx);
             (
-                crate::ymix_live::live_fraction(playback.position_ms, playback.duration_ms, cx),
-                crate::ymix_live::live_fraction(playback.buffered_ms, playback.duration_ms, cx),
+                crate::ymix_live::live_fraction(player.position_ms(), player.duration_ms(), cx),
+                crate::ymix_live::live_fraction(player.buffered_ms(), player.duration_ms(), cx),
             )
         };
         let seek = self
@@ -1035,7 +1054,7 @@ impl NowPlaying {
                             if crate::ymix_live::live_trimmed(cx) {
                                 &[]
                             } else {
-                                self.playback.read(cx).skip_segments()
+                                self.player.read(cx).view(cx).skip_segments()
                             },
                             duration,
                             self.seek.read(cx).percentage().end,
@@ -1122,22 +1141,22 @@ impl NowPlaying {
     /// The CC control, absent when the video has no caption tracks: Off, each track, and YouTube's
     /// auto-translations in a submenu; a pick turns captions on.
     fn caption_button(&self, glyph: f32, hit: f32, cx: &App) -> Option<AnyElement> {
-        let playback = self.playback.read(cx);
-        if playback.caption_tracks.is_empty() {
+        let player = self.player.read(cx).view(cx);
+        if player.caption_tracks().is_empty() {
             return None;
         }
-        let (visible, selected) = (playback.captions, playback.caption_selected.clone());
+        let (visible, selected) = (player.captions(), player.caption_selected().map(str::to_owned));
         let is_on = move |track: &CaptionTrack| {
             visible && selected.as_deref().is_some_and(|id| id == track.vss_id || id == track.language_code)
         };
         let (translations, tracks): (Vec<CaptionTrack>, Vec<CaptionTrack>) =
-            playback.caption_tracks.iter().cloned().partition(|track| track.kind == AUTO_TRANSLATE_KIND);
+            player.caption_tracks().iter().cloned().partition(|track| track.kind == AUTO_TRANSLATE_KIND);
         let on_track =
             tracks.iter().chain(&translations).find(|track| is_on(track)).map(|track| track.display_name.clone());
         let state = on_track.unwrap_or_else(|| t(Str::CaptionsOff).to_owned());
         let label = format!("{}, {state}", t(Str::CdCaptions));
         let caption_glyph = if visible { MaterialIcon::ClosedCaption } else { MaterialIcon::ClosedCaptionOffOutlined };
-        let target = self.playback.clone();
+        let target = self.player.clone();
         Some(
             on_video_menu(sized_action_icon("np-captions", caption_glyph, label, glyph, hit), cx)
                 .track_focus(&self.caption_focus)
@@ -1147,14 +1166,14 @@ impl NowPlaying {
                     menu = menu.item(
                         PopupMenuItem::new(t(Str::CaptionsOff))
                             .checked(!visible)
-                            .on_click(move |_, _, cx| off.update(cx, |playback, cx| playback.set_captions(false, cx))),
+                            .on_click(move |_, _, cx| off.update(cx, |player, cx| player.set_captions(false, cx))),
                     );
                     let pick = |track: &CaptionTrack| {
-                        let (playback, id) = (target.clone(), track.vss_id.clone());
+                        let (player, id) = (target.clone(), track.vss_id.clone());
                         let code = track.language_code.clone();
                         PopupMenuItem::new(track.display_name.clone()).checked(is_on(track)).on_click(
                             move |_, _, cx| {
-                                playback.update(cx, |playback, cx| playback.select_caption(id.clone(), cx));
+                                player.update(cx, |player, cx| player.select_caption(id.clone(), cx));
                                 record_caption_language(code.clone(), cx);
                             },
                         )
@@ -1201,7 +1220,7 @@ impl NowPlaying {
     /// the message, then Sign in and Retry when they apply. A followed station's live song that can't play
     /// here says so across the picture instead (the JVM `PlaybackFailure`).
     fn failure_panel(&self, controls: bool, cx: &mut Context<Self>) -> Option<Div> {
-        let PlaybackState::Error(failure) = &self.playback.read(cx).state else { return None };
+        let PlaybackState::Error(failure) = self.player.read(cx).view(cx).state() else { return None };
         if let Some(cant_play) =
             crate::ymix_live::live_cant_play(cx).filter(|_| crate::ymix_live::live_sync(cx).is_none())
         {
@@ -1225,13 +1244,14 @@ impl NowPlaying {
             );
         }
         if failure.retry {
-            actions = actions.child(self.overlay_focus.button(
-                OVERLAY_RETRY,
-                action("np-error-retry", t(Str::Retry)).on_click(
-                    cx.listener(|view, _, _, cx| view.playback.update(cx, |playback, cx| playback.retry(cx))),
+            actions = actions.child(
+                self.overlay_focus.button(
+                    OVERLAY_RETRY,
+                    action("np-error-retry", t(Str::Retry))
+                        .on_click(cx.listener(|view, _, _, cx| view.player.update(cx, |player, cx| player.retry(cx)))),
+                    cx,
                 ),
-                cx,
-            ));
+            );
         }
         Some(
             div()
@@ -1265,8 +1285,8 @@ impl NowPlaying {
     /// The cues on the picture's bottom, left-aligned at YouTube's inset, newest at the bottom;
     /// above the controls strip while it shows.
     fn caption_overlay(&self, controls: bool, audio_only: bool, cx: &App) -> Option<Div> {
-        let playback = self.playback.read(cx);
-        if !playback.captions || playback.caption_lines.is_empty() {
+        let player = self.player.read(cx).view(cx);
+        if !player.captions() || player.caption_lines().is_empty() {
             return None;
         }
         let look = crate::caption_style::CaptionLook::load(cx.global::<AppGraph>().settings.as_ref());
@@ -1293,7 +1313,7 @@ impl NowPlaying {
         let side = (width - picture_width) / 2. + picture_width * inset;
         let cue_width = (width - side * 2.).max(1.);
         let mut strip = self.caption_strip.borrow_mut();
-        let entries = strip.advance(&playback.caption_lines);
+        let entries = strip.advance(player.caption_lines());
         // Cue heights are estimated from the text (gpui lays text out later), with a box per cue.
         let heights: Vec<f32> =
             entries.iter().map(|(_, text)| cue_height(text, cue_width / look.scale) * look.scale).collect();
@@ -1333,7 +1353,7 @@ impl NowPlaying {
 
     /// The artist line; a YouTube video's opens its channel once the player names it.
     fn artist_line(&self, stop: usize, current: &QueueItem, cx: &mut Context<Self>) -> Option<Stateful<Div>> {
-        let details = self.playback.read(cx).current_details().cloned();
+        let details = self.player.read(cx).view(cx).current_details().cloned();
         let text =
             current.artist.clone().or_else(|| details.as_ref().and_then(|details| details.channel_title.clone()))?;
         let line = div().id(("np-channel", stop)).truncate().child(text.clone());
@@ -1356,7 +1376,7 @@ impl NowPlaying {
 
     /// The JVM `qualityChoices`: None while the item offers no choice.
     fn quality_choices(&self, cx: &App) -> Option<QualityChoices> {
-        let quality = self.playback.read(cx).video_quality();
+        let quality = self.player.read(cx).view(cx).video_quality();
         if quality.options.is_empty() {
             return None;
         }
@@ -1379,7 +1399,7 @@ impl NowPlaying {
     /// drawn in the overlay's ink at the overlay's scale.
     fn quality_chip(&self, focus: Option<FocusHandle>, over_video: Option<f32>, cx: &App) -> Option<AnyElement> {
         let QualityChoices { label: current, options: choices, selected } = self.quality_choices(cx)?;
-        let playback = self.playback.clone();
+        let player = self.player.clone();
         let ink: Hsla = rgb(OVERLAY_INK).into();
         let chip = Button::new(if over_video.is_some() { "np-quality-overlay" } else { "np-quality" })
             .when_some(focus, |chip, focus| chip.track_focus(&focus))
@@ -1397,9 +1417,9 @@ impl NowPlaying {
                 move |menu, _, cx| {
                     let mut menu = accent_choice_menu(menu, cx);
                     for (quality, text) in &choices {
-                        let (playback, pick) = (playback.clone(), quality.clone());
+                        let (player, pick) = (player.clone(), quality.clone());
                         menu = menu.item(PopupMenuItem::new(text.clone()).checked(*quality == selected).on_click(
-                            move |_, _, cx| playback.update(cx, |playback, cx| playback.set_quality(pick.clone(), cx)),
+                            move |_, _, cx| player.update(cx, |player, cx| player.set_quality(pick.clone(), cx)),
                         ));
                     }
                     menu
@@ -1430,7 +1450,7 @@ impl NowPlaying {
             actions.push(self.overlay_focus.button(OVERLAY_DETAILS, details, cx).into_any_element());
         }
         if !crate::ymix_live::live_following(cx) {
-            let speed = self.playback.read(cx).effects.speed;
+            let speed = self.player.read(cx).view(cx).effects().speed;
             let speed_value = (speed != 1.).then(|| format!("{}×", (speed * 100.).round() / 100.));
             let label = match &speed_value {
                 Some(value) => format!("{}, {value}", t(Str::MenuSpeedPitch)),
@@ -1450,12 +1470,15 @@ impl NowPlaying {
                 );
             }
         }
-        let equalizer = on_video(
-            sized_action_icon("np-equalizer", MaterialIcon::EqualizerOutlined, t(Str::SoundEq), glyph, hit),
-            cx,
-        )
-        .on_click(cx.listener(|_, _, _, cx| cx.emit(NowPlayingEvent::OpenEqualizer)));
-        actions.push(self.overlay_focus.button(OVERLAY_EQUALIZER, equalizer, cx).into_any_element());
+        let sound = crate::remote_play_ui::takes_sound(cx);
+        if sound {
+            let equalizer = on_video(
+                sized_action_icon("np-equalizer", MaterialIcon::EqualizerOutlined, t(Str::SoundEq), glyph, hit),
+                cx,
+            )
+            .on_click(cx.listener(|_, _, _, cx| cx.emit(NowPlayingEvent::OpenEqualizer)));
+            actions.push(self.overlay_focus.button(OVERLAY_EQUALIZER, equalizer, cx).into_any_element());
+        }
         if let Some(sponsor_block) =
             self.sponsor_block_button("np-sponsorblock-overlay", glyph, hit, rgb(OVERLAY_INK).into(), true, cx)
         {
@@ -1465,8 +1488,10 @@ impl NowPlaying {
             let download = self.download_button("np-download-overlay", target, glyph, hit, true, cx);
             actions.push(self.overlay_focus.button(OVERLAY_DOWNLOAD, download, cx).into_any_element());
         }
-        let sleep = self.sleep_button("np-sleep-overlay", glyph, hit, true, cx);
-        actions.push(self.overlay_focus.button(OVERLAY_SLEEP, sleep, cx).into_any_element());
+        if sound {
+            let sleep = self.sleep_button("np-sleep-overlay", glyph, hit, true, cx);
+            actions.push(self.overlay_focus.button(OVERLAY_SLEEP, sleep, cx).into_any_element());
+        }
         if let Some(link) = share_link(current) {
             let share =
                 on_video(sized_action_icon("np-share", MaterialIcon::ShareOutlined, t(Str::CdShare), glyph, hit), cx)
@@ -1506,7 +1531,7 @@ impl NowPlaying {
         over_video: bool,
         cx: &mut Context<Self>,
     ) -> Option<Button> {
-        if crate::ymix_live::room_trims(cx) {
+        if crate::ymix_live::room_trims(cx) || crate::remote_play_ui::playing_on(cx).is_some() {
             return None;
         }
         let whitelisted = self.sponsor_block.read(cx).current.as_ref().map(|(_, whitelisted)| *whitelisted)?;
@@ -1527,9 +1552,9 @@ impl NowPlaying {
 
     /// The sleep timer's action, toggled and in the accent while a timer is armed, opening its dialog.
     fn sleep_button(&self, id: &'static str, glyph: f32, hit: f32, over_video: bool, cx: &mut Context<Self>) -> Button {
-        let playback = self.playback.read(cx);
-        let sleep_remaining = playback.sleep_remaining();
-        let sleep_after_current = playback.sleep_after_current;
+        let player = self.player.read(cx).view(cx);
+        let sleep_remaining = player.sleep_remaining();
+        let sleep_after_current = player.sleep_after_current();
         let sleep_armed = sleep_remaining.is_some() || sleep_after_current;
         let sleep_tooltip = match sleep_remaining {
             Some(left) => tf(Str::SleepPausingIn, &[&clock(left.as_millis() as i64)]),
@@ -1542,14 +1567,19 @@ impl NowPlaying {
             .when(sleep_armed, |button| button.text_color(accent))
             .tooltip(sleep_tooltip)
             .on_click(cx.listener(|view, _, window, cx| {
-                crate::sleep_timer::SleepTimerDialog::open(view.playback.clone(), window, cx)
+                crate::sleep_timer::SleepTimerDialog::open(view.player.clone(), window, cx)
             }))
     }
 
     /// Close, then download · SponsorBlock · sleep · quality · ⋮ on the right.
     fn render_top_bar(&self, current: &QueueItem, cx: &mut Context<Self>) -> AnyElement {
         let target = download_target(current);
-        let sleep = self.bar_focus.button(STOP_SLEEP, self.sleep_button("np-sleep", ICON, HIT, false, cx), cx);
+        // SponsorBlock and a reload are this computer's own player's; the sleep timer and the equalizer are the
+        // device played on's where it takes them.
+        let local = crate::remote_play_ui::playing_on(cx).is_none();
+        let sound = crate::remote_play_ui::takes_sound(cx);
+        let sleep =
+            sound.then(|| self.bar_focus.button(STOP_SLEEP, self.sleep_button("np-sleep", ICON, HIT, false, cx), cx));
 
         let quality = self
             .quality_chip(Some(self.bar_focus.handle(STOP_QUALITY, cx)), None, cx)
@@ -1568,7 +1598,7 @@ impl NowPlaying {
         }
         .join(" ")
             + " lyrics";
-        let queue_playback = self.playback.clone();
+        let queue_player = self.player.clone();
         let more = sized_action_icon("np-more", MaterialIcon::MoreVert, t(Str::CdMore), ICON, HIT)
             .track_focus(&self.bar_focus.handle(STOP_MORE, cx))
             .dropdown_menu_with_anchor(Anchor::TopRight, move |menu, window, cx| {
@@ -1599,14 +1629,15 @@ impl NowPlaying {
                             .on_click(move |_, window, cx| copy_share_link(&link, window, cx)),
                     );
                 }
-                let queue = queue_playback.clone();
+                let queue = queue_player.clone();
                 menu = menu.item(
                     PopupMenuItem::new(t(Str::QueueSaveAsYtPlaylist))
                         .icon(auto_mirrored(MaterialIcon::QueueMusicOutlined))
                         .on_click(move |_, window, cx| {
                             let video_ids: Vec<String> = queue
                                 .read(cx)
-                                .queue
+                                .view(cx)
+                                .queue()
                                 .iter()
                                 .filter_map(|item| item.video_id().map(str::to_owned))
                                 .collect();
@@ -1618,12 +1649,12 @@ impl NowPlaying {
                         }),
                 );
                 if let Some(creator) = StationCreator::current(cx) {
-                    let queue = queue_playback.clone();
+                    let queue = queue_player.clone();
                     menu = menu.item(
                         PopupMenuItem::new(t(Str::YmixCreateStationFromQueue))
                             .icon(icon(MaterialIcon::SensorsOutlined))
                             .on_click(move |_, window, cx| {
-                                let queue = queue.read(cx).queue.clone();
+                                let queue = queue.read(cx).view(cx).queue().to_vec();
                                 if queue.iter().all(|item| item.video_id().or(item.youtube_vid.as_deref()).is_none()) {
                                     window.push_notification(t(Str::YtPlaylistQueueEmpty), cx);
                                 } else {
@@ -1642,7 +1673,10 @@ impl NowPlaying {
                     ),
                 );
                 menu = menu.separator();
-                let effects = queue_playback.read(cx).effects;
+                let (effects, in_app) = {
+                    let player = queue_player.read(cx).view(cx);
+                    (player.effects(), player.in_app_audio_fx())
+                };
                 if !crate::ymix_live::live_following(cx) {
                     let speed = format!("{}×", crate::speed_pitch::trimmed(effects.speed));
                     let speed_pitch = view.clone();
@@ -1655,34 +1689,36 @@ impl NowPlaying {
                             }),
                     );
                 }
-                let preset = crate::audio_effects::preset_name(&effects.tone.eq_db).to_owned();
-                let equalizer = view.clone();
-                menu = menu.item(
-                    PopupMenuItem::new(t(Str::SoundEq))
-                        .detail(preset)
-                        .icon(icon(MaterialIcon::EqualizerOutlined))
-                        .on_click(move |_, _, cx| {
-                            equalizer.update(cx, |_, cx| cx.emit(NowPlayingEvent::OpenEqualizer)).ok();
-                        }),
-                );
-                let audio = queue_playback.read(cx).audio_tracks();
+                if sound {
+                    let preset = in_app.then(|| crate::audio_effects::preset_name(&effects.tone.eq_db).to_owned());
+                    let equalizer = view.clone();
+                    menu = menu.item(
+                        PopupMenuItem::new(t(Str::SoundEq))
+                            .when_some(preset, |item, preset| item.detail(preset))
+                            .icon(icon(MaterialIcon::EqualizerOutlined))
+                            .on_click(move |_, _, cx| {
+                                equalizer.update(cx, |_, cx| cx.emit(NowPlayingEvent::OpenEqualizer)).ok();
+                            }),
+                    );
+                }
+                let audio = queue_player.read(cx).view(cx).audio_tracks();
                 if audio.tracks.len() > 1 {
                     let current = audio
                         .tracks
                         .iter()
                         .find(|track| audio.selected.as_ref() == Some(&track.id))
                         .map(|track| track.display_name.clone());
-                    let (tracks, selected, target) = (audio.tracks, audio.selected, queue_playback.clone());
+                    let (tracks, selected, target) = (audio.tracks, audio.selected, queue_player.clone());
                     let submenu = PopupMenu::build(window, cx, move |submenu, _, cx| {
                         let mut submenu =
                             accent_choice_menu(submenu, cx).min_w(px(MORE_MENU_WIDTH)).max_w(px(MORE_MENU_WIDTH));
                         for track in &tracks {
-                            let (playback, id) = (target.clone(), track.id.clone());
+                            let (player, id) = (target.clone(), track.id.clone());
                             submenu = submenu.item(
                                 PopupMenuItem::new(track.display_name.clone())
                                     .checked(selected.as_ref() == Some(&track.id))
                                     .on_click(move |_, _, cx| {
-                                        playback.update(cx, |playback, cx| playback.select_audio_track(id.clone(), cx))
+                                        player.update(cx, |player, cx| player.select_audio_track(id.clone(), cx))
                                     }),
                             );
                         }
@@ -1694,11 +1730,14 @@ impl NowPlaying {
                             .when_some(current, |item, name| item.detail(name)),
                     );
                 }
-                let reload = queue_playback.clone();
+                if !local {
+                    return menu;
+                }
+                let reload = queue_player.clone();
                 menu.separator().item(
                     PopupMenuItem::new(t(Str::MenuReloadPlayer))
                         .icon(icon(MaterialIcon::RefreshOutlined))
-                        .on_click(move |_, _, cx| reload.update(cx, |playback, cx| playback.reload(cx))),
+                        .on_click(move |_, _, cx| reload.update(cx, |player, cx| player.reload(cx))),
                 )
             })
             .on_open_change(self.hold_while_open(MENU_MORE));
@@ -1729,7 +1768,7 @@ impl NowPlaying {
                 self.sponsor_block_button("np-sponsorblock", ICON, HIT, cx.theme().muted_foreground, false, cx),
                 |bar, sponsor_block| bar.child(self.bar_focus.button(STOP_SPONSOR_BLOCK, sponsor_block, cx)),
             )
-            .child(sleep)
+            .children(sleep)
             .children(quality)
             .child(self.bar_focus.wrap(STOP_MORE, more, cx))
             .into_any_element()
@@ -1738,17 +1777,15 @@ impl NowPlaying {
     /// "Up next", n of total, scroll to the playing song while it is off screen, or the followed room or station;
     /// then repeat and shuffle, or "ymix sync".
     fn render_queue_header(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
-        let playback = self.playback.read(cx);
-        let locate = playing_row_off_screen(&self.queue_rows, playback.index, playback.queue.len(), window);
+        let player = self.player.read(cx).view(cx);
+        let (index, loaded) = (player.index(), player.queue().len());
+        let locate = playing_row_off_screen(&self.queue_rows, index, loaded, window);
         self.locate_shown.set(locate);
-        let (loop_mode, shuffle) = (playback.nav.loop_mode, playback.nav.shuffle);
+        let (loop_mode, shuffle) = (player.loop_mode(), player.shuffle());
         // The JVM displayTotal: the playlist's length while its queue is still loading.
-        let total = playback
-            .more
-            .as_ref()
-            .and_then(|more| more.total_count)
-            .map_or(playback.queue.len(), |total| (total.max(0) as usize).max(playback.queue.len()));
-        let position = tf(Str::A11yXOfY, &[&(playback.index + 1), &total]);
+        let total =
+            player.more().and_then(|more| more.total_count).map_or(loaded, |total| (total.max(0) as usize).max(loaded));
+        let position = tf(Str::A11yXOfY, &[&(index + 1), &total]);
         let live_title = self.ranking().map(|live| live.title(cx));
         let station_title = crate::ymix_live::live_station(cx).map(|station| self.station_queue_title(station, cx));
         let station_shown = station_title.is_some();
@@ -1809,7 +1846,7 @@ impl NowPlaying {
                             .when(repeating, |button| button.text_color(locked_alpha(accent, following)))
                             .disabled(following)
                             .on_click(cx.listener(move |view, _, _, cx| {
-                                view.playback.update(cx, |playback, cx| playback.set_loop_mode(loop_mode.cycled(), cx))
+                                view.player.update(cx, |player, cx| player.set_loop_mode(loop_mode.cycled(), cx))
                             })),
                             cx,
                         ),
@@ -1822,7 +1859,7 @@ impl NowPlaying {
                                 .when(shuffle, |button| button.text_color(locked_alpha(accent, following)))
                                 .disabled(following)
                                 .on_click(cx.listener(move |view, _, _, cx| {
-                                    view.playback.update(cx, |playback, cx| playback.set_shuffle(!shuffle, cx))
+                                    view.player.update(cx, |player, cx| player.set_shuffle(!shuffle, cx))
                                 })),
                             cx,
                         ),
@@ -1895,7 +1932,7 @@ impl NowPlaying {
 
     /// Scrolls the queue so the playing row lands mid-viewport, as the JVM `rememberLocateCurrent`.
     fn locate_current(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let index = self.playback.read(cx).index;
+        let index = self.player.read(cx).view(cx).index();
         let Some(visible) = self.queue_rows.visible_rows(window) else { return };
         self.queue_rows.scroll_to_row(index.saturating_sub(visible.len() / 2), window);
         cx.notify();
@@ -1903,24 +1940,24 @@ impl NowPlaying {
 
     /// A queue row's ⋮ menu: radio, play next, the video's or the local file's actions, remove.
     fn queue_item_menu(&self, position: usize, active: bool, item: &QueueItem, cx: &mut Context<Self>) -> ItemMenu {
-        let (playback, view, item) = (self.playback.clone(), cx.entity().downgrade(), item.clone());
+        let (player, view, item) = (self.player.clone(), cx.entity().downgrade(), item.clone());
         let live_row = item.media_id.is_some_and(|media_id| self.live_row(media_id, cx));
         ItemMenu::new(move |mut menu, _, cx| {
             let video_id = item.video_id().map(str::to_owned);
             let downloadable = item.downloadable().is_some();
             let following = crate::ymix_live::live_following(cx);
             if downloadable {
-                let (radio, item) = (playback.clone(), item.clone());
-                menu =
-                    menu.item(PopupMenuItem::new(t(Str::MenuStartRadio)).on_click(move |_, _, cx| {
-                        radio.update(cx, |playback, cx| playback.start_radio(item.clone(), cx))
-                    }));
+                let (radio, item) = (player.clone(), item.clone());
+                menu = menu.item(
+                    PopupMenuItem::new(t(Str::MenuStartRadio))
+                        .on_click(move |_, _, cx| radio.update(cx, |player, cx| player.start_radio(item.clone(), cx))),
+                );
             }
             if !active && !following {
-                let next = playback.clone();
+                let next = player.clone();
                 menu = menu.item(
                     PopupMenuItem::new(t(Str::QueueNext))
-                        .on_click(move |_, _, cx| next.update(cx, |playback, cx| playback.move_next(position, cx))),
+                        .on_click(move |_, _, cx| next.update(cx, |player, cx| player.move_next(position, cx))),
                 );
             }
             match (&video_id, &item.source) {
@@ -1963,11 +2000,11 @@ impl NowPlaying {
                 }
                 (None, _) => {}
             }
-            let remove = playback.clone();
+            let remove = player.clone();
             menu.when(!following, |menu| {
                 menu.item(
                     PopupMenuItem::new(t(Str::RemoveFromQueue))
-                        .on_click(move |_, _, cx| remove.update(cx, |playback, cx| playback.remove_at(position, cx))),
+                        .on_click(move |_, _, cx| remove.update(cx, |player, cx| player.remove_at(position, cx))),
                 )
             })
         })
@@ -2085,8 +2122,8 @@ impl NowPlaying {
         if let Some(live) = self.ranking() {
             return live.render_queue(window, cx).into_any_element();
         }
-        let playback = self.playback.read(cx);
-        let (queue, index) = (playback.queue.clone(), playback.index);
+        let player = self.player.read(cx).view(cx);
+        let (queue, index) = (player.queue().to_vec(), player.index());
         let theme = cx.theme().clone();
         let thumb = if large { 60. } else { 48. };
         let lifted = self.reorder.lifted();
@@ -2223,13 +2260,11 @@ impl NowPlaying {
                             cx.stop_propagation();
                             let Some(target) = target else { return };
                             view.reorder.moved(position, target, cx);
-                            view.playback.update(cx, |playback, cx| playback.move_item(position, target, cx));
+                            view.player.update(cx, |player, cx| player.move_item(position, target, cx));
                             window.focus(&view.queue_focus.handle(target, cx), cx);
                         }))
                         .on_click(
-                            cx.listener(move |view, _, _, cx| {
-                                PlayerTransport::of(&view.playback).play_at(position, cx)
-                            }),
+                            cx.listener(move |view, _, _, cx| PlayerTransport::of(&view.player).play_at(position, cx)),
                         ),
                     Some(&menu),
                 ),
@@ -2246,7 +2281,7 @@ impl NowPlaying {
             queue.len(),
             cx.listener(|view, event: &ReorderEvent, _, cx| {
                 if let ReorderEvent::Moved { from, to } = *event {
-                    view.playback.update(cx, |playback, cx| playback.move_item(from, to, cx));
+                    view.player.update(cx, |player, cx| player.move_item(from, to, cx));
                 }
             }),
         );
@@ -2297,11 +2332,11 @@ impl NowPlaying {
 
     /// Where focus goes once a queue page the user asked for settles: see [`LoadMoreFocus`].
     fn settle_queue_more_focus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let playback = self.playback.read(cx);
-        let more = playback.more.as_ref();
+        let player = self.player.read(cx).view(cx);
+        let more = player.more();
         let loading = more.is_some_and(|more| more.loading);
         let control_back = more.is_some_and(|more| more.error.is_some() || more.has_more);
-        let loaded = playback.queue.len();
+        let loaded = player.queue().len();
         let Some(settled) = self.queue_more_focus.settle(loading, loaded, window) else { return };
         let control = control_back.then(|| self.bar_focus.handle(STOP_QUEUE_MORE, cx));
         if let Some(target) = settled.target(|index| Some(self.queue_focus.handle(index, cx)), control, None) {
@@ -2312,16 +2347,16 @@ impl NowPlaying {
     /// The end of a growing queue: Load more, its progress, a failure with Retry, or the list's end
     /// (the JVM QueueMoreRow).
     fn render_queue_more(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let more = self.playback.read(cx).more.clone()?;
+        let more = self.player.read(cx).view(cx).more().cloned()?;
         let muted = cx.theme().muted_foreground;
         let load_more = |id: &'static str, label: &'static str, view: &Self, cx: &mut Context<Self>| {
             view.bar_focus.button(
                 STOP_QUEUE_MORE,
                 Button::new(id).outline().rounded_full().small().label(label).on_click(cx.listener(
                     |view, _, window, cx| {
-                        let loaded = view.playback.read(cx).queue.len();
+                        let loaded = view.player.read(cx).view(cx).queue().len();
                         view.queue_more_focus.start(loaded, window, cx);
-                        view.playback.update(cx, |playback, cx| playback.load_more(cx));
+                        view.player.update(cx, |player, cx| player.load_more(cx));
                     },
                 )),
                 cx,
@@ -2387,7 +2422,7 @@ impl Render for NowPlaying {
                 self.end_fullscreen();
             }
         }
-        let Some(current) = self.playback.read(cx).current().cloned() else { return div().into_any_element() };
+        let Some(current) = self.player.read(cx).view(cx).current().cloned() else { return div().into_any_element() };
         let viewport = window.viewport_size();
         let (width, height) = (f32::from(viewport.width), f32::from(viewport.height));
         self.landscape = width > height && width >= 640.;

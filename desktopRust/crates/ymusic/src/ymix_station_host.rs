@@ -25,7 +25,7 @@ use crate::elevated_dialog::{
 use crate::graph::on_core;
 use crate::lazy_rows::LazyRows;
 use crate::ymix_brand::station_row_heading;
-use crate::ymix_live::{YmixLive, live_first};
+use crate::ymix_live::live_first;
 use crate::ymix_station_creator_parts::{
     ADD_THUMB_WIDTH, COMPACT_PRIMARY_HEIGHT, ConfirmText, DIALOG_BUTTON_HEIGHT, GoLiveDialog, GoLiveShown, LINE_ICON,
     OnPress, ROUND_BUTTON, ROUND_ICON, StationConfirmDialog, accent_pill, length_and_channel, on_view, outlined_pill,
@@ -71,7 +71,6 @@ pub(crate) struct StationHost {
     station_id: String,
     stations: Arc<YmixStations>,
     room: Arc<YmixRoom>,
-    live: Entity<YmixLive>,
     /// The account's stations, from My stations' list.
     mine: Entity<MyStations>,
     ui: WeakEntity<YmixStationsView>,
@@ -99,7 +98,7 @@ pub(crate) struct StationHost {
 impl StationHost {
     pub(crate) fn new(
         station_id: String,
-        (stations, room, live): (Arc<YmixStations>, Arc<YmixRoom>, Entity<YmixLive>),
+        (stations, room): (Arc<YmixStations>, Arc<YmixRoom>),
         (mine, ui): (Entity<MyStations>, WeakEntity<YmixStationsView>),
         screen: HostScreen,
         log: Logger,
@@ -109,7 +108,6 @@ impl StationHost {
             station_id,
             stations,
             room,
-            live,
             mine,
             ui,
             screen,
@@ -248,8 +246,7 @@ impl StationHost {
 
     /// `video` plays for the creator alone, out of sync; the station plays on for everyone else.
     fn just_for_me(&mut self, video: &YmixStationVideo, window: &mut Window, cx: &mut Context<Self>) {
-        self.room.join(&self.station_id);
-        self.live.update(cx, |live, cx| live.play_own(&video.track, cx));
+        crate::ymix_live::live_pick(&self.station_id, &video.track, cx);
         if self.dialog.take().is_some() {
             window.close_dialog(cx);
         }

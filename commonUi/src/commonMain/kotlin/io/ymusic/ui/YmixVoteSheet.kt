@@ -123,6 +123,7 @@ internal fun VoteSheet(room: YmixRoom, target: VoteSheetTarget, me: YmixMe?, clo
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = DesignColors.SurfaceElevated,
         ) {
+            DialogVolumeKeys()
             Column(
                 Modifier.fillMaxWidth().navigationBarsPadding()
                     .padding(start = DesignSpacing.Space16 + DesignSpacing.Space4, end = DesignSpacing.Space16 + DesignSpacing.Space4, bottom = DesignSpacing.Space24),

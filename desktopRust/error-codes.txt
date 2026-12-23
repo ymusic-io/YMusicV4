@@ -8,6 +8,7 @@
 # Mint = grep this file for a free number, add a `-` row in the same commit as the throw site.
 # Ranges: R1xxxx ym-quickjs | R2xxxx ym-engine | R3xxxx ym-common / ym-remote-config (HTTP, config service)
 #         R32xxx ym-ymusic-account (the ymusic account service) | R33xxx ym-ymix (the ymix room service)
+#         R34xxx ym-remote-play (remote play)
 #         R97xxx the ymusic account dialogs and the ymix screen (ymusic)
 #         R4xxxx ym-ffmpeg | R5xxxx ym-store / ym-scanner | R6xxxx ym-player | R7xxxx ym-download / ym-ytmedia
 #         R8xxxx ym-mse | R9xxxx ym-app / ym-ui / ym-shell / ym-update / ym-settings / ym-logstore / ym-telemetry
@@ -61,6 +62,13 @@ R33009 D ymix: the ymix.enabled setting could not be saved to app.db (logged; th
 R33010 D ymix room: the live channel stopped on a failure that is neither the network (an I/O failure, a gateway answering for the service) nor one of the session's own refusals, and carries no code of its own, or on a panic; the room shows it with Try again (YmixRoom::connection; Kotlin E94012)
 R33011 - ymix stations: a /v1/ymix/stations answer lacks what the contract promises (HttpYmixApi parse; Kotlin E94015)
 R33012 - ymix: the ymix.stations setting could not be saved to app.db (logged; the answer holds for this run, the next launch asks again)
+R34001 - remote play: the device service answered an error status whose body is not a JSON reason, other than a gateway's 502–504 (RemoteDevicesError::Gateway, the network category) (HttpRemoteDevicesApi answer; the JVM E95001)
+R34002 - remote play: the device service answered an error status with no `error` reason, other than a gateway's 502–504 (RemoteDevicesError::Gateway, the network category) (HttpRemoteDevicesApi answer; the JVM E95002)
+R34003 - remote play: the device service refused with a reason this build doesn't know (RemoteDevicesError::Refusal; the JVM E95003)
+R34004 - remote play: the device service answered success with a body that is not JSON (HttpRemoteDevicesApi answer; the JVM E95004)
+R34005 - remote play: a device service success body lacks what the contract promises (HttpRemoteDevicesApi parse; the JVM E95005)
+R34006 - remote play: the handshake with the device to control failed: an unreadable hello, a bad public key, a frame that does not open, a pipe that ends between the hello and the first state; the connection shows it as Lost(Refused). A version gap carries no code (Lost(UpdateDevice|UpdateThis)), nor does a pipe that ends before the hello (RemoteDevices refuse; the JVM E95006)
+R34007 - remote play: listing the account's devices failed with no code of its own (RemotePlayMode::refresh in ymusic; the JVM E95007)
 R40001 D ffmpeg: no ffmpeg binary found (YMUSIC_FFMPEG, beside the executable, the dev build)
 R40002 D ffmpeg: the ffmpeg binary could not be started
 R40003 D ffmpeg: a metadata or image run passed its timeout and was killed

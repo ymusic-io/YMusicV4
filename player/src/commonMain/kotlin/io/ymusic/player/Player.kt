@@ -191,6 +191,12 @@ interface Player {
 
     fun setEqBands(bands: List<Float>)
 
+    /** Sets band [index] of [PlaybackConfig.eqBands], the others as they are. */
+    fun setEqBand(index: Int, db: Float) {
+        val bands = config.value.eqBands
+        setEqBands(List(maxOf(bands.size, index + 1)) { if (it == index) db else bands.getOrElse(it) { 0f } })
+    }
+
     fun setBassBoost(db: Float)
 
     fun setVirtualizer(width: Float)

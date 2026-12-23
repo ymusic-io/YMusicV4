@@ -151,7 +151,8 @@ private val EQ_PRESETS = listOf(
 /**
  * Equalizer: a mixing-desk bank of ten faders, a preset menu in the title bar, and bass / virtualizer knobs.
  * On shells that support it, a "Use system sound effects" switch heads it; the controls are read-only and dimmed
- * while [io.ymusic.player.PlaybackConfig.inAppAudioFx] is off.
+ * while [io.ymusic.player.PlaybackConfig.inAppAudioFx] is off. For a device played on, the switch is that device's
+ * own and shows only while on.
  */
 @Composable
 internal fun EqualizerFxSheet(graph: AppGraph, onDismiss: () -> Unit) {
@@ -189,7 +190,9 @@ internal fun EqualizerFxSheet(graph: AppGraph, onDismiss: () -> Unit) {
             Modifier.verticalScroll(scroll).padding(vertical = DesignSpacing.Space16),
             verticalArrangement = Arrangement.spacedBy(DesignSpacing.Space16),
         ) {
-            if (graph.systemAudioEffects) {
+            if (LocalPlayingOn.current != null) {
+                if (!enabled) SwitchRow(checked = true, Res.string.settings_system_audio_fx, Res.string.settings_system_audio_fx_hint)
+            } else if (graph.systemAudioEffects) {
                 ToggleRow(
                     graph,
                     AppSettings.systemAudioEffects,
@@ -203,7 +206,7 @@ internal fun EqualizerFxSheet(graph: AppGraph, onDismiss: () -> Unit) {
                     bands = bands,
                     enabled = enabled,
                     onPreampChange = { player.setPreamp(it) },
-                    onBandChange = { index, db -> player.setEqBands(bands.toMutableList().also { it[index] = db }) },
+                    onBandChange = { index, db -> player.setEqBand(index, db) },
                     modifier = controls,
                 )
                 if (enabled) {

@@ -15,6 +15,7 @@ use ym_engine::yt::{YtFeedItem, YtThumb};
 use ym_engine::{DynamicEngine, EngineError};
 use ym_i18n::{Str, t, tf};
 use ym_mse::Presenter;
+use ym_remote_play::QueueOrigin;
 
 use crate::audio_effects::AudioEffects;
 use crate::graph::{AppGraph, on_core};
@@ -189,16 +190,16 @@ pub enum Source {
 
 /// What a play tap asked for, compared by value to spot a repeat tap (the JVM QueueRequest).
 #[derive(Debug, Clone, PartialEq)]
-struct QueueRequest {
+pub(crate) struct QueueRequest {
     origin: &'static str,
-    sources: Vec<Source>,
-    index: usize,
+    pub(crate) sources: Vec<Source>,
+    pub(crate) index: usize,
     source: Option<String>,
     shuffle: Option<bool>,
 }
 
 impl QueueRequest {
-    fn new(
+    pub(crate) fn new(
         origin: &'static str,
         items: &[QueueItem],
         index: usize,
@@ -470,9 +471,15 @@ pub struct Playback {
     local_generation: u64,
     active: Option<Active>,
     pub queue: Vec<QueueItem>,
+    /// Names each of `queue`, in the same order: an entry keeps its id across add, move, remove and the
+    /// queue's growth, a new queue names every entry anew, and no id is used twice in a run.
+    pub entry_ids: Vec<i64>,
+    last_entry_id: i64,
     pub index: usize,
     /// Names the queue the last play started: Play again saves it under this.
     pub queue_id: String,
+    /// Where the queue came from (the JVM `QueueState.origin`).
+    pub origin: QueueOrigin,
     /// The last play tap and the queue it made, to spot a repeat tap ([`Self::start_once`]).
     last_request: Option<QueueRequest>,
     last_request_queue_id: String,
@@ -606,8 +613,11 @@ impl Playback {
             local_generation: 0,
             active: None,
             queue: Vec::new(),
+            entry_ids: Vec::new(),
+            last_entry_id: 0,
             index: 0,
             queue_id: String::new(),
+            origin: QueueOrigin::Unknown,
             last_request: None,
             last_request_queue_id: String::new(),
             queue_revision: 0,
@@ -885,7 +895,7 @@ impl Playback {
             let source = NextQueueSource::playlist(url, &videos, total_count, queue_source_log(cx));
             playback.index = index;
             playback.queue = items;
-            playback.start_queue(source, cx);
+            playback.start_queue(source, QueueOrigin::Playlist, cx);
         });
     }
 
@@ -900,7 +910,7 @@ impl Playback {
                 self.start_once(request, cx, move |playback, cx| {
                     playback.index = index;
                     playback.queue = items;
-                    playback.start_queue(None, cx);
+                    playback.start_queue(None, QueueOrigin::Playlist, cx);
                 });
             }
             None => self.start_radio(QueueItem::from_feed(&item), cx),
@@ -923,34 +933,41 @@ impl Playback {
         self.queue = vec![QueueItem::from_feed(&item)];
         self.index = 0;
         self.start_position_ms = start_ms.unwrap_or(0).max(0);
-        self.start_queue(source, cx);
+        self.start_queue(source, QueueOrigin::Link, cx);
     }
 
     /// The JVM setQueue for the queue just set: a new queue id, `source` attached, then the current
     /// item loads, playing.
-    fn start_queue(&mut self, source: Option<NextQueueSource>, cx: &mut Context<Self>) {
+    fn start_queue(&mut self, source: Option<NextQueueSource>, origin: QueueOrigin, cx: &mut Context<Self>) {
         self.attach_source(source.filter(|_| !self.queue.is_empty()));
         self.new_queue();
+        self.origin = origin;
         self.play_when_ready = true;
         self.publish_queue(false, cx);
         self.load_current(cx);
     }
 
-    /// The JVM Player.setQueue for a queue its caller names (ymix live mode, `ymix:<room>`): `items`
-    /// from `index`, `start_position_ms` into it, playing while `play_when_ready`, with no source to grow from.
+    /// The JVM Player.setQueue: `items` from `index`, `start_position_ms` into it, playing while
+    /// `play_when_ready`, growing from `source`. A `queue_id` resumes a queue as the same queue (ymix live
+    /// mode's `ymix:<room>`); `None` mints one.
+    #[allow(clippy::too_many_arguments)]
     pub fn set_queue(
         &mut self,
         items: Vec<QueueItem>,
         index: usize,
         start_position_ms: i64,
-        queue_id: String,
+        queue_id: Option<String>,
         play_when_ready: bool,
+        source: Option<NextQueueSource>,
+        origin: QueueOrigin,
         cx: &mut Context<Self>,
     ) {
-        self.attach_source(None);
+        self.attach_source(source.filter(|_| !items.is_empty()));
         self.index = index.min(items.len().saturating_sub(1));
         self.queue = items;
-        self.queue_id = queue_id;
+        self.name_entries();
+        self.queue_id = queue_id.unwrap_or_else(|| uuid::Uuid::new_v4().to_string());
+        self.origin = origin;
         self.queue_revision += 1;
         self.nav.reset(self.index);
         self.play_when_ready = play_when_ready;
@@ -965,9 +982,23 @@ impl Playback {
     }
 
     fn new_queue(&mut self) {
+        self.name_entries();
         self.queue_id = uuid::Uuid::new_v4().to_string();
         self.queue_revision += 1;
         self.nav.reset(self.index);
+    }
+
+    fn mint_entry_ids(&mut self, count: usize) -> Vec<i64> {
+        (0..count)
+            .map(|_| {
+                self.last_entry_id += 1;
+                self.last_entry_id
+            })
+            .collect()
+    }
+
+    fn name_entries(&mut self) {
+        self.entry_ids = self.mint_entry_ids(self.queue.len());
     }
 
     /// Resumes a saved queue as the same queue, `start_ms` into its current item, its playlist or
@@ -993,7 +1024,9 @@ impl Playback {
             playback.attach_source(source);
             playback.index = index;
             playback.queue = items;
+            playback.name_entries();
             playback.queue_id = queue_id;
+            playback.origin = QueueOrigin::Resume;
             playback.queue_revision += 1;
             playback.nav.reset(playback.index);
             playback.start_position_ms = start_ms.max(0);
@@ -1010,12 +1043,26 @@ impl Playback {
             return;
         }
         if self.queue.is_empty() {
-            self.play_queue(items, 0, None, cx);
+            self.play_queue(items, 0, None, QueueOrigin::Unknown, cx);
             return;
+        }
+        self.add_next(items, cx);
+    }
+
+    /// The JVM `Player.addToPlayNext`: `items`, in order, behind the songs already queued with Play next; at the end
+    /// of a queue that was empty, without starting them. Dropped while `queue_locked`.
+    pub fn add_next(&mut self, items: Vec<QueueItem>, cx: &mut Context<Self>) {
+        if items.is_empty() || self.queue_locked {
+            return;
+        }
+        if self.queue.is_empty() {
+            return self.add(items, None, false, cx);
         }
         for item in items {
             let at = self.nav.add_next(self.index);
             self.queue.insert(at, item);
+            let entry_id = self.mint_entry_ids(1)[0];
+            self.entry_ids.insert(at, entry_id);
         }
         self.queue_revision += 1;
         self.publish_queue(true, cx);
@@ -1032,6 +1079,8 @@ impl Playback {
         if from != to {
             let item = self.queue.remove(from);
             self.queue.insert(to, item);
+            let entry_id = self.entry_ids.remove(from);
+            self.entry_ids.insert(to, entry_id);
             self.index = moved_index(self.index, from, to);
         }
         self.queue_revision += 1;
@@ -1046,10 +1095,35 @@ impl Playback {
             return;
         }
         if self.queue.is_empty() {
-            self.play_queue(items, 0, None, cx);
+            self.play_queue(items, 0, None, QueueOrigin::Unknown, cx);
             return;
         }
-        self.queue.extend(items);
+        self.add(items, None, owner, cx);
+    }
+
+    /// The JVM `Player.add`: `items`, in order, at `at` (the end when `None`), the current item playing on; a queue
+    /// that was empty gets them without starting them. Dropped while `queue_locked`, unless by the lock's `owner`.
+    pub fn add(&mut self, items: Vec<QueueItem>, at: Option<usize>, owner: bool, cx: &mut Context<Self>) {
+        if items.is_empty() || (self.queue_locked && !owner) {
+            return;
+        }
+        let at = at.unwrap_or(self.queue.len()).min(self.queue.len());
+        let count = items.len();
+        let was_empty = self.queue.is_empty();
+        let entry_ids = self.mint_entry_ids(count);
+        self.queue.splice(at..at, items);
+        self.entry_ids.splice(at..at, entry_ids);
+        if was_empty {
+            self.index = 0;
+            self.nav.reset(0);
+        } else {
+            for _ in 0..count {
+                self.nav.inserted_at(at);
+            }
+            if self.index >= at {
+                self.index += count;
+            }
+        }
         self.queue_revision += 1;
         self.publish_queue(true, cx);
         cx.notify();
@@ -1060,7 +1134,13 @@ impl Playback {
     pub fn replace_around(&mut self, mut items: Vec<QueueItem>, index: usize, cx: &mut Context<Self>) {
         let Some(current) = self.current() else { return };
         items[index] = current.clone();
+        let current_id = self.entry_ids.get(self.index).copied();
+        let mut entry_ids = self.mint_entry_ids(items.len());
+        if let Some(current_id) = current_id {
+            entry_ids[index] = current_id;
+        }
         self.queue = items;
+        self.entry_ids = entry_ids;
         self.index = index;
         self.queue_revision += 1;
         self.nav.reset(index);
@@ -1084,6 +1164,8 @@ impl Playback {
         }
         let item = self.queue.remove(from);
         self.queue.insert(to, item);
+        let entry_id = self.entry_ids.remove(from);
+        self.entry_ids.insert(to, entry_id);
         self.index = moved_index(self.index, from, to);
         self.nav.moved(from, to);
         self.queue_revision += 1;
@@ -1099,7 +1181,7 @@ impl Playback {
         self.start_once(request, cx, move |playback, cx| {
             playback.queue = items;
             playback.index = 0;
-            playback.start_queue(Some(NextQueueSource::radio(&video_id, queue_source_log(cx))), cx);
+            playback.start_queue(Some(NextQueueSource::radio(&video_id, queue_source_log(cx))), QueueOrigin::Radio, cx);
         });
     }
 
@@ -1138,6 +1220,7 @@ impl Playback {
         }
         self.attach_source(None);
         self.queue.clear();
+        self.entry_ids.clear();
         self.queue_id.clear();
         self.queue_revision += 1;
         self.index = 0;
@@ -1154,6 +1237,7 @@ impl Playback {
             return;
         }
         self.queue.remove(index);
+        self.entry_ids.remove(index);
         self.queue_revision += 1;
         let was_current = index == self.index;
         if index < self.index {
@@ -1331,9 +1415,15 @@ impl Playback {
         cx.notify();
     }
 
-    /// Plays `items` in order from `index`.
     /// Plays `items` from `index`; `shuffle` sets the mode first, `None` keeps it (the JVM playLocal).
-    pub fn play_queue(&mut self, items: Vec<QueueItem>, index: usize, shuffle: Option<bool>, cx: &mut Context<Self>) {
+    pub fn play_queue(
+        &mut self,
+        items: Vec<QueueItem>,
+        index: usize,
+        shuffle: Option<bool>,
+        origin: QueueOrigin,
+        cx: &mut Context<Self>,
+    ) {
         let index = index.min(items.len().saturating_sub(1));
         let request = QueueRequest::new("library", &items, index, None, shuffle);
         self.start_once(request, cx, move |playback, cx| {
@@ -1342,7 +1432,7 @@ impl Playback {
             }
             playback.index = index;
             playback.queue = items;
-            playback.start_queue(None, cx);
+            playback.start_queue(None, origin, cx);
         });
     }
 
@@ -1498,6 +1588,13 @@ impl Playback {
                 }
             }
         }
+        cx.notify();
+    }
+
+    /// The JVM `Player.stop`: the intent goes to paused and the engine lets go of the item; the queue stays.
+    pub fn stop(&mut self, cx: &mut Context<Self>) {
+        self.play_when_ready = false;
+        self.stop_active(cx);
         cx.notify();
     }
 
@@ -2817,7 +2914,9 @@ impl Playback {
         let resume_token = self.source.as_ref().and_then(NextQueueSource::resume_token);
         let (first_new, page_len) = (self.queue.len(), page.items.len());
         if page_len > 0 {
+            let entry_ids = self.mint_entry_ids(page_len);
             self.queue.extend(page.items);
+            self.entry_ids.extend(entry_ids);
             self.queue_revision += 1;
         }
         let loaded = self.queue.len() as i32;
@@ -2840,7 +2939,7 @@ impl Playback {
     }
 }
 
-fn queue_source_log(cx: &App) -> ym_common::log::Logger {
+pub(crate) fn queue_source_log(cx: &App) -> ym_common::log::Logger {
     cx.global::<AppGraph>().log.fork("queue-source")
 }
 

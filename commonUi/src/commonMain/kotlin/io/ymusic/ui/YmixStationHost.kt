@@ -152,8 +152,7 @@ internal class StationHost(
 
     /** [video] plays for the creator alone, out of sync; the station plays on for everyone else. */
     fun justForMe(video: YmixStationVideo) {
-        ymix.room.join(stationId)
-        ymix.live.playOwn(video.track)
+        ymix.live.pick(stationId, video.track)
         dialog = null
     }
 

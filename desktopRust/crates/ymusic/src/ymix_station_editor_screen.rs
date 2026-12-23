@@ -21,21 +21,23 @@ use ym_ymusic_account::YmusicAccounts;
 use crate::a11y::{FocusList, heading, label, list_item};
 use crate::action_icon::{HIT, action_icon, auto_mirrored, chip, sized_action_icon};
 use crate::assets::MaterialIcon;
-use crate::elevated_dialog::{DEFAULT_WIDTH, ROW_HORIZONTAL, bar_button, button_bar, chrome, press, title_bar};
+use crate::elevated_dialog::{
+    DEFAULT_WIDTH, LEAVE_ACTIONS, LeaveAction, ROW_HORIZONTAL, button_bar, chrome, leave_buttons, leave_label,
+    title_bar,
+};
 use crate::graph::AppGraph;
 use crate::lazy_rows::LazyRows;
 use crate::playlist_download::videos_loaded_chip;
 use crate::reorder::{Reorder, ReorderEvent, lift};
-use crate::spinner::{BusyButton, Spinner};
+use crate::spinner::BusyButton;
 use crate::ymix_station_add_videos::{AddMode, AddVideosState, AddVideosView};
 use crate::ymix_station_convert::{StationDraft, StationOrigin, StationVideos};
 use crate::ymix_station_creator_parts::{
-    ButtonLabel, ConfirmText, CountryPickerDialog, FIELD_CORNER, FIELD_HEIGHT, GoLiveDialog, GoLiveShown,
-    LANDSCAPE_FORM_SHARE, LINE_ICON, MeasuredWidth, NOTE_ICON_DROP, OnPress, PORTRAIT_DRAFT_WIDTH,
-    PORTRAIT_PRIMARY_WIDTH, PRIMARY_HEIGHT, PairButton, ROUND_BUTTON, ROW_THUMB_WIDTH, StationConfirmDialog,
-    accent_pill, accent_pill_at, accent_pill_chrome, accent_pill_label, bold_part, button_pair, creator_label,
-    dismissed, length_and_channel, length_label, on_view, outlined_pill_at, outlined_pill_chrome, outlined_pill_label,
-    pressable, shared_widths, video_flags, video_lines,
+    ConfirmText, CountryPickerDialog, FIELD_CORNER, FIELD_HEIGHT, GoLiveDialog, GoLiveShown, LANDSCAPE_FORM_SHARE,
+    LINE_ICON, MeasuredWidth, NOTE_ICON_DROP, OnPress, PORTRAIT_DRAFT_WIDTH, PORTRAIT_PRIMARY_WIDTH, PRIMARY_HEIGHT,
+    PairButton, ROUND_BUTTON, ROW_THUMB_WIDTH, StationConfirmDialog, accent_pill, accent_pill_at, accent_pill_chrome,
+    accent_pill_label, bold_part, button_pair, creator_label, dismissed, length_and_channel, length_label, on_view,
+    outlined_pill_at, outlined_pill_chrome, outlined_pill_label, pressable, video_flags, video_lines,
 };
 use crate::ymix_station_editor::{
     DraftVideo, MAX_TITLE, MAX_VIDEOS, MIN_LIVE_VIDEOS, MyStations, StationEditor, code_point_count, no_refusal,
@@ -1508,14 +1510,6 @@ fn save_label(editor: &StationEditor) -> &'static str {
     t(if editor.is_new() { Str::YmixSaveDraft } else { Str::DialogSave })
 }
 
-const LEAVE_DISCARD: usize = 0;
-const LEAVE_CANCEL: usize = 1;
-const LEAVE_SAVE: usize = 2;
-/// A [`LeaveAction`]'s padding on each side.
-const LEAVE_PADDING: f32 = 12.;
-/// The button bar's padding on each side.
-const BAR_PADDING: f32 = 12.;
-
 /// Leaving with unsaved edits (the JVM `DiscardDialog`): Discard at the start, then Cancel and the bar's save
 /// ([`save_label`], off while it can save nothing) at the end; the save closes the editor once saved.
 struct DiscardDialog {
@@ -1611,101 +1605,6 @@ impl Render for DiscardDialog {
             .child(title_bar(t(Str::YmixDiscardTitle), cx))
             .child(body)
             .child(button_bar(buttons, cx));
-        self.focus.container(column, 0..LEAVE_SAVE + 1, cx)
+        self.focus.container(column, 0..LEAVE_ACTIONS, cx)
     }
-}
-
-/// A [`LeaveAction`]'s label: Material's `labelLarge`.
-fn leave_label(text: &str) -> ButtonLabel {
-    ButtonLabel::new(text.to_owned(), 14., FontWeight::MEDIUM)
-}
-
-/// A text button of [`leave_buttons`] (the JVM `LeaveAction`): as wide as its label and padding, the label stepping
-/// down with the others'; its label at the `start`, else centred; `busy` spins over the label.
-struct LeaveAction {
-    id: &'static str,
-    label: ButtonLabel,
-    ink: Hsla,
-    enabled: bool,
-    start: bool,
-    busy: bool,
-    on_press: OnPress,
-}
-
-impl LeaveAction {
-    fn wants(&self, window: &Window, cx: &App) -> f32 {
-        2. * LEAVE_PADDING + self.label.want(window, cx)
-    }
-
-    fn least(&self, window: &Window, cx: &App) -> f32 {
-        2. * LEAVE_PADDING + self.label.least(window, cx)
-    }
-
-    /// The `index`th stop of `focus`, `width` wide.
-    fn built(self, index: usize, width: f32, focus: &FocusList, tones: Tones, window: &Window, cx: &App) -> Div {
-        let Self { id, label, ink, enabled, start, busy, on_press } = self;
-        let size = label.fitted(width - 2. * LEAVE_PADDING, window, cx);
-        let shown = if enabled || busy { ink } else { tones.ink_faint };
-        let content = div()
-            .relative()
-            .min_w_0()
-            .flex()
-            .items_center()
-            .when(start, |content| content.flex_1())
-            .child(label.element(size, shown).when(busy, |text| text.opacity(0.)))
-            .when(busy, |content| {
-                content.child(
-                    div()
-                        .absolute()
-                        .inset_0()
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .text_color(ink)
-                        .child(Spinner::new().small()),
-                )
-            });
-        let button = bar_button(id, ink)
-            .w(px(width))
-            .min_w(px(0.))
-            .px(px(LEAVE_PADDING))
-            .accessibility_label(label.text().clone())
-            .child(content);
-        press(focus, index, button, enabled && !busy, move |_, window, cx| on_press(window, cx), cx)
-    }
-}
-
-/// The leave dialog's buttons on one line (the JVM `LeaveButtons`): the first at the start, the other two at the end,
-/// their labels stepping down together in a narrow dialog ([`shared_widths`]). Where even the smallest don't fit, the
-/// last goes on a line of its own.
-fn leave_buttons(
-    actions: [LeaveAction; 3],
-    focus: &FocusList,
-    room: &MeasuredWidth,
-    view: WeakEntity<DiscardDialog>,
-    tones: Tones,
-    window: &Window,
-    cx: &App,
-) -> Div {
-    let width =
-        room.get().unwrap_or_else(|| f32::from(window.viewport_size().width).min(DEFAULT_WIDTH) - 2. * BAR_PADDING);
-    let wants = actions.each_ref().map(|action| action.wants(window, cx));
-    let least = actions.each_ref().map(|action| action.least(window, cx));
-    let one_line = least.iter().sum::<f32>() <= width;
-    let widths = if one_line {
-        shared_widths(width, &wants, &least)
-    } else {
-        let mut widths = shared_widths(width, &wants[..2], &least[..2]);
-        widths.push(wants[2].min(width));
-        widths
-    };
-    let [discard, cancel, save] = actions;
-    let line = || h_flex().w_full().py(px(4.)).items_center();
-    let top = line()
-        .child(discard.built(LEAVE_DISCARD, widths[0], focus, tones, window, cx))
-        .child(div().flex_1())
-        .child(cancel.built(LEAVE_CANCEL, widths[1], focus, tones, window, cx));
-    let save = save.built(LEAVE_SAVE, widths[2], focus, tones, window, cx);
-    let buttons = div().relative().w_full().child(room.probe(view));
-    if one_line { buttons.child(top.child(save)) } else { buttons.child(top).child(line().justify_end().child(save)) }
 }

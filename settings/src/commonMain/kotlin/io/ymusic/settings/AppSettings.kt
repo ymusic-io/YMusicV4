@@ -162,6 +162,12 @@ object AppSettings {
     /** A random UUID per install for the account service's sign-up limits; never [deviceId], which stays account-free. */
     val ymusicAccountInstallId = StringSetting("ymusicAccount.installId", "")
 
+    /**
+     * Other devices signed in to the same ymusic account may control this one's playback (remote play). Read on a
+     * TV or desktop, the devices that let themselves be controlled.
+     */
+    val remoteControlAllowed = BoolSetting("remotePlay.allowControl", true)
+
     /** The ymix service's last answer to whether ymix is on; false until it first answers. */
     val ymixEnabled = BoolSetting("ymix.enabled", false)
 
@@ -260,4 +266,7 @@ object AppSettings {
      * and playWhenReady is true.
      */
     val showFps = BoolSetting("debug.showFps", false)
+
+    /** This install's id and ymusic sign-in: a copy restored or transferred onto another device must not hold them. */
+    val deviceLocalKeys: Set<String> = setOf(ymusicAccountInstallId.key, ymusicAccountToken.key, ymusicAccountCache.key)
 }

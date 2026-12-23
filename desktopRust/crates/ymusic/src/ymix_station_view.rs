@@ -24,6 +24,7 @@ use serde_json::Map;
 use ym_common::log::Logger;
 use ym_i18n::{Str, t, tf};
 use ym_image_loader::async_image::async_image_of;
+use ym_remote_play::RemoteLiveState;
 use ym_ymix::{YmixConnection, YmixMe, YmixPlay, YmixRoom, YmixRoomState, YmixStation, YmixTrack, YmixViewer};
 use ym_ymusic_account::YmusicAccountState;
 
@@ -33,7 +34,7 @@ use crate::assets::MaterialIcon;
 use crate::graph::{AppGraph, on_core};
 use crate::lazy_rows::LazyRows;
 use crate::mini_player::clock;
-use crate::playback::{Playback, PlaybackFailure, QueueItem};
+use crate::playback::{PlaybackFailure, QueueItem};
 use crate::spinner::Spinner;
 use crate::spring::Spring;
 use crate::ymix_ambience::{PHONE_STRENGTH, YmixAmbience, ambience_art};
@@ -275,6 +276,8 @@ pub(crate) struct StationView {
     up_next_follow: PlayingRowFollow,
     /// The video the player is on while it plays this station (the JVM `playingHere`): Up next's row in accent.
     playing_here: Option<String>,
+    /// The live mode of the TV played on as last drawn, while it steers this screen.
+    steered_live: Option<Option<RemoteLiveState>>,
     /// Up next's and the chat's scroll containers as views of their own ([`ScreenList`]).
     up_next_view: Entity<ScreenList<Self>>,
     chat_view: Entity<ScreenList<Self>>,
@@ -325,15 +328,19 @@ impl StationView {
         });
         cx.observe(&live, |_, _, cx| cx.notify()).detach();
         let playback = live.read(cx).playback().clone();
-        let playing_here = Self::playing_here_of(&page.station_id, &playback, cx);
-        cx.observe(&playback, |view: &mut Self, playback, cx| {
-            let playing_here = Self::playing_here_of(&view.page.station_id, &playback, cx);
-            if playing_here != view.playing_here {
-                view.playing_here = playing_here;
-                cx.notify();
-            }
-        })
-        .detach();
+        let playing_here = Self::playing_here_of(&page.station_id, cx);
+        if let Some(player) = crate::routed_player::current(cx) {
+            cx.observe(&player, |view: &mut Self, _, cx| {
+                let playing_here = Self::playing_here_of(&view.page.station_id, cx);
+                let steered_live = crate::ymix_live::steered(cx).map(|remote| remote.live_state.clone());
+                if playing_here != view.playing_here || steered_live != view.steered_live {
+                    view.playing_here = playing_here;
+                    view.steered_live = steered_live;
+                    cx.notify();
+                }
+            })
+            .detach();
+        }
         cx.on_release(|view: &mut Self, cx| {
             view.source.room.view(view.viewers.0, false, false, false, None);
             view.source.preview.view(view.viewers.1, false, false, false, None);
@@ -362,7 +369,7 @@ impl StationView {
         let copies = cx.new(|_| StationCopies::new(services.stations.clone(), log.clone(), ui.clone()));
         cx.observe(&copies, |_, _, cx| cx.notify()).detach();
         let host = cx.new(|_| {
-            let played = (services.stations.clone(), services.room.clone(), live.clone());
+            let played = (services.stations.clone(), services.room.clone());
             StationHost::new(page.station_id.clone(), played, (mine, ui), screen, log.clone())
         });
         let viewport = window.viewport_size();
@@ -404,6 +411,7 @@ impl StationView {
             up_next_rows: LazyRows::new(up_next_scroll.clone(), UP_NEXT_ROW_ESTIMATE),
             up_next_follow: PlayingRowFollow::default(),
             playing_here,
+            steered_live: None,
             up_next_scroll,
             up_next_view,
             chat_view,
@@ -423,10 +431,12 @@ impl StationView {
         &self.page
     }
 
-    fn playing_here_of(station_id: &str, playback: &Entity<Playback>, cx: &App) -> Option<String> {
-        let playback = playback.read(cx);
-        let here = playback.queue_id.strip_prefix(YMIX_QUEUE_PREFIX) == Some(station_id);
-        playback.current().and_then(QueueItem::video_id).filter(|_| here).map(str::to_owned)
+    /// The song the routed player plays of this station's queue (the JVM `playingHere`): this computer's, or the TV's.
+    fn playing_here_of(station_id: &str, cx: &App) -> Option<String> {
+        let player = crate::routed_player::current(cx)?;
+        let player = player.read(cx).view(cx);
+        let here = player.queue_id().strip_prefix(YMIX_QUEUE_PREFIX) == Some(station_id);
+        player.current().and_then(QueueItem::video_id).filter(|_| here).map(str::to_owned)
     }
 
     /// In sight the screen views its streams and holds its rooms; out of sight it stops viewing them and lets go.
@@ -675,7 +685,6 @@ impl StationView {
         let here = self.live_here(&state);
         let station = self.station(&state);
         let loaded = here && state.loaded;
-        let live = self.live.read(cx);
         let hosting = self.hosting(&state);
         let server_now = self.source.shown().server_now();
         let now = state.playing_at(server_now).cloned().filter(|_| here);
@@ -687,14 +696,11 @@ impl StationView {
             likes: station.as_ref().map(|station| self.extras.likes(station)),
             server_now,
             me: newer_me(state.me.clone(), self.source.room.me()),
-            following_here: live.following() && self.source.played_here(),
-            out_of_sync: live.out_of_sync(),
-            cant_play: live
-                .failed()
-                .filter(|failed| {
-                    failed.room_id == self.page.station_id && now.as_ref().is_some_and(|now| now.seq == failed.seq)
-                })
-                .cloned(),
+            following_here: crate::ymix_live::live_following(cx) && self.source.played_here(),
+            out_of_sync: crate::ymix_live::live_out_of_sync(cx),
+            cant_play: crate::ymix_live::live_failed(cx).filter(|failed| {
+                failed.room_id == self.page.station_id && now.as_ref().is_some_and(|now| now.seq == failed.seq)
+            }),
             now,
             hosting,
             state,
@@ -827,11 +833,8 @@ impl StationView {
             return Some(cant_play_overlay(&failed.failure, corner).into_any_element());
         }
         if !shown.following_here {
-            let (room, live, station_id) = (self.source.room.clone(), self.live.clone(), self.page.station_id.clone());
-            let on_start = move |cx: &mut App| {
-                room.join(&station_id);
-                live.update(cx, |live, cx| live.start(cx));
-            };
+            let station_id = self.page.station_id.clone();
+            let on_start = move |cx: &mut App| crate::ymix_live::live_join(&station_id, cx);
             return Some(join_overlay(on_start, (&self.focus, STOP_JOIN), corner, art_beside, cx).into_any_element());
         }
         shown
@@ -1071,20 +1074,18 @@ impl StationView {
     /// A song of Up next tapped (the JVM `onPick`): it plays for this listener alone, out of sync; the live one in
     /// sync.
     fn on_pick(&self) -> OnTrackPick {
-        let (source, live, station_id) = (self.source.clone(), self.live.clone(), self.page.station_id.clone());
+        let (source, station_id) = (self.source.clone(), self.page.station_id.clone());
         Rc::new(move |track, cx| {
             let state = source.state();
             let is_live =
                 state.playing_at(source.shown().server_now()).is_some_and(|now| now.video_id == track.video_id);
-            let in_sync = live.read(cx).following() && source.played_here() && !live.read(cx).out_of_sync();
-            source.room.join(&station_id);
-            live.update(cx, |live, cx| {
-                if !is_live {
-                    live.play_own(track, cx);
-                } else if !in_sync {
-                    live.start(cx);
-                }
-            });
+            let in_sync =
+                crate::ymix_live::live_following(cx) && source.played_here() && !crate::ymix_live::live_out_of_sync(cx);
+            if !is_live {
+                crate::ymix_live::live_pick(&station_id, track, cx);
+            } else if !in_sync {
+                crate::ymix_live::live_join(&station_id, cx);
+            }
         })
     }
 

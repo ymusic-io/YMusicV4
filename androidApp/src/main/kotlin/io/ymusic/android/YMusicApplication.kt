@@ -75,6 +75,7 @@ import io.ymusic.remoteconfig.HttpApiService
 import io.ymusic.remoteconfig.RemoteConfig
 import io.ymusic.remoteconfig.RunningBundles
 import io.ymusic.remoteconfig.StatUsage
+import io.ymusic.remoteplay.HttpRemoteDevicesApi
 import io.ymusic.settings.AppSettings
 import io.ymusic.settings.anonymousDeviceId
 import io.ymusic.settings.flow
@@ -560,8 +561,8 @@ class YMusicApplication : Application() {
                     }
                 }
         }
-        AudioFocusCoordinator(this, graph.player, graph.settings, appScope, rootLogger.fork("audio-focus")).start()
-        SystemAudioEffects(this, graph.player, graph.settings, appScope, rootLogger.fork("system-audio-fx")).start()
+        AudioFocusCoordinator(this, graph.localPlayer, graph.remotePlayMode.state, graph.settings, appScope, rootLogger.fork("audio-focus")).start()
+        SystemAudioEffects(this, graph.localPlayer, graph.settings, appScope, rootLogger.fork("system-audio-fx")).start()
         widgets.attach(graph)
         graph.pruneUngrantedFolders?.let { prune -> scope.launch { prune() } }
         scope.launch { StartupCleanups(this@YMusicApplication, graph.settings, rootLogger).run() }
@@ -738,6 +739,7 @@ class YMusicApplication : Application() {
             logger = rootLogger,
             playerCache = playerCache,
             systemAudioEffects = true,
+            remoteDeviceVolume = if (television) SystemMediaVolume.of(this) else null,
             audioFocusSetting = true,
             stats = shared.stats,
             updates = shared.updates,
@@ -748,7 +750,11 @@ class YMusicApplication : Application() {
             fileRenaming = AndroidFileRenaming(contentResolver),
             api = shared.api,
             ymixClients = { baseUrl ->
-                YmixClients(HttpYmusicAccountApi(shared.http.engine, baseUrl, "android"), HttpYmixApi(shared.http.engine, baseUrl, "android"))
+                YmixClients(
+                    HttpYmusicAccountApi(shared.http.engine, baseUrl, "android"),
+                    HttpYmixApi(shared.http.engine, baseUrl, "android"),
+                    HttpRemoteDevicesApi(shared.http.engine, baseUrl, "android"),
+                )
             },
             devYmixUrl = BuildConfig.DEV_YMIX_URL.ifEmpty { null },
             storeBilling = supportStore,
@@ -836,6 +842,7 @@ class YMusicApplication : Application() {
                 val fn = deviceOwnerAuth ?: error("no-lock")
                 fn(title, subtitle)
             },
+            deviceName = { android.os.Build.MODEL },
             downloads = downloadService,
             captureFeedbackReport = captureFeedbackReportAction.takeIf { BuildConfig.SENTRY_DSN.isNotEmpty() },
             platformInfo = listOfNotNull("Android ${android.os.Build.VERSION.RELEASE}", android.os.Build.SUPPORTED_ABIS.firstOrNull()).joinToString(" · "),

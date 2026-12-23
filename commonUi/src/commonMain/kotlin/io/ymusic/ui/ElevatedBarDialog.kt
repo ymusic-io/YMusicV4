@@ -2,6 +2,7 @@ package io.ymusic.ui
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,13 +11,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
@@ -34,17 +40,21 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -90,6 +100,7 @@ fun ElevatedBarDialog(
         DialogProperties(usePlatformDefaultWidth = true, dismissOnClickOutside = dismissOnClickOutside)
     }
     Dialog(onDismissRequest = onDismiss, properties = properties) {
+        DialogVolumeKeys()
         // Measured inside the Dialog: its constraints are the window. Outside, a caller in a scrolling
         // column has no height bound at all.
         BoxWithConstraints(if (wide) Modifier.safeDrawingPadding() else Modifier) {
@@ -175,6 +186,54 @@ fun DialogSecondaryButton(text: String, enabled: Boolean = true, onClick: () -> 
         enabled = enabled,
         colors = ButtonDefaults.textButtonColors(contentColor = DesignColors.InkSecondary),
     ) { Text(text) }
+}
+
+/**
+ * A leave dialog's three buttons on one line: the first at the start, the other two at the end, their labels stepping down
+ * together in a narrow dialog ([sharedWidths]). Where even the smallest don't fit, the last goes on a line of its own.
+ */
+@Composable
+internal fun LeaveButtons(modifier: Modifier, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        val room = constraints.maxWidth
+        val wants = IntArray(measurables.size) { measurables[it].maxIntrinsicWidth(Constraints.Infinity) }
+        val least = IntArray(measurables.size) { measurables[it].minIntrinsicWidth(Constraints.Infinity) }
+        val oneLine = least.sum() <= room
+        val widths = if (oneLine) {
+            sharedWidths(room, wants, least)
+        } else {
+            sharedWidths(room, wants.copyOf(2), least.copyOf(2)) + minOf(wants[2], room)
+        }
+        val (first, second, last) = measurables.mapIndexed { index, measurable -> measurable.measure(Constraints.fixedWidth(widths[index])) }
+        val top = maxOf(first.height, second.height, if (oneLine) last.height else 0)
+        layout(room, if (oneLine) top else top + last.height) {
+            first.placeRelative(0, (top - first.height) / 2)
+            if (oneLine) {
+                second.placeRelative(room - last.width - second.width, (top - second.height) / 2)
+                last.placeRelative(room - last.width, (top - last.height) / 2)
+            } else {
+                second.placeRelative(room - second.width, (top - second.height) / 2)
+                last.placeRelative(room - last.width, top)
+            }
+        }
+    }
+}
+
+/** A text button of [LeaveButtons]: as wide as its label and padding, the label stepping down with the others'. */
+@Composable
+internal fun LeaveAction(text: String, ink: Color, enabled: Boolean, alignment: Alignment, busy: Boolean = false, onClick: () -> Unit) {
+    Box(
+        Modifier.padding(vertical = DesignSpacing.Space4).height(CreatorMetrics.DialogButtonHeight).focusClip(RoundedCornerShape(50))
+            .clickable(enabled = enabled && !busy, role = Role.Button, onClick = onClick).padding(horizontal = DesignSpacing.Space8 + DesignSpacing.Space4),
+        contentAlignment = alignment,
+    ) {
+        ButtonLabel(
+            text,
+            MaterialTheme.typography.labelLarge.copy(color = if (enabled || busy) ink else DesignColors.InkFaint),
+            Modifier.alpha(if (busy) 0f else 1f),
+        )
+        if (busy) CircularProgressIndicator(Modifier.size(CreatorMetrics.RoundIcon), color = ink, strokeWidth = 2.dp)
+    }
 }
 
 /**

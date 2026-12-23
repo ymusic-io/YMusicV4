@@ -38,6 +38,15 @@ Module detail for the one-line summary in the root [`AGENTS.md`](../AGENTS.md) �
 
 - **Share targets** — `ShareActivity` behind the `.SharePlay` / `.ShareDownloadMp3` / `.ShareDownloadM4a` / `.ShareDownload` aliases. Play and Download (options dialog) forward the link to `MainActivity`. MP3 / M4A run commonUi's `quickDownloadLink` in the app scope and answer with a Toast, never opening the app; it falls back to `MainActivity` wherever App would show something (folder picker, re-download confirm, MP3 without ffmpeg, a link that isn't a video). Until that answer the activity stays up, invisible (window alpha 0, not touchable, so touches reach the app below): only a visible app may start the download's foreground service and the fallback activity.
 
+- **Backups** — Auto Backup and device transfer carry every setting except `AppSettings.deviceLocalKeys` (the ymusic
+  install id, sign-in token and cached account): `PrefsSettingsStore` keeps those in `app_settings_device_local.xml`,
+  which `res/xml/backup_rules.xml` (up to Android 11) and `data_extraction_rules.xml` (12+) exclude, so a restored or
+  transferred device mints its own id and starts signed out of its ymusic account. Older builds kept these keys in
+  `app_settings.xml`, so an upgraded install, or one restored from such a build's backup, still has them there. On open
+  they move over only if an earlier build wrote them on this install: the app was updated since its first install and
+  the file was last written after it. Otherwise they are dropped: a restore runs right after an install (or an
+  unarchive) and gives each restored file a pre-install mtime. A copy already in the device-local file wins.
+
 - **compileSdk** — 37.1 (Compose Multiplatform 1.13 demands it; okhttp 5.5 needs 37 for app modules).
 
 - **Not wired yet** — media store/SAF scanner.

@@ -253,6 +253,7 @@ fun App(
         val direction = if (isRtlLanguage(Locale.current.language)) LayoutDirection.Rtl else LayoutDirection.Ltr
         CompositionLocalProvider(LocalLayoutDirection provides direction) {
             YMusicTheme(palette) {
+                val accountQrHost = remember(graph) { graph.api?.let { AccountQrHost(it, graph.deviceName) } }
                 val platformUriHandler = LocalUriHandler.current
                 val uriHandler = remember(platformUriHandler) { SafeUriHandler(platformUriHandler, graph.logger?.fork("uri-handler")) }
                 val liveFollowing by graph.ymixFollowing.collectAsStateWithLifecycle()
@@ -276,8 +277,15 @@ fun App(
                         }.distinctUntilChanged()
                     } ?: emptyFlow()
                 }.collectAsStateWithLifecycle(null)
+                val remotePlayState by graph.remotePlayMode.state.collectAsStateWithLifecycle()
+                val remoteCapabilities by remember(ymix) { ymix?.remotePlay?.devices?.player?.capabilities ?: emptyFlow() }.collectAsStateWithLifecycle(emptySet())
+                val remoteControl = ymix?.remotePlay?.takeIf { it.hosts }?.let { remote -> remember(remote) { RemoteControlPanel(graph.settings, remote.controllers) } }
                 CompositionLocalProvider(
                     LocalImageLoader provides graph.imageLoader,
+                    LocalPlayingOn provides remotePlayState.playingOn(remoteCapabilities),
+                    LocalVolumeKeys provides graph.remotePlayMode,
+                    LocalRemoteControl provides remoteControl,
+                    LocalAccountQrHost provides accountQrHost,
                     LocalRefreshRequests provides graph.refreshRequests,
                     LocalUriHandler provides uriHandler,
                     LocalLiveFollowing provides liveFollowing,
@@ -379,6 +387,16 @@ private val AppLayer.log: kmpcommon.log.Logger?
         is AppLayer.LibrarySearch, is AppLayer.Login, is AppLayer.Verify, is AppLayer.PlaylistDownload -> null
     }
 
+/** Ends what the layer holds once it leaves its stack. */
+private fun AppLayer.close() = when (this) {
+    is AppLayer.Search -> session.close()
+    is AppLayer.Playlist -> session.close()
+    is AppLayer.Channel -> session.close()
+    is AppLayer.Feed -> session.close()
+    is AppLayer.MusicBrowse -> session.close()
+    is AppLayer.LibrarySearch, is AppLayer.Login, is AppLayer.Verify, is AppLayer.PlaylistDownload -> Unit
+}
+
 /** Tells the player whether the picture is on screen. */
 @Composable
 private fun PictureHidden(graph: AppGraph, hidden: Boolean) {
@@ -402,11 +420,11 @@ private fun AppRoot(
         val coordinator = graph.playback
         val inPip by graph.pip.inPip.collectAsStateWithLifecycle()
         if (inPip) {
-            val pipStatus by graph.player.status.collectAsStateWithLifecycle()
-            KeepScreenOn(pipStatus.state.isPlaying() && !pipStatus.state.isEnded() && !showsAudioOnly(graph.player))
+            val pipStatus by graph.localPlayer.status.collectAsStateWithLifecycle()
+            KeepScreenOn(pipStatus.state.isPlaying() && !pipStatus.state.isEnded() && !showsAudioOnly(graph.localPlayer))
             PictureHidden(graph, hidden = false)
             Box(Modifier.fillMaxSize().background(Color.Black)) {
-                VideoHole(graph.player, graph.playerSurface, Modifier.fillMaxSize())
+                VideoHole(graph.localPlayer, graph.playerSurface, Modifier.fillMaxSize())
             }
             return@run
         }
@@ -665,14 +683,7 @@ private fun AppRoot(
         var afterSignIn by remember { mutableStateOf<(() -> Unit)?>(null) }
         val popLayer: () -> Unit = popLayer@{
             val top = layers.removeLastOrNull() ?: return@popLayer
-            when (top) {
-                is AppLayer.Search -> top.session.close()
-                is AppLayer.Playlist -> top.session.close()
-                is AppLayer.Channel -> top.session.close()
-                is AppLayer.Feed -> top.session.close()
-                is AppLayer.MusicBrowse -> top.session.close()
-                is AppLayer.LibrarySearch, is AppLayer.Login, is AppLayer.Verify, is AppLayer.PlaylistDownload -> Unit
-            }
+            top.close()
             if (top is AppLayer.Login) afterSignIn = null
             // Closing the account-switcher browser IS its completion (no cookie gate flips while
             // switching): refresh session + account + feeds under whatever identity was picked.
@@ -926,6 +937,15 @@ private fun AppRoot(
                 onCancel = { askFeedbackConsent = false },
             )
         }
+        // Settings' YouTube account row lands on Discover's Library tab itself: the pages open over Discover close.
+        val openAccountLibrary: () -> Unit = {
+            sectionLayers[AppSection.Discover]?.let { stack ->
+                stack.forEach { it.close() }
+                stack.clear()
+            }
+            discoverTab = DiscoverTab.Account
+            onSection(AppSection.Discover)
+        }
         // The song menus' cross-screen jumps land on the Library's root, over Now Playing and any search layer.
         fun openLibraryRoot() {
             graph.pip.nowPlayingOpen.value = false
@@ -959,6 +979,13 @@ private fun AppRoot(
             nowPlayingPeeking = false
             openSection(AppSection.Ymix)
         }
+        val playOnTv = rememberPlayOnTvEntry(graph)?.let { entry ->
+            PlayOnTvEntry(entry.device) {
+                scope.launch { drawer.close() }
+                entry.onClick()
+            }
+        }
+        LaunchedEffect(drawer.isOpen) { if (drawer.isOpen) graph.remotePlayMode.refresh() }
         val stationCreator = ymix?.takeIf { showYmix }?.let { services -> remember(services) { StationCreator(graph, services) { openYmix() } } }
         LaunchedEffect(section, ymix) {
             if (section != AppSection.Ymix) ymix?.stationsUi?.forgetReturns()
@@ -1004,9 +1031,9 @@ private fun AppRoot(
         // Keep the shared video surface hosted while a YouTube item or a pictured local item is
         // current. Now Playing hosts it while open; otherwise the mini player's art tile does, so
         // playback keeps going (the same single container re-parents, which the engines tolerate).
-        val queue by graph.player.queue.collectAsStateWithLifecycle()
-        val playbackConfig by graph.player.config.collectAsStateWithLifecycle()
-        val quality by graph.player.videoQuality.collectAsStateWithLifecycle()
+        val queue by graph.localPlayer.queue.collectAsStateWithLifecycle()
+        val playbackConfig by graph.localPlayer.config.collectAsStateWithLifecycle()
+        val quality by graph.localPlayer.videoQuality.collectAsStateWithLifecycle()
         val needsSurface = queue.currentItem is PlayableItem.YtMedia ||
             (queue.currentItem != null && showsVideo(playbackConfig, quality))
         val miniSurface = if (needsSurface && !nowPlayingOpen) graph.playerSurface else null
@@ -1090,11 +1117,13 @@ private fun AppRoot(
                                     onCheckUpdate = onCheckUpdate,
                                     websiteUrl = AppLinks(config).website,
                                     onSelect = selectSection,
+                                    playOnTv = playOnTv,
                                 ),
                                 expanded = railExpanded,
                                 tvRailFocused = tvRailFocused,
                                 onToggle = {
                                     val expanded = !railExpanded
+                                    if (expanded) graph.remotePlayMode.refresh()
                                     railToggled = expanded
                                     scope.launch { graph.settings.put(AppSettings.railExpanded, expanded.toString()) }
                                 },
@@ -1127,6 +1156,7 @@ private fun AppRoot(
                                         open = drawer.isOpen,
                                         startInset = WindowInsets.safeDrawing.asPaddingValues()
                                             .calculateStartPadding(LocalLayoutDirection.current),
+                                        playOnTv = playOnTv,
                                     )
                                 },
                                 content = shell,
@@ -1138,7 +1168,7 @@ private fun AppRoot(
                         { shell ->
                             Column(Modifier.fillMaxSize()) {
                                 Box(Modifier.weight(1f).fillMaxWidth()) { navFrame(shell) }
-                                if (queue.currentItem != null) {
+                                if (coordinator.player.queue.collectAsStateWithLifecycle().value.currentItem != null) {
                                     DisposableEffect(Unit) { onDispose { miniHeightPx = 0 } }
                                     DesktopPlayerBar(
                                         coordinator,
@@ -1386,8 +1416,9 @@ private fun AppRoot(
                                                 AppSection.Downloads -> DownloadsScreen(graph, coordinator)
                                                 AppSection.Settings -> SettingsScreen(
                                                     graph,
-                                                    signedIn = signedIn,
+                                                    YouTubeAccountUi(profileReady, signedIn, account),
                                                     onLogin = openLogin,
+                                                    onOpenYouTubeAccount = openAccountLibrary,
                                                 )
                                                 AppSection.Feedback -> FeedbackScreen(graph, onDismiss = { onSection(AppSection.Discover) })
                                                 AppSection.Coffee -> ymix?.let { services -> key(services) { CoffeeScreen(graph, services) } }
@@ -1513,6 +1544,7 @@ private fun AppRoot(
                 QuickDownloadHost(graph, pendingFormatDownload?.first, pendingFormatDownload?.second) { pendingFormatDownload = null }
                 YtPlaylistHost(graph, ytPlaylistRequest) { ytPlaylistRequest = null }
                 stationCreator?.let { StationSignInDialog(it) }
+                RemotePlayHost(graph, showSnackbar)
             }
             // Last, so messages land over everything — the shell, Now Playing — whichever screen is up.
             Box(Modifier.fillMaxSize()) {

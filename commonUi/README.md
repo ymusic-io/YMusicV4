@@ -45,9 +45,32 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
 - **AppGraph** — shells construct `AppGraph` (engines + `Player` facade + optional mediaStore/scan callback + the
   platform `playerSurface(modifier)` composable, which hosts the one shared video container the shell handed the
   engines) — nothing platform-specific in common. Desktop YouTube sign-in is a shell screen (`cookieSignIn`: QR /
-  DevTools paste in `:desktopApp`). Mobile exposes Settings → Link devices (`exportSessionCookies` + `scanQrCode`
-  + `confirmDeviceOwner`) so the phone can confirm a matching code, unlock, encrypt the jar, and POST it to that
-  inbox. The desktop deletes the inbox as soon as it receives the payload.
+  DevTools paste in `:desktopApp`). Mobile exposes Settings → Accounts → Link devices (`exportSessionCookies` +
+  `scanQrCode` + `confirmDeviceOwner`) so the phone can confirm a matching code, unlock, encrypt the jar, and POST it
+  to that inbox. The desktop deletes the inbox as soon as it receives the payload.
+
+- **Settings › Accounts** (`SettingsAccounts.kt`) — one group for both accounts and the scanner. The YouTube row
+  (hidden in a guest launch) shows the avatar, channel name and email or handle and opens Discover's Library tab;
+  signed out it carries a Sign in pill and opens the shell's YouTube sign-in. The ymusic row (hidden while the ymix
+  service says ymix is off) shows the nickname and badge and opens `YmusicAccountDialog`, signed out or in. Link
+  devices (where the shell has a scanner) opens the camera at once and the QR decides what follows (`parseLinkQr`):
+  `ymusic-link:2:` sends the YouTube session as above, `ymusic-account:1:` signs the other device in to the ymusic
+  account. Which account the phone must be signed in to is asked after the scan.
+
+- **ymusic QR sign-in** (`AccountLink.kt`, `YmusicQrSignIn.kt`) — Android TV only (where `AppGraph.api` exists):
+  the TV's ymusic sign-in page shows the QR beside the form ("Or sign in here"), two panes on the whole screen at most
+  880dp wide, focus on Back so no keyboard comes up. While the page is open a relay slot is open and the QR shows
+  `ymusic-account:1:<slot>|k=<key>|i=<installId>|p=<platform>|n=<device name, base64url>` with the same matching
+  code as the YouTube QR (`DeviceLinkQrPanel`, shared with the shell's YouTube QR screen). Phones, tablets, iOS and
+  desktop sign in with the form alone. The phone's Link devices
+  confirm dialog names the device (`AppGraph.deviceName`: the model on Android, the host name on desktop; made one
+  line of at most 40 code points before it goes into the QR, the service's rule) and the
+  phone's nickname; Confirm asks for the device-owner unlock (`confirmDeviceOwner`, as the YouTube link does; a
+  cancelled unlock sends nothing), then asks the account service for a session for that device
+  (`YmusicAccounts.createDeviceSession`; its `too_many`, 10 an hour per account, has its own sentence) and puts
+  `{"token":…}` in the slot under the QR's key. The waiting device
+  polls, signs in with it (`signInWithToken`) and closes the slot. The phone's own token goes nowhere new and the
+  relay sees ciphertext only; a session that could not be delivered is ended.
 
 - **Outside links** — shells hand every url they are opened with to `IncomingLinks.open` (Android VIEW intents for
   youtube.com / youtu.be / ymusic.io / ymusicapp.com / `ymusic://`; desktop macOS + iOS `ymusic://` only — no
@@ -285,6 +308,59 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   stream; the first 200 and how many more were left out past the limit; a missing title or length read with
   `yt/videoMeta`), and `YmixStationsUi.openCreate(create: StationCreate)` opens a new station's editor that reads it
   (`StationEditor.startFrom`), the path a playlist made into a station takes too (`StationCreator`).
+
+- **Remote play** (`RemotePlay.kt`) — `YmixServices.remotePlay`, also `AppGraph.remotePlay`: one
+  `:remote-play` `RemoteDevices` per ymix service, when the shell's `YmixClients` carries a `RemoteDevicesApi`.
+  A TV or desktop (`!platformUsesTouch`) publishes itself, listens on the local network and serves the graph's
+  own player to its controllers, of one device at a time, while a ymusic account is signed in and `AppSettings.remoteControlAllowed` is on
+  (default on); once either turns false the listener closes and the record is withdrawn. While the desktop itself
+  plays on a TV (`RemotePlayMode.playingOn`) it turns every controller away, and closes the ones attached as it
+  starts. Its switch and the
+  "Controlled by …" line are on the ymusic account page (`RemoteControlPanel` through `LocalRemoteControl`). A
+  controller's command that puts a song up opens Now Playing there (`AppGraph.showNowPlaying`, the TV's full-screen
+  player; an open dialog is left alone). Protocol: [`remote-play/README.md`](../remote-play/README.md).
+- **Play on TV** (`RemotePlayMode.kt`, `RemotePlayUi.kt`, `RoutedPlayer.kt`) — the controlling end
+  (`RemotePlay.controls`): a phone or tablet plays on a TV or a computer, a computer on a TV only
+  (`RemotePlay.playsOn`), and a TV on nothing. `AppGraph.player` is a `RoutedPlayer`: the device's own player
+  (`AppGraph.localPlayer`) or, while `RemotePlayMode` is on, `RemoteDevices.player`; it is the one place playback is
+  routed, so every screen, the transport and the media session (Android's, and the desktop's OS media surface, tray,
+  dock and shortcuts) follow the other device without knowing. Whatever must act on this device's own audio (audio
+  focus, effects, PiP, the surface, SponsorBlock, play history, the desktop's queue clear on quit) binds to
+  `localPlayer`. `RemotePlayMode` owns the mode: the device list, only the devices this one plays on (read at start,
+  when the side menu or the picker opens or the rail expands, every 10 s while the picker is open; never on a TV),
+  `connect` (pauses the local player, stops its live station, offers the local queue or that station; a device
+  switched to from another one played on, until the mode is left, is offered nothing and shows what it plays),
+  `leave(stopPlayback)`, the 30 s it keeps showing a device that dropped before it gives up, a device another one
+  controls (the account's install id tells controllers apart; the picker's row or the snackbar names the device in
+  control, and it is not tried again) or that plays on a TV itself (the row or the snackbar names that TV), the volume keys
+  (`stepVolume`: the Android shell's `dispatchKeyEvent` and, in a dialog's or a sheet's own window, `DialogVolumeKeys`;
+  the desktop's Cmd/Ctrl+↑/↓; up raises the player's volume there to its maximum, then the device's system volume, and
+  down lowers that one to `startDeviceVolume`, what it was on entering, then the player's), and `messages` for the
+  snackbar. Nothing here shows a command's outcome before the device reports it. The entry is the side menu's or the
+  rail's "Play on TV" item (`rememberPlayOnTvEntry`, shown once the account lists a device this one plays on), which
+  opens `RemotePlayPicker`;
+  `RemotePlayHost` holds the picker, the leave dialog, the volume pill and the snackbar. The leave dialog uses the
+  shared `LeaveButtons` (`ElevatedBarDialog.kt`): Keep playing at the start, Cancel and Stop music at the end; Stop
+  music is `leave(true)`, after which the device is stopped with an empty queue. Picking another device in the picker
+  while one is played on (reconnecting included) asks the same about that one first, then
+  `connect(next, stopPlayback)` leaves it as asked and dials the next, the picker staying open; a device still being
+  connected to is given up without asking. While another device plays, Now
+  Playing's quality menu lists that device's qualities and picks for it (shown only when the device reports any);
+  speed stays, and so do pitch, the equalizer (its preset menu, faders and knobs, and Settings' Equalizer row) and the
+  sleep timer where the device lists `sound` (`PlayingOn.takesSound`): they set the device's own, it runs the timer,
+  and its "Use system sound effects" shows, read-only, while on there. What cannot reach the other device is hidden
+  (`LocalPlayingOn`): captions, SponsorBlock, reload, and the sound controls of a device without `sound`. Local files do not play on another device: they are refused with a
+  message. A station does (`LiveMode.kt`): the screens steer a `LiveMode`, and `YmixServices.live` is a `RoutedLive`,
+  this device's own `YmixLive` (`YmixServices.localLive`, what its own player's locks, SponsorBlock and the hosting
+  end bind to) or, while a device with the `live` capability plays, a `RemoteLiveMode` built on what that device
+  reports (`RemotePlayer.live`). Join, pick and "ymix sync" go to the device as `liveJoin` / `livePick` /
+  `liveSync`; pause, seek, skip and a tap in the queue are the ordinary commands, which take the device out of sync
+  exactly as they do on it; playing another queue or Stop music leaves the station. This device's `room` only
+  watches the device's station (never listens, so the device is the one listener), which is where the station
+  screen, Now Playing's station line and the live mark come from. The hosting end is `StationLiveHost`, handed to
+  `RemoteHost`: it reports a followed station, never a voting room. On `connect`, a device already following a
+  station is shown as it is; a station this device followed is handed over (`liveJoin` with `ifIdle`) unless the
+  device is playing. A device without `live` keeps the "stations can't play on another device" message.
 
 - **Play again** (legacy "Rewind playlist") — every queue a `Player.setQueue` makes is a session keyed by
   `QueueState.queueId`. `PlayAgainRecorder` (one per `AppGraph`, started when `playHistory` is set)

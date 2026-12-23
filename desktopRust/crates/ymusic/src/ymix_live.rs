@@ -38,9 +38,9 @@
 //! one, when the room is gone (`unknown_room`: a deleted station), when a station goes off air, and [`START_TIMEOUT`]
 //! after [`YmixLive::start`] when no play of the room has loaded.
 //!
-//! The room is held while a ymix screen is in sight ([`YmixLive::set_screen_shown`]) or live mode follows
-//! it, and left `LEAVE_AFTER` after neither does. It counts this listener ([`YmixRoom::listen`]) exactly while
-//! following, in sync or not.
+//! The room is held while a ymix screen is in sight ([`YmixLive::set_screen_shown`]), live mode follows it or
+//! the TV played on follows it ([`YmixLive::watch_remote_station`]), and left `LEAVE_AFTER` after none does. It
+//! counts this listener ([`YmixRoom::listen`]) exactly while following, in sync or not.
 
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -52,10 +52,12 @@ use gpui_kit::*;
 use tokio::sync::watch;
 use ym_common::log::Logger;
 use ym_engine::yt::YtThumb;
+use ym_remote_play::{QueueOrigin, RemoteCapability, RemoteLiveTrack, RemotePlayer};
 use ym_ymix::{YmixPlay, YmixPlaylist, YmixRoom, YmixRoomState, YmixStation, YmixTrack};
 
 use crate::graph::{AppGraph, on_core};
 use crate::playback::{Playback, PlaybackFailure, PlaybackState, QueueItem, Source};
+use crate::routed_player::{RemotePlayback, RoutedPlayerHandle};
 use crate::ymix_live_sync::{FAR_MS, JumpKind, LiveCorrection, LivePoint, LiveSeek, Wait, YmixLiveSync};
 
 /// Every queue live mode makes is `ymix:<roomId>`; any other queue means the user left live.
@@ -86,23 +88,130 @@ pub struct YmixLiveHandle(pub Entity<YmixLive>);
 
 impl Global for YmixLiveHandle {}
 
+/// The TV the app plays on while it follows stations for this computer ([`RemoteCapability::LIVE`]): the screens and
+/// controls steer its live mode (the JVM `RemoteLiveMode`, through `RoutedLive`) in place of this computer's
+/// [`YmixLive`]. Everything shown of it is what the TV reports.
+pub fn steered(cx: &App) -> Option<&RemotePlayback> {
+    let routed = cx.try_global::<RoutedPlayerHandle>()?.0.read(cx);
+    routed.remote().map(|remote| remote.read(cx)).filter(|remote| remote.has(RemoteCapability::LIVE))
+}
+
 /// The player follows a ymix room or station: its rules hold (no shuffle, repeat or speed, the room's queue, the ymix
 /// tag; the JVM `LocalLiveFollowing`).
 pub fn live_following(cx: &App) -> bool {
-    cx.try_global::<YmixLiveHandle>().is_some_and(|handle| handle.0.read(cx).following())
+    match steered(cx) {
+        Some(remote) => remote.live_state.is_some(),
+        None => cx.try_global::<YmixLiveHandle>().is_some_and(|handle| handle.0.read(cx).following()),
+    }
 }
 
-/// The player follows a voting room: seek, skip and rewind controls are off (the JVM `LocalLiveLocked`).
+/// The player follows a voting room: seek, skip and rewind controls are off (the JVM `LocalLiveLocked`). A TV reports
+/// stations only.
 pub fn live_locked(cx: &App) -> bool {
-    cx.try_global::<YmixLiveHandle>().is_some_and(|handle| handle.0.read(cx).locked())
+    steered(cx).is_none() && cx.try_global::<YmixLiveHandle>().is_some_and(|handle| handle.0.read(cx).locked())
+}
+
+/// Following a station on the listener's own way through its playlist, off everyone's (the JVM `LiveMode.outOfSync`).
+pub fn live_out_of_sync(cx: &App) -> bool {
+    match steered(cx) {
+        Some(remote) => remote.live_state.as_ref().is_some_and(|live| live.out_of_sync),
+        None => cx.try_global::<YmixLiveHandle>().is_some_and(|handle| handle.0.read(cx).out_of_sync()),
+    }
+}
+
+/// What "Sync with everyone" calls (the JVM `LiveMode.syncWithEveryone`).
+#[derive(Clone)]
+pub enum LiveSync {
+    Local(Entity<YmixLive>),
+    Remote(RemotePlayer),
+}
+
+impl LiveSync {
+    pub fn sync(&self, cx: &mut App) {
+        match self {
+            Self::Local(live) => live.update(cx, |live, cx| live.sync_with_everyone(cx)),
+            Self::Remote(remote) => remote.live_sync(),
+        }
+    }
 }
 
 /// Live mode while it is out of sync with the followed station: "Sync with everyone" calls it (the JVM
 /// `LocalLiveSync`). `None` otherwise.
-pub fn live_sync(cx: &App) -> Option<Entity<YmixLive>> {
+pub fn live_sync(cx: &App) -> Option<LiveSync> {
+    if let Some(remote) = steered(cx) {
+        let out_of_sync = remote.live_state.as_ref().is_some_and(|live| live.out_of_sync);
+        return out_of_sync.then(|| LiveSync::Remote(remote.player.clone()));
+    }
     let live = &cx.try_global::<YmixLiveHandle>()?.0;
     let state = live.read(cx);
-    (state.following && state.out_of_sync).then(|| live.clone())
+    (state.following && state.out_of_sync).then(|| LiveSync::Local(live.clone()))
+}
+
+/// Plays station `station_id` from its live position, in sync (the JVM `LiveMode.join`).
+pub fn live_join(station_id: &str, cx: &mut App) {
+    if let Some(remote) = steered(cx).map(|remote| remote.player.clone()) {
+        return remote.live_join(station_id, false);
+    }
+    if let Some(live) = cx.try_global::<YmixLiveHandle>().map(|handle| handle.0.clone()) {
+        live.update(cx, |live, cx| live.join(station_id, cx));
+    }
+}
+
+/// `track` of station `station_id` plays from its start, out of sync, the playlist going on from it (the JVM
+/// `LiveMode.pick`).
+pub fn live_pick(station_id: &str, track: &YmixTrack, cx: &mut App) {
+    if let Some(remote) = steered(cx).map(|remote| remote.player.clone()) {
+        let track = RemoteLiveTrack {
+            video_id: track.video_id.clone(),
+            title: track.title.clone(),
+            channel: track.channel.clone(),
+            duration_ms: track.duration_ms,
+        };
+        return remote.live_pick(station_id, &track);
+    }
+    if let Some(live) = cx.try_global::<YmixLiveHandle>().map(|handle| handle.0.clone()) {
+        live.update(cx, |live, cx| live.pick(station_id, track, cx));
+    }
+}
+
+/// The followed station's play the player failed on, until the station plays a later one (the JVM `LiveMode.failed`).
+pub fn live_failed(cx: &App) -> Option<LiveFailure> {
+    match steered(cx) {
+        Some(remote) => {
+            let live = remote.live_state.as_ref()?;
+            let failure = live.failure.as_ref()?;
+            Some(LiveFailure {
+                room_id: live.room.clone(),
+                seq: failure.seq,
+                failure: PlaybackFailure {
+                    code: failure.error.code.clone(),
+                    user_message: failure.error.user_message.clone(),
+                    retry: failure.error.can_retry,
+                    need_reset: false,
+                },
+            })
+        }
+        None => cx.try_global::<YmixLiveHandle>()?.0.read(cx).failed().cloned(),
+    }
+}
+
+/// The play the player is on while following, with its trim; a TV's carries no title or channel, which the queue
+/// item has (the JVM `RemoteLiveMode.livePlay`).
+pub fn live_play(cx: &App) -> Option<YmixPlay> {
+    match steered(cx) {
+        Some(remote) => remote.live_state.as_ref()?.play.as_ref().map(|play| YmixPlay {
+            video_id: play.video_id.clone(),
+            title: String::new(),
+            channel: String::new(),
+            duration_ms: play.duration_ms,
+            seq: play.seq,
+            starts_at: play.starts_at,
+            score: None,
+            skip_start_ms: play.skip_start_ms,
+            skip_end_ms: play.skip_end_ms,
+        }),
+        None => cx.try_global::<YmixLiveHandle>()?.0.read(cx).live_play().cloned(),
+    }
 }
 
 /// The live tag stands in for a player's duration: following a voting room, or a station while `current` is its
@@ -140,6 +249,15 @@ pub fn live_station(cx: &App) -> Option<LiveStation> {
 /// The video live mode trims as the room's play; `None` on any other track, which SponsorBlock arms itself (the JVM
 /// `AppGraph.ymixPlayVideoId`).
 pub fn ymix_play_video_id(cx: &App) -> Option<&str> {
+    if let Some(remote) = steered(cx) {
+        return remote.live_state.as_ref()?.play.as_ref().map(|play| play.video_id.as_str());
+    }
+    let live = cx.try_global::<YmixLiveHandle>()?.0.read(cx);
+    live.live_play.as_ref().map(|play| play.video_id.as_str())
+}
+
+/// The video this computer's own live mode trims as the room's play, for its own SponsorBlock.
+pub fn own_play_video_id(cx: &App) -> Option<&str> {
     let live = cx.try_global::<YmixLiveHandle>()?.0.read(cx);
     live.live_play.as_ref().map(|play| play.video_id.as_str())
 }
@@ -168,7 +286,7 @@ pub fn live_cant_play(cx: &App) -> Option<PlaybackFailure> {
     if !live_following(cx) {
         return None;
     }
-    let failed = cx.try_global::<YmixLiveHandle>()?.0.read(cx).failed()?.clone();
+    let failed = live_failed(cx)?;
     let state = crate::ymix_services::current(cx)?.room.state();
     let station_here = state.station.as_ref().is_some_and(|station| Some(&station.id) == state.room_id.as_ref());
     let live_seq = state.now.as_ref().map(|now| now.seq);
@@ -210,9 +328,8 @@ pub fn live_trimmed(cx: &App) -> bool {
 }
 
 /// The play [`live_shown`] trims by: the one the player is on while following, when it skips an intro or an outro.
-fn shown_trim(cx: &App) -> Option<&YmixPlay> {
-    let live = cx.try_global::<YmixLiveHandle>()?.0.read(cx);
-    live.live_play.as_ref().filter(|play| live.following && (play.skip_start_ms != 0 || play.skip_end_ms != 0))
+fn shown_trim(cx: &App) -> Option<YmixPlay> {
+    live_play(cx).filter(|play| live_following(cx) && (play.skip_start_ms != 0 || play.skip_end_ms != 0))
 }
 
 /// Redraws the view whenever live mode starts or stops following.
@@ -240,6 +357,12 @@ fn observe_current_live<V: 'static>(changed: &LiveChanged<V>, cx: &mut Context<V
     let live = cx.try_global::<YmixLiveHandle>()?.0.clone();
     let changed = changed.clone();
     Some(cx.observe(&live, move |view, _, cx| changed(view, cx)))
+}
+
+/// Asked before this computer's live mode takes the player (the JVM `mayStart`, `RemotePlayMode.liveAllowed`): false
+/// while it plays on another device, which says so.
+fn may_start(cx: &mut App) -> bool {
+    crate::remote_play_mode::current(cx).is_none_or(|mode| mode.update(cx, |mode, cx| mode.live_allowed(cx)))
 }
 
 fn queue_id_of(room_id: &str) -> String {
@@ -312,7 +435,9 @@ pub struct YmixLive {
     log: Logger,
     following: bool,
     screen_shown: bool,
-    /// A screen in sight or live mode holds the room.
+    /// The station the TV played on follows: the room watches it, never as a listener.
+    remote_station: Option<String>,
+    /// A screen in sight, live mode or the TV's station holds the room.
     held: bool,
     /// The room's leave while nothing holds it; dropping it cancels it.
     _leave: Option<Task<()>>,
@@ -373,6 +498,7 @@ impl YmixLive {
             log,
             following: false,
             screen_shown: false,
+            remote_station: None,
             held: false,
             _leave: None,
             behind: false,
@@ -431,9 +557,17 @@ impl YmixLive {
         self.failed.as_ref()
     }
 
+    /// The room's play the player is on while following; `None` on a song that is not one.
+    pub fn live_play(&self) -> Option<&YmixPlay> {
+        self.live_play.as_ref()
+    }
+
     /// Plays the room from its live position: now, or once its `state` brings a play. Following ends again when none
     /// has loaded [`START_TIMEOUT`] later.
     pub fn start(&mut self, cx: &mut Context<Self>) {
+        if !may_start(cx) {
+            return;
+        }
         self.out_of_sync = false;
         self.own_play = None;
         self.follow_room(cx);
@@ -458,6 +592,18 @@ impl YmixLive {
         }));
         self.watch_room(cx);
         cx.notify();
+    }
+
+    /// Follows station `station_id` from its live position, in sync (the JVM `YmixLive.join`).
+    pub fn join(&mut self, station_id: &str, cx: &mut Context<Self>) {
+        self.room.join(station_id);
+        self.start(cx);
+    }
+
+    /// `track` of station `station_id` plays here from its start, out of sync (the JVM `YmixLive.pick`).
+    pub fn pick(&mut self, station_id: &str, track: &YmixTrack, cx: &mut Context<Self>) {
+        self.room.join(station_id);
+        self.play_own(track, cx);
     }
 
     /// Out of sync: back to the station's live play at its live position, in sync again.
@@ -523,6 +669,9 @@ impl YmixLive {
         else {
             return;
         };
+        if !may_start(cx) {
+            return;
+        }
         self.follow_room(cx);
         self.leave_sync(cx);
         cx.notify();
@@ -535,7 +684,9 @@ impl YmixLive {
             self.playback.update(cx, |playback, cx| playback.jump_to(held, cx));
         } else {
             let (items, index) = self.playlist_around(track_item(track), 0);
-            self.playback.update(cx, |playback, cx| playback.set_queue(items, index, 0, queue_id, true, cx));
+            self.playback.update(cx, |playback, cx| {
+                playback.set_queue(items, index, 0, Some(queue_id), true, None, QueueOrigin::Single, cx)
+            });
             self.arm_own(&track.video_id, cx);
         }
         self.watch_room(cx);
@@ -799,8 +950,20 @@ impl YmixLive {
         self.sync_hold(cx);
     }
 
+    /// While a TV is played on (the JVM `RemoteLiveMode`): the station it follows shows here as one played here does.
+    pub fn watch_remote_station(&mut self, station: Option<String>, cx: &mut Context<Self>) {
+        if station == self.remote_station {
+            return;
+        }
+        if let Some(station) = &station {
+            self.room.join(station);
+        }
+        self.remote_station = station;
+        self.sync_hold(cx);
+    }
+
     fn sync_hold(&mut self, cx: &mut Context<Self>) {
-        let held = self.screen_shown || self.following;
+        let held = self.screen_shown || self.following || self.remote_station.is_some();
         if held == self.held {
             return;
         }
@@ -848,7 +1011,9 @@ impl YmixLive {
                 && matches!(playback.state, PlaybackState::Prepared { buffering: false, .. })
         };
         self.track(Some(&play.video_id), cx);
-        self.playback.update(cx, |playback, cx| playback.set_queue(items, index, target, queue_id, true, cx));
+        self.playback.update(cx, |playback, cx| {
+            playback.set_queue(items, index, target, Some(queue_id), true, None, QueueOrigin::Single, cx)
+        });
         self.sync.jumped(self.now_ms(), None, target, target - live, JumpKind::Load, warm);
         if state.next.is_some() {
             self.playback.update(cx, |playback, cx| playback.preload_next(cx));
@@ -1291,7 +1456,9 @@ impl YmixLive {
         ));
         let items = items.into_iter().map(track_item).collect();
         let queue_id = queue_id_of(room_id);
-        self.playback.update(cx, |playback, cx| playback.set_queue(items, index, 0, queue_id, play_when_ready, cx));
+        self.playback.update(cx, |playback, cx| {
+            playback.set_queue(items, index, 0, Some(queue_id), play_when_ready, None, QueueOrigin::Single, cx)
+        });
         true
     }
 

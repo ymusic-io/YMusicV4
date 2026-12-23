@@ -19,6 +19,7 @@ import io.ymusic.player.isPlaying
 import io.ymusic.settings.AppSettings
 import io.ymusic.settings.SettingsStore
 import io.ymusic.settings.flow
+import io.ymusic.ui.RemotePlayState
 import kmpcommon.log.Logger
 import kmpcommon.log.info
 import kotlinx.coroutines.CoroutineScope
@@ -26,11 +27,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
@@ -40,10 +43,14 @@ import kotlinx.coroutines.launch
  * anything is queued; [AppSettings.AUDIO_FOCUS_CALLS] never requests focus and only pauses for the
  * length of a phone call. While a car is connected focus is always followed: Android Auto plays the
  * phone's media audio only for the focus holder, so unfocused playback is silent there.
+ *
+ * While another device plays ([RemotePlayState.On]) none of this applies: focus is abandoned, a pending resume is
+ * dropped, and focus changes, calls and becoming-noisy leave [player] alone. The other device is never paused.
  */
 class AudioFocusCoordinator(
     private val context: Context,
     private val player: Player,
+    private val remotePlay: StateFlow<RemotePlayState>,
     private val settings: SettingsStore,
     private val scope: CoroutineScope,
     private val log: Logger,
@@ -101,20 +108,33 @@ class AudioFocusCoordinator(
     }
 
     fun start() {
+        val playingElsewhere = remotePlay.map { it is RemotePlayState.On }.distinctUntilChanged()
         scope.launch {
-            combine(player.status, player.queue) { status, queue -> isPlaying(status, queue) }
+            combine(player.status, player.queue, playingElsewhere) { status, queue, elsewhere -> !elsewhere && isPlaying(status, queue) }
                 .distinctUntilChanged()
-                .collect { playing -> if (playing) registerNoisy() else unregisterNoisy() }
+                .collect { playingHere -> if (playingHere) registerNoisy() else unregisterNoisy() }
         }
         scope.launch {
-            combine(settings.flow(AppSettings.audioFocus), carConnected()) { mode, inCar ->
-                log.info("mode $mode car=$inCar")
-                mode != AppSettings.AUDIO_FOCUS_CALLS || inCar
+            combine(settings.flow(AppSettings.audioFocus), carConnected(), playingElsewhere) { mode, inCar, elsewhere ->
+                log.info("mode $mode car=$inCar elsewhere=$elsewhere")
+                when {
+                    elsewhere -> Policy.NONE
+                    mode != AppSettings.AUDIO_FOCUS_CALLS || inCar -> Policy.FOLLOW_FOCUS
+                    else -> Policy.PAUSE_FOR_CALLS
+                }
             }
                 .distinctUntilChanged()
-                .collectLatest { followFocus -> if (followFocus) followFocus() else pauseForCalls() }
+                .collectLatest { policy ->
+                    when (policy) {
+                        Policy.FOLLOW_FOCUS -> followFocus()
+                        Policy.PAUSE_FOR_CALLS -> pauseForCalls()
+                        Policy.NONE -> Unit
+                    }
+                }
         }
     }
+
+    private enum class Policy { FOLLOW_FOCUS, PAUSE_FOR_CALLS, NONE }
 
     /** Android Auto projecting, or running on Android Automotive OS. */
     private fun carConnected(): Flow<Boolean> = callbackFlow {

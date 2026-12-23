@@ -15,6 +15,7 @@ import android.provider.OpenableColumns
 import android.provider.Settings
 import android.speech.RecognizerIntent
 import android.util.Rational
+import android.view.KeyEvent
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -723,6 +724,18 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    /** While the app plays on another device, the volume keys are that device's volume, not this phone's. */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val up = when (event.keyCode) {
+            KeyEvent.KEYCODE_VOLUME_UP -> true
+            KeyEvent.KEYCODE_VOLUME_DOWN -> false
+            else -> return super.dispatchKeyEvent(event)
+        }
+        val mode = appGraph?.remotePlayMode ?: return super.dispatchKeyEvent(event)
+        val taken = if (event.action == KeyEvent.ACTION_DOWN) mode.stepVolume(up) else mode.takesVolumeKeys
+        return taken || super.dispatchKeyEvent(event)
+    }
+
     override fun onStart() {
         super.onStart()
         QuickJsRuntime.timersInBackground = false
@@ -768,13 +781,13 @@ class MainActivity : FragmentActivity() {
                 graph.settings.flow(AppSettings.enablePip),
                 graph.pip.nowPlayingOpen,
                 graph.pip.videoFullscreen,
-                graph.player.status,
-                graph.player.videoQuality,
+                graph.localPlayer.status,
+                graph.localPlayer.videoQuality,
             ) { _, _, _, _, _ -> }
-                .combine(graph.player.config) { _, _ -> graph.pip.autoEnterEligible() }
+                .combine(graph.localPlayer.config) { _, _ -> graph.pip.autoEnterEligible() }
                 .collect { eligible ->
                     if (!pipSupported) return@collect
-                    val b = PictureInPictureParams.Builder().setAspectRatio(pipAspectRatio(graph.player.status.value.videoSize))
+                    val b = PictureInPictureParams.Builder().setAspectRatio(pipAspectRatio(graph.localPlayer.status.value.videoSize))
                     if (Build.VERSION.SDK_INT >= 31) b.setAutoEnterEnabled(eligible)
                     guardPip { setPictureInPictureParams(b.build()) }
                 }

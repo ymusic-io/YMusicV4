@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +63,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -86,6 +88,8 @@ import io.ymusic.ui.resources.cd_next
 import io.ymusic.ui.resources.cd_pause
 import io.ymusic.ui.resources.cd_play
 import io.ymusic.ui.resources.cd_stop_dismiss
+import io.ymusic.ui.resources.remote_play_menu
+import io.ymusic.ui.resources.remote_play_playing_on
 import org.jetbrains.compose.resources.stringResource
 
 private val RailMinWindowWidth = 750.dp
@@ -171,6 +175,7 @@ internal class RailContent(
     val onCheckUpdate: (() -> Unit)?,
     val websiteUrl: String,
     val onSelect: (AppSection) -> Unit,
+    val playOnTv: PlayOnTvEntry? = null,
 )
 
 /**
@@ -457,7 +462,9 @@ private fun RailMiniExpanded(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            PlayerArtistLine(liveArtistText(artistText(item, status)), TextStyle(fontSize = 12.sp, color = DesignColors.InkSecondary))
+            val artistStyle = TextStyle(fontSize = 12.sp, color = DesignColors.InkSecondary)
+            val playingOn = LocalPlayingOn.current
+            if (playingOn != null) PlayingOnLine(playingOn, artistStyle) else PlayerArtistLine(liveArtistText(artistText(item, status)), artistStyle)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             RailPlayPause(coordinator, status.showsPause(), Modifier.focusRequester(focusRequester))
@@ -531,6 +538,7 @@ private fun ColumnScope.RailSections(
                 Modifier.fillMaxWidth().padding(horizontal = DesignSpacing.Space8),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) { header() }
+            val playOnTvAfter = playOnTvAnchor(rail.sections)
             rail.sections.groupBy { it.group }.entries.forEachIndexed { index, (_, sections) ->
                 if (index > 0) {
                     HorizontalDivider(
@@ -544,7 +552,22 @@ private fun ColumnScope.RailSections(
                     if (expanded) {
                         DrawerItem(section, active, focus, RailExpandedIconStart) { rail.onSelect(section) }
                     } else {
-                        RailIconItem(section, active, focus) { rail.onSelect(section) }
+                        RailIconItem(section.icon, stringResource(section.label), active, focus) { rail.onSelect(section) }
+                    }
+                    val playOnTv = rail.playOnTv
+                    if (playOnTv != null && section == playOnTvAfter) {
+                        if (expanded) {
+                            PlayOnTvDrawerItem(playOnTv, RailExpandedIconStart)
+                        } else {
+                            RailIconItem(
+                                Icons.Outlined.Tv,
+                                playOnTv.device?.let { stringResource(Res.string.remote_play_playing_on, it) } ?: stringResource(Res.string.remote_play_menu),
+                                active = false,
+                                focusRequester = null,
+                                accent = playOnTv.device != null,
+                                onClick = playOnTv.onClick,
+                            )
+                        }
                     }
                 }
             }
@@ -559,9 +582,15 @@ private fun ColumnScope.RailSections(
 }
 
 @Composable
-private fun RailIconItem(section: AppSection, active: Boolean, focusRequester: FocusRequester?, onClick: () -> Unit) {
+private fun RailIconItem(
+    icon: ImageVector,
+    label: String,
+    active: Boolean,
+    focusRequester: FocusRequester?,
+    accent: Boolean = false,
+    onClick: () -> Unit,
+) {
     val scheme = MaterialTheme.colorScheme
-    val label = stringResource(section.label)
     Box(
         Modifier.size(RailItemTarget)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
@@ -574,6 +603,15 @@ private fun RailIconItem(section: AppSection, active: Boolean, focusRequester: F
             .background(if (active) scheme.primaryContainer else Color.Transparent),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(section.icon, null, Modifier.size(DesignSpacing.Space24), tint = if (active) scheme.onPrimaryContainer else DesignColors.Ink)
+        Icon(
+            icon,
+            null,
+            Modifier.size(DesignSpacing.Space24),
+            tint = when {
+                active -> scheme.onPrimaryContainer
+                accent -> DesignColors.Accent
+                else -> DesignColors.Ink
+            },
+        )
     }
 }

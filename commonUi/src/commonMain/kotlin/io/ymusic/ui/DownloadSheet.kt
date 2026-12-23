@@ -151,6 +151,7 @@ internal fun DownloadSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = DesignColors.Surface,
     ) {
+        DialogVolumeKeys()
         Column(
             Modifier
                 .fillMaxWidth()
