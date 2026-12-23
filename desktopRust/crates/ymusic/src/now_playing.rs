@@ -575,12 +575,10 @@ impl NowPlaying {
 
     /// Holds the display awake while the video plays on screen here, not on the device played on.
     fn sync_keep_screen_on(&mut self, cx: &App) {
-        let state = &self.playback.read(cx).state;
         let enabled = self.shown
             && self.window_visible
             && self.player.read(cx).remote().is_none()
-            && state.is_playing()
-            && !state.is_ended()
+            && self.playback.read(cx).is_playing_through()
             && !self.shows_audio_only(cx);
         self.keep_screen_on.set(enabled);
     }

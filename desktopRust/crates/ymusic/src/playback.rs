@@ -742,6 +742,15 @@ impl Playback {
         self.play_when_ready && !self.state.is_ended()
     }
 
+    /// The engine plays, or the item to play next is on its way to it: true across the gap between two items.
+    pub fn is_playing_through(&self) -> bool {
+        match self.state {
+            PlaybackState::Prepared { play_when_ready, ended: false, .. } => play_when_ready,
+            PlaybackState::Error(_) | PlaybackState::Uninitialized { is_initializing: false } => false,
+            _ => self.play_when_ready && self.ended_generation != Some(self.load_generation),
+        }
+    }
+
     /// The user's play intent (the JVM `PlaybackStatus.playWhenReady`), true across load gaps.
     pub fn play_when_ready(&self) -> bool {
         self.play_when_ready
