@@ -367,7 +367,7 @@ fn by_codes(items: &[MediaItem], codes: &[String]) -> Vec<MediaItem> {
 /// Sorts songs by [`SONG_SORT`]'s option `index`.
 fn sort_songs(items: &mut [MediaItem], state: SortState) {
     match state.index {
-        1 => items.sort_by_key(|item| item.created_at),
+        1 => items.sort_by_key(MediaItem::date_added),
         2 => items.sort_by_key(|item| (item.video_codec.is_some(), item.title.to_lowercase())),
         3 => items.sort_by_key(|item| (item.track_number.is_none(), item.track_number, item.title.to_lowercase())),
         _ => items.sort_by_key(|item| item.title.to_lowercase()),

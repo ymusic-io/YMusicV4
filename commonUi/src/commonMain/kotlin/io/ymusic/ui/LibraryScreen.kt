@@ -861,7 +861,7 @@ internal fun librarySongColumns(width: androidx.compose.ui.unit.Dp): Int {
 /** Songs, and the songs shown in the Folders tab: name / date added / audio-before-video / track number. */
 private val songSortOptions = listOf(
     SortOption<MediaStoreItem>(Res.string.sort_name, compareBy { it.title.lowercase() }),
-    SortOption(Res.string.sort_date_added, compareBy { it.createdAt }),
+    SortOption(Res.string.sort_date_added, compareBy { it.dateAdded }),
     SortOption(Res.string.sort_type, compareBy({ if (it.videoCodec != null) 1 else 0 }, { it.title.lowercase() })),
     SortOption(Res.string.sort_track_number, compareBy({ it.trackNumber == null }, { it.trackNumber }, { it.title.lowercase() })),
 )
