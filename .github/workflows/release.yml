@@ -45,7 +45,7 @@ env:
   # The ffmpeg-build commit the apps link against. Bumping it rebuilds every ffmpeg pack once (on the
   # next master run, which saves it); otherwise each pack comes from the cache keyed on this ref.
   FFMPEG_BUILD_REPO: ymusic-io/ffmpeg-build
-  FFMPEG_BUILD_REF: cb44062ba24d9039fc4f04089711e8bdadbcf302
+  FFMPEG_BUILD_REF: 47938f8121475cc7c26e13872b2a3a926226c6e6
   # The NDK (r28c) for the Android ffmpeg packs and the app's own native code, installed with the
   # runner's sdkmanager: the image's ANDROID_NDK_LATEST_HOME moves (r30 fails android-x86_64).
   NDK_VERSION: 28.2.13676358
