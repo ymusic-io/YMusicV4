@@ -169,8 +169,6 @@ struct Inner {
     /// What this device calls itself to a device it controls.
     controller_name: Arc<dyn Fn() -> Option<String> + Send + Sync>,
     controller_id: ControllerId,
-    /// This run's record key: new at every start of the app, so an old listing stops working.
-    record_key: Vec<u8>,
     connection: watch::Sender<RemoteConnection>,
     player: RemotePlayer,
     requests: mpsc::UnboundedSender<Request>,
@@ -233,7 +231,6 @@ impl RemoteDevices {
             log: log.fork("remote-play"),
             controller_name,
             controller_id,
-            record_key: secure_random_bytes(KEY_BYTES),
             connection: watch::channel(RemoteConnection::Off).0,
             player: RemotePlayer::new(runtime),
             requests,
@@ -788,6 +785,8 @@ impl Inner {
     ) {
         let Some(token) = (self.session_token)() else { return };
         *self.published_as.lock().unwrap() = Some(token.clone());
+        // New at every sign-in too: whoever knew this device through another account must not reach it with the old key.
+        let record_key = secure_random_bytes(KEY_BYTES);
         let log = self.log.fork("publish");
         let listener = match LanListener::open() {
             Ok(listener) => Some(Arc::new(listener)),
@@ -799,7 +798,8 @@ impl Inner {
         let mut children = JoinSet::new();
         if let Some(listener) = &listener {
             let (inner, listener, host, log) = (self.clone(), listener.clone(), host.clone(), log.clone());
-            children.spawn(async move { inner.accept_lan(&listener, &host, &log).await });
+            let record_key = record_key.clone();
+            children.spawn(async move { inner.accept_lan(&listener, &host, &record_key, &log).await });
         }
         // One socket per pair: an asked pair stays listed until this device is on it.
         let mut joined: HashMap<String, tokio::task::AbortHandle> = HashMap::new();
@@ -824,7 +824,7 @@ impl Inner {
                     let record = DeviceRecord {
                         name: remote_device_name(&device.name, &device.kind),
                         kind: device.kind,
-                        key: self.record_key.clone(),
+                        key: record_key.clone(),
                         lan,
                     };
                     match self.api.publish(token.clone(), record).await {
@@ -851,9 +851,10 @@ impl Inner {
                     continue;
                 }
                 let (inner, host, token, want_pair) = (self.clone(), host.clone(), token.clone(), want.clone());
-                let (restarted, log) = (restarted.clone(), log.clone());
-                let task =
-                    children.spawn(async move { inner.serve_relay(&host, &token, &want_pair, &restarted, &log).await });
+                let (restarted, record_key, log) = (restarted.clone(), record_key.clone(), log.clone());
+                let task = children.spawn(async move {
+                    inner.serve_relay(&host, &record_key, &token, &want_pair, &restarted, &log).await
+                });
                 joined.insert(want.pair.clone(), task);
             }
             let poll_ms = poll.map(|poll| poll.poll_ms.clamp(MIN_POLL_MS, MAX_POLL_MS)).unwrap_or(DEFAULT_POLL_MS);
@@ -869,7 +870,7 @@ impl Inner {
         }
     }
 
-    async fn accept_lan(&self, listener: &LanListener, host: &RemoteHost, log: &Logger) {
+    async fn accept_lan(&self, listener: &LanListener, host: &RemoteHost, record_key: &[u8], log: &Logger) {
         let strangers = Arc::new(Semaphore::new(MAX_UNAUTHENTICATED));
         let mut connections = JoinSet::new();
         let mut count: i64 = 0;
@@ -895,7 +896,7 @@ impl Inner {
             props.insert("transport".into(), Value::from("lan"));
             props.insert("connection".into(), Value::from(count));
             let connection_log = log.fork_with("controller", props);
-            let (host, key) = (host.clone(), self.record_key.clone());
+            let (host, key) = (host.clone(), record_key.to_vec());
             connections.spawn(async move {
                 let pipe: Arc<dyn BytePipe> = Arc::new(pipe);
                 host.serve(pipe, &key, RemoteTransport::Lan, &connection_log, move || drop(permit)).await;
@@ -905,7 +906,15 @@ impl Inner {
     }
 
     /// Joins the relay pair a phone asked for and serves it there, through its rejoins, until it stays away.
-    async fn serve_relay(&self, host: &RemoteHost, token: &str, want: &PairRequest, restarted: &Notify, log: &Logger) {
+    async fn serve_relay(
+        &self,
+        host: &RemoteHost,
+        record_key: &[u8],
+        token: &str,
+        want: &PairRequest,
+        restarted: &Notify,
+        log: &Logger,
+    ) {
         let mut props = Map::new();
         props.insert("transport".into(), Value::from("relay"));
         props.insert("from".into(), Value::from(want.from.unwrap_or(-1)));
@@ -927,7 +936,7 @@ impl Inner {
                 // A stay may end before its handshake (the phone's socket was replaced, it came with an old key and
                 // comes again with the new one): this device stays on the pair for the next, a few times.
                 let pipe: Arc<dyn BytePipe> = stay.clone();
-                if host.serve(pipe, &self.record_key, RemoteTransport::Relay, &connection_log, || {}).await {
+                if host.serve(pipe, record_key, RemoteTransport::Relay, &connection_log, || {}).await {
                     strangers = 0;
                 } else {
                     strangers += 1;
