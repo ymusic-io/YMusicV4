@@ -1318,4 +1318,15 @@
     <string name="custom_feed_delete_title">Feed löschen?</string>
     <string name="custom_feed_delete_message">Dein Feed wird dauerhaft gelöscht</string>
     <string name="custom_feed_deleted">Feed „%1$s“ gelöscht</string>
+    <string name="legacy_import_title">Aus YMusic V3 importieren</string>
+    <string name="legacy_import_hint">Playlists, Top-Titel und mehr</string>
+    <string name="legacy_import_desc">Wähle aus, was aus YMusic V3 kopiert werden soll. Dort wird nichts geändert.</string>
+    <string name="legacy_import_searches">Suchverlauf</string>
+    <string name="legacy_import_no_storage">YMusic V3 kann den Speicher dieses Geräts nicht lesen, daher fehlen die lokalen Titel. Erlaube der App den Speicherzugriff, um sie einzuschließen.</string>
+    <string name="legacy_import_empty">In YMusic V3 gibt es nichts zu importieren.</string>
+    <string name="legacy_import_update_first">Aktualisiere YMusic V3 zuerst auf die neueste Version und importiere dann erneut.</string>
+    <string name="legacy_import_done">Aus YMusic V3 importiert</string>
+    <string name="legacy_import_folders_title">Füge deine Musikordner hinzu</string>
+    <string name="legacy_import_folders_desc">YMusic V3 hat Musik aus diesen Ordnern verwendet. Füge sie zu deiner Mediathek hinzu, um die Titel hier zu sehen.</string>
+    <string name="legacy_import_confirm">Importieren</string>
 </resources>

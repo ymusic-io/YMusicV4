@@ -1318,4 +1318,15 @@
     <string name="custom_feed_delete_title">ഫീഡ് ഇല്ലാതാക്കണോ?</string>
     <string name="custom_feed_delete_message">ഇത് നിങ്ങളുടെ ഫീഡ് ശാശ്വതമായി ഇല്ലാതാക്കും</string>
     <string name="custom_feed_deleted">%1$s ഫീഡ് ഇല്ലാതാക്കി</string>
+    <string name="legacy_import_title">YMusic V3-ൽ നിന്ന് ഇംപോർട്ട് ചെയ്യുക</string>
+    <string name="legacy_import_hint">പ്ലേലിസ്റ്റുകൾ, മികച്ച ട്രാക്കുകൾ തുടങ്ങിയവ</string>
+    <string name="legacy_import_desc">YMusic V3-ൽ നിന്ന് എന്ത് പകർത്തണമെന്ന് തിരഞ്ഞെടുക്കുക. അവിടെ ഒന്നും മാറില്ല.</string>
+    <string name="legacy_import_searches">തിരയൽ ചരിത്രം</string>
+    <string name="legacy_import_no_storage">YMusic V3-ന് ഈ ഉപകരണത്തിന്റെ സ്റ്റോറേജ് വായിക്കാൻ കഴിയാത്തതിനാൽ അതിലെ ലോക്കൽ പാട്ടുകൾ ഒഴിവാക്കിയിരിക്കുന്നു. അവ ഉൾപ്പെടുത്താൻ സ്റ്റോറേജ് ആക്‌സസ് അനുവദിക്കുക.</string>
+    <string name="legacy_import_empty">YMusic V3-ൽ ഇംപോർട്ട് ചെയ്യാൻ ഒന്നുമില്ല.</string>
+    <string name="legacy_import_update_first">ആദ്യം YMusic V3 ഏറ്റവും പുതിയ പതിപ്പിലേക്ക് അപ്ഡേറ്റ് ചെയ്യുക, തുടർന്ന് വീണ്ടും ഇംപോർട്ട് ചെയ്യുക.</string>
+    <string name="legacy_import_done">YMusic V3-ൽ നിന്ന് ഇംപോർട്ട് ചെയ്തു</string>
+    <string name="legacy_import_folders_title">നിങ്ങളുടെ സംഗീത ഫോൾഡറുകൾ ചേർക്കുക</string>
+    <string name="legacy_import_folders_desc">YMusic V3 ഈ ഫോൾഡറുകളിലെ സംഗീതം ഉപയോഗിച്ചിരുന്നു. ആ പാട്ടുകൾ ഇവിടെ കാണാൻ അവ ലൈബ്രറിയിൽ ചേർക്കുക.</string>
+    <string name="legacy_import_confirm">ഇംപോർട്ട് ചെയ്യുക</string>
 </resources>

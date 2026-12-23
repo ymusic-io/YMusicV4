@@ -1371,4 +1371,15 @@
     <string name="custom_feed_delete_title">Ștergi feedul?</string>
     <string name="custom_feed_delete_message">Feedul tău va fi șters definitiv</string>
     <string name="custom_feed_deleted">Feedul %1$s a fost șters</string>
+    <string name="legacy_import_title">Importă din YMusic V3</string>
+    <string name="legacy_import_hint">Playlisturi, piese de top și altele</string>
+    <string name="legacy_import_desc">Alege ce să copiezi din YMusic 3. Acolo nu se schimbă nimic.</string>
+    <string name="legacy_import_searches">Istoricul căutărilor</string>
+    <string name="legacy_import_no_storage">YMusic V3 nu poate citi stocarea acestui dispozitiv, așa că piesele lui locale sunt omise. Permite-i accesul la stocare pentru a le include.</string>
+    <string name="legacy_import_empty">YMusic V3 nu are nimic de importat.</string>
+    <string name="legacy_import_update_first">Mai întâi actualizează YMusic V3 la cea mai recentă versiune, apoi importă din nou.</string>
+    <string name="legacy_import_done">Importat din YMusic V3</string>
+    <string name="legacy_import_folders_title">Adaugă dosarele tale cu muzică</string>
+    <string name="legacy_import_folders_desc">YMusic V3 folosea muzică din aceste dosare. Adaugă-le în Bibliotecă pentru a vedea piesele aici.</string>
+    <string name="legacy_import_confirm">Importă</string>
 </resources>

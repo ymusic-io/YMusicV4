@@ -1265,4 +1265,15 @@
     <string name="custom_feed_delete_title">要刪除動態消息嗎？</string>
     <string name="custom_feed_delete_message">這會永久刪除你的動態消息</string>
     <string name="custom_feed_deleted">已刪除動態消息「%1$s」</string>
+    <string name="legacy_import_title">從 YMusic V3 匯入</string>
+    <string name="legacy_import_hint">播放清單、熱門歌曲等</string>
+    <string name="legacy_import_desc">選擇要從 YMusic V3 複製的內容。YMusic V3 中的資料不會變更。</string>
+    <string name="legacy_import_searches">搜尋記錄</string>
+    <string name="legacy_import_no_storage">YMusic V3 無法讀取此裝置的儲存空間，因此不包含其本機歌曲。如要包含，請允許它存取儲存空間。</string>
+    <string name="legacy_import_empty">YMusic V3 沒有可匯入的內容。</string>
+    <string name="legacy_import_update_first">請先將 YMusic V3 更新到最新版本，然後再次匯入。</string>
+    <string name="legacy_import_done">已從 YMusic V3 匯入</string>
+    <string name="legacy_import_folders_title">新增您的音樂資料夾</string>
+    <string name="legacy_import_folders_desc">YMusic V3 使用過這些資料夾中的音樂。將它們加入音樂庫，即可在此查看這些歌曲。</string>
+    <string name="legacy_import_confirm">匯入</string>
 </resources>

@@ -72,6 +72,26 @@ class PlayAgainStore(
 
     /** Insert or replace [session] with its queue [items]. */
     suspend fun save(session: PlayAgainSession, items: List<PlayableItem>) {
+        write(session, items, now())
+        _changes.tryEmit(Unit)
+    }
+
+    /** Saves a queue another app left at [updatedAt]; one already saved is rewritten only while untouched since such an import. */
+    suspend fun import(session: PlayAgainSession, items: List<PlayableItem>, updatedAt: Long) {
+        val saved = withContext(io) {
+            driver.executeQuery(
+                null,
+                "SELECT updated_at FROM play_again WHERE queue_id = ?",
+                { cursor -> QueryResult.Value(if (cursor.next().value) cursor.getLong(0) else null) },
+                1,
+            ) { bindString(0, session.queueId) }.value
+        }
+        if (saved != null && saved != updatedAt) return
+        write(session, items, updatedAt)
+        _changes.tryEmit(Unit)
+    }
+
+    private suspend fun write(session: PlayAgainSession, items: List<PlayableItem>, updatedAt: Long) {
         require(items.size == session.queueSize)
         val itemsJson = encodeItems(items)
         withContext(io) {
@@ -97,7 +117,7 @@ class PlayAgainStore(
                 bindString(9, encodeThumbs(session.stripThumbs))
                 bindString(10, session.sourceToken)
                 bindString(11, itemsJson)
-                bindLong(12, now())
+                bindLong(12, updatedAt)
             }
             driver.execute(
                 null,
@@ -109,7 +129,6 @@ class PlayAgainStore(
                 1,
             ) { bindLong(0, maxSessions.toLong()) }
         }
-        _changes.tryEmit(Unit)
     }
 
     /** Update the play-head of an already saved queue whose items are unchanged; false when it isn't saved. */

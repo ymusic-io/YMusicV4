@@ -233,6 +233,8 @@ class AppGraph(
     val openDocument: (suspend (mimeTypes: List<String>) -> okio.Source?)? = null,
     /** Playlists other apps registered with the OS; null hides "Import from device". */
     val devicePlaylists: DevicePlaylistSource? = null,
+    /** YMusic V3's data on this device (Android); null offers no import. */
+    legacyImportSource: LegacyImportSource? = null,
     /**
      * The shell's self-updater; null where the platform store owns updates (iOS) or the shell
      * has none — the update prompt and its setting then never appear.
@@ -383,6 +385,9 @@ class AppGraph(
 
     /** Library scans, one per process so a scan outlives the screen and the activity that started it. */
     internal val scans by lazy { ScanController(processScope, logger?.fork("library-scan")) }
+
+    /** The import from YMusic V3; null where there is none. A guest launch keeps nothing, so it imports nothing. */
+    internal val legacyImport: LegacyImportController? by lazy { legacyImportSource?.takeUnless { guest }?.let { LegacyImportController(this, it) } }
 
     /**
      * Applies a folder pick whose caller is gone: Android killed the process (or the screen) while the picker

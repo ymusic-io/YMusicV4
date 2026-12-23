@@ -1424,4 +1424,15 @@
     <string name="custom_feed_delete_title">Odstrániť feed?</string>
     <string name="custom_feed_delete_message">Váš feed sa natrvalo odstráni</string>
     <string name="custom_feed_deleted">Feed %1$s bol odstránený</string>
+    <string name="legacy_import_title">Import z YMusic V3</string>
+    <string name="legacy_import_hint">Playlisty, najprehrávanejšie skladby a ďalšie</string>
+    <string name="legacy_import_desc">Vyberte, čo sa má z YMusic V3 skopírovať. Nič sa tam nezmení.</string>
+    <string name="legacy_import_searches">História vyhľadávania</string>
+    <string name="legacy_import_no_storage">YMusic V3 nemôže čítať úložisko tohto zariadenia, takže jeho miestne skladby sú vynechané. Ak ich chcete zahrnúť, povoľte mu prístup k úložisku.</string>
+    <string name="legacy_import_empty">YMusic V3 nemá nič na import.</string>
+    <string name="legacy_import_update_first">Najprv aktualizujte YMusic V3 na najnovšiu verziu a potom import zopakujte.</string>
+    <string name="legacy_import_done">Importované z YMusic V3</string>
+    <string name="legacy_import_folders_title">Pridajte priečinky s hudbou</string>
+    <string name="legacy_import_folders_desc">YMusic V3 používal hudbu z týchto priečinkov. Pridajte ich do Knižnice, aby sa skladby zobrazili tu.</string>
+    <string name="legacy_import_confirm">Importovať</string>
 </resources>

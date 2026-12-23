@@ -1318,4 +1318,15 @@
     <string name="custom_feed_delete_title">Да се изтрие ли емисията?</string>
     <string name="custom_feed_delete_message">Това ще изтрие емисията ви за постоянно</string>
     <string name="custom_feed_deleted">Емисията „%1$s“ е изтрита</string>
+    <string name="legacy_import_title">Импортиране от YMusic V3</string>
+    <string name="legacy_import_hint">Плейлисти, топ песни и още</string>
+    <string name="legacy_import_desc">Изберете какво да се копира от YMusic 3. Там нищо не се променя.</string>
+    <string name="legacy_import_searches">История на търсенето</string>
+    <string name="legacy_import_no_storage">YMusic V3 не може да чете хранилището на устройството, затова локалните му песни са пропуснати. Разрешете му достъп до хранилището, за да ги включите.</string>
+    <string name="legacy_import_empty">В YMusic V3 няма нищо за импортиране.</string>
+    <string name="legacy_import_update_first">Първо актуализирайте YMusic V3 до последната версия, след това импортирайте отново.</string>
+    <string name="legacy_import_done">Импортирано от YMusic V3</string>
+    <string name="legacy_import_folders_title">Добавете папките си с музика</string>
+    <string name="legacy_import_folders_desc">YMusic V3 е използвал музика от тези папки. Добавете ги в Библиотеката, за да виждате песните тук.</string>
+    <string name="legacy_import_confirm">Импортиране</string>
 </resources>

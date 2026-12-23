@@ -38,6 +38,34 @@ Module detail for the one-line summary in the root [`AGENTS.md`](../AGENTS.md) �
 
 - **Share targets** — `ShareActivity` behind the `.SharePlay` / `.ShareDownloadMp3` / `.ShareDownloadM4a` / `.ShareDownload` aliases. Play and Download (options dialog) forward the link to `MainActivity`. MP3 / M4A run commonUi's `quickDownloadLink` in the app scope and answer with a Toast, never opening the app; it falls back to `MainActivity` wherever App would show something (folder picker, re-download confirm, MP3 without ffmpeg, a link that isn't a video). Until that answer the activity stays up, invisible (window alpha 0, not touchable, so touches reach the app below): only a visible app may start the download's foreground service and the fallback activity.
 
+- **Import from YMusic V3** (`AndroidLegacyImportSource`, over commonUi's `LegacyImport.kt`) — reads the data of an installed
+  YMusic V3 through its export provider. The apps probed, in order: `com.kapp.youtube.final`,
+  `com.kapp.youtube.cast.support.final`, and in a debug build `com.kapp.youtube.dev` (the manifests' `<queries>`). YMusic V3
+  installed without the provider is too old: Settings' row asks to update it.
+  - **Contract**: authority `<YMusic V3 applicationId>.export`, `content://<authority>/<table>`, `query()` only. There is no
+    permission: the provider checks the caller's package and signing certificate and throws `SecurityException` for anyone
+    else. It ignores projection, selection and sort order and answers every column; read them by name, a missing column is an
+    absent value. Times are epoch ms. *File columns* are `path`, `size` (bytes; null once the file is gone), `duration_ms`,
+    `title`, `artist`, `album`, `video_id` (null for a file that isn't from YouTube).
+
+    | Table | Columns |
+    |---|---|
+    | `info` (one row) | `version` (1), `app_version_code`, `app_version_name`, `storage_granted` (0: the tables of local files are empty), and a row count for each of `yt_history`, `local_history`, `playlists`, `queues`, `search_history`, `sponsorblock_whitelist`, `folders`, `settings` |
+    | `yt_history` | `video_id`, `watch_time_ms`, `last_played_at`, `title`, `channel_title`, `channel_url`, `duration_ms` |
+    | `local_history` | file columns, `watch_time_ms`, `last_played_at` |
+    | `playlists` | `playlist_id`, `name`, `created_at` |
+    | `playlist_items` (in order) | `playlist_id`, `position`, file columns |
+    | `queues` (newest first) | `queue_id`, `title`, `queue_index`, `queue_size`, `position_ms`, `duration_ms`, `updated_at`, `playlist_token`, `playlist_continuation` |
+    | `queue_items` (in order) | `queue_id`, `position`, `type` (`yt` / `local`), file columns, `channel_url`, `live` |
+    | `search_history` (newest first) | `query`, `last_searched_at` |
+    | `sponsorblock_whitelist` | `video_id` |
+    | `folders` | `path`, `kind` (`download` / `included` / `excluded`) |
+    | `settings` (only the ones the user set) | `key`, `value`: `theme` (`light` / `dark` / `amoled` / `system`), `enable_pip` (0/1), `sponsor_block` (0/1), `audio_focus` (`apps` / `calls`), `max_cache_mb` |
+
+  - The provider answers from another app, so no value is trusted: ids and settings are checked, times clamped to now.
+  - `LibraryFileIndex` (shared with "Import from device") finds a file's Library item by its document id, then by size and
+    duration. What the merge does with the rows is in [`commonUi/README.md`](../commonUi/README.md).
+
 - **Backups** — Auto Backup and device transfer carry every setting except `AppSettings.deviceLocalKeys` (the ymusic
   install id, sign-in token and cached account): `PrefsSettingsStore` keeps those in `app_settings_device_local.xml`,
   which `res/xml/backup_rules.xml` (up to Android 11) and `data_extraction_rules.xml` (12+) exclude, so a restored or

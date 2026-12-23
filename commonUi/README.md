@@ -380,6 +380,23 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   (`openDocument` → Merge by name or Replace all, via `BetterMediaStore.restorePlaylists`). Smart playlists are
   never included. Each action hides when its `AppGraph` seam is null.
 
+- **Import from YMusic V3** (`LegacyImport.kt`, `LegacyImportUi.kt`; `AppGraph.legacyImportSource`, Android only, off in a
+  guest launch) — offered once at app start (`LegacyImportController.promptOnce`, until imported or dismissed; it waits
+  behind the update and Claim Premium prompts) and from Settings › Content while YMusic V3 is installed. The user picks
+  among the categories that have rows. Importing again adds what is missing and doubles nothing:
+  - Top tracks (watch history, YouTube and local): the watch time of the two apps added up, and the later play
+    (`PlayHistoryStore.merge`). `imported_watch_time` in `play-history.db` records what each song already brought, so
+    another import adds only what YMusic V3 has counted since, and a song deleted here stays deleted. Imported songs are
+    exempt from the 200-row limit. A video's saved card is only filled in, never replaced.
+  - Playlists merge by name. A song is its Library item's `playlistCode`, else the code the file will get once it is
+    scanned (video id, or size and duration), so it shows up when its folder joins the Library.
+  - Play again queues keep their id and time (`PlayAgainStore.import`); one played here since is left alone. A local song
+    that is neither in the Library nor from YouTube is dropped.
+  - Searches go after the ones made here; SponsorBlock exceptions are added; a setting is copied only while unset here.
+
+  Then it lists the folders YMusic V3 used that the Library lacks. "Add folder" is the usual pick and scan, followed by
+  another import of the categories with local files.
+
 - **Custom feeds** (Home only: `FeedSession(customFeeds = …)`, a `CustomFeedSource` over `createCustomFeed` /
   `deleteCustomFeed`) — the "+ Custom feed" chip (`YtChip.createsFeed`, a "+" before its title) selects like any chip;
   its page carries `customFeedForm`, which `FeedList` shows in place of the feed (`CustomFeedFormPane`: YouTube's

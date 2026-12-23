@@ -1318,4 +1318,15 @@
     <string name="custom_feed_delete_title">فید حذف شود؟</string>
     <string name="custom_feed_delete_message">با این کار فید شما برای همیشه حذف می‌شود</string>
     <string name="custom_feed_deleted">فید %1$s حذف شد</string>
+    <string name="legacy_import_title">وارد کردن از YMusic V3</string>
+    <string name="legacy_import_hint">پلی‌لیست‌ها، آهنگ‌های برتر و موارد دیگر</string>
+    <string name="legacy_import_desc">انتخاب کنید چه چیزی از YMusic V3 کپی شود. در آنجا چیزی تغییر نمی‌کند.</string>
+    <string name="legacy_import_searches">سابقه جستجو</string>
+    <string name="legacy_import_no_storage">YMusic V3 نمی‌تواند حافظه این دستگاه را بخواند، بنابراین آهنگ‌های محلی آن وارد نمی‌شوند. برای افزودن آن‌ها، دسترسی به حافظه را برایش مجاز کنید.</string>
+    <string name="legacy_import_empty">YMusic V3 چیزی برای وارد کردن ندارد.</string>
+    <string name="legacy_import_update_first">ابتدا YMusic V3 را به آخرین نسخه به‌روزرسانی کنید، سپس دوباره وارد کنید.</string>
+    <string name="legacy_import_done">از YMusic V3 وارد شد</string>
+    <string name="legacy_import_folders_title">پوشه‌های موسیقی خود را اضافه کنید</string>
+    <string name="legacy_import_folders_desc">YMusic V3 از موسیقی این پوشه‌ها استفاده می‌کرد. برای دیدن آن آهنگ‌ها در اینجا، پوشه‌ها را به کتابخانه اضافه کنید.</string>
+    <string name="legacy_import_confirm">وارد کردن</string>
 </resources>

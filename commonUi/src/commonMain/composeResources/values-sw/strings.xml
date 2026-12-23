@@ -1318,4 +1318,15 @@
     <string name="custom_feed_delete_title">Ungependa kufuta mpasho?</string>
     <string name="custom_feed_delete_message">Hatua hii itafuta mpasho wako kabisa</string>
     <string name="custom_feed_deleted">Mpasho wa %1$s umefutwa</string>
+    <string name="legacy_import_title">Leta kutoka YMusic V3</string>
+    <string name="legacy_import_hint">Orodha za kucheza, nyimbo bora na zaidi</string>
+    <string name="legacy_import_desc">Chagua cha kunakili kutoka YMusic 3. Hakuna kitakachobadilishwa huko.</string>
+    <string name="legacy_import_searches">Historia ya utafutaji</string>
+    <string name="legacy_import_no_storage">YMusic V3 haiwezi kusoma hifadhi ya kifaa hiki, kwa hivyo nyimbo zake za kifaa hazijajumuishwa. Iruhusu ifikie hifadhi ili zijumuishwe.</string>
+    <string name="legacy_import_empty">YMusic V3 haina chochote cha kuleta.</string>
+    <string name="legacy_import_update_first">Sasisha YMusic V3 hadi toleo jipya zaidi kwanza, kisha ulete tena.</string>
+    <string name="legacy_import_done">Imeletwa kutoka YMusic V3</string>
+    <string name="legacy_import_folders_title">Ongeza folda zako za muziki</string>
+    <string name="legacy_import_folders_desc">YMusic V3 ilitumia muziki kutoka folda hizi. Ziongeze kwenye Maktaba ili uone nyimbo hizo hapa.</string>
+    <string name="legacy_import_confirm">Leta</string>
 </resources>

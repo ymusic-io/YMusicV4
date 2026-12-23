@@ -1318,4 +1318,15 @@
     <string name="custom_feed_delete_title">සංග්‍රහය මකන්නද?</string>
     <string name="custom_feed_delete_message">මෙය ඔබේ සංග්‍රහය ස්ථිරවම මකා දමයි</string>
     <string name="custom_feed_deleted">%1$s සංග්‍රහය මකා දැමිණි</string>
+    <string name="legacy_import_title">YMusic V3 වෙතින් ආයාත කරන්න</string>
+    <string name="legacy_import_hint">ධාවන ලැයිස්තු, ජනප්‍රිය ගීත සහ තවත් දේ</string>
+    <string name="legacy_import_desc">YMusic V3 වෙතින් පිටපත් කළ යුතු දේ තෝරන්න. එහි කිසිවක් වෙනස් නොවේ.</string>
+    <string name="legacy_import_searches">සෙවුම් ඉතිහාසය</string>
+    <string name="legacy_import_no_storage">YMusic V3 හට මෙම උපාංගයේ ආචයනය කියවිය නොහැක, එබැවින් එහි දේශීය ගීත ඇතුළත් නොවේ. ඒවා ඇතුළත් කිරීමට එයට ආචයන ප්‍රවේශය දෙන්න.</string>
+    <string name="legacy_import_empty">YMusic V3 හි ආයාත කිරීමට කිසිවක් නැත.</string>
+    <string name="legacy_import_update_first">පළමුව YMusic V3 නවතම අනුවාදයට යාවත්කාලීන කර, නැවත ආයාත කරන්න.</string>
+    <string name="legacy_import_done">YMusic V3 වෙතින් ආයාත කරන ලදි</string>
+    <string name="legacy_import_folders_title">ඔබේ සංගීත ෆෝල්ඩර එක් කරන්න</string>
+    <string name="legacy_import_folders_desc">YMusic V3 මෙම ෆෝල්ඩරවල සංගීතය භාවිත කළේය. එම ගීත මෙහි දැකීමට ඒවා පුස්තකාලයට එක් කරන්න.</string>
+    <string name="legacy_import_confirm">ආයාත කරන්න</string>
 </resources>

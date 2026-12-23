@@ -1318,4 +1318,15 @@
     <string name="custom_feed_delete_title">Да се избрише фидот?</string>
     <string name="custom_feed_delete_message">Ова трајно ќе го избрише вашиот фид</string>
     <string name="custom_feed_deleted">Фидот %1$s е избришан</string>
+    <string name="legacy_import_title">Увези од YMusic V3</string>
+    <string name="legacy_import_hint">Плејлисти, топ песни и друго</string>
+    <string name="legacy_import_desc">Изберете што да се копира од YMusic 3. Таму ништо не се менува.</string>
+    <string name="legacy_import_searches">Историја на пребарување</string>
+    <string name="legacy_import_no_storage">YMusic V3 не може да ја чита меморијата на уредов, па неговите локални песни се изоставени. Дозволете му пристап до меморијата за да ги вклучите.</string>
+    <string name="legacy_import_empty">YMusic V3 нема ништо за увоз.</string>
+    <string name="legacy_import_update_first">Прво ажурирајте го YMusic V3 на најновата верзија, па увезете повторно.</string>
+    <string name="legacy_import_done">Увезено од YMusic V3</string>
+    <string name="legacy_import_folders_title">Додајте ги вашите папки со музика</string>
+    <string name="legacy_import_folders_desc">YMusic V3 користеше музика од овие папки. Додајте ги во Библиотеката за да ги гледате тие песни тука.</string>
+    <string name="legacy_import_confirm">Увези</string>
 </resources>

@@ -1580,4 +1580,15 @@
     <string name="custom_feed_delete_title">Видалити стрічку?</string>
     <string name="custom_feed_delete_message">Стрічку буде видалено назавжди</string>
     <string name="custom_feed_deleted">Стрічку «%1$s» видалено</string>
+    <string name="legacy_import_title">Імпорт із YMusic V3</string>
+    <string name="legacy_import_hint">Плейлисти, топ треків та інше</string>
+    <string name="legacy_import_desc">Виберіть, що скопіювати з YMusic 3. Там нічого не зміниться.</string>
+    <string name="legacy_import_searches">Історія пошуку</string>
+    <string name="legacy_import_no_storage">YMusic V3 не може прочитати сховище цього пристрою, тому його локальні треки пропущено. Щоб додати їх, надайте йому доступ до сховища.</string>
+    <string name="legacy_import_empty">У YMusic V3 немає чого імпортувати.</string>
+    <string name="legacy_import_update_first">Спочатку оновіть YMusic V3 до останньої версії, а потім повторіть імпорт.</string>
+    <string name="legacy_import_done">Імпортовано з YMusic V3</string>
+    <string name="legacy_import_folders_title">Додайте свої папки з музикою</string>
+    <string name="legacy_import_folders_desc">YMusic V3 використовував музику з цих папок. Додайте їх до Бібліотеки, щоб бачити ці треки тут.</string>
+    <string name="legacy_import_confirm">Імпортувати</string>
 </resources>

@@ -861,6 +861,7 @@ class YMusicApplication : Application() {
                 }
             },
             devicePlaylists = AndroidDevicePlaylists(this) { permission -> permissionRequester?.invoke(permission) ?: false },
+            legacyImportSource = AndroidLegacyImportSource(this),
         ) { modifier ->
             // The ONE shared videoContainer is hosted at two call sites (the docked preview and Now
             // Playing). They're logically exclusive, but across a transition frame Compose builds the

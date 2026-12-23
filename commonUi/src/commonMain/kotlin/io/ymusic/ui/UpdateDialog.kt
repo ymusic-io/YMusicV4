@@ -17,6 +17,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,10 +71,10 @@ import projectcommon.error.NETWORK_CODE
  *
  * "Ask later" hides it for the rest of this run (the update itself stays offered: the drawer still
  * flags it), except that a download the user started brings it back once ready; the next cold
- * start or a "Check for update" asks again.
+ * start or a "Check for update" asks again. [onShowing] hears whether it is up.
  */
 @Composable
-fun UpdateDialog(graph: AppGraph, recheck: Int = 0) {
+fun UpdateDialog(graph: AppGraph, recheck: Int = 0, onShowing: (Boolean) -> Unit = {}) {
     val updates = graph.updates ?: return
     val status by updates.status.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
@@ -89,6 +90,11 @@ fun UpdateDialog(graph: AppGraph, recheck: Int = 0) {
     if (offer.versionCode == dismissedVersion) return
     // A background download in flight never prompts on its own; it does once ready, or on "Check for update".
     if (!requested && download is UpdateDownload.Running && recheck == 0) return
+
+    DisposableEffect(Unit) {
+        onShowing(true)
+        onDispose { onShowing(false) }
+    }
 
     val blocked = updates.blockedReason
     val inPlace = blocked == null && offer.installInApp
