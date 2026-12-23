@@ -11,7 +11,7 @@ use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use ym_i18n::{Str, t, tf};
 use ym_image_loader::async_image::async_image_of;
-use ym_remote_play::{RemoteDevice, RemoteDeviceIdentity, RemoteVersionGap};
+use ym_remote_play::{RemoteCapability, RemoteDevice, RemoteDeviceIdentity, RemoteVersionGap};
 
 use crate::a11y::FocusList;
 use crate::action_icon::{action_icon, auto_mirrored};
@@ -56,19 +56,28 @@ fn taken_text(taken: &RemoteTaken) -> String {
     }
 }
 
-/// The device the app plays on while "Play on TV" is on (the JVM `PlayingOn`).
+/// The device the app plays on while "Play on TV" is on (the JVM `PlayingOn`); `sound` when it takes pitch, the
+/// equalizer and the sleep timer.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PlayingOn {
     pub name: String,
     pub kind: String,
     pub reconnecting: bool,
+    pub sound: bool,
 }
 
 /// `None` while this computer plays for itself (the JVM `LocalPlayingOn`).
 pub fn playing_on(cx: &App) -> Option<PlayingOn> {
-    let mode = crate::remote_play_mode::current(cx)?;
-    let (device, reconnecting) = mode.read(cx).state().playing_on()?;
-    Some(PlayingOn { name: device.name.clone(), kind: device.kind.clone(), reconnecting })
+    let mode = crate::remote_play_mode::current(cx)?.read(cx);
+    let (device, reconnecting) = mode.state().playing_on()?;
+    let sound = mode.played_on_has(RemoteCapability::SOUND, cx);
+    Some(PlayingOn { name: device.name.clone(), kind: device.kind.clone(), reconnecting, sound })
+}
+
+/// Pitch, the equalizer and the sleep timer can be set: this computer plays, or the device played on takes them
+/// (the JVM `PlayingOn?.takesSound`).
+pub fn takes_sound(cx: &App) -> bool {
+    playing_on(cx).is_none_or(|playing_on| playing_on.sound)
 }
 
 /// "Playing on <name>" in the artist line's place of a mini player (the JVM `PlayingOnLine`), `size` px.

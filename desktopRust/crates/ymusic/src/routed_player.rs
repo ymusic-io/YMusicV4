@@ -11,6 +11,7 @@ use std::time::Duration;
 
 use gpui_kit::*;
 use ym_engine::yt::{YtFeedItem, YtThumb};
+use ym_mse::Tone;
 use ym_remote_play::{
     QueueOrigin, RemoteConfig, RemoteDeviceIdentity, RemoteItem, RemoteLiveState, RemoteLoopMode, RemotePlaybackState,
     RemotePlaybackStatus, RemotePlayer, RemoteProgress, RemoteQueue, RemoteVideoQuality,
@@ -49,6 +50,8 @@ pub struct RemotePlayback {
     pub queue_locked: bool,
     pub live_state: Option<RemoteLiveState>,
     pub video_quality: VideoQualityState,
+    pub sleep_timer_ms: Option<i64>,
+    pub sleep_after_current: bool,
 }
 
 impl RemotePlayback {
@@ -74,6 +77,8 @@ impl RemotePlayback {
             queue_locked: false,
             live_state: None,
             video_quality: VideoQualityState { options: Vec::new(), actual: String::new(), preferred: String::new() },
+            sleep_timer_ms: *player.sleep_timer_ms().borrow(),
+            sleep_after_current: *player.sleep_after_current().borrow(),
             player: player.clone(),
         };
         playback.show_queue(player.queue().borrow().clone());
@@ -127,6 +132,14 @@ impl RemotePlayback {
         });
         follow(player.video_quality(), cx, |playback: &mut Self, quality, cx| {
             playback.video_quality = video_quality(&quality);
+            cx.notify();
+        });
+        follow(player.sleep_timer_ms(), cx, |playback: &mut Self, left, cx| {
+            playback.sleep_timer_ms = left;
+            cx.notify();
+        });
+        follow(player.sleep_after_current(), cx, |playback: &mut Self, armed, cx| {
+            playback.sleep_after_current = armed;
             cx.notify();
         });
         playback
@@ -397,18 +410,20 @@ impl<'a> PlayerView<'a> {
         }
     }
 
-    /// The sleep timer's time left: this device's own; another device keeps no timer of this one's.
+    /// The sleep timer's time left; another device's counts down from what it last reported.
     pub fn sleep_remaining(&self) -> Option<Duration> {
         match self {
             Self::Local(playback) => playback.sleep_remaining(),
-            Self::Remote(_) => None,
+            Self::Remote(remote) => {
+                remote.sleep_timer_ms.map(|left| Duration::from_millis(u64::try_from(left).unwrap_or(0)))
+            }
         }
     }
 
     pub fn sleep_after_current(&self) -> bool {
         match self {
             Self::Local(playback) => playback.sleep_after_current,
-            Self::Remote(_) => false,
+            Self::Remote(remote) => remote.sleep_after_current,
         }
     }
 
@@ -419,11 +434,32 @@ impl<'a> PlayerView<'a> {
         }
     }
 
-    /// The speed, pitch and tone the controls show; another device reports its speed alone.
+    /// The speed, pitch and tone the controls show.
     pub fn effects(&self) -> AudioEffects {
         match self {
             Self::Local(playback) => playback.effects,
-            Self::Remote(remote) => AudioEffects { speed: remote.config.speed, ..AudioEffects::default() },
+            Self::Remote(remote) => {
+                let (config, tone) = (&remote.config, &remote.config.tone);
+                AudioEffects {
+                    speed: config.speed,
+                    pitch: config.pitch,
+                    tone: Tone {
+                        eq_db: tone.eq_db,
+                        bass_db: tone.bass_db,
+                        virtualizer: tone.virtualizer,
+                        preamp_db: tone.preamp_db,
+                    },
+                }
+            }
+        }
+    }
+
+    /// The tone is applied: false while another device's own system effects bypass it (the JVM
+    /// `PlaybackConfig.inAppAudioFx`); this computer has none.
+    pub fn in_app_audio_fx(&self) -> bool {
+        match self {
+            Self::Local(_) => true,
+            Self::Remote(remote) => remote.config.tone.in_app,
         }
     }
 
@@ -623,28 +659,80 @@ impl RoutedPlayer {
         }
     }
 
-    /// Another device takes the speed; its pitch and tone are its own.
-    pub fn set_effects(&mut self, effects: AudioEffects, cx: &mut Context<Self>) {
+    /// Applies and saves `change` to this computer's own effects.
+    fn change_effects(&mut self, change: impl FnOnce(&mut AudioEffects), cx: &mut Context<Self>) {
+        self.local.update(cx, |playback, cx| {
+            let mut effects = playback.effects;
+            change(&mut effects);
+            playback.set_effects(effects, cx);
+        });
+    }
+
+    pub fn set_speed(&mut self, speed: f32, cx: &mut Context<Self>) {
         match self.target(cx) {
-            Some(remote) => {
-                if self.view(cx).speed() != effects.speed {
-                    remote.set_speed(effects.speed);
-                }
-            }
-            None => self.local.update(cx, |playback, cx| playback.set_effects(effects, cx)),
+            Some(remote) => remote.set_speed(speed),
+            None => self.change_effects(|effects| effects.speed = speed, cx),
         }
     }
 
-    /// Another device keeps no sleep timer of this one's (the JVM `RemotePlayer.setSleepTimer`).
+    pub fn set_pitch(&mut self, pitch: f32, cx: &mut Context<Self>) {
+        match self.target(cx) {
+            Some(remote) => remote.set_pitch(pitch),
+            None => self.change_effects(|effects| effects.pitch = pitch, cx),
+        }
+    }
+
+    pub fn set_eq_bands(&mut self, bands: [f32; 10], cx: &mut Context<Self>) {
+        match self.target(cx) {
+            Some(remote) => remote.set_eq_bands(&bands),
+            None => self.change_effects(|effects| effects.tone.eq_db = bands, cx),
+        }
+    }
+
+    /// Band `index` alone: on another device, a band set before it that it has not reported yet is kept.
+    pub fn set_eq_band(&mut self, index: usize, db: f32, cx: &mut Context<Self>) {
+        match self.target(cx) {
+            Some(remote) => remote.set_eq_band(index, db),
+            None if index < 10 => self.change_effects(|effects| effects.tone.eq_db[index] = db, cx),
+            None => {}
+        }
+    }
+
+    pub fn set_bass_boost(&mut self, db: f32, cx: &mut Context<Self>) {
+        match self.target(cx) {
+            Some(remote) => remote.set_bass_boost(db),
+            None => self.change_effects(|effects| effects.tone.bass_db = db, cx),
+        }
+    }
+
+    pub fn set_virtualizer(&mut self, width: f32, cx: &mut Context<Self>) {
+        match self.target(cx) {
+            Some(remote) => remote.set_virtualizer(width),
+            None => self.change_effects(|effects| effects.tone.virtualizer = width, cx),
+        }
+    }
+
+    pub fn set_preamp(&mut self, db: f32, cx: &mut Context<Self>) {
+        match self.target(cx) {
+            Some(remote) => remote.set_preamp(db),
+            None => self.change_effects(|effects| effects.tone.preamp_db = db, cx),
+        }
+    }
+
+    /// Another device runs its own timer, armed and disarmed from here.
     pub fn set_sleep_timer(&mut self, duration: Option<Duration>, cx: &mut Context<Self>) {
-        if self.remote.is_none() {
-            self.local.update(cx, |playback, cx| playback.set_sleep_timer(duration, cx));
+        match self.target(cx) {
+            Some(remote) => {
+                remote.set_sleep_timer(duration.map(|duration| i64::try_from(duration.as_millis()).unwrap_or(i64::MAX)))
+            }
+            None => self.local.update(cx, |playback, cx| playback.set_sleep_timer(duration, cx)),
         }
     }
 
     pub fn set_sleep_after_current(&mut self, enabled: bool, cx: &mut Context<Self>) {
-        if self.remote.is_none() {
-            self.local.update(cx, |playback, cx| playback.set_sleep_after_current(enabled, cx));
+        match self.target(cx) {
+            Some(remote) => remote.set_sleep_after_current(enabled),
+            None => self.local.update(cx, |playback, cx| playback.set_sleep_after_current(enabled, cx)),
         }
     }
 

@@ -165,12 +165,10 @@ impl SpeedPitchDialog {
     }
 
     fn set_rate(&mut self, rate: Rate, value: f32, cx: &mut Context<Self>) {
-        let mut effects = self.player.read(cx).view(cx).effects();
-        match rate {
-            Rate::Speed => effects.speed = value.clamp(SPEED_RANGE.0, SPEED_RANGE.1),
-            Rate::Pitch => effects.pitch = value.clamp(PITCH_RANGE.0, PITCH_RANGE.1),
-        }
-        self.player.update(cx, |player, cx| player.set_effects(effects, cx));
+        self.player.update(cx, |player, cx| match rate {
+            Rate::Speed => player.set_speed(value.clamp(SPEED_RANGE.0, SPEED_RANGE.1), cx),
+            Rate::Pitch => player.set_pitch(value.clamp(PITCH_RANGE.0, PITCH_RANGE.1), cx),
+        });
     }
 
     /// Moves `rate` by `delta`, on the bar's grid and within its span.
@@ -199,10 +197,10 @@ impl SpeedPitchDialog {
     }
 
     fn reset(&mut self, cx: &mut Context<Self>) {
-        let effects = AudioEffects { speed: 1.0, pitch: 1.0, ..self.player.read(cx).view(cx).effects() };
         self.player.update(cx, |player, cx| {
             player.set_volume(1.0, cx);
-            player.set_effects(effects, cx);
+            player.set_speed(1.0, cx);
+            player.set_pitch(1.0, cx);
         });
     }
 
@@ -312,8 +310,7 @@ impl Render for SpeedPitchDialog {
             )))
             .child(div().h(px(16.)))
             .child(self.rate_block(Rate::Speed, &effects, cx))
-            // Pitch does not reach another device; speed is a command it takes.
-            .when(!self.player.read(cx).view(cx).is_remote(), |body| {
+            .when(crate::remote_play_ui::takes_sound(cx), |body| {
                 body.child(div().h(px(20.))).child(self.rate_block(Rate::Pitch, &effects, cx))
             });
         let reset = text_button("sound-reset", t(Str::SoundReset), false, true, cx);

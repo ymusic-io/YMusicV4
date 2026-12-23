@@ -11,10 +11,12 @@ use crate::identity::{RemoteDeviceIdentity, monotonic_ms};
 use crate::live::{RemoteLiveState, RemoteLiveTrack, RemotePlayerError};
 use crate::protocol::{
     QueueOrigin, RemoteCapability, RemoteCommand, RemoteEntries, RemoteItem, RemoteLoopMode, RemoteRefusalReason,
-    RemoteVideoQuality, WirePlayback, WireQueueMeta, add_place, command_entry_json, float_json, status_name,
+    RemoteTone, RemoteVideoQuality, WirePlayback, WireQueueMeta, WireSleep, add_place, command_entry_json, float_json,
+    status_name,
 };
 
 const PROGRESS_TICK: Duration = Duration::from_millis(500);
+const SLEEP_TICK_MS: i64 = 1_000;
 const REFUSALS_BUFFER: usize = 16;
 
 /// A command the device did not carry out (`reason` is a [`RemoteRefusalReason`]), or one that was never sent.
@@ -82,11 +84,19 @@ impl RemoteQueue {
     }
 }
 
-/// The device's volume and speed (the JVM `PlaybackConfig`'s).
+/// The device's volume, speed, pitch and tone (the JVM `PlaybackConfig`'s).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct RemoteConfig {
     pub volume: f32,
     pub speed: f32,
+    pub pitch: f32,
+    pub tone: RemoteTone,
+}
+
+impl Default for RemoteConfig {
+    fn default() -> Self {
+        Self { volume: 1.0, speed: 1.0, pitch: 1.0, tone: RemoteTone::default() }
+    }
 }
 
 #[derive(Clone, Default)]
@@ -96,6 +106,8 @@ struct View {
     meta: WireQueueMeta,
     playback: WirePlayback,
     clock_offset_ms: i64,
+    tone: RemoteTone,
+    sleep: Option<WireSleep>,
 }
 
 struct Inner {
@@ -114,6 +126,8 @@ struct Inner {
     queue_locked: watch::Sender<bool>,
     live: watch::Sender<Option<RemoteLiveState>>,
     video_quality: watch::Sender<RemoteVideoQuality>,
+    sleep_timer_ms: watch::Sender<Option<i64>>,
+    sleep_after_current: watch::Sender<bool>,
 }
 
 /// A player whose playback is another device's (the JVM `RemotePlayer`): [`Self::status`], [`Self::progress`] and
@@ -133,6 +147,13 @@ struct Inner {
 /// [`Self::live_pick`] steer it, where it lists [`RemoteCapability::LIVE`]. Seeks, skips and jumps are the same
 /// commands as ever: the device takes them out of sync. [`Self::queue_locked`], [`Self::order_lock`] and
 /// [`Self::rate_locked`] mirror the device's own locks.
+///
+/// Where the device lists [`RemoteCapability::SOUND`], [`Self::config`] carries its pitch and tone, the tone's
+/// `in_app` its own setting that nothing here changes; [`Self::set_pitch`], [`Self::set_eq_bands`],
+/// [`Self::set_eq_band`], [`Self::set_bass_boost`], [`Self::set_virtualizer`] and [`Self::set_preamp`] set them there.
+/// The device runs the sleep timer: [`Self::sleep_timer_ms`] counts down from what it last reported, each second
+/// while it has a receiver, and [`Self::set_sleep_timer`] and [`Self::set_sleep_after_current`] arm and disarm it
+/// there.
 #[derive(Clone)]
 pub struct RemotePlayer {
     inner: Arc<Inner>,
@@ -162,14 +183,17 @@ impl RemotePlayer {
             })
             .0,
             queue: watch::channel(RemoteQueue::default()).0,
-            config: watch::channel(RemoteConfig { volume: 1.0, speed: 1.0 }).0,
+            config: watch::channel(RemoteConfig::default()).0,
             rate_locked: watch::channel(false).0,
             order_lock: watch::channel(None).0,
             queue_locked: watch::channel(false).0,
             live: watch::channel(None).0,
             video_quality: watch::channel(RemoteVideoQuality::default_state()).0,
+            sleep_timer_ms: watch::channel(None).0,
+            sleep_after_current: watch::channel(false).0,
         });
         runtime.spawn(tick_progress(Arc::downgrade(&inner)));
+        runtime.spawn(tick_sleep(Arc::downgrade(&inner)));
         Self { inner }
     }
 
@@ -225,6 +249,15 @@ impl RemotePlayer {
         self.inner.video_quality.subscribe()
     }
 
+    /// The device's sleep timer's time left; `None` while it is not armed.
+    pub fn sleep_timer_ms(&self) -> watch::Receiver<Option<i64>> {
+        self.inner.sleep_timer_ms.subscribe()
+    }
+
+    pub fn sleep_after_current(&self) -> watch::Receiver<bool> {
+        self.inner.sleep_after_current.subscribe()
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn on_state(
         &self,
@@ -235,10 +268,13 @@ impl RemotePlayer {
         playback: WirePlayback,
         clock_offset_ms: i64,
         capabilities: HashSet<String>,
+        tone: RemoteTone,
+        sleep: Option<WireSleep>,
     ) {
         self.inner.capabilities.send_replace(capabilities);
         self.inner.device.send_replace(Some(device));
-        self.show(View { session: Some(session), entries, meta, playback, clock_offset_ms }, true, true);
+        let view = View { session: Some(session), entries, meta, playback, clock_offset_ms, tone, sleep };
+        self.show(view, true, true);
     }
 
     pub(crate) fn on_queue(&self, entries: RemoteEntries, meta: WireQueueMeta) {
@@ -257,6 +293,16 @@ impl RemotePlayer {
 
     pub(crate) fn on_live(&self, live: Option<RemoteLiveState>) {
         self.inner.live.send_replace(live);
+    }
+
+    pub(crate) fn on_tone(&self, tone: RemoteTone) {
+        let view = View { tone, ..self.view() };
+        self.show(view, false, true);
+    }
+
+    pub(crate) fn on_sleep(&self, sleep: Option<WireSleep>) {
+        let view = View { sleep, ..self.view() };
+        self.show(view, false, false);
     }
 
     pub(crate) fn on_clock(&self, clock_offset_ms: i64) {
@@ -283,7 +329,9 @@ impl RemotePlayer {
         };
         let stood_still =
             WirePlayback { position_ms: position_now(&current), at_ms: 0, status, ..current.playback.clone() };
-        self.show(View { session: None, playback: stood_still, clock_offset_ms: 0, ..current }, false, true);
+        let sleep_still = current.sleep.map(|sleep| WireSleep { remaining_ms: sleep_now(&current), at_ms: 0, ..sleep });
+        let view = View { session: None, playback: stood_still, clock_offset_ms: 0, sleep: sleep_still, ..current };
+        self.show(view, false, true);
     }
 
     /// Tells the device to stop and to empty its queue, and waits up to `timeout` for its answers; nothing when none
@@ -367,7 +415,12 @@ impl RemotePlayer {
                 live: playback.live,
                 play_when_ready: playback.playing,
             });
-            inner.config.send_replace(RemoteConfig { volume: playback.volume, speed: playback.speed });
+            inner.config.send_replace(RemoteConfig {
+                volume: playback.volume,
+                speed: playback.speed,
+                pitch: playback.pitch,
+                tone: next.tone,
+            });
         }
         drop(view);
         inner.views.send_modify(|generation| *generation += 1);
@@ -725,6 +778,67 @@ impl RemotePlayer {
         self.send(RemoteCommand::SPEED, arguments);
     }
 
+    /// The device's pitch; refused while its speed is locked.
+    pub fn set_pitch(&self, pitch: f32) {
+        if self.has(RemoteCapability::SOUND) {
+            let mut arguments = Map::new();
+            arguments.insert("value".into(), float_json(pitch.clamp(0.5, 2.0)));
+            self.send(RemoteCommand::PITCH, arguments);
+        }
+    }
+
+    pub fn set_eq_bands(&self, bands: &[f32]) {
+        let bands = (0..RemoteTone::EQ_BANDS).map(|index| float_json(gain(bands.get(index).copied().unwrap_or(0.0))));
+        self.send_tone("eq", Value::Array(bands.collect()));
+    }
+
+    /// Only `index`'s band crosses: a band set before it that the device has not reported yet is kept.
+    pub fn set_eq_band(&self, index: usize, db: f32) {
+        if index >= RemoteTone::EQ_BANDS {
+            return;
+        }
+        let bands =
+            (0..RemoteTone::EQ_BANDS).map(|band| if band == index { float_json(gain(db)) } else { Value::Null });
+        self.send_tone("eq", Value::Array(bands.collect()));
+    }
+
+    pub fn set_bass_boost(&self, db: f32) {
+        self.send_tone("bass", float_json(gain(db)));
+    }
+
+    pub fn set_virtualizer(&self, width: f32) {
+        self.send_tone("virtualizer", float_json(width.clamp(0.0, 2.0)));
+    }
+
+    pub fn set_preamp(&self, db: f32) {
+        self.send_tone("preamp", float_json(gain(db)));
+    }
+
+    fn send_tone(&self, field: &str, value: Value) {
+        if self.has(RemoteCapability::SOUND) {
+            let mut arguments = Map::new();
+            arguments.insert(field.into(), value);
+            self.send(RemoteCommand::TONE, arguments);
+        }
+    }
+
+    /// Arms the device's timer for `duration_ms`, or disarms both of its sleeps.
+    pub fn set_sleep_timer(&self, duration_ms: Option<i64>) {
+        if self.has(RemoteCapability::SOUND) {
+            let mut arguments = Map::new();
+            arguments.insert("ms".into(), json!(duration_ms.map(|duration| duration.clamp(1, WireSleep::MAX_MS))));
+            self.send(RemoteCommand::SLEEP, arguments);
+        }
+    }
+
+    pub fn set_sleep_after_current(&self, enabled: bool) {
+        if self.has(RemoteCapability::SOUND) {
+            let mut arguments = Map::new();
+            arguments.insert("on".into(), Value::from(enabled));
+            self.send(RemoteCommand::SLEEP_AFTER_CURRENT, arguments);
+        }
+    }
+
     pub fn select_video_quality(&self, quality: &str) {
         if self.has(RemoteCapability::QUALITY) {
             let mut arguments = Map::new();
@@ -741,6 +855,60 @@ fn window_start(len: usize, start: usize) -> usize {
 
 fn position_now(view: &View) -> i64 {
     view.playback.position_at(monotonic_ms() + view.clock_offset_ms)
+}
+
+fn gain(db: f32) -> f32 {
+    db.clamp(-12.0, 12.0)
+}
+
+/// The sleep timer's time left, standing still while no device is connected.
+fn sleep_now(view: &View) -> Option<i64> {
+    let sleep = view.sleep?;
+    if view.session.is_none() { sleep.remaining_ms } else { sleep.remaining_at(monotonic_ms() + view.clock_offset_ms) }
+}
+
+fn publish_sleep(inner: &Inner, view: &View) {
+    inner.sleep_timer_ms.send_replace(sleep_now(view));
+    inner.sleep_after_current.send_replace(view.sleep.is_some_and(|sleep| sleep.after_current));
+}
+
+async fn tick_sleep(inner: std::sync::Weak<Inner>) {
+    let Some(mut views) = inner.upgrade().map(|inner| inner.views.subscribe()) else { return };
+    loop {
+        let Some(strong) = inner.upgrade() else { return };
+        let view = strong.view.lock().unwrap().clone();
+        publish_sleep(&strong, &view);
+        let ticking = view.session.is_some() && view.sleep.is_some_and(|sleep| sleep.remaining_ms.is_some());
+        drop(strong);
+        if ticking {
+            loop {
+                let Some(left) = sleep_now(&view).filter(|left| *left > 0) else {
+                    if views.changed().await.is_err() {
+                        return;
+                    }
+                    break;
+                };
+                // To the next whole second left, as the device's own timer ticks.
+                let wait = Some(left % SLEEP_TICK_MS).filter(|wait| *wait > 0).unwrap_or(SLEEP_TICK_MS);
+                tokio::select! {
+                    changed = views.changed() => {
+                        if changed.is_err() {
+                            return;
+                        }
+                        break;
+                    }
+                    () = tokio::time::sleep(Duration::from_millis(wait as u64)) => {
+                        let Some(strong) = inner.upgrade() else { return };
+                        if strong.sleep_timer_ms.receiver_count() > 0 {
+                            publish_sleep(&strong, &view);
+                        }
+                    }
+                }
+            }
+        } else if views.changed().await.is_err() {
+            return;
+        }
+    }
 }
 
 fn publish_progress(inner: &Inner, view: &View) {

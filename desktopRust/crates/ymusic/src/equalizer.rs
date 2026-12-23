@@ -1,6 +1,7 @@
 //! The Equalizer dialog (the JVM app's `EqualizerFxSheet`): a mixing-desk bank of the preamp and ten
 //! band faders, the preset menu in the title bar, and bass and virtualizer knobs. Every change
-//! applies at once and is saved by Playback.
+//! applies at once and is saved by Playback. On a device played on whose own system effects bypass its
+//! equalizer, their switch shows read-only and on above the controls, which are dimmed and take nothing.
 
 use std::cell::Cell;
 use std::f32::consts::PI;
@@ -16,10 +17,10 @@ use ym_i18n::{Str, t, tf};
 use ym_mse::Tone;
 
 use crate::a11y::{FocusList, SliderStop};
-use crate::audio_effects::{AudioEffects, EQ_PRESETS, GAIN_RANGE, VIRTUALIZER_RANGE, preset_name, preset_of};
+use crate::audio_effects::{EQ_PRESETS, GAIN_RANGE, VIRTUALIZER_RANGE, preset_name, preset_of};
 use crate::elevated_dialog::{self, button_bar, chrome, press, scroll_body, text_button, title_bar_with};
 use crate::routed_player::RoutedPlayer;
-use crate::settings_view::ChromeTones;
+use crate::settings_view::{ChromeTones, compact_switch, row_body};
 use crate::speed_pitch::trimmed;
 
 const BAND_LABELS: [&str; 10] = ["31", "62", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"];
@@ -47,6 +48,7 @@ const KNOB_SWEEP: f32 = 270.;
 const KNOB_HUB_FRACTION: f32 = 0.15;
 const KNOB_STROKE: f32 = 7.;
 const MENU_CURVE: (f32, f32) = (26., 12.);
+const DISABLED_ALPHA: f32 = 0.38;
 
 const STOP_PRESET: usize = 0;
 const STOP_PREAMP: usize = 1;
@@ -119,15 +121,6 @@ impl Control {
             Control::Band(index) => tone.eq_db[index],
             Control::Bass => tone.bass_db,
             Control::Virtualizer => tone.virtualizer,
-        }
-    }
-
-    fn set(self, tone: &mut Tone, value: f32) {
-        match self {
-            Control::Preamp => tone.preamp_db = value,
-            Control::Band(index) => tone.eq_db[index] = value,
-            Control::Bass => tone.bass_db = value,
-            Control::Virtualizer => tone.virtualizer = value,
         }
     }
 
@@ -244,15 +237,21 @@ impl EqualizerDialog {
         cx.notify();
     }
 
-    fn set_tone(&mut self, tone: Tone, cx: &mut Context<Self>) {
-        let effects = AudioEffects { tone, ..self.player.read(cx).view(cx).effects() };
-        self.player.update(cx, |player, cx| player.set_effects(effects, cx));
+    /// The tone takes changes: it is not bypassed for the system's effects.
+    fn enabled(&self, cx: &App) -> bool {
+        self.player.read(cx).view(cx).in_app_audio_fx()
     }
 
     fn set(&mut self, control: Control, value: f32, cx: &mut Context<Self>) {
-        let mut tone = self.player.read(cx).view(cx).effects().tone;
-        control.set(&mut tone, value);
-        self.set_tone(tone, cx);
+        if !self.enabled(cx) {
+            return;
+        }
+        self.player.update(cx, |player, cx| match control {
+            Control::Preamp => player.set_preamp(value, cx),
+            Control::Band(index) => player.set_eq_band(index, value, cx),
+            Control::Bass => player.set_bass_boost(value, cx),
+            Control::Virtualizer => player.set_virtualizer(value, cx),
+        });
     }
 
     fn step(&mut self, control: Control, delta: f32, cx: &mut Context<Self>) {
@@ -261,16 +260,28 @@ impl EqualizerDialog {
     }
 
     fn reset(&mut self, cx: &mut Context<Self>) {
-        self.set_tone(Tone::default(), cx);
+        let flat = Tone::default();
+        self.player.update(cx, |player, cx| {
+            player.set_eq_bands(flat.eq_db, cx);
+            player.set_bass_boost(flat.bass_db, cx);
+            player.set_virtualizer(flat.virtualizer, cx);
+            player.set_preamp(flat.preamp_db, cx);
+        });
     }
 
     fn press_fader(&mut self, control: Control, position: Point<Pixels>, cx: &mut Context<Self>) {
+        if !self.enabled(cx) {
+            return;
+        }
         self.drag = Some(Drag::Fader(control));
         self.set(control, db_at(f32::from(position.y - self.area.get().top())), cx);
         cx.notify();
     }
 
     fn press_knob(&mut self, control: Control, position: Point<Pixels>, cx: &mut Context<Self>) {
+        if !self.enabled(cx) {
+            return;
+        }
         let hub = self.knob_bounds(control).center();
         let fraction = control.fraction(control.of(&self.player.read(cx).view(cx).effects().tone));
         self.drag = Some(Drag::Knob { control, fraction, angle: angle_of(position - hub), last: position });
@@ -402,12 +413,8 @@ impl EqualizerDialog {
                             )
                     };
                     menu = menu.item(PopupMenuItem::element(row).checked(selected).on_click(move |_, _, cx| {
-                        view.update(cx, |view, cx| {
-                            let mut tone = view.player.read(cx).view(cx).effects().tone;
-                            tone.eq_db = bands;
-                            view.set_tone(tone, cx);
-                        })
-                        .ok();
+                        view.update(cx, |view, cx| view.player.update(cx, |player, cx| player.set_eq_bands(bands, cx)))
+                            .ok();
                     }));
                 }
                 menu
@@ -607,44 +614,61 @@ impl EqualizerDialog {
 impl Render for EqualizerDialog {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = cx.theme().clone();
-        let tone = self.player.read(cx).view(cx).effects().tone;
+        let player = self.player.read(cx).view(cx);
+        let (tone, enabled, remote) = (player.effects().tone, player.in_app_audio_fx(), player.is_remote());
         let lit = self.lit(window, cx);
+        let dimmed = |element: Div| element.when(!enabled, |element| element.opacity(DISABLED_ALPHA));
         let body = v_flex()
             .w_full()
             .py(px(16.))
             .gap(px(16.))
+            .when(remote && !enabled, |body| {
+                let hint = t(Str::SettingsSystemAudioFxHint).to_owned();
+                body.child(row_body(t(Str::SettingsSystemAudioFx), Some(hint), compact_switch(true, cx), cx))
+            })
             .child(
                 v_flex()
                     .w_full()
                     .px(px(16.))
-                    .child(self.fader_bank(&tone, lit, cx).layout_direction(LayoutDirection::Ltr))
-                    .child(
-                        div()
-                            .w_full()
-                            .pt(px(8.))
-                            .text_size(px(11.))
-                            .text_center()
-                            .text_color(theme.muted_foreground)
-                            .child(t(Str::SoundEqHint)),
-                    ),
+                    .child(dimmed(self.fader_bank(&tone, lit, cx).layout_direction(LayoutDirection::Ltr)))
+                    .when(enabled, |column| {
+                        column.child(
+                            div()
+                                .w_full()
+                                .pt(px(8.))
+                                .text_size(px(11.))
+                                .text_center()
+                                .text_color(theme.muted_foreground)
+                                .child(t(Str::SoundEqHint)),
+                        )
+                    }),
             )
-            .child(
+            .child(dimmed(
                 h_flex()
                     .w_full()
                     .px(px(24.))
                     .justify_evenly()
                     .child(self.knob(Control::Bass, tone.bass_db, lit == Some(Control::Bass), cx))
                     .child(self.knob(Control::Virtualizer, tone.virtualizer, lit == Some(Control::Virtualizer), cx)),
-            );
+            ));
         let reset = text_button("eq-reset", t(Str::SoundReset), false, true, cx);
         let ok = text_button("eq-ok", t(Str::SoundOk), true, true, cx);
         let buttons = h_flex()
-            .child(press(&self.focus, STOP_RESET, reset, true, cx.listener(|view, _, _, cx| view.reset(cx)), cx))
+            .when(enabled, |buttons| {
+                buttons.child(press(
+                    &self.focus,
+                    STOP_RESET,
+                    reset,
+                    true,
+                    cx.listener(|view, _, _, cx| view.reset(cx)),
+                    cx,
+                ))
+            })
             .child(press(&self.focus, STOP_OK, ok, true, |_, window, cx| window.close_dialog(cx), cx));
-        let preset = self.preset_menu(&tone, cx);
+        let preset = enabled.then(|| self.preset_menu(&tone, cx));
         v_flex()
             .w_full()
-            .child(title_bar_with(t(Str::SoundEq), Some(preset), cx))
+            .child(title_bar_with(t(Str::SoundEq), preset, cx))
             .child(scroll_body("equalizer-body", &self.scroll, body, window, cx))
             .child(button_bar(buttons, cx))
             .when(self.drag.is_some(), |dialog| dialog.child(self.drag_listener(cx)))

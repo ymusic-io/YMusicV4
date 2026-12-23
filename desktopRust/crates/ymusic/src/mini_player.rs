@@ -405,8 +405,8 @@ impl MiniPlayer {
         let subtitle = Self::subtitle(&item, &state, cx);
         let playing_on = crate::remote_play_ui::playing_on(cx);
         let side = width >= BAR_SIDE_MIN;
-        // Neither the equalizer nor the sleep timer reaches another device.
-        let sleep = width >= BAR_SLEEP_MIN && playing_on.is_none();
+        let sound = crate::remote_play_ui::takes_sound(cx);
+        let sleep = width >= BAR_SLEEP_MIN && sound;
         let info_width = (width * BAR_INFO_SHARE).max(BAR_INFO_MIN);
         let repeat_label = t(match loop_mode {
             LoopMode::None => Str::CdRepeatOff,
@@ -599,7 +599,7 @@ impl MiniPlayer {
             h_flex()
                 .flex_shrink_0()
                 .items_center()
-                .when(playing_on.is_none(), |row| {
+                .when(sound, |row| {
                     row.child(
                         self.focus.button(
                             STOP_EQUALIZER,

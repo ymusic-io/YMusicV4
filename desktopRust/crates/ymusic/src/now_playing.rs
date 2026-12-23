@@ -1470,8 +1470,8 @@ impl NowPlaying {
                 );
             }
         }
-        let local = crate::remote_play_ui::playing_on(cx).is_none();
-        if local {
+        let sound = crate::remote_play_ui::takes_sound(cx);
+        if sound {
             let equalizer = on_video(
                 sized_action_icon("np-equalizer", MaterialIcon::EqualizerOutlined, t(Str::SoundEq), glyph, hit),
                 cx,
@@ -1488,7 +1488,7 @@ impl NowPlaying {
             let download = self.download_button("np-download-overlay", target, glyph, hit, true, cx);
             actions.push(self.overlay_focus.button(OVERLAY_DOWNLOAD, download, cx).into_any_element());
         }
-        if local {
+        if sound {
             let sleep = self.sleep_button("np-sleep-overlay", glyph, hit, true, cx);
             actions.push(self.overlay_focus.button(OVERLAY_SLEEP, sleep, cx).into_any_element());
         }
@@ -1574,10 +1574,12 @@ impl NowPlaying {
     /// Close, then download · SponsorBlock · sleep · quality · ⋮ on the right.
     fn render_top_bar(&self, current: &QueueItem, cx: &mut Context<Self>) -> AnyElement {
         let target = download_target(current);
-        // The sleep timer, the equalizer, SponsorBlock and a reload are this computer's own player's.
+        // SponsorBlock and a reload are this computer's own player's; the sleep timer and the equalizer are the
+        // device played on's where it takes them.
         let local = crate::remote_play_ui::playing_on(cx).is_none();
+        let sound = crate::remote_play_ui::takes_sound(cx);
         let sleep =
-            local.then(|| self.bar_focus.button(STOP_SLEEP, self.sleep_button("np-sleep", ICON, HIT, false, cx), cx));
+            sound.then(|| self.bar_focus.button(STOP_SLEEP, self.sleep_button("np-sleep", ICON, HIT, false, cx), cx));
 
         let quality = self
             .quality_chip(Some(self.bar_focus.handle(STOP_QUALITY, cx)), None, cx)
@@ -1671,7 +1673,10 @@ impl NowPlaying {
                     ),
                 );
                 menu = menu.separator();
-                let effects = queue_player.read(cx).view(cx).effects();
+                let (effects, in_app) = {
+                    let player = queue_player.read(cx).view(cx);
+                    (player.effects(), player.in_app_audio_fx())
+                };
                 if !crate::ymix_live::live_following(cx) {
                     let speed = format!("{}×", crate::speed_pitch::trimmed(effects.speed));
                     let speed_pitch = view.clone();
@@ -1684,12 +1689,12 @@ impl NowPlaying {
                             }),
                     );
                 }
-                if local {
-                    let preset = crate::audio_effects::preset_name(&effects.tone.eq_db).to_owned();
+                if sound {
+                    let preset = in_app.then(|| crate::audio_effects::preset_name(&effects.tone.eq_db).to_owned());
                     let equalizer = view.clone();
                     menu = menu.item(
                         PopupMenuItem::new(t(Str::SoundEq))
-                            .detail(preset)
+                            .when_some(preset, |item, preset| item.detail(preset))
                             .icon(icon(MaterialIcon::EqualizerOutlined))
                             .on_click(move |_, _, cx| {
                                 equalizer.update(cx, |_, cx| cx.emit(NowPlayingEvent::OpenEqualizer)).ok();

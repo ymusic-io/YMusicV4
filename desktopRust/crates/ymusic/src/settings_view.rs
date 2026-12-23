@@ -735,7 +735,12 @@ fn row(title: impl Into<SharedString>, hint: Option<String>, control: impl IntoE
     row_body(title, hint, control, cx).into_any_element()
 }
 
-fn row_body(title: impl Into<SharedString>, hint: Option<String>, control: impl IntoElement, cx: &App) -> Div {
+pub(crate) fn row_body(
+    title: impl Into<SharedString>,
+    hint: Option<String>,
+    control: impl IntoElement,
+    cx: &App,
+) -> Div {
     let theme = cx.theme();
     h_flex()
         .gap_4()
@@ -1017,13 +1022,15 @@ impl Render for SettingsView {
         )
         .accessibility_label(t(Str::SettingsCaptionStyle))
         .on_click(|_, window, cx| CaptionStyleDialog::open(window, cx));
-        let mut playback = vec![
-            self.wide(self.focus.row_button(next(), speed_row, cx)),
-            self.wide(self.focus.row_button(next(), equalizer_row, cx)),
+        let mut playback = vec![self.wide(self.focus.row_button(next(), speed_row, cx))];
+        if crate::remote_play_ui::takes_sound(cx) {
+            playback.push(self.wide(self.focus.row_button(next(), equalizer_row, cx)));
+        }
+        playback.extend([
             self.wide(self.focus.row_button(next(), caption_row, cx)),
             self.toggle(next(), SPONSOR_BLOCK_KEY, t(Str::SettingsSponsorBlock), t(Str::SettingsSponsorBlockHint), cx),
             self.toggle(next(), STABLE_VOLUME_KEY, t(Str::SettingsStableVolume), t(Str::SettingsStableVolumeHint), cx),
-        ];
+        ]);
         if let Some(saved) = cache_saved {
             let summary = if cache_max_mb > 0 {
                 tf(

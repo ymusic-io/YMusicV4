@@ -37,10 +37,10 @@ In `ymusic`, `remote_play.rs` is that app side (the JVM `RemotePlay`): `Playback
 retry_in_ms, controller, playing_on }`, `Off`). A host controls one device at a time: `RemoteDevices::new` takes the
 `ControllerId` that tells this install apart (the account's install id), and a host another device controls ends the
 connection at `Lost { reason: Taken, controller }`, the other device's name, never tried again; a host that plays on
-another device itself ends it the same way with `playing_on`, that device's name. `player()` is the device as a `RemotePlayer`: watches for its status, progress, queue, config,
-locks, followed station and video quality (the play-head extrapolated on this device's clock from the host's facts),
+another device itself ends it the same way with `playing_on`, that device's name. `player()` is the device as a `RemotePlayer`: watches for its status, progress, queue, config
+(volume, speed, pitch, tone), locks, followed station, video quality and sleep timer (the play-head extrapolated on this device's clock from the host's facts),
 `refusals()` for the commands the host refused, and the commands themselves (`set_queue`, `offer`, `play`, `seek_to`,
-`move_block`, `set_volume` …), which only go out while a session is up.
+`move_block`, `set_volume`, `set_eq_band`, `set_sleep_timer` …), which only go out while a session is up.
 `close()` ends the controlling end's work for every handle, once its ymix service goes.
 
 Every future here runs on tokio; nothing blocks the caller's thread.

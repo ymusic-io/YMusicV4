@@ -20,6 +20,8 @@ pub(crate) mod message_type {
     pub const SYNC: &str = "sync";
     pub const QUALITY: &str = "quality";
     pub const LIVE: &str = "live";
+    pub const TONE: &str = "tone";
+    pub const SLEEP: &str = "sleep";
     /// Another device controls the host, or the host plays on another itself (`on`), in place of the first `state`; or
     /// a newer connection of this device replaced this one, or the host started playing on another.
     pub const TAKEN: &str = "taken";
@@ -44,8 +46,12 @@ impl RemoteCapability {
     /// A host that follows live stations for a controller: it reports [`crate::RemoteLiveState`] and takes the
     /// `live…` commands.
     pub const LIVE: &str = "live";
+    /// A host that reports its pitch, tone and sleep timer and takes [`RemoteCommand::PITCH`],
+    /// [`RemoteCommand::TONE`], [`RemoteCommand::SLEEP`] and [`RemoteCommand::SLEEP_AFTER_CURRENT`].
+    pub const SOUND: &str = "sound";
 
-    pub(crate) const OF_HOST: [&str; 5] = [Self::BATCH, Self::OFFER, Self::MOVE_BLOCK, Self::VOLUME, Self::QUALITY];
+    pub(crate) const OF_HOST: [&str; 6] =
+        [Self::BATCH, Self::OFFER, Self::MOVE_BLOCK, Self::VOLUME, Self::QUALITY, Self::SOUND];
     pub(crate) const OF_CONTROLLER: [&str; 1] = [Self::BATCH];
 
     /// The capabilities `message` lists; none when it lists none, as a build from before them does.
@@ -82,6 +88,13 @@ impl RemoteCommand {
     pub const VOLUME: &str = "volume";
     pub const SPEED: &str = "speed";
     pub const QUALITY: &str = "quality";
+    pub const PITCH: &str = "pitch";
+    /// Any of the equalizer's bands, bass, virtualizer and preamp.
+    pub const TONE: &str = "tone";
+    /// Pauses after a time, or disarms both sleeps.
+    pub const SLEEP: &str = "sleep";
+    /// Pauses when the current song ends.
+    pub const SLEEP_AFTER_CURRENT: &str = "sleepAfterCurrent";
     /// The device follows a live station, in sync.
     pub const LIVE_JOIN: &str = "liveJoin";
     /// The device goes back in sync with the station it follows.
@@ -291,6 +304,7 @@ pub(crate) struct WirePlayback {
     pub live: bool,
     pub error: Option<WireError>,
     pub volume: f32,
+    pub pitch: f32,
 }
 
 impl Default for WirePlayback {
@@ -306,6 +320,7 @@ impl Default for WirePlayback {
             live: false,
             error: None,
             volume: 1.0,
+            pitch: 1.0,
         }
     }
 }
@@ -355,6 +370,7 @@ impl WirePlayback {
             json.insert("error".into(), Value::Object(error));
         }
         json.insert("volume".into(), float_json(self.volume));
+        json.insert("pitch".into(), float_json(self.pitch));
         Value::Object(json)
     }
 
@@ -374,8 +390,117 @@ impl WirePlayback {
                 user_message: json::string(failure, "message"),
             }),
             volume: json::double(json, "volume").map(|volume| (volume as f32).clamp(0.0, 1.0)).unwrap_or(1.0),
+            pitch: json::double(json, "pitch").map(|pitch| pitch as f32).unwrap_or(1.0),
         }
     }
+}
+
+/// A device's equalizer (the JVM `WireTone`): `eq_db` the ten bands, `bass_db`, `virtualizer` and `preamp_db`;
+/// `in_app` false while its system audio effects take over and bypass its own, which it keeps.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RemoteTone {
+    pub eq_db: [f32; RemoteTone::EQ_BANDS],
+    pub bass_db: f32,
+    pub virtualizer: f32,
+    pub preamp_db: f32,
+    pub in_app: bool,
+}
+
+impl Default for RemoteTone {
+    fn default() -> Self {
+        Self { eq_db: [0.0; Self::EQ_BANDS], bass_db: 0.0, virtualizer: 1.0, preamp_db: 0.0, in_app: true }
+    }
+}
+
+impl RemoteTone {
+    pub const EQ_BANDS: usize = 10;
+    pub const GAIN_DB: std::ops::RangeInclusive<f64> = -12.0..=12.0;
+    pub const VIRTUALIZER: std::ops::RangeInclusive<f64> = 0.0..=2.0;
+
+    pub(crate) fn to_json(self) -> Value {
+        let mut json = Map::new();
+        json.insert("eq".into(), Value::Array(self.eq_db.iter().copied().map(float_json).collect()));
+        json.insert("bass".into(), float_json(self.bass_db));
+        json.insert("virtualizer".into(), float_json(self.virtualizer));
+        json.insert("preamp".into(), float_json(self.preamp_db));
+        json.insert("inApp".into(), Value::from(self.in_app));
+        Value::Object(json)
+    }
+
+    pub(crate) fn of(json: Option<&JsonObject>) -> RemoteTone {
+        let Some(json) = json else { return RemoteTone::default() };
+        let bands = json::array(json, "eq");
+        let band = |index: usize| bands.and_then(|bands| bands.get(index)).and_then(json::double_of);
+        RemoteTone {
+            eq_db: std::array::from_fn(|index| band(index).map(|db| db as f32).unwrap_or(0.0)),
+            bass_db: json::double(json, "bass").map(|db| db as f32).unwrap_or(0.0),
+            virtualizer: json::double(json, "virtualizer").map(|width| width as f32).unwrap_or(1.0),
+            preamp_db: json::double(json, "preamp").map(|db| db as f32).unwrap_or(0.0),
+            in_app: json::boolean(json, "inApp").unwrap_or(true),
+        }
+    }
+}
+
+/// An armed sleep as it crosses the wire: a timer with `remaining_ms` left when the host's clock read `at_ms`, or,
+/// with `after_current`, the end of the current song. Not streamed: the time left counts down from those facts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct WireSleep {
+    pub remaining_ms: Option<i64>,
+    pub at_ms: i64,
+    pub after_current: bool,
+}
+
+impl WireSleep {
+    /// The longest timer a host takes: a day.
+    pub const MAX_MS: i64 = 86_400_000;
+
+    /// The time left when the host's clock reads `host_now_ms`; `None` for `after_current`.
+    pub fn remaining_at(&self, host_now_ms: i64) -> Option<i64> {
+        self.remaining_ms.map(|remaining| (remaining - (host_now_ms - self.at_ms).max(0)).max(0))
+    }
+
+    pub fn to_json(self) -> Value {
+        match self.remaining_ms {
+            Some(remaining) => json!({"ms": remaining, "at": self.at_ms}),
+            None => json!({"afterCurrent": true}),
+        }
+    }
+
+    pub fn of(json: Option<&JsonObject>) -> Option<WireSleep> {
+        let json = json?;
+        if let Some(remaining) = json::long(json, "ms") {
+            return Some(WireSleep {
+                remaining_ms: Some(remaining.max(0)),
+                at_ms: json::long(json, "at").unwrap_or(0),
+                after_current: false,
+            });
+        }
+        (json::boolean(json, "afterCurrent") == Some(true)).then_some(WireSleep {
+            remaining_ms: None,
+            at_ms: 0,
+            after_current: true,
+        })
+    }
+}
+
+/// `newer` taken into `older`, a waiting command of the same kind: each field `newer` carries replaces `older`'s, and
+/// in a list of the same length `newer`'s nulls keep `older`'s entries.
+pub(crate) fn merge_arguments(older: Map<String, Value>, newer: Map<String, Value>) -> Map<String, Value> {
+    let mut merged = older;
+    for (key, value) in newer {
+        let value = match (value, merged.get(&key)) {
+            (Value::Array(entries), Some(Value::Array(kept))) if entries.len() == kept.len() => Value::Array(
+                entries
+                    .into_iter()
+                    .zip(kept)
+                    .map(|(entry, kept)| if entry.is_null() { kept.clone() } else { entry })
+                    .collect(),
+            ),
+            (value, _) => value,
+        };
+        merged.insert(key, value);
+    }
+    merged
 }
 
 /// One video quality a device offers: `quality` its id, `label` what the user sees.

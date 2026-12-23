@@ -40,11 +40,15 @@ pub fn int(json: &JsonObject, key: &str) -> Option<i32> {
     }
 }
 
-pub fn double(json: &JsonObject, key: &str) -> Option<f64> {
-    match json.get(key)? {
+pub fn double_of(value: &Value) -> Option<f64> {
+    match value {
         Value::Number(number) => number.as_f64(),
-        value => content(value)?.parse().ok(),
+        _ => content(value)?.parse().ok(),
     }
+}
+
+pub fn double(json: &JsonObject, key: &str) -> Option<f64> {
+    json.get(key).and_then(double_of)
 }
 
 pub fn boolean(json: &JsonObject, key: &str) -> Option<bool> {

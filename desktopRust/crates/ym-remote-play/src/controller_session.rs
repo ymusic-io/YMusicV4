@@ -15,8 +15,8 @@ use crate::live::live_of;
 use crate::outbox::Outbox;
 use crate::player::RemotePlayer;
 use crate::protocol::{
-    RemoteCapability, RemoteCommand, RemoteEntries, RemoteRefusalReason, RemoteVideoQuality, WirePlayback,
-    WireQueueMeta, message_type,
+    RemoteCapability, RemoteCommand, RemoteEntries, RemoteRefusalReason, RemoteTone, RemoteVideoQuality, WirePlayback,
+    WireQueueMeta, WireSleep, merge_arguments, message_type,
 };
 use crate::relay::BYTES_PER_SECOND;
 use crate::secure_channel::{MAX_MESSAGE_BYTES, Role, SecureChannel, messages_of};
@@ -27,9 +27,10 @@ pub(crate) const SILENCE_MS: i64 = 25_000;
 /// budget's byte rate, so a queue of any length gets through the relay.
 pub(crate) const FIRST_STATE_TIMEOUT: Duration =
     Duration::from_millis((MAX_MESSAGE_BYTES as u64) * 1_000 / (BYTES_PER_SECOND as u64));
-/// Commands a dragged slider makes many of: one is on its way at a time and only the newest made meanwhile follows
-/// it, so a drag costs the relay's frame allowance a few frames, not hundreds.
-const LATEST_WINS: [&str; 3] = [RemoteCommand::SEEK, RemoteCommand::VOLUME, RemoteCommand::SPEED];
+/// Commands a dragged slider makes many of: one is on its way at a time and only the newest of each field made
+/// meanwhile follows it, so a drag costs the relay's frame allowance a few frames, not hundreds.
+const LATEST_WINS: [&str; 5] =
+    [RemoteCommand::SEEK, RemoteCommand::VOLUME, RemoteCommand::SPEED, RemoteCommand::PITCH, RemoteCommand::TONE];
 /// Few enough that the host's answers to one document never outrun its own writer.
 const MAX_BATCH: usize = 16;
 const MAX_UNKNOWN_TYPES: usize = 16;
@@ -57,7 +58,7 @@ enum Outgoing {
 #[derive(Default)]
 struct Pending {
     sent: HashMap<i64, Command>,
-    /// The newest of each [`LATEST_WINS`] command made while one of its kind is unanswered, in the order made.
+    /// Each [`LATEST_WINS`] kind's commands made while one of it is unanswered, merged, in the order last made.
     waiting: Vec<Command>,
     last_command_id: i64,
 }
@@ -205,7 +206,8 @@ impl ControllerSession {
     }
 
     /// What the writer sends for `item`, in order: nothing for a command that waits behind one of its kind
-    /// ([`LATEST_WINS`]). Any other command first sends what waits, so nothing overtakes a command made before it.
+    /// ([`LATEST_WINS`]), merged into the one already waiting ([`merge_arguments`]). Any other command first sends
+    /// what waits, so nothing overtakes a command made before it.
     fn encode(&self, item: Outgoing) -> Vec<String> {
         match item {
             Outgoing::Ready(message) => vec![message],
@@ -214,12 +216,20 @@ impl ControllerSession {
             Outgoing::Command(command) => {
                 let mut pending = self.pending.lock().unwrap();
                 if LATEST_WINS.contains(&command.name) {
-                    pending.waiting.retain(|held| held.name != command.name);
-                    if pending.unanswered(command.name) {
-                        pending.waiting.push(command);
+                    let held = pending.waiting.iter().position(|held| held.name == command.name);
+                    let merged = match held.map(|index| pending.waiting.remove(index)) {
+                        Some(held) => Command {
+                            name: command.name,
+                            arguments: merge_arguments(held.arguments, command.arguments),
+                            answer: command.answer,
+                        },
+                        None => command,
+                    };
+                    if pending.unanswered(merged.name) {
+                        pending.waiting.push(merged);
                         return Vec::new();
                     }
-                    return vec![pending.numbered(command)];
+                    return vec![pending.numbered(merged)];
                 }
                 let mut messages = pending.send_waiting(true);
                 messages.push(pending.numbered(command));
@@ -263,6 +273,8 @@ impl ControllerSession {
             }
             Some(message_type::QUALITY) => player.on_quality(RemoteVideoQuality::of(json::object(message, "quality"))),
             Some(message_type::LIVE) => player.on_live(live_of(json::object(message, "live"))),
+            Some(message_type::TONE) => player.on_tone(RemoteTone::of(json::object(message, "tone"))),
+            Some(message_type::SLEEP) => player.on_sleep(WireSleep::of(json::object(message, "sleep"))),
             Some(message_type::PONG) => {
                 let (Some(sent_at), Some(host_now)) = (json::long(message, "t0"), json::long(message, "now")) else {
                     return Ok(());
@@ -354,6 +366,8 @@ impl ControllerSession {
             json::object(state, "playback").map(WirePlayback::of).unwrap_or_default(),
             reading.clock.offset_ms(),
             self.capabilities.clone(),
+            RemoteTone::of(json::object(state, "tone")),
+            WireSleep::of(json::object(state, "sleep")),
         );
         player.on_quality(RemoteVideoQuality::of(json::object(state, "quality")));
         player.on_live(live_of(json::object(state, "live")));

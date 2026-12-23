@@ -344,6 +344,11 @@ impl RemotePlayMode {
         cx.notify();
     }
 
+    /// The device played on lists `capability`; false while none is.
+    pub fn played_on_has(&self, capability: &str, cx: &App) -> bool {
+        self.routed_remote().is_some_and(|remote| remote.read(cx).has(capability))
+    }
+
     fn volume_player(&self, cx: &App) -> Option<RemotePlayer> {
         let remote = self.routed_remote()?.read(cx);
         remote.has(RemoteCapability::VOLUME).then(|| remote.player.clone())

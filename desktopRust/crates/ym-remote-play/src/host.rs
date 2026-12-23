@@ -14,9 +14,9 @@ use crate::json::{self, JsonObject};
 use crate::live::{RemoteLiveHost, RemoteLiveState, RemoteLiveTrack, RemotePlayerError};
 use crate::outbox::{Outbox, TrySendError};
 use crate::protocol::{
-    QueueOp, QueueOrigin, RemoteCapability, RemoteCommand, RemoteItem, RemoteLoopMode, RemoteRefusalReason,
-    RemoteVideoQuality, RemoteYouTubeItem, WireError, WireMore, WirePlayback, WireQueueMeta, add_place, diff_entries,
-    host_entry_json, message_type, status_name, to_host_item,
+    QueueOp, QueueOrigin, RemoteCapability, RemoteCommand, RemoteItem, RemoteLoopMode, RemoteRefusalReason, RemoteTone,
+    RemoteVideoQuality, RemoteYouTubeItem, WireError, WireMore, WirePlayback, WireQueueMeta, WireSleep, add_place,
+    diff_entries, host_entry_json, message_type, status_name, to_host_item,
 };
 use crate::secure_channel::{Role, SecureChannel, messages_of};
 
@@ -102,6 +102,13 @@ pub trait HostPlayer {
     fn volume(&self) -> f32;
     /// The user's speed, as configured.
     fn speed(&self) -> f32;
+    /// The user's pitch, as configured.
+    fn pitch(&self) -> f32;
+    /// The equalizer as applied, and whether this device's own effects are on (the JVM `inAppAudioFx`).
+    fn tone(&self) -> RemoteTone;
+    /// The sleep timer's time left; `None` while it is not armed.
+    fn sleep_timer_ms(&self) -> Option<i64>;
+    fn sleep_after_current(&self) -> bool;
     fn video_quality(&self) -> RemoteVideoQuality;
     /// This device's own live mode, when the host was made with one.
     fn live(&mut self) -> Option<&mut dyn RemoteLiveHost>;
@@ -127,6 +134,14 @@ pub trait HostPlayer {
     fn load_more(&mut self);
     fn set_volume(&mut self, volume: f32);
     fn set_speed(&mut self, speed: f32);
+    fn set_pitch(&mut self, pitch: f32);
+    fn set_eq_bands(&mut self, bands: [f32; RemoteTone::EQ_BANDS]);
+    fn set_bass_boost(&mut self, db: f32);
+    fn set_virtualizer(&mut self, width: f32);
+    fn set_preamp(&mut self, db: f32);
+    /// Arms the timer for `duration_ms`, or disarms both sleeps; arming one sleep disarms the other.
+    fn set_sleep_timer(&mut self, duration_ms: Option<i64>);
+    fn set_sleep_after_current(&mut self, enabled: bool);
     fn select_video_quality(&mut self, quality: &str);
 
     /// A controller's command put a song up: it set or offered the queue, jumped, went to the next or previous entry,
@@ -178,6 +193,8 @@ struct Core {
     sent_playback: WirePlayback,
     sent_quality: RemoteVideoQuality,
     sent_live: Option<RemoteLiveState>,
+    sent_tone: RemoteTone,
+    sent_sleep: Option<WireSleep>,
     /// The ids given to the entries of a player that names none, for as long as its queue keeps its count.
     minted_for: Option<usize>,
     minted_ids: Vec<i64>,
@@ -507,6 +524,8 @@ impl Shared {
             core.sent_ids = Vec::new();
             core.sent_quality = RemoteVideoQuality::default_state();
             core.sent_live = None;
+            core.sent_tone = RemoteTone::default();
+            core.sent_sleep = None;
             core.minted_for = None;
             core.minted_ids = Vec::new();
         }
@@ -522,6 +541,43 @@ impl Shared {
         self.refresh_playback(core, player);
         self.refresh_quality(core, player);
         self.refresh_live(core, player);
+        self.refresh_tone(core, player);
+        self.refresh_sleep(core, player);
+    }
+
+    fn refresh_tone(&self, core: &mut Core, player: &dyn HostPlayer) {
+        let tone = player.tone();
+        if tone == core.sent_tone {
+            return;
+        }
+        core.sent_tone = tone;
+        broadcast(core, || HostMessage::Tone(tone));
+    }
+
+    fn refresh_sleep(&self, core: &mut Core, player: &dyn HostPlayer) {
+        let now = monotonic_ms();
+        let remaining = player.sleep_timer_ms();
+        let sleep = match remaining {
+            Some(remaining) => Some(WireSleep { remaining_ms: Some(remaining), at_ms: now, after_current: false }),
+            None if player.sleep_after_current() => {
+                Some(WireSleep { remaining_ms: None, at_ms: 0, after_current: true })
+            }
+            None => None,
+        };
+        let same = match (sleep, core.sent_sleep) {
+            (Some(_), Some(sent)) => match remaining {
+                None => sent.after_current,
+                Some(remaining) => sent
+                    .remaining_at(now)
+                    .is_some_and(|predicted| (predicted - remaining).abs() <= POSITION_TOLERANCE_MS),
+            },
+            (sleep, sent) => sleep == sent,
+        };
+        if same {
+            return;
+        }
+        core.sent_sleep = sleep;
+        broadcast(core, || HostMessage::Sleep(sleep));
     }
 
     fn refresh_live(&self, core: &mut Core, player: &mut dyn HostPlayer) {
@@ -600,6 +656,8 @@ impl Shared {
             quality: core.sent_quality.clone(),
             live: core.sent_live.clone(),
             reports_live: self.has_live,
+            tone: core.sent_tone,
+            sleep: core.sent_sleep,
             now: monotonic_ms(),
         }))
     }
@@ -900,6 +958,32 @@ impl Shared {
                 };
                 player.set_speed(speed as f32);
             }
+            Some(RemoteCommand::PITCH) => {
+                if player.rate_locked() {
+                    return Some(Refusal::LOCKED);
+                }
+                let Some(pitch) = json::double(command, "value").filter(|pitch| (0.5..=2.0).contains(pitch)) else {
+                    return Some(Refusal::BAD_REQUEST);
+                };
+                player.set_pitch(pitch as f32);
+            }
+            Some(RemoteCommand::TONE) => return apply_tone(command, player),
+            Some(RemoteCommand::SLEEP) => {
+                if json::is_absent(command, "ms") {
+                    player.set_sleep_timer(None);
+                } else {
+                    let Some(duration) =
+                        json::long(command, "ms").filter(|duration| (1..=WireSleep::MAX_MS).contains(duration))
+                    else {
+                        return Some(Refusal::BAD_REQUEST);
+                    };
+                    player.set_sleep_timer(Some(duration));
+                }
+            }
+            Some(RemoteCommand::SLEEP_AFTER_CURRENT) => {
+                let Some(enabled) = json::boolean(command, "on") else { return Some(Refusal::BAD_REQUEST) };
+                player.set_sleep_after_current(enabled);
+            }
             _ => return Some(Refusal::UNKNOWN_COMMAND),
         }
         None
@@ -975,7 +1059,62 @@ fn playback_now(player: &dyn HostPlayer, now: i64) -> WirePlayback {
             user_message: error.user_message,
         }),
         volume: player.volume(),
+        pitch: if player.rate_locked() { 1.0 } else { player.pitch() },
     }
+}
+
+/// Sets what a `tone` command carries, nothing when any of it is out of range; the refusal reason then.
+fn apply_tone(command: &JsonObject, player: &mut dyn HostPlayer) -> Option<&'static str> {
+    let level = |key: &str, range: std::ops::RangeInclusive<f64>| -> Result<Option<f32>, &'static str> {
+        if json::is_absent(command, key) {
+            return Ok(None);
+        }
+        let value = json::double(command, key).filter(|value| range.contains(value));
+        value.map(|value| Some(value as f32)).ok_or(RemoteRefusalReason::BAD_REQUEST)
+    };
+    let bands: Option<Vec<Option<f32>>> = match command.get("eq") {
+        None | Some(Value::Null) => None,
+        Some(Value::Array(eq)) if eq.len() == RemoteTone::EQ_BANDS => {
+            let mut bands = Vec::with_capacity(eq.len());
+            for band in eq {
+                if band.is_null() {
+                    bands.push(None);
+                    continue;
+                }
+                let Some(db) = json::double_of(band).filter(|db| RemoteTone::GAIN_DB.contains(db)) else {
+                    return Some(RemoteRefusalReason::BAD_REQUEST);
+                };
+                bands.push(Some(db as f32));
+            }
+            Some(bands)
+        }
+        Some(_) => return Some(RemoteRefusalReason::BAD_REQUEST),
+    };
+    let (bass, virtualizer, preamp) = match (
+        level("bass", RemoteTone::GAIN_DB),
+        level("virtualizer", RemoteTone::VIRTUALIZER),
+        level("preamp", RemoteTone::GAIN_DB),
+    ) {
+        (Ok(bass), Ok(virtualizer), Ok(preamp)) => (bass, virtualizer, preamp),
+        _ => return Some(RemoteRefusalReason::BAD_REQUEST),
+    };
+    if bands.is_none() && bass.is_none() && virtualizer.is_none() && preamp.is_none() {
+        return Some(RemoteRefusalReason::BAD_REQUEST);
+    }
+    if let Some(bands) = bands.filter(|bands| bands.iter().any(Option::is_some)) {
+        let current = player.tone().eq_db;
+        player.set_eq_bands(std::array::from_fn(|index| bands[index].unwrap_or(current[index])));
+    }
+    if let Some(bass) = bass {
+        player.set_bass_boost(bass);
+    }
+    if let Some(virtualizer) = virtualizer {
+        player.set_virtualizer(virtualizer);
+    }
+    if let Some(preamp) = preamp {
+        player.set_preamp(preamp);
+    }
+    None
 }
 
 /// The player's queue becomes the command's entries; the refusal reason when it cannot.
@@ -1021,6 +1160,8 @@ struct StateMessage {
     quality: RemoteVideoQuality,
     live: Option<RemoteLiveState>,
     reports_live: bool,
+    tone: RemoteTone,
+    sleep: Option<WireSleep>,
     now: i64,
 }
 
@@ -1037,6 +1178,10 @@ enum HostMessage {
     Live(Option<RemoteLiveState>),
     /// The whole of it each time, outside the revisions: a controller that does not know it loses nothing.
     Quality(RemoteVideoQuality),
+    /// As [`HostMessage::Quality`]: the whole of it, outside the revisions.
+    Tone(RemoteTone),
+    /// As [`HostMessage::Quality`]: the whole of it, outside the revisions. `None` once neither sleep is armed.
+    Sleep(Option<WireSleep>),
     QueueDelta {
         revision: i64,
         ops: Vec<QueueOp>,
@@ -1073,6 +1218,8 @@ impl HostMessage {
                     quality,
                     live,
                     reports_live,
+                    tone,
+                    sleep,
                     now,
                 } = *state;
                 let mut queue = Map::new();
@@ -1091,12 +1238,18 @@ impl HostMessage {
                 if reports_live {
                     state.insert("live".into(), live.map(|live| live.to_json()).unwrap_or(Value::Null));
                 }
+                state.insert("tone".into(), tone.to_json());
+                state.insert("sleep".into(), sleep.map(WireSleep::to_json).unwrap_or(Value::Null));
                 Value::Object(state)
             }
             HostMessage::Live(live) => {
                 json!({"t": message_type::LIVE, "live": live.map(|live| live.to_json()).unwrap_or(Value::Null)})
             }
             HostMessage::Quality(quality) => json!({"t": message_type::QUALITY, "quality": quality.to_json()}),
+            HostMessage::Tone(tone) => json!({"t": message_type::TONE, "tone": tone.to_json()}),
+            HostMessage::Sleep(sleep) => {
+                json!({"t": message_type::SLEEP, "sleep": sleep.map(WireSleep::to_json).unwrap_or(Value::Null)})
+            }
             HostMessage::QueueDelta { revision, ops, meta } => {
                 let mut queue = Map::new();
                 meta.write_to(&mut queue);

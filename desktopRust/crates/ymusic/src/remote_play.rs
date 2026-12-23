@@ -19,13 +19,13 @@ use ym_remote_play::{
     HostMore, HostPlayer, HostProgress, HostQueueRequest, HostState, HostStatus, PlayerJob, PlayerThread, QueueOrigin,
     RemoteController, RemoteDevice, RemoteDeviceIdentity, RemoteDevices, RemoteHost, RemoteItem, RemoteLiveFailure,
     RemoteLiveHost, RemoteLivePlay, RemoteLiveState, RemoteLiveTrack, RemoteLocalItem, RemoteLoopMode,
-    RemotePlayerError, RemoteQualityOption, RemoteVideoQuality, RemoteYouTubeItem, default_remote_device_name,
-    remote_device_name,
+    RemotePlayerError, RemoteQualityOption, RemoteTone, RemoteVideoQuality, RemoteYouTubeItem,
+    default_remote_device_name, remote_device_name,
 };
 use ym_ymix::{YmixRoom, YmixStation, YmixTrack};
 use ym_ymusic_account::YmusicAccountState;
 
-use crate::audio_effects::AudioEffects;
+use crate::audio_effects::{AudioEffects, GAIN_RANGE, PITCH_RANGE, VIRTUALIZER_RANGE};
 use crate::graph::AppGraph;
 use crate::playback::{Playback, PlaybackFailure, PlaybackState, QueueItem, Source, queue_source_log};
 use crate::queue_nav::LoopMode;
@@ -294,6 +294,15 @@ impl AppPlayer<'_> {
     fn update(&mut self, change: impl FnOnce(&mut Playback, &mut Context<Playback>)) {
         self.playback.update(self.cx, change);
     }
+
+    /// Applies and saves `change` to the effects, as the device's own sound menu does.
+    fn set_effects(&mut self, change: impl FnOnce(&mut AudioEffects)) {
+        self.update(|playback, cx| {
+            let mut effects = playback.effects;
+            change(&mut effects);
+            playback.set_effects(effects, cx);
+        });
+    }
 }
 
 pub(crate) fn remote_item(item: &QueueItem) -> RemoteItem {
@@ -344,6 +353,10 @@ fn player_error(failure: &PlaybackFailure) -> RemotePlayerError {
         user_message: failure.user_message.clone(),
         can_retry: failure.retry,
     }
+}
+
+fn gain(db: f32) -> f32 {
+    db.clamp(GAIN_RANGE.0, GAIN_RANGE.1)
 }
 
 fn remote_loop_mode(mode: LoopMode) -> RemoteLoopMode {
@@ -455,6 +468,29 @@ impl HostPlayer for AppPlayer<'_> {
         self.read().effects.speed
     }
 
+    fn pitch(&self) -> f32 {
+        self.read().effects.pitch
+    }
+
+    fn tone(&self) -> RemoteTone {
+        let tone = self.read().effects.tone;
+        RemoteTone {
+            eq_db: tone.eq_db,
+            bass_db: tone.bass_db,
+            virtualizer: tone.virtualizer,
+            preamp_db: tone.preamp_db,
+            in_app: true,
+        }
+    }
+
+    fn sleep_timer_ms(&self) -> Option<i64> {
+        self.read().sleep_remaining().map(|left| i64::try_from(left.as_millis()).unwrap_or(i64::MAX))
+    }
+
+    fn sleep_after_current(&self) -> bool {
+        self.read().sleep_after_current
+    }
+
     fn video_quality(&self) -> RemoteVideoQuality {
         let quality = self.read().video_quality();
         RemoteVideoQuality {
@@ -553,10 +589,36 @@ impl HostPlayer for AppPlayer<'_> {
     }
 
     fn set_speed(&mut self, speed: f32) {
-        self.update(|playback, cx| {
-            let effects = AudioEffects { speed, ..playback.effects };
-            playback.set_effects(effects, cx);
-        });
+        self.set_effects(|effects| effects.speed = speed);
+    }
+
+    fn set_pitch(&mut self, pitch: f32) {
+        self.set_effects(|effects| effects.pitch = pitch.clamp(PITCH_RANGE.0, PITCH_RANGE.1));
+    }
+
+    fn set_eq_bands(&mut self, bands: [f32; RemoteTone::EQ_BANDS]) {
+        self.set_effects(|effects| effects.tone.eq_db = bands.map(gain));
+    }
+
+    fn set_bass_boost(&mut self, db: f32) {
+        self.set_effects(|effects| effects.tone.bass_db = gain(db));
+    }
+
+    fn set_virtualizer(&mut self, width: f32) {
+        self.set_effects(|effects| effects.tone.virtualizer = width.clamp(VIRTUALIZER_RANGE.0, VIRTUALIZER_RANGE.1));
+    }
+
+    fn set_preamp(&mut self, db: f32) {
+        self.set_effects(|effects| effects.tone.preamp_db = gain(db));
+    }
+
+    fn set_sleep_timer(&mut self, duration_ms: Option<i64>) {
+        let duration = duration_ms.map(|duration| Duration::from_millis(u64::try_from(duration).unwrap_or(0)));
+        self.update(|playback, cx| playback.set_sleep_timer(duration, cx));
+    }
+
+    fn set_sleep_after_current(&mut self, enabled: bool) {
+        self.update(|playback, cx| playback.set_sleep_after_current(enabled, cx));
     }
 
     fn select_video_quality(&mut self, quality: &str) {
