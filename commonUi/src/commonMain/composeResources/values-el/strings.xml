@@ -1320,7 +1320,7 @@
     <string name="custom_feed_deleted">Η ροή %1$s διαγράφηκε</string>
     <string name="legacy_import_title">Εισαγωγή από το YMusic V3</string>
     <string name="legacy_import_hint">Playlist, κορυφαία κομμάτια και άλλα</string>
-    <string name="legacy_import_desc">Επιλέξτε τι θα αντιγραφεί από το YMusic 3. Εκεί δεν αλλάζει τίποτα.</string>
+    <string name="legacy_import_desc">Επιλέξτε τι θα αντιγραφεί από το YMusic V3. Εκεί δεν αλλάζει τίποτα.</string>
     <string name="legacy_import_searches">Ιστορικό αναζήτησης</string>
     <string name="legacy_import_no_storage">Το YMusic V3 δεν μπορεί να διαβάσει τον αποθηκευτικό χώρο της συσκευής, οπότε τα τοπικά του τραγούδια παραλείπονται. Δώστε του πρόσβαση στον αποθηκευτικό χώρο για να συμπεριληφθούν.</string>
     <string name="legacy_import_empty">Το YMusic V3 δεν έχει κάτι για εισαγωγή.</string>

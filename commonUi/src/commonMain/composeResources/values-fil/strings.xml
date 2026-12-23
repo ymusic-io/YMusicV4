@@ -1320,10 +1320,10 @@
     <string name="custom_feed_deleted">Na-delete ang feed na %1$s</string>
     <string name="legacy_import_title">Mag-import mula sa YMusic V3</string>
     <string name="legacy_import_hint">Mga playlist, nangungunang track, at iba pa</string>
-    <string name="legacy_import_desc">Piliin kung ano ang kokopyahin mula sa YMusic 3. Walang babaguhin doon.</string>
+    <string name="legacy_import_desc">Piliin kung ano ang kokopyahin mula sa YMusic V3. Walang babaguhin doon.</string>
     <string name="legacy_import_searches">History ng paghahanap</string>
     <string name="legacy_import_no_storage">Hindi mabasa ng YMusic V3 ang storage ng device na ito, kaya hindi kasama ang mga lokal na kanta nito. Payagan itong ma-access ang storage para maisama ang mga iyon.</string>
-    <string name="legacy_import_empty">Walang mai-import mula sa YMusic 3.</string>
+    <string name="legacy_import_empty">Walang mai-import mula sa YMusic V3.</string>
     <string name="legacy_import_update_first">I-update muna ang YMusic V3 sa pinakabagong bersyon, saka mag-import ulit.</string>
     <string name="legacy_import_done">Na-import mula sa YMusic V3</string>
     <string name="legacy_import_folders_title">Idagdag ang iyong mga folder ng musika</string>

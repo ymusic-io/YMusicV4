@@ -1373,7 +1373,7 @@
     <string name="custom_feed_deleted">הפיד %1$s נמחק</string>
     <string name="legacy_import_title">ייבוא מ-YMusic V3</string>
     <string name="legacy_import_hint">פלייליסטים, השירים המובילים ועוד</string>
-    <string name="legacy_import_desc">בחרו מה להעתיק מ-YMusic 3. שום דבר לא משתנה שם.</string>
+    <string name="legacy_import_desc">בחרו מה להעתיק מ-YMusic V3. שום דבר לא משתנה שם.</string>
     <string name="legacy_import_searches">היסטוריית חיפושים</string>
     <string name="legacy_import_no_storage">ל-YMusic V3 אין אפשרות לקרוא את האחסון במכשיר הזה, ולכן השירים המקומיים שלו לא נכללים. אפשרו לו גישה לאחסון כדי לכלול אותם.</string>
     <string name="legacy_import_empty">אין ב-YMusic V3 מה לייבא.</string>

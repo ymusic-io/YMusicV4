@@ -1373,7 +1373,7 @@
     <string name="custom_feed_deleted">Feed %1$s eliminado</string>
     <string name="legacy_import_title">Importar de YMusic V3</string>
     <string name="legacy_import_hint">Listas, canciones más escuchadas y más</string>
-    <string name="legacy_import_desc">Elige qué copiar de YMusic 3. Allí no cambia nada.</string>
+    <string name="legacy_import_desc">Elige qué copiar de YMusic V3. Allí no cambia nada.</string>
     <string name="legacy_import_searches">Historial de búsqueda</string>
     <string name="legacy_import_no_storage">YMusic V3 no puede leer el almacenamiento de este dispositivo, así que sus canciones locales no se incluyen. Dale acceso al almacenamiento para incluirlas.</string>
     <string name="legacy_import_empty">YMusic V3 no tiene nada que importar.</string>

@@ -86,7 +86,7 @@ ALTER TABLE play_again ADD COLUMN strip_thumbs TEXT NOT NULL DEFAULT '';
     if found < 5 {
         connection.execute_batch("ALTER TABLE play_again ADD COLUMN source_token TEXT;")?;
     }
-    // Filled only by the Android app's import from YMusic 3.
+    // Filled only by the Android app's import from YMusic V3.
     if found < 6 {
         connection.execute_batch(
             "
