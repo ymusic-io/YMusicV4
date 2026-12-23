@@ -130,7 +130,15 @@ impl LanListener {
     /// The next connection. Fails with [`AcceptError::Connection`] when only that connection could not be set up (its
     /// socket is closed, the listener goes on), with [`AcceptError::Listener`] once the listener broke.
     pub async fn accept(&self) -> Result<TcpPipe, AcceptError> {
-        let (stream, _) = self.listener.accept().await.map_err(AcceptError::Listener)?;
+        let (stream, _) = self.listener.accept().await.map_err(|error| match error.kind() {
+            // The waiting connection's own failure: Windows reports its reset here, Linux its network errors.
+            io::ErrorKind::ConnectionAborted
+            | io::ErrorKind::ConnectionReset
+            | io::ErrorKind::NetworkDown
+            | io::ErrorKind::NetworkUnreachable
+            | io::ErrorKind::HostUnreachable => AcceptError::Connection(error),
+            _ => AcceptError::Listener(error),
+        })?;
         TcpPipe::new(stream).map_err(AcceptError::Connection)
     }
 }
