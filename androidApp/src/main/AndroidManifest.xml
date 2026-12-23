@@ -26,8 +26,11 @@
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <!-- Android 11+ package visibility: the legacy Premium is "the Support Development app is installed". The folder picker
-         tells a disabled system Files app from a missing one. -->
+         tells a disabled system Files app from a missing one. The two com.kapp.youtube apps are YMusic V3, for its export
+         provider (AndroidLegacyImportSource). -->
     <queries>
+        <package android:name="com.kapp.youtube.final" />
+        <package android:name="com.kapp.youtube.cast.support.final" />
         <package android:name="com.kdev.ymusic.support" />
         <package android:name="com.google.android.documentsui" />
         <package android:name="com.android.documentsui" />

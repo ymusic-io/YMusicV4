@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- A debug build of YMusic V3 (AndroidLegacyImportSource). -->
+    <queries>
+        <package android:name="com.kapp.youtube.dev" />
+    </queries>
+</manifest>
