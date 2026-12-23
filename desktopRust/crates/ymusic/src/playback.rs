@@ -190,16 +190,16 @@ pub enum Source {
 
 /// What a play tap asked for, compared by value to spot a repeat tap (the JVM QueueRequest).
 #[derive(Debug, Clone, PartialEq)]
-struct QueueRequest {
+pub(crate) struct QueueRequest {
     origin: &'static str,
-    sources: Vec<Source>,
-    index: usize,
+    pub(crate) sources: Vec<Source>,
+    pub(crate) index: usize,
     source: Option<String>,
     shuffle: Option<bool>,
 }
 
 impl QueueRequest {
-    fn new(
+    pub(crate) fn new(
         origin: &'static str,
         items: &[QueueItem],
         index: usize,

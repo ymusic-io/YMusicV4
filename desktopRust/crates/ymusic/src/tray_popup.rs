@@ -16,8 +16,8 @@ use crate::action_icon::{auto_mirrored, hit_target, sized_action_icon};
 use crate::assets::MaterialIcon;
 use crate::desktop::TrayCommand;
 use crate::mini_player::PlayClock;
-use crate::playback::Playback;
 use crate::player_transport::PlayerTransport;
+use crate::routed_player::RoutedPlayer;
 use crate::spinner::Spinner;
 
 pub const WIDTH: f32 = 340.;
@@ -42,7 +42,7 @@ const THUMB_RADIUS: f32 = 8.;
 pub struct Closed;
 
 pub struct TrayPopup {
-    playback: Entity<Playback>,
+    player: Entity<RoutedPlayer>,
     commands: UnboundedSender<TrayCommand>,
     seek: Entity<SliderState>,
     dragging_seek: bool,
@@ -72,7 +72,7 @@ impl TrayPopup {
     }
 
     pub fn new(
-        playback: Entity<Playback>,
+        player: Entity<RoutedPlayer>,
         commands: UnboundedSender<TrayCommand>,
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -81,14 +81,12 @@ impl TrayPopup {
         let focus = cx.focus_handle();
         focus.focus(window, cx);
         let mut subscriptions = vec![
-            cx.observe_in(&playback, window, |popup, playback, window, cx| {
+            cx.observe_in(&player, window, |popup, player, window, cx| {
                 if !popup.dragging_seek {
-                    let playback = playback.read(cx);
-                    let fraction = if playback.duration_ms > 0 {
-                        (playback.position_ms as f32 / playback.duration_ms as f32).clamp(0., 1.)
-                    } else {
-                        0.
-                    };
+                    let player = player.read(cx).view(cx);
+                    let (position_ms, duration_ms) = (player.position_ms(), player.duration_ms());
+                    let fraction =
+                        if duration_ms > 0 { (position_ms as f32 / duration_ms as f32).clamp(0., 1.) } else { 0. };
                     popup.seek.update(cx, |slider, cx| slider.set_value(fraction, window, cx));
                 }
                 cx.notify();
@@ -101,8 +99,8 @@ impl TrayPopup {
                 }
                 SliderEvent::Release(value) => {
                     popup.dragging_seek = false;
-                    let target = (popup.playback.read(cx).duration_ms as f32 * value.end()) as i64;
-                    PlayerTransport::of(&popup.playback).seek_to(target, cx);
+                    let target = (popup.player.read(cx).view(cx).duration_ms() as f32 * value.end()) as i64;
+                    PlayerTransport::of(&popup.player).seek_to(target, cx);
                 }
             }),
             cx.observe_window_activation(window, |popup, window, cx| {
@@ -111,8 +109,9 @@ impl TrayPopup {
                 }
             }),
         ];
+        subscriptions.extend(crate::remote_play_mode::observe(cx));
         subscriptions.push(crate::ymix_live::observe_lock(cx));
-        Self { playback, commands, seek, dragging_seek: false, focus, _subscriptions: subscriptions }
+        Self { player, commands, seek, dragging_seek: false, focus, _subscriptions: subscriptions }
     }
 
     fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -143,13 +142,13 @@ fn segment_fractions(segments: &[(i64, i64)], duration_ms: i64) -> Vec<(f32, f32
 impl Render for TrayPopup {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = cx.theme().clone();
-        let playback = self.playback.read(cx);
-        let item = playback.current().cloned();
-        let (playing, loading) = (playback.state.is_playing(), item.is_some() && playback.is_buffering_or_loading());
-        let (position, duration) = (playback.position_ms, playback.duration_ms);
-        let (live, seekable) = (playback.live, playback.seekable);
+        let player = self.player.read(cx).view(cx);
+        let item = player.current().cloned();
+        let (playing, loading) = (player.state().is_playing(), item.is_some() && player.is_buffering_or_loading());
+        let (position, duration) = (player.position_ms(), player.duration_ms());
+        let (live, seekable) = (player.live(), player.seekable());
         let live_locked = crate::ymix_live::live_locked(cx);
-        let segments = segment_fractions(playback.skip_segments(), duration);
+        let segments = segment_fractions(player.skip_segments(), duration);
         let title =
             item.as_ref().map_or_else(|| t(Str::MiniPlayerNothingPlaying).to_owned(), |item| item.title.clone());
         let artist = item.as_ref().and_then(|item| item.artist.clone());
@@ -178,7 +177,7 @@ impl Render for TrayPopup {
         let play_clock = PlayClock::new(position, duration, live);
         let elapsed = play_clock.elapsed.clone().unwrap_or_default();
         let total_color = play_clock.total_color(theme.primary, theme.muted_foreground);
-        let total = match play_clock.live_button("tray-live", seekable, &self.playback) {
+        let total = match play_clock.live_button("tray-live", seekable, &self.player) {
             Some(button) => button.h(px(20.)).px(px(4.)).text_xs().text_color(total_color).into_any_element(),
             None => div().text_xs().text_color(total_color).child(play_clock.total.clone()).into_any_element(),
         };
@@ -241,12 +240,17 @@ impl Render for TrayPopup {
                     .gap(px(10.))
                     .items_center()
                     .child(cover.relative())
-                    .child(v_flex().flex_1().min_w_0().child(div().text_sm().truncate().child(title)).when_some(
-                        artist,
-                        |column, artist| {
-                            column.child(div().text_xs().truncate().text_color(theme.muted_foreground).child(artist))
-                        },
-                    ))
+                    .child(v_flex().flex_1().min_w_0().child(div().text_sm().truncate().child(title)).map(|column| {
+                        match crate::remote_play_ui::playing_on(cx) {
+                            Some(playing_on) => {
+                                column.child(crate::remote_play_ui::playing_on_line(&playing_on, 11., cx))
+                            }
+                            None => column.when_some(artist, |column, artist| {
+                                column
+                                    .child(div().text_xs().truncate().text_color(theme.muted_foreground).child(artist))
+                            }),
+                        }
+                    }))
                     .child(
                         sized_action_icon(
                             "tray-open-app",
@@ -302,7 +306,7 @@ impl Render for TrayPopup {
                             SKIP_HIT,
                         )
                         .disabled(item.is_none() || live_locked)
-                        .on_click(cx.listener(|popup, _, _, cx| PlayerTransport::of(&popup.playback).skip_prev(cx))),
+                        .on_click(cx.listener(|popup, _, _, cx| PlayerTransport::of(&popup.player).skip_prev(cx))),
                     )
                     .child(
                         hit_target("tray-play-pause", PLAY_HIT)
@@ -316,16 +320,14 @@ impl Render for TrayPopup {
                             .accessibility_label(play_label)
                             .tooltip(play_label)
                             .disabled(item.is_none())
-                            .on_click(cx.listener(|popup, _, _, cx| {
-                                popup.playback.update(cx, |playback, cx| playback.toggle(cx))
-                            })),
+                            .on_click(
+                                cx.listener(|popup, _, _, cx| popup.player.update(cx, |player, cx| player.toggle(cx))),
+                            ),
                     )
                     .child(
                         sized_action_icon("tray-next", MaterialIcon::SkipNext, t(Str::CdNext), SKIP_ICON, SKIP_HIT)
                             .disabled(live_locked)
-                            .on_click(
-                                cx.listener(|popup, _, _, cx| PlayerTransport::of(&popup.playback).skip_next(cx)),
-                            ),
+                            .on_click(cx.listener(|popup, _, _, cx| PlayerTransport::of(&popup.player).skip_next(cx))),
                     ),
             )
     }

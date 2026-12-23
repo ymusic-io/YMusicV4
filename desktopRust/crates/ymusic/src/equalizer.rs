@@ -18,7 +18,7 @@ use ym_mse::Tone;
 use crate::a11y::{FocusList, SliderStop};
 use crate::audio_effects::{AudioEffects, EQ_PRESETS, GAIN_RANGE, VIRTUALIZER_RANGE, preset_name, preset_of};
 use crate::elevated_dialog::{self, button_bar, chrome, press, scroll_body, text_button, title_bar_with};
-use crate::playback::Playback;
+use crate::routed_player::RoutedPlayer;
 use crate::settings_view::ChromeTones;
 use crate::speed_pitch::trimmed;
 
@@ -184,7 +184,7 @@ impl Inks {
 }
 
 pub struct EqualizerDialog {
-    playback: Entity<Playback>,
+    player: Entity<RoutedPlayer>,
     /// What screen readers and the arrows read per control, kept at Playback's values.
     models: Vec<Entity<SliderState>>,
     drag: Option<Drag>,
@@ -197,15 +197,15 @@ pub struct EqualizerDialog {
 }
 
 impl EqualizerDialog {
-    pub fn open(playback: Entity<Playback>, window: &mut Window, cx: &mut App) {
-        let view = cx.new(|cx| Self::new(playback, window, cx));
+    pub fn open(player: Entity<RoutedPlayer>, window: &mut Window, cx: &mut App) {
+        let view = cx.new(|cx| Self::new(player, window, cx));
         window.open_dialog(cx, move |dialog, window, _| {
             chrome(dialog, elevated_dialog::DEFAULT_WIDTH, window).child(view.clone())
         });
     }
 
-    fn new(playback: Entity<Playback>, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let tone = playback.read(cx).effects.tone;
+    fn new(player: Entity<RoutedPlayer>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let tone = player.read(cx).view(cx).effects().tone;
         let model = |control: Control, cx: &mut Context<Self>| {
             let (min, max, step) = match control {
                 Control::Virtualizer => (VIRTUALIZER_RANGE.0, VIRTUALIZER_RANGE.1, 1. / VIRTUALIZER_STEPS_PER_UNIT),
@@ -214,10 +214,10 @@ impl EqualizerDialog {
             cx.new(|_| SliderState::new().min(min).max(max).step(step).default_value(control.of(&tone)))
         };
         let models = Self::controls().into_iter().map(|control| model(control, cx)).collect();
-        let subscriptions = vec![cx.observe_in(&playback, window, |view, _, window, cx| view.sync(window, cx))];
+        let subscriptions = vec![cx.observe_in(&player, window, |view, _, window, cx| view.sync(window, cx))];
         let scroll = ScrollHandle::new();
         Self {
-            playback,
+            player,
             models,
             drag: None,
             area: Rc::default(),
@@ -234,7 +234,7 @@ impl EqualizerDialog {
     }
 
     fn sync(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let tone = self.playback.read(cx).effects.tone;
+        let tone = self.player.read(cx).view(cx).effects().tone;
         for control in Self::controls() {
             let state = &self.models[control.model()];
             if state.read(cx).value().end() != control.of(&tone) {
@@ -245,18 +245,18 @@ impl EqualizerDialog {
     }
 
     fn set_tone(&mut self, tone: Tone, cx: &mut Context<Self>) {
-        let effects = AudioEffects { tone, ..self.playback.read(cx).effects };
-        self.playback.update(cx, |playback, cx| playback.set_effects(effects, cx));
+        let effects = AudioEffects { tone, ..self.player.read(cx).view(cx).effects() };
+        self.player.update(cx, |player, cx| player.set_effects(effects, cx));
     }
 
     fn set(&mut self, control: Control, value: f32, cx: &mut Context<Self>) {
-        let mut tone = self.playback.read(cx).effects.tone;
+        let mut tone = self.player.read(cx).view(cx).effects().tone;
         control.set(&mut tone, value);
         self.set_tone(tone, cx);
     }
 
     fn step(&mut self, control: Control, delta: f32, cx: &mut Context<Self>) {
-        let value = control.of(&self.playback.read(cx).effects.tone);
+        let value = control.of(&self.player.read(cx).view(cx).effects().tone);
         self.set(control, control.stepped(value, delta), cx);
     }
 
@@ -272,7 +272,7 @@ impl EqualizerDialog {
 
     fn press_knob(&mut self, control: Control, position: Point<Pixels>, cx: &mut Context<Self>) {
         let hub = self.knob_bounds(control).center();
-        let fraction = control.fraction(control.of(&self.playback.read(cx).effects.tone));
+        let fraction = control.fraction(control.of(&self.player.read(cx).view(cx).effects().tone));
         self.drag = Some(Drag::Knob { control, fraction, angle: angle_of(position - hub), last: position });
         cx.notify();
     }
@@ -403,7 +403,7 @@ impl EqualizerDialog {
                     };
                     menu = menu.item(PopupMenuItem::element(row).checked(selected).on_click(move |_, _, cx| {
                         view.update(cx, |view, cx| {
-                            let mut tone = view.playback.read(cx).effects.tone;
+                            let mut tone = view.player.read(cx).view(cx).effects().tone;
                             tone.eq_db = bands;
                             view.set_tone(tone, cx);
                         })
@@ -607,7 +607,7 @@ impl EqualizerDialog {
 impl Render for EqualizerDialog {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = cx.theme().clone();
-        let tone = self.playback.read(cx).effects.tone;
+        let tone = self.player.read(cx).view(cx).effects().tone;
         let lit = self.lit(window, cx);
         let body = v_flex()
             .w_full()

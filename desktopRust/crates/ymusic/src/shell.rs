@@ -37,6 +37,8 @@ use crate::playback::{Playback, PlaybackState, QueueItem};
 use crate::player_transport::PlayerTransport;
 use crate::playlist_download::{OpenPlaylistDownload, PlaylistDownload, PlaylistDownloadDone};
 use crate::remote_play::{RemotePlay, RemotePlayHandle};
+use crate::remote_play_mode::{RemotePlayMode, RemotePlayModeHandle};
+use crate::routed_player::{RoutedPlayer, RoutedPlayerHandle};
 use crate::search_view::{SearchEvent, SearchMode, SearchView};
 use crate::settings_accounts::OpenYouTubeAccount;
 use crate::settings_view::HOVER_ALPHA;
@@ -212,6 +214,16 @@ impl Section {
                     .collect()
             })
             .collect()
+    }
+
+    /// The section "Play on TV" is listed under: ymix, or the last of ymix's group where ymix is not listed (the JVM
+    /// `playOnTvAnchor`).
+    fn play_on_tv_anchor(groups: &[Vec<Section>]) -> Option<Section> {
+        let listed = || groups.iter().flatten().copied();
+        let ymix_group = Self::GROUPS.iter().find(|group| group.contains(&Section::Ymix))?;
+        listed()
+            .find(|section| *section == Section::Ymix)
+            .or_else(|| listed().rfind(|section| ymix_group.contains(section)))
     }
 
     fn id(self) -> i32 {
@@ -490,6 +502,10 @@ pub struct Shell {
     /// The last Esc that had nothing to close; a second one soon after goes back.
     idle_escape_at: Option<Instant>,
     playback: Entity<Playback>,
+    player: Entity<RoutedPlayer>,
+    remote_play_mode: Entity<RemotePlayMode>,
+    /// The TV's volume steps seen, and the pill's time on screen after the last one.
+    remote_volume: (u32, Option<Task<()>>),
     mini_player: Entity<MiniPlayer>,
     now_playing: Entity<NowPlaying>,
     now_playing_open: bool,
@@ -512,8 +528,9 @@ pub struct Shell {
     _ymix_room_events: Option<Subscription>,
     /// The ymix service the UI runs on ([`YmixServicesHandle`]), following [`AppGraph::ymix`].
     ymix_services: Option<Arc<YmixServices>>,
-    /// Locks the player's rate, repeat and shuffle while [`YmixLive`] follows a room.
-    _ymix_live: Option<Subscription>,
+    /// Locks the player's rate, repeat and shuffle while [`YmixLive`] follows a room; keeps the room on the station
+    /// the TV played on follows.
+    _ymix_live: Option<[Subscription; 2]>,
     /// The ymix account is Premium: the brand wears the Premium tag (the JVM `AppGraph.premium`).
     premium: bool,
     /// Debug: open the sign-in dialog on the next frame.
@@ -564,13 +581,38 @@ impl Shell {
             Playback::warm_up_later(cx);
             playback
         });
+        let player = cx.new(|cx| RoutedPlayer::new(playback.clone(), cx));
+        cx.set_global(RoutedPlayerHandle(player.clone()));
+        let remote_play_mode = cx.new(|cx| RemotePlayMode::new(playback.clone(), player.clone(), cx));
+        cx.set_global(RemotePlayModeHandle(remote_play_mode.clone()));
+        let remote_play_messages = cx.subscribe_in(&remote_play_mode, window, |_, _, message, window, cx| {
+            window.push_notification(crate::remote_play_ui::message_text(message), cx);
+        });
+        let remote_play_changed = cx.observe(&remote_play_mode, |shell, mode, cx| {
+            let steps = mode.read(cx).volume_steps();
+            if steps != shell.remote_volume.0 {
+                shell.remote_volume.0 = steps;
+                shell.remote_volume.1 = Some(cx.spawn(async move |shell, cx| {
+                    cx.background_executor().timer(crate::remote_play_ui::VOLUME_SHOWN).await;
+                    shell
+                        .update(cx, |shell, cx| {
+                            shell.remote_volume.1 = None;
+                            cx.notify();
+                        })
+                        .ok();
+                }));
+            }
+            cx.notify();
+        });
         let ymix_services = cx.global::<AppGraph>().ymix();
-        let ymix_live = ymix_services.as_ref().map(|ymix| Self::start_ymix(ymix, &playback, cx));
+        let ymix_live =
+            ymix_services.as_ref().map(|ymix| Self::start_ymix(ymix, &playback, &player, &remote_play_mode, cx));
         follow(cx.global::<AppGraph>().ymix.clone(), cx, |shell: &mut Self, ymix, cx| shell.ymix_changed(ymix, cx));
-        let mini_player = cx.new(|cx| MiniPlayer::new(playback.clone(), window, cx));
+        let mini_player = cx.new(|cx| MiniPlayer::new(player.clone(), window, cx));
         let sponsor_block = cx.new(|cx| SponsorBlock::new(playback.clone(), cx));
-        let now_playing = cx.new(|cx| NowPlaying::new(playback.clone(), sponsor_block.clone(), window, cx));
-        let media_session = cx.new(|cx| MediaSession::new(playback.clone(), cx));
+        let now_playing =
+            cx.new(|cx| NowPlaying::new(playback.clone(), player.clone(), sponsor_block.clone(), window, cx));
+        let media_session = cx.new(|cx| MediaSession::new(player.clone(), cx));
         let history = cx.new(|cx| HistoryRecorder::new(playback.clone(), cx));
         let toggle = cx.subscribe(&mini_player, |shell, _, _: &ToggleNowPlaying, cx| {
             shell.now_playing_open = !shell.now_playing_open;
@@ -666,7 +708,7 @@ impl Shell {
             }
         })
         .detach();
-        let tray_state = cx.observe(&playback, |shell, _, cx| shell.update_tray(cx));
+        let tray_state = cx.observe(&player, |shell, _, cx| shell.update_tray(cx));
         let remote = cx.global::<AppGraph>().remote.subscribe();
         crate::ymusic_account_dialog::follow(remote, cx, |_: &mut Self, _, cx| cx.notify());
         Self::listen_incoming(window, cx);
@@ -718,8 +760,12 @@ impl Shell {
         cx.set_global(ScrollHost::default());
         // Focus on a control that left the screen would leave shortcuts, Tab and the arrows nowhere to go.
         let focus_lost = cx.on_focus_lost(window, |shell, window, cx| shell.focus.focus(window, cx));
+        remote_play_mode.update(cx, |mode, cx| mode.bind(ymix_services.clone(), cx));
         let mut shell = Self {
             playback,
+            player,
+            remote_play_mode,
+            remote_volume: (0, None),
             mini_player,
             now_playing,
             now_playing_open: false,
@@ -780,6 +826,8 @@ impl Shell {
             _subscriptions: vec![
                 toggle,
                 now_playing_events,
+                remote_play_messages,
+                remote_play_changed,
                 visibility,
                 activation,
                 bounds,
@@ -804,7 +852,7 @@ impl Shell {
     pub(crate) fn close_requested(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         // Without a tray icon a hidden window could never come back.
         let tray_up = self.tray.as_ref().is_some_and(|tray| tray.available());
-        if !tray_up || self.playback.read(cx).queue.is_empty() {
+        if !tray_up || self.player.read(cx).view(cx).queue().is_empty() {
             Self::quit(window, cx);
             return true;
         }
@@ -892,8 +940,8 @@ impl Shell {
     }
 
     fn update_tray(&mut self, cx: &mut Context<Self>) {
-        let playback = self.playback.read(cx);
-        let (has_queue, playing) = (!playback.queue.is_empty(), playback.is_playing());
+        let player = self.player.read(cx).view(cx);
+        let (has_queue, playing) = (!player.queue().is_empty(), player.is_playing());
         self.dock_menu.update(has_queue, playing, cx);
         let Some(tray) = self.tray.as_mut() else { return };
         if let Err(error) = tray.update(has_queue, playing, self.hidden_to_tray) {
@@ -904,7 +952,7 @@ impl Shell {
     /// F8, K, or Space in Now Playing: play/pause, and an open Now Playing shows its controls with
     /// Play focused.
     fn toggle_play_from_key(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.playback.update(cx, |playback, cx| playback.toggle(cx));
+        self.player.update(cx, |player, cx| player.toggle(cx));
         if self.now_playing_open {
             self.now_playing.update(cx, |now_playing, cx| now_playing.take_focus(window, cx));
         }
@@ -924,10 +972,10 @@ impl Shell {
                 self.close_tray_popup(cx);
                 self.show_window_with_token(activation_token, cx);
             }
-            TrayCommand::TogglePlay => self.playback.update(cx, |playback, cx| playback.toggle(cx)),
+            TrayCommand::TogglePlay => self.player.update(cx, |player, cx| player.toggle(cx)),
             TrayCommand::Stop => {
                 self.close_tray_popup(cx);
-                self.playback.update(cx, |playback, cx| playback.clear_queue(cx));
+                self.player.update(cx, |player, cx| player.clear_queue(cx));
                 // Nothing left to play and no window: the listening session is over.
                 if self.hidden_to_tray {
                     Self::quit(window, cx);
@@ -1149,7 +1197,7 @@ impl Shell {
                 self.discover_tab = tabs[index.parse::<usize>().unwrap_or(0).min(tabs.len() - 1)];
             }
             _ if route == "searchinput" => self.section_search(window, cx),
-            _ if route == "drawer" => self.drawer_open = true,
+            _ if route == "drawer" => self.set_drawer_open(true, cx),
             _ if route == "music" => self.section = Section::YtMusic,
             _ if route == "ymix" => self.select_section(Section::Ymix, cx),
             _ if route == "ymixroom" => self.open_ymix_room(cx),
@@ -1218,8 +1266,8 @@ impl Shell {
             _ if route == "speedpitch" => self.pending_sound = Some(SoundDialog::SpeedPitch),
             _ if route == "equalizer" => self.pending_sound = Some(SoundDialog::Equalizer),
             _ if route == "sleeptimer" => {
-                let playback = self.playback.clone();
-                window.defer(cx, move |window, cx| crate::sleep_timer::SleepTimerDialog::open(playback, window, cx));
+                let player = self.player.clone();
+                window.defer(cx, move |window, cx| crate::sleep_timer::SleepTimerDialog::open(player, window, cx));
             }
             _ if route == "signin" => {
                 self.section = Section::Settings;
@@ -1268,9 +1316,7 @@ impl Shell {
         let view = cx.new(|cx| DownloadsView::new(service, cx));
         let play = cx.subscribe(&view, |shell, _, event: &PlayLocal, cx| {
             let (items, index, shuffle) = (event.items.clone(), event.index, event.shuffle);
-            shell
-                .playback
-                .update(cx, |playback, cx| playback.play_queue(items, index, shuffle, QueueOrigin::Downloads, cx));
+            shell.player.update(cx, |player, cx| player.play_queue(items, index, shuffle, QueueOrigin::Downloads, cx));
         });
         let reveal = cx.subscribe(&view, |shell, _, event: &RevealInLibrary, cx| {
             shell.stacks.entry(Section::Library).or_default().pushed.clear();
@@ -1296,8 +1342,8 @@ impl Shell {
                 (event.queue_id.clone(), event.items.clone(), event.index, event.start_ms);
             let source_token = event.source_token.clone();
             shell
-                .playback
-                .update(cx, |playback, cx| playback.resume_queue(queue_id, items, index, start_ms, source_token, cx));
+                .player
+                .update(cx, |player, cx| player.resume_queue(queue_id, items, index, start_ms, source_token, cx));
         });
         self._subscriptions.push(resume);
         self.play_again = Some(view.clone());
@@ -1312,14 +1358,12 @@ impl Shell {
         let view = cx.new(|cx| LibraryView::new(store, cx));
         let play = cx.subscribe(&view, |shell, _, event: &PlayLocal, cx| {
             let (items, index, shuffle) = (event.items.clone(), event.index, event.shuffle);
-            shell
-                .playback
-                .update(cx, |playback, cx| playback.play_queue(items, index, shuffle, QueueOrigin::Library, cx));
+            shell.player.update(cx, |player, cx| player.play_queue(items, index, shuffle, QueueOrigin::Library, cx));
         });
         let queue = cx.subscribe(&view, |shell, _, event: &QueueLocal, cx| {
             let (items, next) = (event.items.clone(), event.next);
-            shell.playback.update(cx, |playback, cx| {
-                if next { playback.queue_next(items, cx) } else { playback.queue_last(items, false, cx) }
+            shell.player.update(cx, |player, cx| {
+                if next { player.queue_next(items, cx) } else { player.queue_last(items, false, cx) }
             });
         });
         self._subscriptions.extend([play, queue]);
@@ -1544,10 +1588,8 @@ impl Shell {
         let resolve = on_core(cx, async move { engine.resolve_link(&url, &log).await });
         cx.spawn(async move |this, cx| {
             if let Some(Ok(Some(ym_engine::yt::YtLinkTarget::Video { item, .. }))) = resolve.await {
-                this.update(cx, |shell, cx| {
-                    shell.playback.update(cx, |playback, cx| playback.play_feed(*item, None, cx))
-                })
-                .ok();
+                this.update(cx, |shell, cx| shell.player.update(cx, |player, cx| player.play_feed(*item, None, cx)))
+                    .ok();
             }
         })
         .detach();
@@ -1570,14 +1612,14 @@ impl Shell {
         let play = cx.subscribe(&view, |shell, _, event: &Play, cx| {
             let (item, queue, shuffle) = (event.item.clone(), event.queue.clone(), event.shuffle);
             let (playlist, playlist_total) = (event.playlist.clone(), event.playlist_total);
-            shell.playback.update(cx, |playback, cx| {
+            shell.player.update(cx, |player, cx| {
                 // The JVM playAll sets the shuffle mode before the queue starts.
                 if shuffle {
-                    playback.set_shuffle(true, cx);
+                    player.set_shuffle(true, cx);
                 }
                 match (playlist, queue) {
-                    (Some(url), Some(items)) => playback.play_playlist(item, items, url, playlist_total, cx),
-                    (_, queue) => playback.play_feed(item, queue, cx),
+                    (Some(url), Some(items)) => player.play_playlist(item, items, url, playlist_total, cx),
+                    (_, queue) => player.play_feed(item, queue, cx),
                 }
             });
         });
@@ -1585,12 +1627,12 @@ impl Shell {
             let item = event.item.clone();
             match event.action {
                 FeedAction::QueueNext => {
-                    shell.playback.update(cx, |playback, cx| playback.queue_next(vec![QueueItem::from_feed(&item)], cx))
+                    shell.player.update(cx, |player, cx| player.queue_next(vec![QueueItem::from_feed(&item)], cx))
                 }
                 FeedAction::QueueLast => shell
-                    .playback
-                    .update(cx, |playback, cx| playback.queue_last(vec![QueueItem::from_feed(&item)], false, cx)),
-                FeedAction::Radio => shell.playback.update(cx, |playback, cx| playback.play_feed(item, None, cx)),
+                    .player
+                    .update(cx, |player, cx| player.queue_last(vec![QueueItem::from_feed(&item)], false, cx)),
+                FeedAction::Radio => shell.player.update(cx, |player, cx| player.play_feed(item, None, cx)),
                 FeedAction::Download => {
                     shell.pending_download = Some(DownloadTarget {
                         video_id: item.id.clone(),
@@ -1860,14 +1902,12 @@ impl Shell {
         });
         let play = cx.subscribe(&view, |shell, _, event: &PlayLocal, cx| {
             let (items, index, shuffle) = (event.items.clone(), event.index, event.shuffle);
-            shell
-                .playback
-                .update(cx, |playback, cx| playback.play_queue(items, index, shuffle, QueueOrigin::Library, cx));
+            shell.player.update(cx, |player, cx| player.play_queue(items, index, shuffle, QueueOrigin::Library, cx));
         });
         let queue = cx.subscribe(&view, |shell, _, event: &QueueLocal, cx| {
             let (items, next) = (event.items.clone(), event.next);
-            shell.playback.update(cx, |playback, cx| {
-                if next { playback.queue_next(items, cx) } else { playback.queue_last(items, false, cx) }
+            shell.player.update(cx, |player, cx| {
+                if next { player.queue_next(items, cx) } else { player.queue_last(items, false, cx) }
             });
         });
         self._subscriptions.extend([events, play, queue]);
@@ -1966,8 +2006,15 @@ impl Shell {
     }
 
     /// Publishes `ymix` to the UI with the live mode and the votes built on it (the JVM `YmixServices.live` /
-    /// `votes`); the subscription returned locks the player's rate, repeat and shuffle while live mode follows.
-    fn start_ymix(ymix: &Arc<YmixServices>, playback: &Entity<Playback>, cx: &mut Context<Self>) -> Subscription {
+    /// `votes`); the subscriptions returned lock the player's rate, repeat and shuffle while live mode follows, and
+    /// keep the room on the station the TV played on follows.
+    fn start_ymix(
+        ymix: &Arc<YmixServices>,
+        playback: &Entity<Playback>,
+        player: &Entity<RoutedPlayer>,
+        mode: &Entity<RemotePlayMode>,
+        cx: &mut Context<Self>,
+    ) -> [Subscription; 2] {
         let room = ymix.room.clone();
         follow(room.subscribe_enabled(), cx, |_: &mut Self, _, cx| cx.notify());
         let followed = Arc::downgrade(&room);
@@ -1999,12 +2046,20 @@ impl Shell {
                 playback.set_queue_locked(following);
             });
         });
-        let remote_play = cx.new(|cx| RemotePlay::new(ymix, playback.clone(), live.clone(), cx));
+        let watching = live.clone();
+        let remote_station = cx.observe(player, move |_, player, cx| {
+            let station = player
+                .read(cx)
+                .remote()
+                .and_then(|remote| remote.read(cx).live_state.as_ref().map(|live| live.room.clone()));
+            watching.update(cx, |live, cx| live.watch_remote_station(station, cx));
+        });
+        let remote_play = cx.new(|cx| RemotePlay::new(ymix, playback.clone(), live.clone(), mode, cx));
         cx.set_global(YmixServicesHandle(ymix.clone()));
         cx.set_global(YmixVotesHandle(votes));
         cx.set_global(YmixLiveHandle(live));
         cx.set_global(RemotePlayHandle(remote_play));
-        live_lock
+        [live_lock, remote_station]
     }
 
     /// Brings Now Playing up, over whatever page is up, for a song that was just put up (the JVM
@@ -2042,10 +2097,12 @@ impl Shell {
         });
         self.premium = ymix.as_ref().and_then(|ymix| ymix.room.me()).is_some_and(|me| me.premium);
         self.ymix_services = ymix.clone();
+        self.remote_play_mode.update(cx, |mode, cx| mode.bind(ymix.clone(), cx));
         match ymix {
             Some(ymix) => {
-                let playback = self.playback.clone();
-                self._ymix_live = Some(Self::start_ymix(&ymix, &playback, cx));
+                let (playback, player, mode) =
+                    (self.playback.clone(), self.player.clone(), self.remote_play_mode.clone());
+                self._ymix_live = Some(Self::start_ymix(&ymix, &playback, &player, &mode, cx));
             }
             None if cx.has_global::<YmixServicesHandle>() => {
                 cx.remove_global::<YmixServicesHandle>();
@@ -2118,7 +2175,7 @@ impl Shell {
 
     fn ymix_event<V>(&mut self, _: Entity<V>, event: &YmixEvent, cx: &mut Context<Self>) {
         match event {
-            YmixEvent::OpenDrawer => self.drawer_open = true,
+            YmixEvent::OpenDrawer => self.set_drawer_open(true, cx),
             YmixEvent::OpenPlaylistDownload(view) => self.open_playlist_download(view.clone(), cx),
         }
         cx.notify();
@@ -2291,16 +2348,14 @@ impl Shell {
         let reserve = DiscoverTab::ALL.iter().map(|tab| tab.label().chars().count()).max().unwrap_or(0) as f32 * 9.5;
         top_bar(cx)
             .when(!rail_mode, |bar| {
-                bar.child(self.chrome_focus.button(
-                    CHROME_DRAWER,
-                    action_icon("open-drawer", MaterialIcon::Menu, t(Str::CdMenu)).on_click(cx.listener(
-                        |shell, _, _, cx| {
-                            shell.drawer_open = true;
-                            cx.notify();
-                        },
-                    )),
-                    cx,
-                ))
+                bar.child(
+                    self.chrome_focus.button(
+                        CHROME_DRAWER,
+                        action_icon("open-drawer", MaterialIcon::Menu, t(Str::CdMenu))
+                            .on_click(cx.listener(|shell, _, _, cx| shell.set_drawer_open(true, cx))),
+                        cx,
+                    ),
+                )
             })
             .when(rail_mode, |bar| bar.child(div().w(px(8.))))
             .child(
@@ -2401,7 +2456,20 @@ impl Shell {
             .into_any_element()
     }
 
+    /// The drawer opens or closes; an opening reads the devices "Play on TV" lists again (the JVM
+    /// `LaunchedEffect(drawer.isOpen)`).
+    fn set_drawer_open(&mut self, open: bool, cx: &mut Context<Self>) {
+        if open && !self.drawer_open {
+            self.remote_play_mode.update(cx, |mode, cx| mode.refresh(cx));
+        }
+        self.drawer_open = open;
+        cx.notify();
+    }
+
     fn toggle_rail(&mut self, expanded: bool, cx: &mut Context<Self>) {
+        if !expanded {
+            self.remote_play_mode.update(cx, |mode, cx| mode.refresh(cx));
+        }
         self.rail_toggled = Some(!expanded);
         persist_setting(cx, RAIL_EXPANDED_KEY, (!expanded).to_string());
         cx.notify();
@@ -2440,7 +2508,14 @@ impl Shell {
 
     /// One section entry: an icon-only 48 square collapsed, else a full-width icon-and-label row whose
     /// icon starts `icon_start` in.
-    fn section_entry(&self, section: Section, labelled: bool, icon_start: f32, cx: &mut Context<Self>) -> AnyElement {
+    fn section_entry(
+        &self,
+        section: Section,
+        position: usize,
+        labelled: bool,
+        icon_start: f32,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
         let theme = cx.theme();
         let selected = self.section == section;
         let container = *cx.global::<crate::settings_view::AccentTones>();
@@ -2455,9 +2530,7 @@ impl Shell {
             .when(selected, |entry| entry.bg(container.ground))
             .hover(move |style| style.bg(if selected { container.ground.blend(hover) } else { hover }))
             .on_click(cx.listener(move |shell, _, _, cx| shell.select_section(section, cx)));
-        let position =
-            Section::groups(self.guest, Self::show_ymix(cx)).iter().flatten().position(|entry| *entry == section);
-        let entry = self.nav_focus.item(position.unwrap_or(0), entry, cx);
+        let entry = self.nav_focus.item(position, entry, cx);
         let tint = if selected { container.ink } else { theme.foreground };
         if !labelled {
             return entry
@@ -2511,6 +2584,9 @@ impl Shell {
         let theme = cx.theme().clone();
         let mut list = v_flex().gap_1().items_center().w_full();
         let groups = Section::groups(self.guest, Self::show_ymix(cx));
+        let play_on_tv = crate::remote_play_ui::play_on_tv_entry(cx);
+        let play_on_tv_after = Section::play_on_tv_anchor(&groups);
+        let mut position = 0;
         for (index, group) in groups.iter().enumerate() {
             if index > 0 {
                 list = list.child(
@@ -2522,12 +2598,78 @@ impl Shell {
                 );
             }
             for section in group.iter().copied() {
-                list = list.child(self.section_entry(section, labelled, icon_start, cx));
+                list = list.child(self.section_entry(section, position, labelled, icon_start, cx));
+                position += 1;
+                if let Some(entry) = play_on_tv.as_ref().filter(|_| Some(section) == play_on_tv_after) {
+                    list = list.child(self.play_on_tv_entry(entry, position, labelled, icon_start, cx));
+                    position += 1;
+                }
             }
         }
-        let count = groups.iter().map(|group| group.len()).sum();
-        let list = self.nav_focus.container(list, 0..count, cx);
+        let list = self.nav_focus.container(list, 0..position, cx);
         list.into_any_element()
+    }
+
+    /// "Play on TV" (the JVM `PlayOnTvDrawerItem` / the rail's `RailIconItem`): an action, never the current section;
+    /// it opens the device picker over whatever is up, and names the TV played on.
+    fn play_on_tv_entry(
+        &self,
+        entry: &crate::remote_play_ui::PlayOnTvEntry,
+        position: usize,
+        labelled: bool,
+        icon_start: f32,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let theme = cx.theme();
+        let tint = if entry.device.is_some() { theme.primary } else { theme.foreground };
+        let label = match &entry.device {
+            Some(device) => tf(Str::RemotePlayPlayingOn, &[device]),
+            None => t(Str::RemotePlayMenu).to_owned(),
+        };
+        let item = div()
+            .id("play-on-tv")
+            .role(Role::Button)
+            .aria_label(label)
+            .cursor_pointer()
+            .relative()
+            .hover(|style| style.bg(theme.primary.opacity(HOVER_ALPHA)))
+            .on_click(cx.listener(|shell, _, window, cx| {
+                shell.set_drawer_open(false, cx);
+                crate::remote_play_ui::RemotePlayPicker::open(shell.remote_play_mode.clone(), window, cx);
+            }));
+        let item = self.nav_focus.item(position, item, cx);
+        let icon = Icon::new(MaterialIcon::TvOutlined).text_color(tint);
+        if !labelled {
+            return item
+                .size(px(48.))
+                .rounded(px(8.))
+                .flex()
+                .items_center()
+                .justify_center()
+                .child(icon.size(px(24.)))
+                .into_any_element();
+        }
+        let name = div().truncate().text_color(tint).when(entry.device.is_some(), |name| name.font_semibold());
+        item.w_full()
+            .child(
+                h_flex()
+                    .gap_4()
+                    .pl(px(icon_start))
+                    .pr(px(DRAWER_ICON_START))
+                    .py(px(11.))
+                    .items_center()
+                    .child(icon.size(px(DRAWER_ICON)))
+                    .child(
+                        v_flex().flex_1().min_w_0().gap(px(2.)).child(name.child(t(Str::RemotePlayMenu))).when_some(
+                            entry.device.clone(),
+                            |column, device| {
+                                column
+                                    .child(div().text_size(px(12.)).truncate().text_color(theme.primary).child(device))
+                            },
+                        ),
+                    ),
+            )
+            .into_any_element()
     }
 
     /// The rail laid out `expanded` or not, in a panel `width` wide on its way there.
@@ -2639,10 +2781,14 @@ impl Shell {
 }
 
 impl Shell {
+    /// The played-on device shows its own volume ([`RemotePlayMode::step_volume`]).
     fn step_volume(&mut self, steps: f32, window: &mut Window, cx: &mut Context<Self>) {
-        let volume = self.playback.read(cx).volume;
+        if self.remote_play_mode.update(cx, |mode, cx| mode.step_volume(steps > 0., cx)) {
+            return;
+        }
+        let volume = self.player.read(cx).view(cx).volume();
         let snapped = (((volume / VOLUME_STEP).round() + steps) * VOLUME_STEP).clamp(0., 1.);
-        self.playback.update(cx, |playback, cx| playback.set_volume(snapped, cx));
+        self.player.update(cx, |player, cx| player.set_volume(snapped, cx));
         window.push_notification(tf(Str::SoundVolume, &[&((snapped * 100.).round() as i32)]), cx);
     }
 
@@ -2702,7 +2848,7 @@ impl Shell {
     /// Ctrl/Cmd+digit, for the tab row on screen only: a channel page's own tabs, else the section
     /// root's; nothing under Now Playing or any other pushed page.
     fn select_tab(&mut self, index: usize, cx: &mut Context<Self>) {
-        if self.now_playing_open && self.playback.read(cx).current().is_some() {
+        if self.now_playing_open && self.player.read(cx).view(cx).current().is_some() {
             return;
         }
         match self.stacks.get(&self.section).and_then(|stack| stack.pushed.last()) {
@@ -2782,19 +2928,19 @@ impl Shell {
                 }
             }))
             .on_action(cx.listener(|shell, _: &SeekBackward, _, cx| {
-                PlayerTransport::of(&shell.playback).seek_by(-SEEK_STEP_MS, cx)
-            }))
-            .on_action(cx.listener(|shell, _: &SeekForward, _, cx| {
-                PlayerTransport::of(&shell.playback).seek_by(SEEK_STEP_MS, cx)
+                PlayerTransport::of(&shell.player).seek_by(-SEEK_STEP_MS, cx)
             }))
             .on_action(
-                cx.listener(|shell, _: &PreviousTrack, _, cx| PlayerTransport::of(&shell.playback).skip_prev(cx)),
+                cx.listener(|shell, _: &SeekForward, _, cx| {
+                    PlayerTransport::of(&shell.player).seek_by(SEEK_STEP_MS, cx)
+                }),
             )
-            .on_action(cx.listener(|shell, _: &NextTrack, _, cx| PlayerTransport::of(&shell.playback).skip_next(cx)))
+            .on_action(cx.listener(|shell, _: &PreviousTrack, _, cx| PlayerTransport::of(&shell.player).skip_prev(cx)))
+            .on_action(cx.listener(|shell, _: &NextTrack, _, cx| PlayerTransport::of(&shell.player).skip_next(cx)))
             .on_action(cx.listener(|shell, _: &VolumeUp, window, cx| shell.step_volume(1., window, cx)))
             .on_action(cx.listener(|shell, _: &VolumeDown, window, cx| shell.step_volume(-1., window, cx)))
             .on_action(cx.listener(|shell, _: &ToggleNowPlaying, _, cx| {
-                if shell.playback.read(cx).current().is_some() {
+                if shell.player.read(cx).view(cx).current().is_some() {
                     shell.now_playing_open = !shell.now_playing_open;
                     cx.notify();
                 }
@@ -2803,8 +2949,7 @@ impl Shell {
                 let viewport = window.viewport_size();
                 let rail_mode = f32::from(viewport.width) >= 750. && f32::from(viewport.height) >= 480.;
                 if !rail_mode {
-                    shell.drawer_open = !shell.drawer_open;
-                    cx.notify();
+                    shell.set_drawer_open(!shell.drawer_open, cx);
                 }
             }))
             .on_action(cx.listener(|shell, _: &Refresh, window, cx| {
@@ -2855,9 +3000,9 @@ impl Render for Shell {
         }
         match self.pending_sound.take() {
             Some(SoundDialog::SpeedPitch) => {
-                crate::speed_pitch::SpeedPitchDialog::open(self.playback.clone(), window, cx)
+                crate::speed_pitch::SpeedPitchDialog::open(self.player.clone(), window, cx)
             }
-            Some(SoundDialog::Equalizer) => crate::equalizer::EqualizerDialog::open(self.playback.clone(), window, cx),
+            Some(SoundDialog::Equalizer) => crate::equalizer::EqualizerDialog::open(self.player.clone(), window, cx),
             None => {}
         }
         if std::mem::take(&mut self.pending_signin) {
@@ -2906,7 +3051,7 @@ impl Render for Shell {
         let shell_width = if rail_mode { width - RAIL_EXPANDED } else { width };
         let wide = (shell_width > height && shell_width >= 600.) || shell_width >= 650.;
 
-        let now_playing = self.now_playing_open && self.playback.read(cx).current().is_some();
+        let now_playing = self.now_playing_open && self.player.read(cx).view(cx).current().is_some();
         if !now_playing {
             self.now_playing.read(cx).hide_video();
         }
@@ -2949,6 +3094,12 @@ impl Render for Shell {
                 .into_any_element()
         };
         let drawer = (self.drawer_open && !covered).then(|| self.render_drawer(cx));
+        let remote_volume = self
+            .remote_volume
+            .1
+            .as_ref()
+            .and_then(|_| crate::remote_play_ui::remote_volume(&self.remote_play_mode, cx))
+            .map(|pill| div().absolute().top(px(16.)).left_0().right_0().flex().justify_center().child(pill));
         let root = self.shortcut_listeners(v_flex(), cx);
         root.relative()
             .size_full()
@@ -2973,6 +3124,7 @@ impl Render for Shell {
                 }
             })
             .children(drawer)
+            .children(remote_volume)
     }
 }
 

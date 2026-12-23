@@ -68,6 +68,7 @@ R34003 - remote play: the device service refused with a reason this build doesn'
 R34004 - remote play: the device service answered success with a body that is not JSON (HttpRemoteDevicesApi answer; the JVM E95004)
 R34005 - remote play: a device service success body lacks what the contract promises (HttpRemoteDevicesApi parse; the JVM E95005)
 R34006 - remote play: the handshake with the device to control failed: an unreadable hello, a bad public key, a frame that does not open, a pipe that ends between the hello and the first state; the connection shows it as Lost(Refused). A version gap carries no code (Lost(UpdateDevice|UpdateThis)), nor does a pipe that ends before the hello (RemoteDevices refuse; the JVM E95006)
+R34007 - remote play: listing the account's devices failed with no code of its own (RemotePlayMode::refresh in ymusic; the JVM E95007)
 R40001 D ffmpeg: no ffmpeg binary found (YMUSIC_FFMPEG, beside the executable, the dev build)
 R40002 D ffmpeg: the ffmpeg binary could not be started
 R40003 D ffmpeg: a metadata or image run passed its timeout and was killed

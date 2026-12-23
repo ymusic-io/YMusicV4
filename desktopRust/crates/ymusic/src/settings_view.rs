@@ -995,15 +995,19 @@ impl Render for SettingsView {
         let speed_row =
             button_row("speed-pitch", t(Str::SoundSpeed), Some(t(Str::SettingsSpeedHint).to_owned()), chevron(cx), cx)
                 .accessibility_label(t(Str::SoundSpeed))
-                .on_click(cx.listener(|view, _, window, cx| {
-                    crate::speed_pitch::SpeedPitchDialog::open(view.playback.clone(), window, cx)
-                }));
+                .on_click(|_, window, cx| {
+                    if let Some(player) = crate::routed_player::current(cx) {
+                        crate::speed_pitch::SpeedPitchDialog::open(player, window, cx)
+                    }
+                });
         let equalizer_row =
             button_row("equalizer", t(Str::SoundEq), Some(t(Str::SettingsEqHint).to_owned()), chevron(cx), cx)
                 .accessibility_label(t(Str::SoundEq))
-                .on_click(cx.listener(|view, _, window, cx| {
-                    crate::equalizer::EqualizerDialog::open(view.playback.clone(), window, cx)
-                }));
+                .on_click(|_, window, cx| {
+                    if let Some(player) = crate::routed_player::current(cx) {
+                        crate::equalizer::EqualizerDialog::open(player, window, cx)
+                    }
+                });
         let caption_row = button_row(
             "caption-style",
             t(Str::SettingsCaptionStyle),

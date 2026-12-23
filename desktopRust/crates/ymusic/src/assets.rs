@@ -144,6 +144,10 @@ material_icons! {
     HistoryOutlined => "outlined/history",
     /// `Icons.Outlined.Devices`.
     DevicesOutlined => "outlined/devices",
+    /// `Icons.Outlined.Tv`.
+    TvOutlined => "outlined/tv",
+    /// `Icons.Outlined.Computer`.
+    ComputerOutlined => "outlined/computer",
     /// `Icons.Outlined.Smartphone`.
     SmartphoneOutlined => "outlined/smartphone",
     /// `Icons.Outlined.FileDownload`.
@@ -280,6 +284,8 @@ material_icons! {
     ReceiptLongOutlined => "automirrored_outlined/receipt_long",
     /// `Icons.AutoMirrored.Outlined.Undo`.
     UndoOutlined => "automirrored_outlined/undo",
+    /// `Icons.AutoMirrored.Outlined.HelpOutline`.
+    HelpOutlineOutlined => "automirrored_outlined/help_outline",
     /// `Icons.Outlined.Lock`.
     LockOutlined => "outlined/lock",
     /// `Icons.Outlined.MailOutline`.

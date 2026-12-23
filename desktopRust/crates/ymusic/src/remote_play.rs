@@ -2,8 +2,9 @@
 //!
 //! While an account is signed in and [`CONTROL_ALLOWED_KEY`] is on, it publishes itself, listens on the local network
 //! and serves [`Playback`] and its live mode to its controllers; once either turns false it stops listening and
-//! withdraws its record. An app that merely closes withdraws nothing: the account lists the computer as offline. The
-//! controlling end is [`YmixServices::remote_devices`].
+//! withdraws its record. An app that merely closes withdraws nothing: the account lists the computer as offline.
+//! While the computer itself plays on a TV ([`RemotePlayMode::playing_on`]) nobody controls it. The controlling end
+//! is [`YmixServices::remote_devices`].
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -16,9 +17,10 @@ use ym_common::log::Logger;
 use ym_engine::yt::YtThumb;
 use ym_remote_play::{
     HostMore, HostPlayer, HostProgress, HostQueueRequest, HostState, HostStatus, PlayerJob, PlayerThread, QueueOrigin,
-    RemoteController, RemoteDeviceIdentity, RemoteDevices, RemoteHost, RemoteItem, RemoteLiveFailure, RemoteLiveHost,
-    RemoteLivePlay, RemoteLiveState, RemoteLiveTrack, RemoteLocalItem, RemoteLoopMode, RemotePlayerError,
-    RemoteQualityOption, RemoteVideoQuality, RemoteYouTubeItem, default_remote_device_name, remote_device_name,
+    RemoteController, RemoteDevice, RemoteDeviceIdentity, RemoteDevices, RemoteHost, RemoteItem, RemoteLiveFailure,
+    RemoteLiveHost, RemoteLivePlay, RemoteLiveState, RemoteLiveTrack, RemoteLocalItem, RemoteLoopMode,
+    RemotePlayerError, RemoteQualityOption, RemoteVideoQuality, RemoteYouTubeItem, default_remote_device_name,
+    remote_device_name,
 };
 use ym_ymix::{YmixRoom, YmixStation, YmixTrack};
 use ym_ymusic_account::YmusicAccountState;
@@ -28,6 +30,7 @@ use crate::graph::AppGraph;
 use crate::playback::{Playback, PlaybackFailure, PlaybackState, QueueItem, Source, queue_source_log};
 use crate::queue_nav::LoopMode;
 use crate::queue_source::NextQueueSource;
+use crate::remote_play_mode::RemotePlayMode;
 use crate::shell::ShellHandle;
 use crate::ymix_live::YmixLive;
 use crate::ymix_services::YmixServices;
@@ -74,6 +77,11 @@ async fn look_up_name(log: Logger) -> Option<String> {
     }
 }
 
+/// Whether this computer plays on `device` (the JVM `RemotePlay.playsOn`): a computer plays on a TV only.
+pub fn plays_on(device: &RemoteDevice) -> bool {
+    device.kind == RemoteDeviceIdentity::KIND_TV
+}
+
 /// The process's remote play, for the account page; absent without ymix.
 pub struct RemotePlayHandle(pub Entity<RemotePlay>);
 
@@ -104,7 +112,7 @@ pub struct RemotePlay {
     seen_room: Option<String>,
     publishing: Publishing,
     _jobs: Task<()>,
-    _observers: [Subscription; 2],
+    _observers: [Subscription; 3],
 }
 
 /// The publish loop; dropping it ends the loop.
@@ -121,6 +129,7 @@ impl RemotePlay {
         ymix: &Arc<YmixServices>,
         playback: Entity<Playback>,
         live: Entity<YmixLive>,
+        mode: &Entity<RemotePlayMode>,
         cx: &mut Context<Self>,
     ) -> Self {
         let (jobs, mut queued) = mpsc::unbounded::<PlayerJob>();
@@ -138,9 +147,13 @@ impl RemotePlay {
                 });
             }
         });
+        host.set_playing_on(mode.read(cx).playing_on().map(str::to_owned));
         let observers = [
             cx.observe(&playback, |remote, _, cx| remote.player_changed(cx)),
             cx.observe(&live, |remote, _, cx| remote.player_changed(cx)),
+            cx.observe(mode, |remote, mode, cx| {
+                remote.host.set_playing_on(mode.read(cx).playing_on().map(str::to_owned))
+            }),
         ];
         follow(ymix.room.subscribe(), cx, |remote: &mut Self, state, cx| {
             if state.room_id != remote.seen_room {
@@ -283,7 +296,7 @@ impl AppPlayer<'_> {
     }
 }
 
-fn remote_item(item: &QueueItem) -> RemoteItem {
+pub(crate) fn remote_item(item: &QueueItem) -> RemoteItem {
     let thumbnail_url = item.display_thumbnail_url().map(|url| url.to_string());
     let title = Some(item.title.clone()).filter(|title| !title.is_empty());
     match &item.source {

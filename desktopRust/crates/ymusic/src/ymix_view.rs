@@ -3674,7 +3674,7 @@ fn live_overlay(
 
 /// "⟳ ymix sync" as a pill where a player names the artist, at `size` (the JVM `YmixSyncChip`). It shrinks with its
 /// word cut short.
-pub(crate) fn sync_chip(live: &Entity<YmixLive>, size: f32, (focus, stop): Stop, cx: &App) -> Stateful<Div> {
+pub(crate) fn sync_chip(live: &crate::ymix_live::LiveSync, size: f32, (focus, stop): Stop, cx: &App) -> Stateful<Div> {
     let tones = Tones::of(cx);
     let (green, ground) = (ymix_brand_green(cx), ymix_green_soft(cx));
     let live = live.clone();
@@ -3692,7 +3692,7 @@ pub(crate) fn sync_chip(live: &Entity<YmixLive>, size: f32, (focus, stop): Stop,
         .cursor_pointer()
         .on_click(move |_, _, cx| {
             cx.stop_propagation();
-            live.update(cx, |live, cx| live.sync_with_everyone(cx));
+            live.sync(cx);
         })
         .child(sync_label(size, (size + 2., 4.), tones.ink_strong, green, cx))
 }

@@ -1,6 +1,6 @@
 //! SponsorBlock: arms the current item's skip spans, keyed by its YouTube id so downloaded files
 //! skip too. Off when the setting is, or for a whitelisted video. A track that is a ymix room's play
-//! ([`crate::ymix_live::ymix_play_video_id`]) is left alone: `ymix_live` arms the room's own intro/outro
+//! ([`crate::ymix_live::own_play_video_id`]) is left alone: `ymix_live` arms the room's own intro/outro
 //! skips on it. A cache younger than 6 minutes is reused; a failed fetch falls back to a stale cache.
 
 use std::sync::Arc;
@@ -66,7 +66,7 @@ impl SponsorBlock {
     fn observe(&mut self, playback: &Entity<Playback>, cx: &mut Context<Self>) {
         let Some(item) = playback.read(cx).current().cloned() else { return };
         let key = item.key();
-        let room_video_id = crate::ymix_live::ymix_play_video_id(cx).map(str::to_owned);
+        let room_video_id = crate::ymix_live::own_play_video_id(cx).map(str::to_owned);
         if self.armed_for.as_deref() == Some(key.as_str()) && self.room_video_id == room_video_id {
             return;
         }
@@ -98,7 +98,7 @@ impl SponsorBlock {
                 .collect();
             this.update(cx, |sponsor, cx| {
                 // Read at the source: the room's play may have been armed since this load began.
-                let room_play = crate::ymix_live::ymix_play_video_id(cx) == Some(video_id.as_str());
+                let room_play = crate::ymix_live::own_play_video_id(cx) == Some(video_id.as_str());
                 if sponsor.armed_for.as_deref() != Some(key.as_str()) || room_play {
                     return;
                 }

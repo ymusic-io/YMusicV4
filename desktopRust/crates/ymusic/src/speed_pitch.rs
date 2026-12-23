@@ -9,13 +9,14 @@ use gpui_kit::base::slider::{SliderEvent, SliderState};
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::slider::Slider;
 use gpui_kit::component::{ActiveTheme, Selectable, StyledExt, WindowExt, h_flex, v_flex};
+use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use ym_i18n::{Str, t, tf};
 
 use crate::a11y::{FocusList, SliderStop};
 use crate::audio_effects::{AudioEffects, PITCH_RANGE, SPEED_RANGE};
 use crate::elevated_dialog::{self, button_bar, chrome, press, scroll_body, text_button, title_bar};
-use crate::playback::Playback;
+use crate::routed_player::RoutedPlayer;
 
 /// The same chips for speed and pitch.
 const RATE_CHIPS: [f32; 7] = [0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
@@ -78,7 +79,7 @@ pub fn trimmed(value: f32) -> String {
 }
 
 pub struct SpeedPitchDialog {
-    playback: Entity<Playback>,
+    player: Entity<RoutedPlayer>,
     volume: Entity<SliderState>,
     rates: [Entity<SliderState>; 2],
     /// A rate bar's value under the pointer, shown until it lands on release.
@@ -93,17 +94,17 @@ pub struct SpeedPitchDialog {
 }
 
 impl SpeedPitchDialog {
-    pub fn open(playback: Entity<Playback>, window: &mut Window, cx: &mut App) {
-        let view = cx.new(|cx| Self::new(playback, window, cx));
+    pub fn open(player: Entity<RoutedPlayer>, window: &mut Window, cx: &mut App) {
+        let view = cx.new(|cx| Self::new(player, window, cx));
         window.open_dialog(cx, move |dialog, window, _| {
             chrome(dialog, elevated_dialog::DEFAULT_WIDTH, window).child(view.clone())
         });
     }
 
-    fn new(playback: Entity<Playback>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    fn new(player: Entity<RoutedPlayer>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let (volume, effects) = {
-            let playback = playback.read(cx);
-            (playback.volume, playback.effects)
+            let player = player.read(cx).view(cx);
+            (player.volume(), player.effects())
         };
         let volume = cx.new(|_| SliderState::new().min(0.).max(1.).step(0.01).default_value(volume));
         let rate_state = |rate: Rate, cx: &mut Context<Self>| {
@@ -112,11 +113,11 @@ impl SpeedPitchDialog {
         };
         let rates = [rate_state(Rate::Speed, cx), rate_state(Rate::Pitch, cx)];
         let mut subscriptions = vec![
-            cx.observe_in(&playback, window, |view, _, window, cx| view.sync(window, cx)),
+            cx.observe_in(&player, window, |view, _, window, cx| view.sync(window, cx)),
             cx.subscribe(&volume, |view, _, event: &SliderEvent, cx| {
                 let (SliderEvent::Change(value) | SliderEvent::Release(value)) = event;
                 let level = value.end();
-                view.playback.update(cx, |playback, cx| playback.set_volume(level, cx));
+                view.player.update(cx, |player, cx| player.set_volume(level, cx));
             }),
         ];
         for rate in [Rate::Speed, Rate::Pitch] {
@@ -133,7 +134,7 @@ impl SpeedPitchDialog {
         }
         let scroll = ScrollHandle::new();
         Self {
-            playback,
+            player,
             volume,
             rates,
             scrubbing: [None; 2],
@@ -148,8 +149,8 @@ impl SpeedPitchDialog {
     /// Moves the bars to what Playback holds, but not one under the pointer.
     fn sync(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let (volume, effects) = {
-            let playback = self.playback.read(cx);
-            (playback.volume, playback.effects)
+            let player = self.player.read(cx).view(cx);
+            (player.volume(), player.effects())
         };
         if self.volume.read(cx).value().end() != volume {
             self.volume.update(cx, |slider, cx| slider.set_value(volume, window, cx));
@@ -164,18 +165,18 @@ impl SpeedPitchDialog {
     }
 
     fn set_rate(&mut self, rate: Rate, value: f32, cx: &mut Context<Self>) {
-        let mut effects = self.playback.read(cx).effects;
+        let mut effects = self.player.read(cx).view(cx).effects();
         match rate {
             Rate::Speed => effects.speed = value.clamp(SPEED_RANGE.0, SPEED_RANGE.1),
             Rate::Pitch => effects.pitch = value.clamp(PITCH_RANGE.0, PITCH_RANGE.1),
         }
-        self.playback.update(cx, |playback, cx| playback.set_effects(effects, cx));
+        self.player.update(cx, |player, cx| player.set_effects(effects, cx));
     }
 
     /// Moves `rate` by `delta`, on the bar's grid and within its span.
     fn step_rate(&mut self, rate: Rate, delta: f32, cx: &mut Context<Self>) {
         let (min, max) = rate.bar();
-        let value = rate.of(&self.playback.read(cx).effects);
+        let value = rate.of(&self.player.read(cx).view(cx).effects());
         self.set_rate(rate, snap(value + delta).clamp(min, max), cx);
     }
 
@@ -198,10 +199,10 @@ impl SpeedPitchDialog {
     }
 
     fn reset(&mut self, cx: &mut Context<Self>) {
-        let effects = AudioEffects { speed: 1.0, pitch: 1.0, ..self.playback.read(cx).effects };
-        self.playback.update(cx, |playback, cx| {
-            playback.set_volume(1.0, cx);
-            playback.set_effects(effects, cx);
+        let effects = AudioEffects { speed: 1.0, pitch: 1.0, ..self.player.read(cx).view(cx).effects() };
+        self.player.update(cx, |player, cx| {
+            player.set_volume(1.0, cx);
+            player.set_effects(effects, cx);
         });
     }
 
@@ -291,8 +292,8 @@ impl SpeedPitchDialog {
 impl Render for SpeedPitchDialog {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let (volume, effects) = {
-            let playback = self.playback.read(cx);
-            (playback.volume, playback.effects)
+            let player = self.player.read(cx).view(cx);
+            (player.volume(), player.effects())
         };
         let volume_label = tf(Str::SoundVolume, &[&((volume * 100.).round() as i32)]);
         let volume_stop =
@@ -311,8 +312,10 @@ impl Render for SpeedPitchDialog {
             )))
             .child(div().h(px(16.)))
             .child(self.rate_block(Rate::Speed, &effects, cx))
-            .child(div().h(px(20.)))
-            .child(self.rate_block(Rate::Pitch, &effects, cx));
+            // Pitch does not reach another device; speed is a command it takes.
+            .when(!self.player.read(cx).view(cx).is_remote(), |body| {
+                body.child(div().h(px(20.))).child(self.rate_block(Rate::Pitch, &effects, cx))
+            });
         let reset = text_button("sound-reset", t(Str::SoundReset), false, true, cx);
         let ok = text_button("sound-ok", t(Str::SoundOk), true, true, cx);
         let buttons = h_flex()

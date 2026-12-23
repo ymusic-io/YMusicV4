@@ -26,8 +26,8 @@ use ym_image_loader::async_image::GlobalImageLoader;
 use ym_image_loader::{ImageRequest, ImageScale};
 
 use crate::graph::AppGraph;
-use crate::playback::Playback;
 use crate::player_transport::PlayerTransport;
+use crate::routed_player::{PlayerView, RoutedPlayer};
 use crate::youtube_thumbnails::youtube_thumb_url;
 
 /// Position drift beyond normal tick jitter: a seek the OS must be told about.
@@ -93,7 +93,7 @@ pub struct MediaSession {
 }
 
 impl MediaSession {
-    pub fn new(playback: Entity<Playback>, cx: &mut Context<Self>) -> Self {
+    pub fn new(player: Entity<RoutedPlayer>, cx: &mut Context<Self>) -> Self {
         let (sender, mut receiver) = mpsc::unbounded::<Command>();
         let log = cx.global::<AppGraph>().log.fork("media-session");
         // zbus runs on Tokio once a dependency enables its tokio feature: connecting outside the
@@ -113,8 +113,8 @@ impl MediaSession {
             log.info("a debug workspace run starts no OS media session (YMUSIC_DEV_MEDIA_SESSION=1 turns it on)");
             None
         };
-        let observe = cx.observe(&playback, |session, playback, cx| session.mirror(&playback, cx));
-        let target = playback.downgrade();
+        let observe = cx.observe(&player, |session, player, cx| session.mirror(&player, cx));
+        let target = player.downgrade();
         let commands = cx.spawn(async move |_, cx| {
             while let Some(command) = receiver.next().await {
                 if command == Command::Raise {
@@ -126,13 +126,13 @@ impl MediaSession {
                     });
                     continue;
                 }
-                let Some(playback) = target.upgrade() else { return };
+                let Some(player) = target.upgrade() else { return };
                 cx.update(|cx| {
-                    let transport = PlayerTransport::of(&playback);
+                    let transport = PlayerTransport::of(&player);
                     match command {
-                        Command::Toggle => playback.update(cx, |playback, cx| playback.toggle(cx)),
-                        Command::Play => playback.update(cx, |playback, cx| playback.play(cx)),
-                        Command::Pause => playback.update(cx, |playback, cx| playback.pause(cx)),
+                        Command::Toggle => player.update(cx, |player, cx| player.toggle(cx)),
+                        Command::Play => player.update(cx, |player, cx| player.play(cx)),
+                        Command::Pause => player.update(cx, |player, cx| player.pause(cx)),
                         Command::Next => transport.skip_next(cx),
                         Command::Previous => transport.skip_prev(cx),
                         Command::SeekTo(position_ms) => transport.seek_to(position_ms.max(0), cx),
@@ -155,13 +155,13 @@ impl MediaSession {
 
     /// Publishes on every change but the position, and on a position jump the OS cannot
     /// extrapolate (a seek), as the JVM app does.
-    fn mirror(&mut self, playback: &Entity<Playback>, cx: &mut Context<Self>) {
+    fn mirror(&mut self, player: &Entity<RoutedPlayer>, cx: &mut Context<Self>) {
         if self.backend.is_none() {
             return;
         }
-        self.follow_local_artwork(playback, cx);
+        self.follow_local_artwork(player, cx);
         let Some(backend) = &self.backend else { return };
-        let snapshot = snapshot(playback.read(cx), self.local_artwork.as_ref());
+        let snapshot = snapshot(player.read(cx).view(cx), self.local_artwork.as_ref());
         let changed = match &self.published {
             None => true,
             Some((previous, at)) => {
@@ -178,8 +178,8 @@ impl MediaSession {
     /// The JVM `localArtworkUrl`, once per current local item: an http(s) or `file:` art url as is;
     /// the app's art scheme, which no OS process can read, as the loader's scaled file. Tagged with
     /// its item, so a track change never publishes the previous track's art.
-    fn follow_local_artwork(&mut self, playback: &Entity<Playback>, cx: &mut Context<Self>) {
-        let item = playback.read(cx).current().filter(|item| item.video_id().is_none());
+    fn follow_local_artwork(&mut self, player: &Entity<RoutedPlayer>, cx: &mut Context<Self>) {
+        let item = player.read(cx).view(cx).current().filter(|item| item.video_id().is_none());
         let key = item.map(|item| item.key());
         if key == self.local_artwork_for {
             return;
@@ -193,7 +193,7 @@ impl MediaSession {
             return;
         }
         let Some(loader) = cx.try_global::<GlobalImageLoader>().map(|global| global.0.clone()) else { return };
-        let (log, playback) = (self.log.clone(), playback.clone());
+        let (log, player) = (self.log.clone(), player.clone());
         self.local_artwork_task = Some(cx.spawn(async move |this, cx| {
             let request = ImageRequest::of(&url, ARTWORK_PX, ARTWORK_PX, ImageScale::Cover);
             let artwork = match loader.load_file(&request).await {
@@ -205,7 +205,7 @@ impl MediaSession {
             };
             this.update(cx, |session, cx| {
                 session.local_artwork = Some((key, artwork));
-                session.mirror(&playback, cx);
+                session.mirror(&player, cx);
             })
             .ok();
         }));
@@ -216,8 +216,8 @@ impl MediaSession {
 const ARTWORK_PX: u32 = 512;
 
 /// `local_artwork` is the current local item's art (its key, its url).
-fn snapshot(playback: &Playback, local_artwork: Option<&(String, Option<String>)>) -> Snapshot {
-    let item = playback.current();
+fn snapshot(player: PlayerView, local_artwork: Option<&(String, Option<String>)>) -> Snapshot {
+    let item = player.current();
     let artwork_url = item.and_then(|item| match item.video_id() {
         Some(video_id) => Some(youtube_thumb_url(video_id)),
         None => local_artwork.filter(|(key, _)| *key == item.key()).and_then(|(_, url)| url.clone()),
@@ -225,15 +225,15 @@ fn snapshot(playback: &Playback, local_artwork: Option<&(String, Option<String>)
     // A video queued without its channel gets it once the player names it.
     let artist = item
         .and_then(|item| item.artist.clone())
-        .or_else(|| playback.current_details().and_then(|details| details.channel_title.clone()));
+        .or_else(|| player.current_details().and_then(|details| details.channel_title.clone()));
     Snapshot {
         title: item.map(|item| item.title.clone()),
         artist,
         artwork_url,
-        playing: playback.state.is_playing(),
-        position_ms: playback.position_ms.max(0),
-        duration_ms: (playback.duration_ms > 0).then_some(playback.duration_ms),
-        speed: playback.speed(),
+        playing: player.state().is_playing(),
+        position_ms: player.position_ms().max(0),
+        duration_ms: (player.duration_ms() > 0).then_some(player.duration_ms()),
+        speed: player.speed(),
         has_item: item.is_some(),
     }
 }
