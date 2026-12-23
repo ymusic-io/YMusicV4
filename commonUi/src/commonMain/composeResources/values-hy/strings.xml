@@ -205,8 +205,10 @@
     <string name="playlist_remove_selected_message">Երգերը կմնան ձեր գրադարանում։</string>
     <string name="add_to_playlist_new">Նոր երգացանկ…</string>
     <string name="playlist_recent_play">Վերջերս նվագարկված</string>
+    <string name="playlist_recently_added">Վերջերս ավելացված</string>
     <string name="playlist_top_tracks">Լավագույն երգեր</string>
     <string name="playlist_recent_play_desc">Վերջերս նվագարկված</string>
+    <string name="playlist_recently_added_desc">Ամենանոր ավելացումները</string>
     <string name="playlist_top_tracks_desc">Ամենաշատ նվագարկված</string>
     <string name="library_search_hint">Որոնել ձեր գրադարանում</string>
     <string name="library_search_field_hint">Որոնել ձեր Գրադարանում</string>

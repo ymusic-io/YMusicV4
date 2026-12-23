@@ -209,8 +209,10 @@
     <string name="playlist_remove_selected_message">השירים יישארו בספרייה שלך.</string>
     <string name="add_to_playlist_new">רשימת השמעה חדשה…</string>
     <string name="playlist_recent_play">הושמעו לאחרונה</string>
+    <string name="playlist_recently_added">נוספו לאחרונה</string>
     <string name="playlist_top_tracks">השירים המובילים</string>
     <string name="playlist_recent_play_desc">הושמעו לאחרונה</string>
+    <string name="playlist_recently_added_desc">התוספות החדשות ביותר</string>
     <string name="playlist_top_tracks_desc">הכי מושמעים</string>
     <string name="library_search_hint">חיפוש בספרייה שלך</string>
     <string name="library_search_field_hint">חיפוש בספרייה שלך</string>

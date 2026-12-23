@@ -205,8 +205,10 @@
     <string name="playlist_remove_selected_message">De nummers blijven in je bibliotheek.</string>
     <string name="add_to_playlist_new">Nieuwe afspeellijst…</string>
     <string name="playlist_recent_play">Recent afgespeeld</string>
+    <string name="playlist_recently_added">Recent toegevoegd</string>
     <string name="playlist_top_tracks">Toptracks</string>
     <string name="playlist_recent_play_desc">Onlangs afgespeeld</string>
+    <string name="playlist_recently_added_desc">Nieuwste toevoegingen</string>
     <string name="playlist_top_tracks_desc">Meest afgespeeld</string>
     <string name="library_search_hint">Zoek in je bibliotheek</string>
     <string name="library_search_field_hint">Zoeken in je Bibliotheek</string>

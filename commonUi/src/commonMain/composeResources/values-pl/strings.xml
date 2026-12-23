@@ -213,8 +213,10 @@
     <string name="playlist_remove_selected_message">Utwory pozostaną w bibliotece.</string>
     <string name="add_to_playlist_new">Nowa playlista…</string>
     <string name="playlist_recent_play">Ostatnio odtwarzane</string>
+    <string name="playlist_recently_added">Ostatnio dodane</string>
     <string name="playlist_top_tracks">Najpopularniejsze utwory</string>
     <string name="playlist_recent_play_desc">Ostatnio odtwarzane</string>
+    <string name="playlist_recently_added_desc">Nowo dodane</string>
     <string name="playlist_top_tracks_desc">Najczęściej odtwarzane</string>
     <string name="library_search_hint">Szukaj w bibliotece</string>
     <string name="library_search_field_hint">Szukaj w Bibliotece</string>

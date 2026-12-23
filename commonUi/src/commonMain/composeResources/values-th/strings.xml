@@ -201,8 +201,10 @@
     <string name="playlist_remove_selected_message">เพลงต่างๆ จะยังอยู่ในคลังเพลงของคุณ</string>
     <string name="add_to_playlist_new">เพลย์ลิสต์ใหม่…</string>
     <string name="playlist_recent_play">เล่นล่าสุด</string>
+    <string name="playlist_recently_added">เพิ่มเมื่อเร็วๆ นี้</string>
     <string name="playlist_top_tracks">เพลงยอดนิยม</string>
     <string name="playlist_recent_play_desc">เล่นเมื่อเร็วๆ นี้</string>
+    <string name="playlist_recently_added_desc">ที่เพิ่มใหม่ล่าสุด</string>
     <string name="playlist_top_tracks_desc">เล่นบ่อยที่สุด</string>
     <string name="library_search_hint">ค้นหาในคลังเพลงของคุณ</string>
     <string name="library_search_field_hint">ค้นหาในคลังเพลงของคุณ</string>

@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlaylistRemove
 import androidx.compose.material.icons.filled.Refresh
@@ -156,6 +157,8 @@ import io.ymusic.ui.resources.playlist_name_hint
 import io.ymusic.ui.resources.playlist_new
 import io.ymusic.ui.resources.playlist_recent_play
 import io.ymusic.ui.resources.playlist_recent_play_desc
+import io.ymusic.ui.resources.playlist_recently_added
+import io.ymusic.ui.resources.playlist_recently_added_desc
 import io.ymusic.ui.resources.playlist_remove_selected_message
 import io.ymusic.ui.resources.playlist_remove_selected_title
 import io.ymusic.ui.resources.playlist_rename_confirm
@@ -882,8 +885,8 @@ private val playlistSortOptions = listOf(
 )
 
 /** The songs inside a USER playlist: the playlist's own order (default; [PLAYLIST_MANUAL_SORT], set in
- *  the arrange dialog), by when they were added, or by name. The system playlists (Recent play / Top
- *  tracks) keep their intrinsic order and offer no sort. */
+ *  the arrange dialog), by when they were added, or by name. The system playlists (Recent play /
+ *  Recently added / Top tracks) keep their intrinsic order and offer no sort. */
 private val playlistSongSortOptions = listOf(
     SortOption<PlaylistItemDetail>(Res.string.sort_last_added, compareBy { it.addedAt }),
     SortOption(Res.string.sort_name, compareBy { it.mediaItem.title.lowercase() }),
@@ -1107,11 +1110,17 @@ internal fun DeleteFromDiskDialog(
 
 // ---- playlists ----
 
-// Sentinel ids for the computed "system" playlists — they aren't rows in the store (see
-// PlayHistoryStore), so they use negative ids that AUTOINCREMENT user playlists (always positive)
-// never collide with.
+// Sentinel ids for the computed "system" playlists — they aren't rows in the store, so they use
+// negative ids that AUTOINCREMENT user playlists (always positive) never collide with.
 private const val SMART_RECENT_PLAY = -1L
+private const val SMART_RECENTLY_ADDED = -2L
 private const val SMART_TOP_TRACKS = -3L
+
+private const val RECENTLY_ADDED_LIMIT = 50
+
+/** The Recently added system playlist: the newest [RECENTLY_ADDED_LIMIT] songs by [MediaStoreItem.dateAdded]. */
+fun recentlyAddedSongs(songs: List<MediaStoreItem>): List<MediaStoreItem> =
+    songs.sortedByDescending { it.dateAdded }.take(RECENTLY_ADDED_LIMIT)
 
 /** One row in the Playlists list: either a computed system playlist or a user-created one. */
 private sealed interface PlaylistEntry {
@@ -1129,10 +1138,10 @@ private data class UserEntry(val playlist: Playlist, val count: Int, val artUrl:
     override val id get() = playlist.id
 }
 
-/** The system playlists, pinned above the user playlists in this fixed order. (No "Last added" —
- *  the Songs tab's "Date added" sort already covers it.) */
+/** The system playlists, pinned above the user playlists in this fixed order. */
 private val smartPlaylists = listOf(
     SmartEntry(SMART_RECENT_PLAY, Res.string.playlist_recent_play, Res.string.playlist_recent_play_desc, Icons.Default.History),
+    SmartEntry(SMART_RECENTLY_ADDED, Res.string.playlist_recently_added, Res.string.playlist_recently_added_desc, Icons.Default.NewReleases),
     SmartEntry(SMART_TOP_TRACKS, Res.string.playlist_top_tracks, Res.string.playlist_top_tracks_desc, Icons.Default.Whatshot),
 )
 
@@ -1184,6 +1193,10 @@ private fun PlaylistsTab(
         if (id > 0) {
             // Item changes too: a member queued by video id resolves (appears) once its download lands.
             merge(store.playlistChanges(id).map { }, store.itemsChanges()).collect { userItems = store.playlistItemDetails(id) }
+            return@LaunchedEffect
+        }
+        if (id == SMART_RECENTLY_ADDED) {
+            systemSongs = withContext(Dispatchers.Default) { recentlyAddedSongs(content.songs) }
             return@LaunchedEffect
         }
         val history = playHistory

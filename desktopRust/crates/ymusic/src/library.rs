@@ -189,8 +189,9 @@ const GRID_CARD_ICON: f32 = 28.;
 pub const SONG_ROW_ESTIMATE: f32 = 72.;
 const CARD_ROW_ESTIMATE: f32 = 72.;
 /// The Playlists tab's first cards, ahead of the user's playlists.
-const SYSTEM_PLAYLISTS: [(OpenPlaylist, MaterialIcon, Str); 2] = [
+const SYSTEM_PLAYLISTS: [(OpenPlaylist, MaterialIcon, Str); 3] = [
     (OpenPlaylist::Recent, MaterialIcon::History, Str::PlaylistRecentPlayDesc),
+    (OpenPlaylist::RecentlyAdded, MaterialIcon::NewReleases, Str::PlaylistRecentlyAddedDesc),
     (OpenPlaylist::Top, MaterialIcon::Whatshot, Str::PlaylistTopTracksDesc),
 ];
 
@@ -324,10 +325,11 @@ impl Tab {
     }
 }
 
-/// The Playlists tab's opened list: a computed one from play history, or one of the user's.
+/// The Playlists tab's opened list: a computed one, or one of the user's.
 #[derive(Clone, PartialEq)]
 enum OpenPlaylist {
     Recent,
+    RecentlyAdded,
     Top,
     User(Playlist),
 }
@@ -336,6 +338,7 @@ impl OpenPlaylist {
     fn title(&self) -> String {
         match self {
             OpenPlaylist::Recent => t(Str::PlaylistRecentPlay).to_owned(),
+            OpenPlaylist::RecentlyAdded => t(Str::PlaylistRecentlyAdded).to_owned(),
             OpenPlaylist::Top => t(Str::PlaylistTopTracks).to_owned(),
             OpenPlaylist::User(playlist) => playlist.name.clone(),
         }
@@ -347,6 +350,7 @@ impl OpenPlaylist {
 struct Loaded {
     items: Vec<MediaItem>,
     recent: Vec<MediaItem>,
+    recently_added: Vec<MediaItem>,
     top: Vec<MediaItem>,
     playlists: Vec<(Playlist, Vec<PlaylistItemDetail>)>,
     folders_added: bool,
@@ -362,6 +366,15 @@ fn crumb_chain(store: &MediaStore, bucket_id: i64) -> Result<Option<Vec<Bucket>>
 fn by_codes(items: &[MediaItem], codes: &[String]) -> Vec<MediaItem> {
     let by_code: HashMap<String, &MediaItem> = items.iter().map(|item| (item.playlist_code(), item)).collect();
     codes.iter().filter_map(|code| by_code.get(code).map(|item| (*item).clone())).collect()
+}
+
+const RECENTLY_ADDED_LIMIT: usize = 50;
+
+/// The Recently added playlist: the newest [`RECENTLY_ADDED_LIMIT`] songs by [`MediaItem::date_added`].
+fn recently_added(items: &[MediaItem]) -> Vec<MediaItem> {
+    let mut newest: Vec<&MediaItem> = items.iter().collect();
+    newest.sort_by_key(|item| std::cmp::Reverse(item.date_added()));
+    newest.into_iter().take(RECENTLY_ADDED_LIMIT).cloned().collect()
 }
 
 /// Sorts songs by [`SONG_SORT`]'s option `index`.
@@ -620,6 +633,7 @@ impl LibraryView {
                 }
                 Ok::<_, String>(Loaded {
                     recent: by_codes(&items, &recent),
+                    recently_added: recently_added(&items),
                     top: by_codes(&items, &top),
                     items,
                     playlists,
@@ -851,6 +865,7 @@ impl LibraryView {
                 return match &self.open_playlist {
                     None => Vec::new(),
                     Some(OpenPlaylist::Recent) => self.loaded.recent.clone(),
+                    Some(OpenPlaylist::RecentlyAdded) => self.loaded.recently_added.clone(),
                     Some(OpenPlaylist::Top) => self.loaded.top.clone(),
                     Some(OpenPlaylist::User(_)) => self.playlist_songs(),
                 };
@@ -1599,12 +1614,11 @@ impl LibraryView {
             "tab" => self.select_tab_index(index, cx),
             "playlist" => {
                 self.tab = Tab::Playlists;
-                let open = match index {
-                    0 => Some(OpenPlaylist::Recent),
-                    1 => Some(OpenPlaylist::Top),
-                    _ => self
+                let open = match SYSTEM_PLAYLISTS.get(index) {
+                    Some((system, _, _)) => Some(system.clone()),
+                    None => self
                         .playlist_cards()
-                        .get(index - 2)
+                        .get(index - SYSTEM_PLAYLISTS.len())
                         .map(|(playlist, _, _)| OpenPlaylist::User(playlist.clone())),
                 };
                 self.set_open_playlist(open);
@@ -2456,7 +2470,7 @@ impl LibraryView {
         on_right_click(self.card_focus.item(index, card, cx), Some(&menu)).into_any_element()
     }
 
-    /// The Playlists tab's `index`th card: Recently played and Top tracks, then `playlists`.
+    /// The Playlists tab's `index`th card: [`SYSTEM_PLAYLISTS`], then `playlists`.
     fn playlist_entry_card(
         &self,
         playlists: &[(Playlist, usize, Option<MediaItem>)],

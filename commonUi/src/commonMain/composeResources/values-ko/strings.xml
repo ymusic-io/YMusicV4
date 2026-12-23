@@ -201,8 +201,10 @@
     <string name="playlist_remove_selected_message">노래는 보관함에 남아 있습니다.</string>
     <string name="add_to_playlist_new">새 재생목록…</string>
     <string name="playlist_recent_play">최근 재생</string>
+    <string name="playlist_recently_added">최근 추가됨</string>
     <string name="playlist_top_tracks">인기 트랙</string>
     <string name="playlist_recent_play_desc">최근에 재생한 곡</string>
+    <string name="playlist_recently_added_desc">새로 추가한 곡</string>
     <string name="playlist_top_tracks_desc">가장 많이 재생한 곡</string>
     <string name="library_search_hint">보관함 검색</string>
     <string name="library_search_field_hint">보관함에서 검색</string>

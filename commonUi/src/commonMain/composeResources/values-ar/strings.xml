@@ -253,8 +253,10 @@
     <string name="playlist_remove_selected_message">تبقى الأغاني في مكتبتك.</string>
     <string name="add_to_playlist_new">قائمة تشغيل جديدة…</string>
     <string name="playlist_recent_play">المشغَّلة مؤخرًا</string>
+    <string name="playlist_recently_added">المضافة مؤخرًا</string>
     <string name="playlist_top_tracks">أفضل المقاطع</string>
     <string name="playlist_recent_play_desc">ما شُغِّل مؤخرًا</string>
+    <string name="playlist_recently_added_desc">أحدث الإضافات</string>
     <string name="playlist_top_tracks_desc">الأكثر تشغيلًا</string>
     <string name="library_search_hint">ابحث في مكتبتك</string>
     <string name="library_search_field_hint">ابحث في المكتبة</string>

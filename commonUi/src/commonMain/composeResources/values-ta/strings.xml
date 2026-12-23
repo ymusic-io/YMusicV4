@@ -205,8 +205,10 @@
     <string name="playlist_remove_selected_message">பாடல்கள் உங்கள் லைப்ரரியில் இருக்கும்.</string>
     <string name="add_to_playlist_new">புதிய பிளேலிஸ்ட்…</string>
     <string name="playlist_recent_play">சமீபத்திய இயக்கம்</string>
+    <string name="playlist_recently_added">சமீபத்தில் சேர்த்தவை</string>
     <string name="playlist_top_tracks">சிறந்த பாடல்கள்</string>
     <string name="playlist_recent_play_desc">சமீபத்தில் இயக்கியவை</string>
+    <string name="playlist_recently_added_desc">புதிதாகச் சேர்த்தவை</string>
     <string name="playlist_top_tracks_desc">அதிகம் இயக்கியவை</string>
     <string name="library_search_hint">உங்கள் லைப்ரரியில் தேடு</string>
     <string name="library_search_field_hint">உங்கள் லைப்ரரியில் தேடு</string>

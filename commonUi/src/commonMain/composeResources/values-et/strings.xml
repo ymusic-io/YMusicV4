@@ -205,8 +205,10 @@
     <string name="playlist_remove_selected_message">Lood jäävad sinu kogusse.</string>
     <string name="add_to_playlist_new">Uus esitusloend…</string>
     <string name="playlist_recent_play">Hiljuti esitatud</string>
+    <string name="playlist_recently_added">Hiljuti lisatud</string>
     <string name="playlist_top_tracks">Parimad palad</string>
     <string name="playlist_recent_play_desc">Hiljuti esitatud</string>
+    <string name="playlist_recently_added_desc">Uusimad lisandused</string>
     <string name="playlist_top_tracks_desc">Enim esitatud</string>
     <string name="library_search_hint">Otsi oma kogust</string>
     <string name="library_search_field_hint">Otsi oma Kogust</string>

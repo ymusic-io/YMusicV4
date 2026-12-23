@@ -201,8 +201,10 @@
     <string name="playlist_remove_selected_message">曲はライブラリに残ります。</string>
     <string name="add_to_playlist_new">新しいプレイリスト…</string>
     <string name="playlist_recent_play">最近の再生</string>
+    <string name="playlist_recently_added">最近追加した曲</string>
     <string name="playlist_top_tracks">トップトラック</string>
     <string name="playlist_recent_play_desc">最近再生した曲</string>
+    <string name="playlist_recently_added_desc">新しく追加した曲</string>
     <string name="playlist_top_tracks_desc">よく再生する曲</string>
     <string name="library_search_hint">ライブラリを検索</string>
     <string name="library_search_field_hint">ライブラリ内を検索</string>

@@ -205,8 +205,10 @@
     <string name="playlist_remove_selected_message">ಹಾಡುಗಳು ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲೇ ಉಳಿಯುತ್ತವೆ.</string>
     <string name="add_to_playlist_new">ಹೊಸ ಪ್ಲೇಲಿಸ್ಟ್…</string>
     <string name="playlist_recent_play">ಇತ್ತೀಚಿನ ಪ್ಲೇ</string>
+    <string name="playlist_recently_added">ಇತ್ತೀಚೆಗೆ ಸೇರಿಸಿದ್ದು</string>
     <string name="playlist_top_tracks">ಟಾಪ್ ಟ್ರ್ಯಾಕ್‌ಗಳು</string>
     <string name="playlist_recent_play_desc">ಇತ್ತೀಚೆಗೆ ಪ್ಲೇ ಮಾಡಿದ್ದು</string>
+    <string name="playlist_recently_added_desc">ಹೊಸದಾಗಿ ಸೇರಿಸಿದ್ದು</string>
     <string name="playlist_top_tracks_desc">ಹೆಚ್ಚು ಪ್ಲೇ ಮಾಡಿದ್ದು</string>
     <string name="library_search_hint">ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿ ಹುಡುಕಿ</string>
     <string name="library_search_field_hint">ನಿಮ್ಮ ಲೈಬ್ರರಿಯಲ್ಲಿ ಹುಡುಕಿ</string>

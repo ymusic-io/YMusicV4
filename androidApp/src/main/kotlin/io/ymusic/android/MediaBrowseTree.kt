@@ -25,6 +25,7 @@ import io.ymusic.ui.AppGraph
 import io.ymusic.ui.MusicBrowsePrefix
 import io.ymusic.ui.localArtUrl
 import io.ymusic.ui.playhistory.mediaItemsByPlayHistoryCodes
+import io.ymusic.ui.recentlyAddedSongs
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.account_liked_videos
 import io.ymusic.ui.resources.account_subscriptions
@@ -33,6 +34,7 @@ import io.ymusic.ui.resources.account_watch_later
 import io.ymusic.ui.resources.library_tab_playlists
 import io.ymusic.ui.resources.library_tab_songs
 import io.ymusic.ui.resources.playlist_recent_play
+import io.ymusic.ui.resources.playlist_recently_added
 import io.ymusic.ui.resources.playlist_top_tracks
 import io.ymusic.ui.resources.section_discover
 import io.ymusic.ui.resources.section_library
@@ -217,6 +219,11 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
                 group = getString(Res.string.library_tab_playlists),
             ),
             browsable(
+                LOCAL_LIST_PREFIX + LIST_RECENTLY_ADDED,
+                getString(Res.string.playlist_recently_added),
+                group = getString(Res.string.library_tab_playlists),
+            ),
+            browsable(
                 LOCAL_LIST_PREFIX + LIST_TOP,
                 getString(Res.string.playlist_top_tracks),
                 group = getString(Res.string.library_tab_playlists),
@@ -232,6 +239,7 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
         val store = graph.mediaStore ?: return emptyList()
         return when (val list = containerId.removePrefix(LOCAL_LIST_PREFIX)) {
             LIB_SONGS -> store.allItems()
+            LIST_RECENTLY_ADDED -> recentlyAddedSongs(store.allItems())
             LIST_RECENT, LIST_TOP -> {
                 val history = graph.playHistory ?: return emptyList()
                 val codes = if (list == LIST_RECENT) history.localRecent() else history.localTopChart()
@@ -390,10 +398,11 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
         /** Playable local song: `song:<containerId>/<rowId>` — the container is the play context. */
         const val LOCAL_SONG_PREFIX = "song:"
 
-        /** Browsable local list: `list:<playlistId | recent | top>`. */
+        /** Browsable local list: `list:<playlistId | recent | recentlyAdded | top>`. */
         const val LOCAL_LIST_PREFIX = "list:"
 
         const val LIST_RECENT = "recent"
+        const val LIST_RECENTLY_ADDED = "recentlyAdded"
         const val LIST_TOP = "top"
 
         private const val YT_CACHE_MAX = 1000

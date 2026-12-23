@@ -213,8 +213,10 @@
     <string name="playlist_remove_selected_message">Skladby zůstanou ve vaší knihovně.</string>
     <string name="add_to_playlist_new">Nový playlist…</string>
     <string name="playlist_recent_play">Nedávno přehrané</string>
+    <string name="playlist_recently_added">Nedávno přidané</string>
     <string name="playlist_top_tracks">Nejpřehrávanější skladby</string>
     <string name="playlist_recent_play_desc">Naposledy přehrané</string>
+    <string name="playlist_recently_added_desc">Nejnovější přírůstky</string>
     <string name="playlist_top_tracks_desc">Nejčastěji přehrávané</string>
     <string name="library_search_hint">Hledat v knihovně</string>
     <string name="library_search_field_hint">Hledat v Knihovně</string>

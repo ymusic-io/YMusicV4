@@ -205,8 +205,10 @@
     <string name="playlist_remove_selected_message">Mananatili ang mga kanta sa iyong library.</string>
     <string name="add_to_playlist_new">Bagong playlist…</string>
     <string name="playlist_recent_play">Kamakailang pinatugtog</string>
+    <string name="playlist_recently_added">Kamakailang idinagdag</string>
     <string name="playlist_top_tracks">Mga nangungunang track</string>
     <string name="playlist_recent_play_desc">Kamakailang pinatugtog</string>
+    <string name="playlist_recently_added_desc">Mga pinakabagong dagdag</string>
     <string name="playlist_top_tracks_desc">Pinakamadalas i-play</string>
     <string name="library_search_hint">Maghanap sa iyong library</string>
     <string name="library_search_field_hint">Maghanap sa iyong Library</string>

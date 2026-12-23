@@ -205,8 +205,10 @@
     <string name="playlist_remove_selected_message">Abestiak zure liburutegian geratuko dira.</string>
     <string name="add_to_playlist_new">Zerrenda berria…</string>
     <string name="playlist_recent_play">Azken erreprodukzioak</string>
+    <string name="playlist_recently_added">Duela gutxi gehituak</string>
     <string name="playlist_top_tracks">Abesti entzunenak</string>
     <string name="playlist_recent_play_desc">Duela gutxi erreproduzituak</string>
+    <string name="playlist_recently_added_desc">Azken gehikuntzak</string>
     <string name="playlist_top_tracks_desc">Gehien erreproduzituak</string>
     <string name="library_search_hint">Bilatu zure liburutegian</string>
     <string name="library_search_field_hint">Bilatu Liburutegian</string>

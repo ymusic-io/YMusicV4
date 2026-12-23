@@ -209,8 +209,10 @@
     <string name="playlist_remove_selected_message">Les cançons es queden a la teva biblioteca.</string>
     <string name="add_to_playlist_new">Llista nova…</string>
     <string name="playlist_recent_play">Reproduït recentment</string>
+    <string name="playlist_recently_added">Afegits recentment</string>
     <string name="playlist_top_tracks">Cançons més escoltades</string>
     <string name="playlist_recent_play_desc">Reproduïdes recentment</string>
+    <string name="playlist_recently_added_desc">Les darreres incorporacions</string>
     <string name="playlist_top_tracks_desc">Les més reproduïdes</string>
     <string name="library_search_hint">Cerca a la teva biblioteca</string>
     <string name="library_search_field_hint">Cerca a la Biblioteca</string>
