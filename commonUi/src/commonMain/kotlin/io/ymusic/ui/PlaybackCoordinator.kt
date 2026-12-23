@@ -170,13 +170,14 @@ class PlaybackCoordinator(
     private var lastRequestQueueId: String? = null
 
     /** Play [video] now with its radio (a YouTube Mix) as the rest of the queue, loading as it plays;
-     *  its related videos when YouTube has no radio for it. The video playing now plays on. */
+     *  its related videos when YouTube has no radio for it. The video playing now plays on; paused, it resumes. */
     fun playNow(video: YtFeedItem) {
         val items = listOf(video.toYtMedia())
         startOnce(queueRequest(QueueOrigin.Radio, items, 0, "radio:${video.id}")) {
             val source = NextQueueSource.radio(graph.engines, video.id, log?.fork("queue-source"))
             if ((player.queue.value.currentItem as? PlayableItem.YtMedia)?.videoId == video.id) {
                 player.setQueueAround(items, 0, source = source, origin = QueueOrigin.Radio)
+                if (!player.status.value.playWhenReady) player.play()
             } else {
                 player.setQueue(items, source = source, origin = QueueOrigin.Radio)
             }
