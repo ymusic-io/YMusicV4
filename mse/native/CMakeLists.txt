@@ -43,7 +43,12 @@ if(NOT DEFINED PRODUCTION)
 endif()
 
 set(MSE_SOURCES mse_ffmpeg.c mse_host.c mse_caps.c mse_vt.c mse_host_jni.c audio_fx.c audio_fx_jni.c
-  vpresent.c vpresent_cpu.c vpipe.c)
+  vpresent.c vpipe.c)
+if(ANDROID)
+  list(APPEND MSE_SOURCES vpresent_cpu_none.c)
+else()
+  list(APPEND MSE_SOURCES vpresent_cpu.c)
+endif()
 add_library(mseffmpegjni SHARED ${MSE_SOURCES})
 # MinGW on Windows adds a `lib` prefix to shared libs; the JVM loader expects mseffmpegjni.dll
 # (System.mapLibraryName on Windows has no prefix). Drop it so MinGW matches MSVC and the loader.
@@ -62,8 +67,12 @@ target_include_directories(mseffmpegjni PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/../../quickjs/native
   ${FFMPEG_ROOT}/include)
 target_link_directories(mseffmpegjni PRIVATE ${FFMPEG_ROOT}/lib)
-# Same shared libav the packed ffmpeg CLI loads. LAME/shine/dav1d/vpx are inside libavcodec.
-target_link_libraries(mseffmpegjni PRIVATE avformat avcodec swscale swresample avutil)
+# Same shared libav the packed ffmpeg CLI loads. LAME/shine/dav1d/vpx are inside libavcodec
+# (Android: LAME only).
+target_link_libraries(mseffmpegjni PRIVATE avformat avcodec swresample avutil)
+if(NOT ANDROID)
+  target_link_libraries(mseffmpegjni PRIVATE swscale)
+endif()
 target_compile_options(mseffmpegjni PRIVATE -O2 -Wall -Wextra)
 # Only the JNIEXPORT entry points stay visible; unreferenced sections are dropped at link.
 target_compile_options(mseffmpegjni PRIVATE -fvisibility=hidden -ffunction-sections -fdata-sections)
