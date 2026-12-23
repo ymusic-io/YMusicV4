@@ -8,6 +8,7 @@
 #         E4xxxx :kmpFfmpeg | E5xxxx :media-store / :media-scanner | E6xxxx :player | E7xxxx :download
 #         E8xxxx :mse | E91xxx app updater (desktopApp / androidApp) | E92xxx data dir (desktopApp)
 #         E93xxx :ymusic-account (+ its commonUi dialogs) | E94xxx :ymix (+ its commonUi screen)
+#         E95xxx :remote-play
 
 E10001 - (example) kmpCommon CodedErrorTest fixture
 E10002 D quickjsjni or another boot library refused by an App Control policy: known state, one event per version, full-screen message (desktopApp)
@@ -226,3 +227,10 @@ E94014 D Claim Premium: Google Play gave no license answer for the Support Devel
 E94015 - ymix stations: a /v1/ymix/stations answer lacks what the contract promises (HttpYmixApi.parse; Rust R33011)
 E94016 - ymix station Add videos: a YouTube feed page (search, the account's playlists, a playlist's or a link's videos) failed with no error code in its cause chain (commonUi FeedPages.load; no Rust twin: a Rust EngineError always carries its code)
 E94017 - ymix station Add videos: reading a video's length from YouTube before it goes in failed with no error code in its cause chain (commonUi AddVideosState.add; no Rust twin: a Rust EngineError always carries its code)
+
+E95001 - remote play: the device service answered an error status whose body is not a JSON reason, other than a gateway's 502–504 (RemoteGatewayFailure, the network category) (HttpRemoteDevicesApi.answer)
+E95002 - remote play: the device service answered an error status with no `error` reason, other than a gateway's 502–504 (RemoteGatewayFailure, the network category) (HttpRemoteDevicesApi.answer)
+E95003 - remote play: the device service refused with a reason this build doesn't know (RemoteDevicesRefusal)
+E95004 - remote play: the device service answered success with a body that is not JSON (HttpRemoteDevicesApi.answer)
+E95005 - remote play: a device service success body lacks what the contract promises (HttpRemoteDevicesApi.parse)
+E95006 - remote play: the handshake with the device to control failed: an unreadable hello, a bad public key, a frame that does not open, a pipe that ends between the hello and the first state; the connection shows it as Lost(Refused). A version gap carries no code (Lost(UpdateDevice|UpdateThis)), nor does a pipe that ends before the hello (RemoteDevices.refuse)
