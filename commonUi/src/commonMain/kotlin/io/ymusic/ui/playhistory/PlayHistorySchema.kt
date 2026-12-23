@@ -8,10 +8,10 @@ import app.cash.sqldelight.db.SqlSchema
 /**
  * Watch-time tables are accumulators; [yt_video_metadata] is a display snapshot for the YouTube
  * chart (legacy split: YtPlayHistoryDb vs YtVideoMetadataDb). [play_again] holds whole saved queues
- * ([PlayAgainStore]).
+ * ([PlayAgainStore]). [imported_watch_time] is how much of a row's watch time came from another app.
  */
 object PlayHistorySchema : SqlSchema<QueryResult.Value<Unit>> {
-    override val version: Long get() = 5
+    override val version: Long get() = 6
 
     override fun create(driver: SqlDriver): QueryResult.Value<Unit> {
         driver.exec(
@@ -30,6 +30,7 @@ object PlayHistorySchema : SqlSchema<QueryResult.Value<Unit>> {
         createPlayAgain(driver)
         addPlayAgainStrip(driver)
         addPlayAgainSource(driver)
+        createImportedWatchTime(driver)
         return QueryResult.Unit
     }
 
@@ -79,6 +80,9 @@ object PlayHistorySchema : SqlSchema<QueryResult.Value<Unit>> {
         }
         if (oldVersion < 5) {
             addPlayAgainSource(driver)
+        }
+        if (oldVersion < 6) {
+            createImportedWatchTime(driver)
         }
         return QueryResult.Unit
     }
@@ -141,6 +145,19 @@ object PlayHistorySchema : SqlSchema<QueryResult.Value<Unit>> {
 
     private fun addPlayAgainSource(driver: SqlDriver) {
         driver.exec("ALTER TABLE play_again ADD COLUMN source_token TEXT")
+    }
+
+    private fun createImportedWatchTime(driver: SqlDriver) {
+        driver.exec(
+            """
+            CREATE TABLE imported_watch_time (
+                history TEXT NOT NULL,
+                id TEXT NOT NULL,
+                watch_time INTEGER NOT NULL,
+                PRIMARY KEY (history, id)
+            )
+            """.trimIndent(),
+        )
     }
 }
 

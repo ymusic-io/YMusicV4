@@ -1,5 +1,6 @@
 package io.ymusic.ui.playhistory
 
+import app.cash.sqldelight.TransacterImpl
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import io.ymusic.dynamicengine.yt.YtFeedItem
@@ -12,6 +13,12 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
+
+/** A watch-history row to merge: [id] is a playlist code or a video id, [trackedAt] its last play (epoch millis). */
+data class WatchRecord(val id: String, val watchTimeMs: Long, val trackedAt: Long)
+
+/** How a ranked video shows in the YouTube chart. */
+data class VideoCard(val videoId: String, val title: String, val artist: String?, val duration: String?, val durationMs: Long?)
 
 /**
  * Watch-time ranking for Library Recent play / Top tracks and Discover Top tracks.
@@ -143,6 +150,25 @@ class PlayHistoryStore(
         _changes.tryEmit(Unit)
     }
 
+    /**
+     * Adds another app's watch time to this one's; the later play of the two stands. What a song already brought is on
+     * record (imported_watch_time), so merging again adds only what that app has counted since. [cards] only fill in
+     * videos without one.
+     */
+    suspend fun merge(local: List<WatchRecord>, youtube: List<WatchRecord>, cards: List<VideoCard>) {
+        withContext(io) {
+            object : TransacterImpl(driver) {}.transaction {
+                combined(local).forEach { mergeWatchTime("local_play_history", "code", it) }
+                combined(youtube).forEach { mergeWatchTime("yt_play_history", "video_id", it) }
+                val playedAt = youtube.associate { it.id to it.trackedAt }
+                cards.forEach { insertCard(it, playedAt[it.videoId] ?: 0L) }
+                cleanupTable("local_play_history", "code", "tracked_at", retain)
+                cleanupTable("yt_play_history", "video_id", "tracked_at", retain)
+            }
+        }
+        _changes.tryEmit(Unit)
+    }
+
     suspend fun localTopChart(limit: Int = retain): List<String> = withContext(io) {
         queryIds(
             "SELECT code FROM local_play_history ORDER BY watch_time DESC, tracked_at DESC LIMIT ?",
@@ -237,6 +263,63 @@ class PlayHistoryStore(
         }
     }
 
+    /** One record per id, the most watched [retain] of them. */
+    private fun combined(records: List<WatchRecord>): List<WatchRecord> = records.groupBy { it.id }
+        .map { (id, same) -> WatchRecord(id, same.sumOf { it.watchTimeMs }, same.maxOf { it.trackedAt }) }
+        .sortedByDescending { it.watchTimeMs }
+        .take(retain)
+
+    private fun mergeWatchTime(table: String, idColumn: String, record: WatchRecord) {
+        val added = record.watchTimeMs - importedWatchTime(table, record.id)
+        if (added <= 0) return
+        driver.execute(null, "INSERT OR IGNORE INTO $table($idColumn, watch_time, tracked_at) VALUES (?, 0, 0)", 1) {
+            bindString(0, record.id)
+        }
+        driver.execute(
+            null,
+            "UPDATE $table SET watch_time = watch_time + ?, tracked_at = MAX(tracked_at, ?) WHERE $idColumn = ?",
+            3,
+        ) {
+            bindLong(0, added)
+            bindLong(1, record.trackedAt)
+            bindString(2, record.id)
+        }
+        driver.execute(null, "INSERT OR REPLACE INTO imported_watch_time(history, id, watch_time) VALUES (?, ?, ?)", 3) {
+            bindString(0, table)
+            bindString(1, record.id)
+            bindLong(2, record.watchTimeMs)
+        }
+    }
+
+    private fun importedWatchTime(table: String, id: String): Long = driver.executeQuery(
+        null,
+        "SELECT watch_time FROM imported_watch_time WHERE history = ? AND id = ?",
+        { cursor -> QueryResult.Value(if (cursor.next().value) cursor.getLong(0)!! else 0L) },
+        2,
+    ) {
+        bindString(0, table)
+        bindString(1, id)
+    }.value
+
+    private fun insertCard(card: VideoCard, updatedAt: Long) {
+        driver.execute(
+            null,
+            """
+            INSERT OR IGNORE INTO yt_video_metadata(
+                video_id, title, artist, thumbnail_url, duration, duration_ms, last_updated
+            ) VALUES (?, ?, ?, NULL, ?, ?, ?)
+            """.trimIndent(),
+            6,
+        ) {
+            bindString(0, card.videoId)
+            bindString(1, card.title)
+            bindString(2, card.artist)
+            bindString(3, card.duration)
+            bindLong(4, card.durationMs)
+            bindLong(5, updatedAt)
+        }
+    }
+
     private fun queryIds(sql: String, limit: Int): List<String> =
         driver.executeQuery(
             null,
@@ -258,6 +341,7 @@ class PlayHistoryStore(
         cleanupTable("yt_play_history", "video_id", "tracked_at", retain)
     }
 
+    /** Drops the rows past [keep], never an imported one: it is older than all played here, so it would go first. */
     private fun cleanupTable(table: String, idColumn: String, orderColumn: String, keep: Int) {
         driver.execute(
             null,
@@ -265,10 +349,13 @@ class PlayHistoryStore(
             DELETE FROM $table
             WHERE $idColumn IN (
                 SELECT $idColumn FROM $table ORDER BY $orderColumn DESC LIMIT 999 OFFSET ?
-            )
+            ) AND $idColumn NOT IN (SELECT id FROM imported_watch_time WHERE history = ?)
             """.trimIndent(),
-            1,
-        ) { bindLong(0, keep.toLong()) }
+            2,
+        ) {
+            bindLong(0, keep.toLong())
+            bindString(1, table)
+        }
     }
 
     /** Drops the cards past [metadataQuota], never one of a ranked video: the chart can't show a video without its card. */

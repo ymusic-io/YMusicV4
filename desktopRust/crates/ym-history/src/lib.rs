@@ -1,4 +1,4 @@
-//! Play history (`play-history.db`, the JVM app's schema at version 5): watch-time rankings for
+//! Play history (`play-history.db`, the JVM app's schema at version 6): watch-time rankings for
 //! local files and YouTube videos, a display snapshot per YouTube video, and "Play again": whole
 //! queues saved where they were left. Blocking SQLite: call from a worker.
 
@@ -12,7 +12,7 @@ use ym_common::log::now_millis;
 
 pub use rusqlite::Error as StoreError;
 
-const SCHEMA_VERSION: i64 = 5;
+const SCHEMA_VERSION: i64 = 6;
 /// Rows kept per watch-time table.
 pub const RETAIN: usize = 200;
 const METADATA_QUOTA: usize = 100;
@@ -38,6 +38,7 @@ CREATE TABLE play_again (
     strip_thumbs TEXT NOT NULL DEFAULT '', source_token TEXT
 );
 CREATE INDEX play_again_updated_at ON play_again(updated_at);
+CREATE TABLE imported_watch_time (history TEXT NOT NULL, id TEXT NOT NULL, watch_time INTEGER NOT NULL, PRIMARY KEY (history, id));
 ";
 
 /// The JVM app's `PlayHistorySchema.migrate`.
@@ -84,6 +85,14 @@ ALTER TABLE play_again ADD COLUMN strip_thumbs TEXT NOT NULL DEFAULT '';
     }
     if found < 5 {
         connection.execute_batch("ALTER TABLE play_again ADD COLUMN source_token TEXT;")?;
+    }
+    // Filled only by the Android app's import from YMusic 3.
+    if found < 6 {
+        connection.execute_batch(
+            "
+CREATE TABLE imported_watch_time (history TEXT NOT NULL, id TEXT NOT NULL, watch_time INTEGER NOT NULL, PRIMARY KEY (history, id));
+",
+        )?;
     }
     Ok(())
 }
