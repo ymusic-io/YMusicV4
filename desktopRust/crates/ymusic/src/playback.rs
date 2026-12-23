@@ -470,6 +470,10 @@ pub struct Playback {
     local_generation: u64,
     active: Option<Active>,
     pub queue: Vec<QueueItem>,
+    /// Names each of `queue`, in the same order: an entry keeps its id across add, move, remove and the
+    /// queue's growth, a new queue names every entry anew, and no id is used twice in a run.
+    pub entry_ids: Vec<i64>,
+    last_entry_id: i64,
     pub index: usize,
     /// Names the queue the last play started: Play again saves it under this.
     pub queue_id: String,
@@ -606,6 +610,8 @@ impl Playback {
             local_generation: 0,
             active: None,
             queue: Vec::new(),
+            entry_ids: Vec::new(),
+            last_entry_id: 0,
             index: 0,
             queue_id: String::new(),
             last_request: None,
@@ -950,6 +956,7 @@ impl Playback {
         self.attach_source(None);
         self.index = index.min(items.len().saturating_sub(1));
         self.queue = items;
+        self.name_entries();
         self.queue_id = queue_id;
         self.queue_revision += 1;
         self.nav.reset(self.index);
@@ -965,9 +972,23 @@ impl Playback {
     }
 
     fn new_queue(&mut self) {
+        self.name_entries();
         self.queue_id = uuid::Uuid::new_v4().to_string();
         self.queue_revision += 1;
         self.nav.reset(self.index);
+    }
+
+    fn mint_entry_ids(&mut self, count: usize) -> Vec<i64> {
+        (0..count)
+            .map(|_| {
+                self.last_entry_id += 1;
+                self.last_entry_id
+            })
+            .collect()
+    }
+
+    fn name_entries(&mut self) {
+        self.entry_ids = self.mint_entry_ids(self.queue.len());
     }
 
     /// Resumes a saved queue as the same queue, `start_ms` into its current item, its playlist or
@@ -993,6 +1014,7 @@ impl Playback {
             playback.attach_source(source);
             playback.index = index;
             playback.queue = items;
+            playback.name_entries();
             playback.queue_id = queue_id;
             playback.queue_revision += 1;
             playback.nav.reset(playback.index);
@@ -1016,6 +1038,8 @@ impl Playback {
         for item in items {
             let at = self.nav.add_next(self.index);
             self.queue.insert(at, item);
+            let entry_id = self.mint_entry_ids(1)[0];
+            self.entry_ids.insert(at, entry_id);
         }
         self.queue_revision += 1;
         self.publish_queue(true, cx);
@@ -1032,6 +1056,8 @@ impl Playback {
         if from != to {
             let item = self.queue.remove(from);
             self.queue.insert(to, item);
+            let entry_id = self.entry_ids.remove(from);
+            self.entry_ids.insert(to, entry_id);
             self.index = moved_index(self.index, from, to);
         }
         self.queue_revision += 1;
@@ -1049,7 +1075,9 @@ impl Playback {
             self.play_queue(items, 0, None, cx);
             return;
         }
+        let entry_ids = self.mint_entry_ids(items.len());
         self.queue.extend(items);
+        self.entry_ids.extend(entry_ids);
         self.queue_revision += 1;
         self.publish_queue(true, cx);
         cx.notify();
@@ -1060,7 +1088,13 @@ impl Playback {
     pub fn replace_around(&mut self, mut items: Vec<QueueItem>, index: usize, cx: &mut Context<Self>) {
         let Some(current) = self.current() else { return };
         items[index] = current.clone();
+        let current_id = self.entry_ids.get(self.index).copied();
+        let mut entry_ids = self.mint_entry_ids(items.len());
+        if let Some(current_id) = current_id {
+            entry_ids[index] = current_id;
+        }
         self.queue = items;
+        self.entry_ids = entry_ids;
         self.index = index;
         self.queue_revision += 1;
         self.nav.reset(index);
@@ -1084,6 +1118,8 @@ impl Playback {
         }
         let item = self.queue.remove(from);
         self.queue.insert(to, item);
+        let entry_id = self.entry_ids.remove(from);
+        self.entry_ids.insert(to, entry_id);
         self.index = moved_index(self.index, from, to);
         self.nav.moved(from, to);
         self.queue_revision += 1;
@@ -1138,6 +1174,7 @@ impl Playback {
         }
         self.attach_source(None);
         self.queue.clear();
+        self.entry_ids.clear();
         self.queue_id.clear();
         self.queue_revision += 1;
         self.index = 0;
@@ -1154,6 +1191,7 @@ impl Playback {
             return;
         }
         self.queue.remove(index);
+        self.entry_ids.remove(index);
         self.queue_revision += 1;
         let was_current = index == self.index;
         if index < self.index {
@@ -2817,7 +2855,9 @@ impl Playback {
         let resume_token = self.source.as_ref().and_then(NextQueueSource::resume_token);
         let (first_new, page_len) = (self.queue.len(), page.items.len());
         if page_len > 0 {
+            let entry_ids = self.mint_entry_ids(page_len);
             self.queue.extend(page.items);
+            self.entry_ids.extend(entry_ids);
             self.queue_revision += 1;
         }
         let loaded = self.queue.len() as i32;
