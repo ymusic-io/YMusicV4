@@ -331,7 +331,7 @@ private fun TrackPageScroll(scrolled: () -> Boolean) {
  * whether the page needs more than a phone's width. Opened
  * signed out with [closeOnSignIn] (to sign in for what the opener does next: a vote, a purchase), they close once signed
  * in instead of going on to the account. A call the service guards with a captcha opens [YmusicCaptchaDialog] over it and
- * continues once solved. Signed out on a page of the account, they close.
+ * continues once solved. Signed out on a page of the account, they close, that page on show until they have.
  */
 @Composable
 private fun YmusicAccountPages(
@@ -371,7 +371,10 @@ private fun YmusicAccountPages(
     }
 
     val context = AccountContext(accounts, log, ::solveCaptcha)
-    val signedIn = state as? YmusicAccountState.SignedIn
+    val signedInAccount = (state as? YmusicAccountState.SignedIn)?.account
+    var lastAccount by remember { mutableStateOf(signedInAccount) }
+    if (signedInAccount != null) lastAccount = signedInAccount
+    val account = lastAccount
     val autofill = LocalAutofillManager.current
     val back: () -> Unit = {
         // What was typed goes no further: a password manager is not to offer saving it.
@@ -414,13 +417,14 @@ private fun YmusicAccountPages(
                 toSignUp = { page = AccountPage.SIGN_UP },
                 toRecover = { page = AccountPage.RECOVER },
             )
-            signedIn == null || page == AccountPage.START -> StartPage(
+            page == AccountPage.START -> StartPage(
                 back,
                 toSignUp = { page = AccountPage.SIGN_UP },
                 toSignIn = { page = AccountPage.SIGN_IN },
             )
-            page == AccountPage.BIND_EMAIL -> BindEmailPage(context, signedIn.account, back) { page = AccountPage.ACCOUNT }
-            page == AccountPage.CHANGE_PASSWORD -> ChangePasswordPage(context, signedIn.account, back) {
+            account == null -> Unit
+            page == AccountPage.BIND_EMAIL -> BindEmailPage(context, account, back) { page = AccountPage.ACCOUNT }
+            page == AccountPage.CHANGE_PASSWORD -> ChangePasswordPage(context, account, back) {
                 notice = UiText.Resource(Res.string.ymusic_account_password_changed)
                 page = AccountPage.ACCOUNT
             }
@@ -429,7 +433,7 @@ private fun YmusicAccountPages(
             page == AccountPage.PURCHASES && ymix?.store != null -> PurchasesPage(ymix.store, purchases, log, back)
             else -> AccountOverview(
                 context,
-                signedIn.account,
+                account,
                 ymix,
                 purchases,
                 notice,
