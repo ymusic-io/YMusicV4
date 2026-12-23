@@ -39,11 +39,9 @@ import androidx.compose.material.icons.outlined.ConfirmationNumber
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material.icons.outlined.Sensors
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,7 +53,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -63,7 +60,6 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -75,7 +71,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
@@ -425,54 +420,6 @@ private fun DiscardDialog(saveLabel: String, canSave: Boolean, busy: Boolean, on
             style = TextStyle(fontSize = 15.sp, lineHeight = 21.sp, color = DesignColors.Ink),
             modifier = Modifier.padding(horizontal = DesignSpacing.Space24, vertical = DesignSpacing.Space16),
         )
-    }
-}
-
-/**
- * The leave dialog's buttons on one line: the first at the start, the other two at the end, their labels stepping down
- * together in a narrow dialog ([sharedWidths]). Where even the smallest don't fit, the last goes on a line of its own.
- */
-@Composable
-private fun LeaveButtons(modifier: Modifier, content: @Composable () -> Unit) {
-    Layout(content, modifier) { measurables, constraints ->
-        val room = constraints.maxWidth
-        val wants = IntArray(measurables.size) { measurables[it].maxIntrinsicWidth(Constraints.Infinity) }
-        val least = IntArray(measurables.size) { measurables[it].minIntrinsicWidth(Constraints.Infinity) }
-        val oneLine = least.sum() <= room
-        val widths = if (oneLine) {
-            sharedWidths(room, wants, least)
-        } else {
-            sharedWidths(room, wants.copyOf(2), least.copyOf(2)) + minOf(wants[2], room)
-        }
-        val (discard, cancel, save) = measurables.mapIndexed { index, measurable -> measurable.measure(Constraints.fixedWidth(widths[index])) }
-        val top = maxOf(discard.height, cancel.height, if (oneLine) save.height else 0)
-        layout(room, if (oneLine) top else top + save.height) {
-            discard.placeRelative(0, (top - discard.height) / 2)
-            if (oneLine) {
-                cancel.placeRelative(room - save.width - cancel.width, (top - cancel.height) / 2)
-                save.placeRelative(room - save.width, (top - save.height) / 2)
-            } else {
-                cancel.placeRelative(room - cancel.width, (top - cancel.height) / 2)
-                save.placeRelative(room - save.width, top)
-            }
-        }
-    }
-}
-
-/** A text button of [LeaveButtons]: as wide as its label and padding, the label stepping down with the others'. */
-@Composable
-private fun LeaveAction(text: String, ink: Color, enabled: Boolean, alignment: Alignment, busy: Boolean = false, onClick: () -> Unit) {
-    Box(
-        Modifier.padding(vertical = DesignSpacing.Space4).height(CreatorMetrics.DialogButtonHeight).focusClip(RoundedCornerShape(50))
-            .clickable(enabled = enabled && !busy, role = Role.Button, onClick = onClick).padding(horizontal = DesignSpacing.Space8 + DesignSpacing.Space4),
-        contentAlignment = alignment,
-    ) {
-        ButtonLabel(
-            text,
-            MaterialTheme.typography.labelLarge.copy(color = if (enabled || busy) ink else DesignColors.InkFaint),
-            Modifier.alpha(if (busy) 0f else 1f),
-        )
-        if (busy) CircularProgressIndicator(Modifier.size(CreatorMetrics.RoundIcon), color = ink, strokeWidth = 2.dp)
     }
 }
 
