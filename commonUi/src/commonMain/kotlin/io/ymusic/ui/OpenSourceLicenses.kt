@@ -36,10 +36,10 @@ internal val OssComponents: List<OssComponent> = listOf(
     // One line per licence, because they differ: FFmpeg is LGPL-2.1+, the two encoders statically
     // linked into it are LGPL-2.0+. Verified against `ffmpeg -L` and each library's own COPYING.
     OssComponent("FFmpeg (libav* libraries, ffmpeg CLI)", "LGPL-2.1+", "https://github.com/ymusic-io/ffmpeg-build"),
-    OssComponent("libvpx (linked into FFmpeg)", "BSD-3-Clause", "https://chromium.googlesource.com/webm/libvpx"),
+    OssComponent("libvpx (linked into FFmpeg)", "BSD-3-Clause", "https://chromium.googlesource.com/webm/libvpx", scope = "Desktop / iOS"),
     OssComponent("dav1d (linked into FFmpeg)", "BSD-2-Clause", "https://code.videolan.org/videolan/dav1d", scope = "Desktop / iOS"),
     OssComponent("LAME (linked into FFmpeg)", "LGPL-2.0+", "https://lame.sourceforge.io", scope = "Android / Desktop"),
-    OssComponent("Shine (linked into FFmpeg)", "LGPL-2.0+", "https://github.com/toots/shine", scope = "Android / Desktop"),
+    OssComponent("Shine (linked into FFmpeg)", "LGPL-2.0+", "https://github.com/toots/shine", scope = "Desktop"),
     OssComponent("NVIDIA codec headers (in FFmpeg)", "MIT", "https://github.com/FFmpeg/nv-codec-headers", scope = "Desktop (Linux)"),
     OssComponent("Vulkan-Headers (in FFmpeg)", "Apache-2.0", "https://github.com/KhronosGroup/Vulkan-Headers", scope = "Desktop (Linux)"),
     OssComponent("Sentry SDK", "MIT", "https://github.com/getsentry/sentry-kotlin-multiplatform", scope = "Android / Desktop"),

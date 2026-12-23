@@ -482,7 +482,7 @@ class YMusicApplication : Application() {
                         loaderYoutubeArt { checkNotNull(loaderRef) },
                         artLogger,
                         coverCache = ImageSourceCache(FileSystem.SYSTEM, cacheDir.resolve("image-cover-cache").toOkioPath(), 32L * 1024 * 1024),
-                        frameFallback = PlatformVideoFrameExtractor(this, artLogger),
+                        videoFrames = PlatformVideoFrameExtractor(this, artLogger),
                         extractorVersion = BuildConfig.BASE_VERSION_CODE.toString(),
                     )
                 },
