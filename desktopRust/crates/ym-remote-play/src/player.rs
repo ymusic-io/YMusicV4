@@ -10,9 +10,9 @@ use crate::host::MAX_COMMAND_ENTRIES;
 use crate::identity::{RemoteDeviceIdentity, monotonic_ms};
 use crate::live::{RemoteLiveState, RemoteLiveTrack, RemotePlayerError};
 use crate::protocol::{
-    QueueOrigin, RemoteCapability, RemoteCommand, RemoteEntries, RemoteItem, RemoteLoopMode, RemoteRefusalReason,
-    RemoteTone, RemoteVideoQuality, WirePlayback, WireQueueMeta, WireSleep, add_place, command_entry_json, float_json,
-    status_name,
+    QueueOrigin, RemoteCapability, RemoteCommand, RemoteDeviceVolume, RemoteEntries, RemoteItem, RemoteLoopMode,
+    RemoteRefusalReason, RemoteTone, RemoteVideoQuality, WirePlayback, WireQueueMeta, WireSleep, add_place,
+    command_entry_json, float_json, status_name,
 };
 
 const PROGRESS_TICK: Duration = Duration::from_millis(500);
@@ -88,6 +88,9 @@ impl RemoteQueue {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct RemoteConfig {
     pub volume: f32,
+    /// Its own system volume, apart from `volume` (the JVM `RemotePlayer.deviceVolume`); `None` while it lists no
+    /// [`RemoteCapability::DEVICE_VOLUME`].
+    pub device_volume: Option<RemoteDeviceVolume>,
     pub speed: f32,
     pub pitch: f32,
     pub tone: RemoteTone,
@@ -95,7 +98,7 @@ pub struct RemoteConfig {
 
 impl Default for RemoteConfig {
     fn default() -> Self {
-        Self { volume: 1.0, speed: 1.0, pitch: 1.0, tone: RemoteTone::default() }
+        Self { volume: 1.0, device_volume: None, speed: 1.0, pitch: 1.0, tone: RemoteTone::default() }
     }
 }
 
@@ -417,6 +420,7 @@ impl RemotePlayer {
             });
             inner.config.send_replace(RemoteConfig {
                 volume: playback.volume,
+                device_volume: playback.device_volume,
                 speed: playback.speed,
                 pitch: playback.pitch,
                 tone: next.tone,
@@ -768,6 +772,15 @@ impl RemotePlayer {
             let mut arguments = Map::new();
             arguments.insert("value".into(), float_json(volume.clamp(0.0, 1.0)));
             self.send(RemoteCommand::VOLUME, arguments);
+        }
+    }
+
+    /// Sets the device's own system volume, where it lists [`RemoteCapability::DEVICE_VOLUME`].
+    pub fn set_device_volume(&self, value: i64) {
+        if self.has(RemoteCapability::DEVICE_VOLUME) {
+            let mut arguments = Map::new();
+            arguments.insert("value".into(), Value::from(value));
+            self.send(RemoteCommand::DEVICE_VOLUME, arguments);
         }
     }
 

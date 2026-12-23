@@ -37,6 +37,11 @@ const OFF_SETTLE: Duration = Duration::from_secs(3);
 const VOLUME_STEPS: i32 = 20;
 /// As long as the volume last asked stands in for the TV's report of it.
 const VOLUME_ANSWER: Duration = Duration::from_secs(1);
+
+/// What was asked of the TV, while it stands in for the TV's report of it.
+fn unanswered<T>(asked: Option<(T, Instant)>) -> Option<T> {
+    asked.filter(|(_, at)| at.elapsed() < VOLUME_ANSWER).map(|(value, _)| value)
+}
 const LIST_UNCODED: &str = "R34007";
 
 /// Where playing on another device of the ymusic account stands.
@@ -138,8 +143,12 @@ pub struct RemotePlayMode {
     off: Option<Task<()>>,
     listing: Option<Task<()>>,
     offering: Option<Task<()>>,
-    /// The volume last asked of the device and when: key presses that come before its answer add up.
+    /// The volumes last asked of the device and when: key presses that come before its answer add up.
     asked_volume: Option<(f32, Instant)>,
+    asked_device_volume: Option<(i64, Instant)>,
+    /// The device's system volume when this computer began to play on it: the volume keys never lower it further.
+    start_device_volume: Option<i64>,
+    starting_volume: Option<Task<()>>,
     _following: Vec<Task<()>>,
 }
 
@@ -164,6 +173,9 @@ impl RemotePlayMode {
             listing: None,
             offering: None,
             asked_volume: None,
+            asked_device_volume: None,
+            start_device_volume: None,
+            starting_volume: None,
             _following: Vec::new(),
         }
     }
@@ -363,18 +375,27 @@ impl RemotePlayMode {
         remote.has(RemoteCapability::VOLUME).then(|| remote.player.clone())
     }
 
-    /// A volume key while another device plays: one step, a twentieth, of that device's own volume. False, the key
-    /// being this computer's, while it plays for itself.
+    /// A volume key while another device plays: one step of the player's volume there, a twentieth, or of the device's
+    /// system volume. Up raises the player's to its maximum, then the system's; down lowers the system's to
+    /// `start_device_volume`, then the player's. False, the key being this computer's, while it plays for itself.
     pub fn step_volume(&mut self, up: bool, cx: &mut Context<Self>) -> bool {
         let Some(remote) = self.volume_player(cx) else { return false };
-        let from = self
-            .asked_volume
-            .filter(|(_, at)| at.elapsed() < VOLUME_ANSWER)
-            .map_or_else(|| remote.config().borrow().volume, |(volume, _)| volume);
-        let steps = (from * VOLUME_STEPS as f32).round() as i32 + if up { 1 } else { -1 };
-        let volume = steps.clamp(0, VOLUME_STEPS) as f32 / VOLUME_STEPS as f32;
-        self.asked_volume = Some((volume, Instant::now()));
-        remote.set_volume(volume);
+        let config = *remote.config().borrow();
+        let volume = unanswered(self.asked_volume).unwrap_or(config.volume);
+        let device = config
+            .device_volume
+            .map(|device| (unanswered(self.asked_device_volume).unwrap_or(device.value), device.max))
+            .filter(|(value, _)| if up { volume >= 1. } else { *value > self.start_device_volume.unwrap_or(*value) });
+        if let Some((value, max)) = device {
+            let next = (value + if up { 1 } else { -1 }).clamp(0, max);
+            self.asked_device_volume = Some((next, Instant::now()));
+            remote.set_device_volume(next);
+        } else {
+            let steps = (volume * VOLUME_STEPS as f32).round() as i32 + if up { 1 } else { -1 };
+            let next = steps.clamp(0, VOLUME_STEPS) as f32 / VOLUME_STEPS as f32;
+            self.asked_volume = Some((next, Instant::now()));
+            remote.set_volume(next);
+        }
         self.volume_steps += 1;
         cx.notify();
         true
@@ -491,6 +512,20 @@ impl RemotePlayMode {
         let own_queue = !playback.queue_id.starts_with(YMIX_QUEUE_PREFIX);
         self.local.update(cx, |playback, cx| playback.pause(cx));
         self.asked_volume = None;
+        self.asked_device_volume = None;
+        self.start_device_volume = None;
+        let mut config = devices.player().config();
+        self.starting_volume = Some(cx.spawn(async move |mode, cx| {
+            let start = loop {
+                if let Some(device) = config.borrow_and_update().device_volume {
+                    break device.value;
+                }
+                if config.changed().await.is_err() {
+                    return;
+                }
+            };
+            mode.update(cx, |mode, _| mode.start_device_volume = Some(start)).ok();
+        }));
         if self.handed_over {
             return;
         }

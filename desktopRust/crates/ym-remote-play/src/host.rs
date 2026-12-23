@@ -1060,6 +1060,7 @@ fn playback_now(player: &dyn HostPlayer, now: i64) -> WirePlayback {
         }),
         volume: player.volume(),
         pitch: if player.rate_locked() { 1.0 } else { player.pitch() },
+        device_volume: None,
     }
 }
 

@@ -41,6 +41,8 @@ impl RemoteCapability {
     pub const MOVE_BLOCK: &str = "move-block";
     /// A host that takes [`RemoteCommand::VOLUME`] and reports its volume.
     pub const VOLUME: &str = "volume";
+    /// A host that reports its own system volume ([`RemoteDeviceVolume`]) and takes [`RemoteCommand::DEVICE_VOLUME`].
+    pub const DEVICE_VOLUME: &str = "device-volume";
     /// A host that reports its video qualities and takes [`RemoteCommand::QUALITY`].
     pub const QUALITY: &str = "quality";
     /// A host that follows live stations for a controller: it reports [`crate::RemoteLiveState`] and takes the
@@ -86,6 +88,8 @@ impl RemoteCommand {
     pub const CLEAR: &str = "clear";
     pub const LOAD_MORE: &str = "loadMore";
     pub const VOLUME: &str = "volume";
+    /// The device's own system volume, which the player's volume is a share of.
+    pub const DEVICE_VOLUME: &str = "deviceVolume";
     pub const SPEED: &str = "speed";
     pub const QUALITY: &str = "quality";
     pub const PITCH: &str = "pitch";
@@ -305,6 +309,7 @@ pub(crate) struct WirePlayback {
     pub error: Option<WireError>,
     pub volume: f32,
     pub pitch: f32,
+    pub device_volume: Option<RemoteDeviceVolume>,
 }
 
 impl Default for WirePlayback {
@@ -321,6 +326,7 @@ impl Default for WirePlayback {
             error: None,
             volume: 1.0,
             pitch: 1.0,
+            device_volume: None,
         }
     }
 }
@@ -371,6 +377,12 @@ impl WirePlayback {
         }
         json.insert("volume".into(), float_json(self.volume));
         json.insert("pitch".into(), float_json(self.pitch));
+        if let Some(device) = self.device_volume {
+            let mut volume = Map::new();
+            volume.insert("value".into(), Value::from(device.value));
+            volume.insert("max".into(), Value::from(device.max));
+            json.insert("deviceVolume".into(), Value::Object(volume));
+        }
         Value::Object(json)
     }
 
@@ -391,8 +403,19 @@ impl WirePlayback {
             }),
             volume: json::double(json, "volume").map(|volume| (volume as f32).clamp(0.0, 1.0)).unwrap_or(1.0),
             pitch: json::double(json, "pitch").map(|pitch| pitch as f32).unwrap_or(1.0),
+            device_volume: json::object(json, "deviceVolume").and_then(|device| {
+                let max = json::long(device, "max").filter(|max| *max > 0)?;
+                Some(RemoteDeviceVolume { value: json::long(device, "value")?.clamp(0, max), max })
+            }),
         }
     }
+}
+
+/// A host's own system volume, 0..=`max`: what its player's volume is a share of.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RemoteDeviceVolume {
+    pub value: i64,
+    pub max: i64,
 }
 
 /// A device's equalizer (the JVM `WireTone`): `eq_db` the ten bands, `bass_db`, `virtualizer` and `preamp_db`;

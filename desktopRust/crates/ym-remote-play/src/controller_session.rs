@@ -29,8 +29,14 @@ pub(crate) const FIRST_STATE_TIMEOUT: Duration =
     Duration::from_millis((MAX_MESSAGE_BYTES as u64) * 1_000 / (BYTES_PER_SECOND as u64));
 /// Commands a dragged slider makes many of: one is on its way at a time and only the newest of each field made
 /// meanwhile follows it, so a drag costs the relay's frame allowance a few frames, not hundreds.
-const LATEST_WINS: [&str; 5] =
-    [RemoteCommand::SEEK, RemoteCommand::VOLUME, RemoteCommand::SPEED, RemoteCommand::PITCH, RemoteCommand::TONE];
+const LATEST_WINS: [&str; 6] = [
+    RemoteCommand::SEEK,
+    RemoteCommand::VOLUME,
+    RemoteCommand::SPEED,
+    RemoteCommand::PITCH,
+    RemoteCommand::TONE,
+    RemoteCommand::DEVICE_VOLUME,
+];
 /// Few enough that the host's answers to one document never outrun its own writer.
 const MAX_BATCH: usize = 16;
 const MAX_UNKNOWN_TYPES: usize = 16;

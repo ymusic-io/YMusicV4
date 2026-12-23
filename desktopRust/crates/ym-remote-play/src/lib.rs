@@ -45,8 +45,9 @@ pub use player::{
     RemoteQueueMore, RemoteRefusal,
 };
 pub use protocol::{
-    QueueOrigin, REMOTE_ENTRY_URI_PREFIX, RemoteCapability, RemoteCommand, RemoteItem, RemoteLocalItem, RemoteLoopMode,
-    RemoteQualityOption, RemoteRefusalReason, RemoteTone, RemoteVideoQuality, RemoteYouTubeItem,
+    QueueOrigin, REMOTE_ENTRY_URI_PREFIX, RemoteCapability, RemoteCommand, RemoteDeviceVolume, RemoteItem,
+    RemoteLocalItem, RemoteLoopMode, RemoteQualityOption, RemoteRefusalReason, RemoteTone, RemoteVideoQuality,
+    RemoteYouTubeItem,
 };
 pub use relay::RelayStream;
 pub use secure_channel::{MIN_VERSION, VERSION, version_gap};
