@@ -14,7 +14,8 @@ the slider captcha the service guards sign-up / log-in with. Server side: `ymusi
   build words, E93003 otherwise), a kmpHttp transport failure (= the `network` category), and
   E93001/2/4/5 for answers off the contract.
 - **`YmusicAccounts`** — one per ymix service (commonUi's `YmixServices.accounts`; the session outlives it in the settings): the session token and the last
-  account in `SettingsStore` (`ymusicAccount.*` keys), `state` as a `StateFlow`, and every call made
+  account in `SettingsStore` (`ymusicAccount.*` keys; on Android left out of backups and device transfers, see
+  [`androidApp/README.md`](../androidApp/README.md) § Backups), `state` as a `StateFlow`, and every call made
   with the token. A call answered `unauthorized` signs out; so does a stored token whose cached account can't be read
   (captured, its session ended on the service best effort), so the UI and the calls never disagree on who is signed in. Sign-up / log-in send `x-install-id`, a
   per-install UUID that is deliberately not the telemetry device id; `installId()` hands it to ymix, whose station

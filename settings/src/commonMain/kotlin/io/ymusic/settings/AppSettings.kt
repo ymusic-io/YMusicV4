@@ -266,4 +266,7 @@ object AppSettings {
      * and playWhenReady is true.
      */
     val showFps = BoolSetting("debug.showFps", false)
+
+    /** This install's id and ymusic sign-in: a copy restored or transferred onto another device must not hold them. */
+    val deviceLocalKeys: Set<String> = setOf(ymusicAccountInstallId.key, ymusicAccountToken.key, ymusicAccountCache.key)
 }
