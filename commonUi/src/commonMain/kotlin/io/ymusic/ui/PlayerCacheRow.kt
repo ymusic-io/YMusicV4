@@ -32,12 +32,12 @@ import io.ymusic.ui.resources.download_size_mb
 import io.ymusic.ui.resources.settings_player_cache
 import io.ymusic.ui.resources.settings_player_cache_off
 import io.ymusic.ui.resources.settings_player_cache_summary
+import io.ymusic.ui.strings.stringResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToLong
 
 private val PlayerCacheSizesMb = listOf(0, 128, 256, 512, 1_024, 2_048, 5_120, 10_240)

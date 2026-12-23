@@ -61,8 +61,8 @@ import com.google.zxing.common.HybridBinarizer
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.cd_close
 import io.ymusic.ui.resources.device_link_scan_hint
+import io.ymusic.ui.strings.stringResource
 import kmpcommon.log.Logger
-import org.jetbrains.compose.resources.stringResource
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.min

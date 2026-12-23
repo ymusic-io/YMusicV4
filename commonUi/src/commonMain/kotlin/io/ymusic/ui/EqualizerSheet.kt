@@ -83,8 +83,8 @@ import io.ymusic.ui.resources.sound_preset_treble
 import io.ymusic.ui.resources.sound_preset_voice
 import io.ymusic.ui.resources.sound_reset
 import io.ymusic.ui.resources.sound_virtualizer_title
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
+import io.ymusic.ui.strings.StringResource
+import io.ymusic.ui.strings.stringResource
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2

@@ -49,12 +49,12 @@ import io.ymusic.ui.resources.downloads_delete_selected_message
 import io.ymusic.ui.resources.downloads_delete_selected_title
 import io.ymusic.ui.resources.downloads_selected_count
 import io.ymusic.ui.resources.select_all
+import io.ymusic.ui.strings.pluralStringResource
+import io.ymusic.ui.strings.stringResource
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.TechnicalException
 import projectcommon.error.errorCode
 

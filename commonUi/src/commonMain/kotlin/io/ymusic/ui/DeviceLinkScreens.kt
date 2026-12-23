@@ -69,14 +69,14 @@ import io.ymusic.ui.resources.dialog_ok_done
 import io.ymusic.ui.resources.settings_link_devices
 import io.ymusic.ui.resources.settings_link_devices_hint
 import io.ymusic.ui.resources.ymusic_account_row_signed_in
+import io.ymusic.ui.strings.StringResource
+import io.ymusic.ui.strings.getString
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymusicaccount.YmusicAccountRefusal
 import io.ymusic.ymusicaccount.YmusicAccountState
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.log.captureUnlessEnvironmental
 
 /**

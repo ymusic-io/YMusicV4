@@ -19,7 +19,7 @@ import io.ymusic.ui.resources.menu_play
 import io.ymusic.ui.resources.menu_play_single
 import io.ymusic.ui.resources.queue_last
 import io.ymusic.ui.resources.queue_next
-import org.jetbrains.compose.resources.stringResource
+import io.ymusic.ui.strings.stringResource
 
 /**
  * How to play a video shared to the app (Android's "Play" share target): play it with its radio,

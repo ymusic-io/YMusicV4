@@ -19,14 +19,14 @@ import io.ymusic.dynamicengine.yt.YtLinkTarget
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.download_added
 import io.ymusic.ui.resources.link_unsupported
+import io.ymusic.ui.strings.getString
+import io.ymusic.ui.strings.stringResource
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
-import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.TechnicalException
 import projectcommon.error.errorCode
 import projectcommon.json.intOrNull

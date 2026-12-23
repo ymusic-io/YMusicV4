@@ -26,8 +26,8 @@ import io.ymusic.ui.resources.error_generic
 import io.ymusic.ui.resources.media_engine_unavailable
 import io.ymusic.ui.resources.native_blocked
 import io.ymusic.ui.resources.native_blocked_help
+import io.ymusic.ui.strings.stringResource
 import kmpcommon.log.Logger
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.TechnicalException
 import projectcommon.error.runSuspendCatching
 import java.util.Collections

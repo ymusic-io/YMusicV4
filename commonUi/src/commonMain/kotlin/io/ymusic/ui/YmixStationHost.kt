@@ -70,6 +70,9 @@ import io.ymusic.ui.resources.ymix_stop_title
 import io.ymusic.ui.resources.ymix_stopped
 import io.ymusic.ui.resources.ymix_your_station_off_air
 import io.ymusic.ui.resources.ymix_your_station_on_air
+import io.ymusic.ui.strings.getString
+import io.ymusic.ui.strings.pluralStringResource
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymix.YmixMyStation
 import io.ymusic.ymix.YmixRefusal
 import io.ymusic.ymix.YmixStation
@@ -83,9 +86,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.log.captureUnlessEnvironmental
 
 /** The host's dialogs, one at a time. */

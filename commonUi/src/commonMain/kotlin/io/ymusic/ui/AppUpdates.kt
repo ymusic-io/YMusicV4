@@ -1,7 +1,7 @@
 package io.ymusic.ui
 
+import io.ymusic.ui.strings.StringResource
 import kotlinx.coroutines.flow.StateFlow
-import org.jetbrains.compose.resources.StringResource
 
 /**
  * The shell's updater, as the shared UI sees it. Desktop and Android implement this; iOS leaves it

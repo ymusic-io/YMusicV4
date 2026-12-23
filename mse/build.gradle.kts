@@ -332,6 +332,7 @@ val ndkDir: File? = System.getenv("ANDROID_NDK_ROOT")?.let(::File)?.takeIf { it.
 val stageAndroidJni by tasks.registering {
     val jniLibsDir = projectDir.resolve("src/androidMain/jniLibs")
     inputs.dir(mseNativeSrc)
+    mseAndroidAbis.forEach { abi -> ffmpegBuildDir?.let { inputs.files(fileTree(File(it, "out/android-$abi/lib")) { include("*.so") }) } }
     inputs.property("production", productionC)
     outputs.dir(jniLibsDir)
     onlyIf {
@@ -374,6 +375,7 @@ val stageAndroidJni by tasks.registering {
             sh("cmake", "--build", buildDir.absolutePath, "-j", "4")
             val so = File(buildDir, "libmseffmpegjni.so")
             val destDir = File(jniLibsDir, abi)
+            destDir.deleteRecursively()
             destDir.mkdirs()
             so.copyTo(File(destDir, "libmseffmpegjni.so"), overwrite = true)
             File(prefix, "lib").listFiles()?.forEach { f ->

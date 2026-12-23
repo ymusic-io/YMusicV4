@@ -249,12 +249,12 @@ import io.ymusic.ui.resources.ymix_station_by
 import io.ymusic.ui.resources.ymix_sync_with_everyone
 import io.ymusic.ui.resources.yt_playlist_queue_empty
 import io.ymusic.ui.sponsorblock.SponsorBlockState
+import io.ymusic.ui.strings.StringResource
+import io.ymusic.ui.strings.stringResource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.Playability
 import projectcommon.error.errorCode
 import kotlin.math.roundToInt

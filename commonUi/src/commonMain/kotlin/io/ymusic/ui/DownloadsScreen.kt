@@ -126,6 +126,10 @@ import io.ymusic.ui.resources.playback_retry_later
 import io.ymusic.ui.resources.playback_sign_in_required
 import io.ymusic.ui.resources.playback_unavailable
 import io.ymusic.ui.resources.retry
+import io.ymusic.ui.strings.StringResource
+import io.ymusic.ui.strings.pluralStringResource
+import io.ymusic.ui.strings.stringArrayResource
+import io.ymusic.ui.strings.stringResource
 import kmpcommon.log.Logger
 import kmpcommon.uri.Uri
 import kotlinx.coroutines.CancellationException
@@ -142,10 +146,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringArrayResource
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.Playability
 import projectcommon.error.errorCode
 import projectcommon.error.playabilityOf

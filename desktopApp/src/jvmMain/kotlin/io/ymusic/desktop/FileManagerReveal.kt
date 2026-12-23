@@ -4,7 +4,7 @@ import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.menu_reveal_explorer
 import io.ymusic.ui.resources.menu_reveal_file_manager
 import io.ymusic.ui.resources.menu_reveal_finder
-import org.jetbrains.compose.resources.StringResource
+import io.ymusic.ui.strings.StringResource
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit

@@ -17,8 +17,8 @@ import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.dialog_cancel
 import io.ymusic.ui.resources.download_save
 import io.ymusic.ui.resources.settings_quick_download
+import io.ymusic.ui.strings.stringResource
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 
 /** Settings → Downloads → Quick download: edit and save the persisted preset. */
 @Composable

@@ -53,7 +53,7 @@ import io.ymusic.ui.resources.update_official_site
 import io.ymusic.ui.resources.update_ready
 import io.ymusic.ui.resources.update_up_to_date
 import io.ymusic.ui.resources.update_version
-import org.jetbrains.compose.resources.stringResource
+import io.ymusic.ui.strings.stringResource
 import projectcommon.error.DISK_FULL_CODE
 import projectcommon.error.NETWORK_CODE
 

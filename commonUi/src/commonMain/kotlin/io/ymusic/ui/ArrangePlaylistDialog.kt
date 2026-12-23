@@ -59,9 +59,9 @@ import io.ymusic.ui.resources.dialog_cancel
 import io.ymusic.ui.resources.dialog_save
 import io.ymusic.ui.resources.dialog_undo
 import io.ymusic.ui.resources.menu_remove_from_playlist
+import io.ymusic.ui.strings.stringResource
 import kmpcommon.log.Logger
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 import projectcommon.error.TechnicalException
 import projectcommon.error.codedError
 import kotlin.coroutines.cancellation.CancellationException

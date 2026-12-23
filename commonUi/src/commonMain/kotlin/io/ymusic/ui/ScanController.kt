@@ -10,6 +10,7 @@ import io.ymusic.ui.resources.library_scan_ffmpeg_missing
 import io.ymusic.ui.resources.library_scan_no_folders
 import io.ymusic.ui.resources.library_scan_summary
 import io.ymusic.ui.resources.library_scan_summary_failed
+import io.ymusic.ui.strings.getString
 import kmpcommon.log.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -17,7 +18,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getString
 import projectcommon.error.DISK_FULL_CODE
 import projectcommon.error.errorCode
 import projectcommon.log.captureUnlessEnvironmental

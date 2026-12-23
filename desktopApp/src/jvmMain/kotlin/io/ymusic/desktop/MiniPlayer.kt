@@ -66,8 +66,8 @@ import io.ymusic.ui.resources.remote_play_connecting
 import io.ymusic.ui.resources.remote_play_playing_on
 import io.ymusic.ui.seekBarA11y
 import io.ymusic.ui.skipSegmentFractions
+import io.ymusic.ui.strings.stringResource
 import kmpcommon.log.Logger
-import org.jetbrains.compose.resources.stringResource
 import java.awt.GraphicsEnvironment
 import java.awt.Point
 import java.awt.PopupMenu

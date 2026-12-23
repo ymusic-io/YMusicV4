@@ -42,9 +42,9 @@ import io.ymusic.ui.resources.dialog_cancel
 import io.ymusic.ui.resources.folder_picker_empty
 import io.ymusic.ui.resources.folder_picker_title
 import io.ymusic.ui.resources.folder_picker_use_folder
+import io.ymusic.ui.strings.stringResource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.jetbrains.compose.resources.stringResource
 import java.io.File
 
 /**

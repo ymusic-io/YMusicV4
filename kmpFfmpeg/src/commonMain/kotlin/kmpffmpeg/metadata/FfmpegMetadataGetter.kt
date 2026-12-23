@@ -101,8 +101,9 @@ open class FfmpegMetadataGetter(
     )
 
     /**
-     * Decodes ONE representative key frame of [uri], within 640x640, to a JPEG and pipes it out — a
-     * poster/thumbnail for a real video.
+     * Decodes ONE representative key frame of [uri], within 1280x1280, to a JPEG and pipes it out — a
+     * poster/thumbnail for a real video. Desktop only: Android's ffmpeg has none of the filters and
+     * encoders this takes.
      *
      * Uses ffmpeg's `thumbnail` filter, which scans a batch of frames and picks the most representative
      * one (by histogram), so it sidesteps black intro/lead-in frames without us probing the duration or

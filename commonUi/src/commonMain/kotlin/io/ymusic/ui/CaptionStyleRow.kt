@@ -57,8 +57,8 @@ import io.ymusic.ui.resources.settings_caption_style
 import io.ymusic.ui.resources.settings_caption_style_hint
 import io.ymusic.ui.resources.sound_ok
 import io.ymusic.ui.resources.sound_reset
+import io.ymusic.ui.strings.stringResource
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.round
 import kotlin.math.roundToInt
 

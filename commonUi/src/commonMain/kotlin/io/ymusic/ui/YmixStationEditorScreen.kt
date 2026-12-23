@@ -131,13 +131,13 @@ import io.ymusic.ui.resources.ymix_stop_station
 import io.ymusic.ui.resources.ymix_stop_title
 import io.ymusic.ui.resources.ymix_stopped
 import io.ymusic.ui.resources.ymix_video_count
+import io.ymusic.ui.strings.getString
+import io.ymusic.ui.strings.pluralStringResource
+import io.ymusic.ui.strings.stringResource
 import io.ymusic.ymix.YmixRefusal
 import io.ymusic.ymix.YmixStationOffReason
 import io.ymusic.ymusicaccount.YmusicAccountState
 import kmpcommon.log.Logger
-import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
 
 /** The editor's dialogs, one at a time. */
 internal enum class EditorDialog { GoLive, Stop, Delete, Discard, Country }

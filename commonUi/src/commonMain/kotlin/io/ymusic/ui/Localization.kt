@@ -11,12 +11,12 @@ import io.ymusic.settings.ensureUiLanguage
 import io.ymusic.settings.flow
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.startup_failed
-import org.jetbrains.compose.resources.PluralStringResource
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.getPluralString
-import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResource
+import io.ymusic.ui.strings.PluralStringResource
+import io.ymusic.ui.strings.StringResource
+import io.ymusic.ui.strings.getPluralString
+import io.ymusic.ui.strings.getString
+import io.ymusic.ui.strings.pluralStringResource
+import io.ymusic.ui.strings.stringResource
 
 /** A message that is final text or a string resource still to resolve — read both in composition and
  *  off it (a notification). */
@@ -48,7 +48,7 @@ class UiLanguage(val tag: String, val nativeName: String)
 /**
  * The locales that actually have a `composeResources/values-*` translation, plus the base. [UiLanguage.tag]
  * doubles as YouTube's hl, so it uses YouTube's codes: Hebrew is `iw` (resolves to values-he or values-iw
- * — both ship, as JVM/iOS report `he` and Android `iw`), Indonesian `id` (values-id / values-in alike),
+ * — JVM/iOS report `he` and Android `iw`), Indonesian `id` (values-id / values-in alike),
  * Chinese `zh-CN` / `zh-TW`.
  */
 val UiLanguages: List<UiLanguage> = listOf(
@@ -105,7 +105,7 @@ val UiLanguages: List<UiLanguage> = listOf(
 
 /**
  * Points the platform's default locale at [tag] (null = restore the system locale), which is where
- * compose-resources resolves `stringResource` from. The caller must rebuild the composition (a
+ * `stringResource` picks its string table from. The caller must rebuild the composition (a
  * `key(tag)` around the app root) — the default locale is not snapshot state.
  */
 internal expect fun applyUiLocale(tag: String?)
