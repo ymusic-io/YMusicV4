@@ -392,6 +392,21 @@ class RemotePlayer internal constructor(
         queueId: String?,
         source: QueueSource?,
         origin: QueueOrigin,
+    ) = sendQueue(items, playIndex, startPositionMs, playWhenReady, queueId, source, origin, keep = null)
+
+    /** The device plays on the entry this controller saw playing while it still plays it (`setQueue.keep`). */
+    override fun setQueueAround(items: List<PlayableItem>, currentIndex: Int, source: QueueSource?, origin: QueueOrigin) =
+        sendQueue(items, currentIndex, 0L, true, null, source, origin, keep = view.meta.current)
+
+    private fun sendQueue(
+        items: List<PlayableItem>,
+        playIndex: Int,
+        startPositionMs: Long,
+        playWhenReady: Boolean,
+        queueId: String?,
+        source: QueueSource?,
+        origin: QueueOrigin,
+        keep: Long?,
     ) {
         if (items.isEmpty()) return clearQueue()
         val entries = sendable(RemoteCommand.SET_QUEUE, items) ?: return
@@ -407,6 +422,7 @@ class RemotePlayer internal constructor(
             queueId?.let { put("queueId", it) }
             resumeToken?.let { put("source", it) }
             put("origin", origin.name.lowercase())
+            keep?.let { put("keep", it) }
         }
     }
 
@@ -618,9 +634,6 @@ class RemotePlayer internal constructor(
     override fun setOrderLock(loopMode: LoopMode?) = Unit
 
     override fun replaceAround(items: List<PlayableItem>, currentIndex: Int) = Unit
-
-    override fun setQueueAround(items: List<PlayableItem>, currentIndex: Int, source: QueueSource?, origin: QueueOrigin) =
-        setQueue(items, currentIndex, source = source, origin = origin)
 
     override fun setQueueLocked(locked: Boolean) = Unit
 

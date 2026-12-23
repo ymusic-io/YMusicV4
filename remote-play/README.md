@@ -517,7 +517,7 @@ Nothing above is shown by the controller before the host reports it.
 | `add` | `entries`, `place`: `end` (default), `next` (after the current one), `head`, `after` with `entry` | `locked` (queue), `unplayable`, `unknown_entry`, `bad_request` |
 | `remove` | `entries`: ids | `locked` (queue), `unknown_entry` (none of them is there), `bad_request` |
 | `move` | `entry`, and either `after` (id, or null for first) or `place`: `next`. Or `entries` (ids) with `after`: the block, in the order given, right after `after`. | `locked` (queue), `unknown_entry`, `bad_request` |
-| `setQueue` | `entries`, `start` (index into `entries`), `pos` ms, `play`, `queueId`?, `source`?, `origin`? | `locked` (queue, but for a followed station), `unplayable`, `bad_request` |
+| `setQueue` | `entries`, `start` (index into `entries`), `pos` ms, `play`, `queueId`?, `source`?, `origin`?, `keep`? | `locked` (queue, but for a followed station), `unplayable`, `bad_request` |
 | `offer` | as `setQueue`, without `queueId` | `busy`, `locked` (queue), `unplayable`, `bad_request` |
 | `clear` | | `locked` (queue, but for a followed station) |
 | `loadMore` | | never |
@@ -535,6 +535,10 @@ Nothing above is shown by the controller before the host reports it.
 
 - `setQueue.source` is the queue source's resume token (`QueueSource.resumeToken`): the host rebuilds the source from
   it and loads further pages itself. A host that cannot read the token plays the entries sent.
+- `setQueue.keep` is the entry id the controller saw playing, its `start` entry being that same song (Start radio on
+  the song playing now). While that entry is still the host's current one, the host keeps it playing as it is
+  (`Player.setQueueAround`: `pos` and `play` unused, the entry keeps its id) and only the rest of the queue is
+  replaced, as a new queue; otherwise the command is a plain `setQueue`.
 - `setQueue` and `add` take at most 5,000 entries. Entries the host cannot play are dropped; a command left with none
   is `unplayable`. A controller keeps to it: a longer `setQueue` or `offer` carries the 5,000 entries around the one to
   play (`start` counts from the first one sent), and a longer `add` goes as several `add` commands of at most 5,000

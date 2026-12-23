@@ -487,6 +487,34 @@ impl RemotePlayer {
         source_token: Option<&str>,
         origin: QueueOrigin,
     ) {
+        self.send_queue(items, play_index, start_position_ms, play_when_ready, queue_id, source_token, origin, None);
+    }
+
+    /// The JVM `RemotePlayer.setQueueAround`: [`Self::set_queue`] from `current_index`, the device playing on its
+    /// current entry when it is still the one this controller saw playing.
+    pub fn set_queue_around(
+        &self,
+        items: &[RemoteItem],
+        current_index: usize,
+        source_token: Option<&str>,
+        origin: QueueOrigin,
+    ) {
+        let keep = self.view().meta.current;
+        self.send_queue(items, current_index, 0, true, None, source_token, origin, keep);
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn send_queue(
+        &self,
+        items: &[RemoteItem],
+        play_index: usize,
+        start_position_ms: i64,
+        play_when_ready: bool,
+        queue_id: Option<&str>,
+        source_token: Option<&str>,
+        origin: QueueOrigin,
+        keep: Option<i64>,
+    ) {
         if items.is_empty() {
             return self.clear_queue();
         }
@@ -506,6 +534,9 @@ impl RemotePlayer {
             arguments.insert("source".into(), Value::from(token));
         }
         arguments.insert("origin".into(), Value::from(origin.wire()));
+        if let Some(keep) = keep {
+            arguments.insert("keep".into(), Value::from(keep));
+        }
         self.send(RemoteCommand::SET_QUEUE, arguments);
     }
 

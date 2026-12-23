@@ -130,6 +130,9 @@ pub trait HostPlayer {
     fn move_item(&mut self, from: usize, to: usize);
     fn remove_at(&mut self, index: usize);
     fn set_queue(&mut self, request: HostQueueRequest);
+    /// The JVM `Player.setQueueAround`: `request` from its `play_index`, the current item playing on as it is unless it
+    /// has ended or failed; `start_position_ms`, `play_when_ready` and `queue_id` are unused.
+    fn set_queue_around(&mut self, request: HostQueueRequest);
     fn clear_queue(&mut self);
     fn load_more(&mut self);
     fn set_volume(&mut self, volume: f32);
@@ -697,6 +700,7 @@ impl Shared {
         use RemoteRefusalReason as Refusal;
         let ids = entry_ids(core, player);
         let index_of = |key: &str| json::long(command, key).and_then(|id| ids.iter().position(|other| *other == id));
+        let current_entry = player.current_index().and_then(|index| ids.get(index).copied());
         let station = player.live().is_some_and(|live| live.state().is_some());
         // A followed station's queue is locked to edits only: its listener may go their own way through it, or leave
         // it.
@@ -870,7 +874,7 @@ impl Shared {
                 if transport_locked {
                     return Some(Refusal::LOCKED);
                 }
-                return replace_queue(command, player);
+                return replace_queue(command, current_entry, player);
             }
             Some(RemoteCommand::OFFER) => {
                 if queue_locked {
@@ -879,7 +883,7 @@ impl Shared {
                 if player.current_index().is_some() && player.status().play_when_ready {
                     return Some(Refusal::BUSY);
                 }
-                return replace_queue(command, player);
+                return replace_queue(command, current_entry, player);
             }
             Some(RemoteCommand::CLEAR) => {
                 if transport_locked {
@@ -1118,8 +1122,13 @@ fn apply_tone(command: &JsonObject, player: &mut dyn HostPlayer) -> Option<&'sta
     None
 }
 
-/// The player's queue becomes the command's entries; the refusal reason when it cannot.
-fn replace_queue(command: &JsonObject, player: &mut dyn HostPlayer) -> Option<&'static str> {
+/// The player's queue becomes the command's entries; the refusal reason when it cannot. `current_entry` is the player's
+/// current entry id.
+fn replace_queue(
+    command: &JsonObject,
+    current_entry: Option<i64>,
+    player: &mut dyn HostPlayer,
+) -> Option<&'static str> {
     let entries: Vec<&JsonObject> = json::objects(command, "entries").collect();
     if entries.len() > MAX_COMMAND_ENTRIES {
         return Some(RemoteRefusalReason::BAD_REQUEST);
@@ -1127,11 +1136,14 @@ fn replace_queue(command: &JsonObject, player: &mut dyn HostPlayer) -> Option<&'
     let start = json::int(command, "start").unwrap_or(0);
     let mut items = Vec::with_capacity(entries.len());
     let mut play_index = 0;
+    let mut start_kept = false;
     for (index, entry) in entries.into_iter().enumerate() {
-        if index as i64 == i64::from(start) {
+        let at_start = index as i64 == i64::from(start);
+        if at_start {
             play_index = items.len();
         }
         if let Some(item) = to_host_item(entry) {
+            start_kept |= at_start;
             items.push(item);
         }
     }
@@ -1139,7 +1151,8 @@ fn replace_queue(command: &JsonObject, player: &mut dyn HostPlayer) -> Option<&'
         return Some(RemoteRefusalReason::UNPLAYABLE);
     }
     let last = items.len() - 1;
-    player.set_queue(HostQueueRequest {
+    let keep = json::long(command, "keep");
+    let request = HostQueueRequest {
         items,
         play_index: play_index.min(last),
         start_position_ms: json::long(command, "pos").map(|position| position.max(0)).unwrap_or(0),
@@ -1147,7 +1160,12 @@ fn replace_queue(command: &JsonObject, player: &mut dyn HostPlayer) -> Option<&'
         queue_id: json::string(command, "queueId"),
         source_token: json::string(command, "source"),
         origin: QueueOrigin::of_wire(json::string(command, "origin").as_deref()),
-    });
+    };
+    if start_kept && keep.is_some() && keep == current_entry {
+        player.set_queue_around(request);
+    } else {
+        player.set_queue(request);
+    }
     None
 }
 
