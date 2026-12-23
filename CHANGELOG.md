@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.0.30
 
 ### NEW
 - ymix stations: put your playlist on air and everyone hears the same song at the same time ([b781b8ac1](https://github.com/ymusic-io/YMusicV4/commit/b781b8ac18065709fed76aae2eb67adeaccfdb54))
