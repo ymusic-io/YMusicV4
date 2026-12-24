@@ -16,12 +16,6 @@ use crate::stats::{PULSE_MAX_EVENTS, PulseEvent};
 /// screen costs one request, and a scraping fix still reaches a running app.
 pub const REMOTE_CONFIG_MIN_INTERVAL: Duration = Duration::from_secs(5 * 60);
 
-/// The most gzipped log [`RemoteConfig::upload_feedback`] should be given: the service refuses a larger body.
-pub const FEEDBACK_LOG_MAX_BYTES: u64 = 1_000_000;
-
-/// The most [`RemoteConfig::upload_botguard_dump`] may be given: the service refuses a larger one.
-pub const BOTGUARD_DUMP_MAX_BYTES: u64 = 512 * 1024;
-
 const UPLOAD_TIMEOUT: Duration = Duration::from_secs(60);
 
 fn null_default<'de, D: Deserializer<'de>, T: Default + Deserialize<'de>>(deserializer: D) -> Result<T, D::Error> {
@@ -108,6 +102,12 @@ impl RemoteConfigData {
     /// The service takes BotGuard dumps from this device (the JVM `acceptBotguardLogs`).
     pub fn accept_botguard_logs(&self) -> bool {
         self.feature("accept_botguard_logs").and_then(Value::as_bool).unwrap_or(false)
+    }
+
+    /// How long after an uploaded BotGuard dump the next may go; the service sets 0 for its test devices
+    /// (the JVM `botguardLogsThrottleMs`).
+    pub fn botguard_logs_throttle_ms(&self) -> i64 {
+        self.feature("botguard_logs_throttle_ms").and_then(Value::as_i64).unwrap_or(24 * 60 * 60 * 1000)
     }
 
     /// Regex patterns whose match keeps a non-fatal error out of Sentry (the JVM `errorFilters`).
@@ -379,7 +379,7 @@ impl RemoteConfig {
     }
 
     /// `POST /v1/logs/feedback`: a JSON line of the texts, then the gzipped log, or nothing when there
-    /// is none. Each call opens the file anew.
+    /// is none. HTTP 413 when the log is larger than the service takes. Each call opens the file anew.
     pub async fn upload_feedback(
         &self,
         subject: &str,

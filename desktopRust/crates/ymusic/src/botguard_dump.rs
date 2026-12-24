@@ -5,12 +5,11 @@ use std::error::Error;
 use std::fs::File;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::time::Duration;
 
 use tempfile::{NamedTempFile, TempPath};
 use tokio::runtime::Handle;
 use ym_common::log::{Logger, now_millis};
-use ym_remote_config::{BOTGUARD_DUMP_MAX_BYTES, RemoteConfig};
+use ym_remote_config::RemoteConfig;
 use ym_settings::SettingsStore;
 
 use crate::telemetry::crash_reports_allowed;
@@ -18,15 +17,16 @@ use crate::uploads::retrying_upload;
 
 /// Shared with the JVM app: when this install last uploaded a dump, in epoch ms; empty = never.
 const UPLOADED_AT_KEY: &str = "telemetry.botguardDumpUploadedAt";
-const UPLOAD_INTERVAL: Duration = Duration::from_secs(24 * 60 * 60);
 
-/// At most one a day, only while anonymous reports are on and the service takes this device's dumps.
+/// Only while anonymous reports are on and the service takes this device's dumps, and at most one per
+/// `botguard_logs_throttle_ms`.
 /// Best effort: a dump that does not go is a log line, never a crash record.
 pub struct BotguardDumpUploads {
     remote: Arc<RemoteConfig>,
     settings: Arc<dyn SettingsStore>,
     /// Outlives the player engine that recorded the dump.
     tokio: Handle,
+    /// One upload at a time: they share the throttle.
     running: Arc<tokio::sync::Mutex<()>>,
     log: Logger,
 }
@@ -36,15 +36,15 @@ impl BotguardDumpUploads {
         Self { remote, settings, tokio, running: Arc::default(), log }
     }
 
-    /// Returns at once. `dump` is copied right after: the engine's cache may trim it later.
+    /// Returns at once. `dump` is copied when its turn comes: one the engine's cache trimmed by then is not sent.
     pub fn offer(&self, dump: PathBuf) {
         if !self.remote.has_service() {
             return;
         }
-        let Ok(running) = self.running.clone().try_lock_owned() else { return };
-        let (remote, settings, log) = (self.remote.clone(), self.settings.clone(), self.log.clone());
+        let (running, log) = (self.running.clone(), self.log.clone());
+        let (remote, settings) = (self.remote.clone(), self.settings.clone());
         self.tokio.spawn(async move {
-            let _running = running;
+            let _running = running.lock().await;
             if !is_wanted(&remote, settings.as_ref()) {
                 return;
             }
@@ -56,11 +56,12 @@ impl BotguardDumpUploads {
 }
 
 fn is_wanted(remote: &RemoteConfig, settings: &dyn SettingsStore) -> bool {
-    if !crash_reports_allowed(settings) || !remote.current().accept_botguard_logs() {
+    let config = remote.current();
+    if !crash_reports_allowed(settings) || !config.accept_botguard_logs() {
         return false;
     }
     let uploaded_at = settings.string(UPLOADED_AT_KEY, "").ok().and_then(|at| at.parse::<i64>().ok());
-    uploaded_at.is_none_or(|at| !(0..UPLOAD_INTERVAL.as_millis() as i64).contains(&(now_millis() - at)))
+    uploaded_at.is_none_or(|at| !(0..config.botguard_logs_throttle_ms()).contains(&(now_millis() - at)))
 }
 
 async fn upload(
@@ -69,23 +70,17 @@ async fn upload(
     dump: PathBuf,
     log: &Logger,
 ) -> Result<(), Box<dyn Error + Send + Sync>> {
-    let (staged, size) = tokio::task::spawn_blocking(move || gzip_copy(dump)).await??;
-    if size > BOTGUARD_DUMP_MAX_BYTES {
-        log.warn(&format!("BotGuard dump not uploaded: {size} bytes gzipped"), None);
-        return Ok(());
-    }
+    let staged = tokio::task::spawn_blocking(move || gzip_copy(dump)).await??;
     retrying_upload(log, || remote.upload_botguard_dump(&staged)).await?;
     tokio::task::spawn_blocking(move || settings.put_raw(UPLOADED_AT_KEY, now_millis().to_string())).await??;
-    log.info(&format!("BotGuard dump uploaded: {size} bytes gzipped"));
+    log.info("BotGuard dump uploaded");
     Ok(())
 }
 
-/// Blocking: `dump` gzipped into a temporary file, deleted with the returned path, and its size.
-fn gzip_copy(dump: PathBuf) -> std::io::Result<(TempPath, u64)> {
+/// Blocking: `dump` gzipped into a temporary file, deleted with the returned path.
+fn gzip_copy(dump: PathBuf) -> std::io::Result<TempPath> {
     let staged = NamedTempFile::new()?;
     let mut encoder = flate2::write::GzEncoder::new(staged, flate2::Compression::default());
     std::io::copy(&mut File::open(dump)?, &mut encoder)?;
-    let staged = encoder.finish()?;
-    let size = staged.as_file().metadata()?.len();
-    Ok((staged.into_temp_path(), size))
+    Ok(encoder.finish()?.into_temp_path())
 }
