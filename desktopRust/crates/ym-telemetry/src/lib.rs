@@ -20,8 +20,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, UNIX_EPOCH};
 
 use sentry::protocol::{
-    Attachment, Breadcrumb, Context, DebugImage, DeviceContext, Event, Level as SentryLevel, OsContext, TraceContext,
-    TraceId,
+    Breadcrumb, Context, DebugImage, DeviceContext, Event, Level as SentryLevel, OsContext, TraceContext, TraceId,
 };
 use ym_common::log::{CaptureExtras, Crumb, Level, LogSink};
 
@@ -422,13 +421,6 @@ impl LogSink for SentrySink {
                 if !extras.props.is_empty() {
                     let props = extras.props.iter().map(|(key, value)| (key.clone(), value.clone())).collect();
                     scope.set_context("capture", Context::Other(props));
-                }
-                for file in &extras.files {
-                    scope.add_attachment(Attachment {
-                        buffer: file.bytes.clone(),
-                        filename: file.filename.clone(),
-                        ..Default::default()
-                    });
                 }
             },
             || {

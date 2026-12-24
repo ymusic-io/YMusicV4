@@ -10,6 +10,7 @@ mod app_update;
 mod assets;
 mod audio_effects;
 mod audio_only;
+mod botguard_dump;
 mod caption_style;
 mod cookie_guide;
 mod cookie_lock;
