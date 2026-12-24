@@ -1,11 +1,13 @@
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::Duration;
 
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Map, Value};
+use tokio::io::{AsyncRead, AsyncReadExt};
 use tokio::sync::watch;
+use tokio_util::io::ReaderStream;
 use ym_common::log::{Logger, now_millis};
 
 use crate::stats::{PULSE_MAX_EVENTS, PulseEvent};
@@ -13,6 +15,14 @@ use crate::stats::{PULSE_MAX_EVENTS, PulseEvent};
 /// What app open accepts (the JVM REMOTE_CONFIG_MIN_INTERVAL_MS): hammering `check_update` from every
 /// screen costs one request, and a scraping fix still reaches a running app.
 pub const REMOTE_CONFIG_MIN_INTERVAL: Duration = Duration::from_secs(5 * 60);
+
+/// The most gzipped log [`RemoteConfig::upload_feedback`] should be given: the service refuses a larger body.
+pub const FEEDBACK_LOG_MAX_BYTES: u64 = 1_000_000;
+
+/// The most [`RemoteConfig::upload_botguard_dump`] may be given: the service refuses a larger one.
+pub const BOTGUARD_DUMP_MAX_BYTES: u64 = 512 * 1024;
+
+const UPLOAD_TIMEOUT: Duration = Duration::from_secs(60);
 
 fn null_default<'de, D: Deserializer<'de>, T: Default + Deserialize<'de>>(deserializer: D) -> Result<T, D::Error> {
     Ok(Option::<T>::deserialize(deserializer)?.unwrap_or_default())
@@ -95,6 +105,11 @@ impl RemoteConfigData {
         self.feature("errorSampleRate").and_then(Value::as_f64).unwrap_or(1.0)
     }
 
+    /// The service takes BotGuard dumps from this device (the JVM `acceptBotguardLogs`).
+    pub fn accept_botguard_logs(&self) -> bool {
+        self.feature("accept_botguard_logs").and_then(Value::as_bool).unwrap_or(false)
+    }
+
     /// Regex patterns whose match keeps a non-fatal error out of Sentry (the JVM `errorFilters`).
     pub fn error_filters(&self) -> Vec<String> {
         self.feature("errorFilters")
@@ -141,6 +156,8 @@ pub enum RelayError {
     Transport(String),
     #[error("config service answered HTTP {0}")]
     Status(u16),
+    #[error("upload file unreadable: {0}")]
+    File(#[from] std::io::Error),
 }
 
 /// The config service's call errors, relay or not.
@@ -159,6 +176,12 @@ impl RelayError {
     fn transport(error: reqwest::Error) -> Self {
         Self::Transport(error.without_url().to_string())
     }
+}
+
+async fn open_upload(path: &Path) -> std::io::Result<(tokio::fs::File, u64)> {
+    let file = tokio::fs::File::open(path).await?;
+    let size = file.metadata().await?.len();
+    Ok((file, size))
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -349,6 +372,57 @@ impl RemoteConfig {
         let response = request
             .header("content-type", "application/json")
             .body(body)
+            .send()
+            .await
+            .map_err(ServiceError::transport)?;
+        if response.status().is_success() { Ok(()) } else { Err(ServiceError::Status(response.status().as_u16())) }
+    }
+
+    /// `POST /v1/logs/feedback`: a JSON line of the texts, then the gzipped log, or nothing when there
+    /// is none. Each call opens the file anew.
+    pub async fn upload_feedback(
+        &self,
+        subject: &str,
+        message: Option<&str>,
+        gzipped_log: Option<&Path>,
+    ) -> Result<(), ServiceError> {
+        let mut head = Map::new();
+        head.insert("subject".into(), subject.into());
+        if let Some(message) = message {
+            head.insert("message".into(), message.into());
+        }
+        let head = format!("{}\n", Value::Object(head)).into_bytes();
+        let path = "/v1/logs/feedback";
+        match gzipped_log {
+            None => self.upload(path, "application/octet-stream", head.len() as u64, std::io::Cursor::new(head)).await,
+            Some(log) => {
+                let (log, log_size) = open_upload(log).await?;
+                let size = head.len() as u64 + log_size;
+                self.upload(path, "application/octet-stream", size, std::io::Cursor::new(head).chain(log)).await
+            }
+        }
+    }
+
+    /// `POST /v1/logs/botguard`: a gzipped BotGuard dump. HTTP 403 when the service does not take this
+    /// device's dumps. Each call opens the file anew.
+    pub async fn upload_botguard_dump(&self, gzipped_dump: &Path) -> Result<(), ServiceError> {
+        let (dump, size) = open_upload(gzipped_dump).await?;
+        self.upload("/v1/logs/botguard", "application/gzip", size, dump).await
+    }
+
+    async fn upload(
+        &self,
+        path: &str,
+        content_type: &str,
+        size: u64,
+        body: impl AsyncRead + Send + 'static,
+    ) -> Result<(), ServiceError> {
+        let request = self.request(reqwest::Method::POST, path).ok_or(ServiceError::NoService)?;
+        let response = request
+            .timeout(UPLOAD_TIMEOUT)
+            .header("content-type", content_type)
+            .header("content-length", size)
+            .body(reqwest::Body::wrap_stream(ReaderStream::new(body)))
             .send()
             .await
             .map_err(ServiceError::transport)?;
