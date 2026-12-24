@@ -64,6 +64,9 @@ never includes your name, email, password or login cookies. If you are signed in
 visitor ID and YouTube's own codes in the report come from that session: we can't tell from them who
 you are, but YouTube could. It goes to our own server, and we delete it after 10 days at most.
 
+With both, our server also stores your country, worked out from the connection, and your app and system
+version.
+
 ### Who else is involved
 
 - **YouTube / Google**: YMusic plays content from YouTube, so YouTube sees those requests the same
