@@ -90,7 +90,6 @@ class DiskCacheStore(
         val meta = stored.copy(lastUsed = ts)
         object : CacheStore.Entry {
             override val meta = meta
-            override val filePath = blob.toString()
             override fun open(): AsyncSource = FileAsyncSource(fileSystem, blob, ioDispatcher)
         }
     }

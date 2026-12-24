@@ -80,6 +80,7 @@ import io.ymusic.settings.AppSettings
 import io.ymusic.settings.anonymousDeviceId
 import io.ymusic.settings.flow
 import io.ymusic.settings.put
+import io.ymusic.telemetry.BotguardDumpUploads
 import io.ymusic.telemetry.FeedbackReports
 import io.ymusic.telemetry.SentryLogger
 import io.ymusic.telemetry.applyYMusicTelemetry
@@ -632,6 +633,16 @@ class YMusicApplication : Application() {
             cacheEnabled = { shared.remoteConfig.config.value.features.playerCacheEnabled },
         )
 
+        val botguardDumps = BotguardDumpUploads(
+            api = shared.api,
+            remoteConfig = shared.remoteConfig,
+            settings = shared.settings,
+            stagedFile = File(cacheDir, BOTGUARD_DUMP_NAME).toOkioPath(),
+            fileSystem = FileSystem.SYSTEM,
+            scope = appScope,
+            now = { System.currentTimeMillis() },
+            log = rootLogger.fork("botguard-dump"),
+        )
         var ytEngine: io.ymusic.player.YtEngine? = null
         var msePlayer: MsePlayer? = null
         val player = createPlayer(
@@ -655,6 +666,7 @@ class YMusicApplication : Application() {
                             shared.runningBundles.player = version
                             scope.launch { shared.settings.put(AppSettings.lastLoadedPlayerJsVer, version) }
                         },
+                        onBotguardDump = { dump -> botguardDumps.offer(dump::open) },
                     ).also {
                         ytEngine = it
                         msePlayer = it
@@ -1192,3 +1204,4 @@ private class MseSurfaceBridge(private val textureView: TextureView, private val
 }
 
 private const val FEEDBACK_LOG_NAME = "ymusic-log.txt.gz"
+private const val BOTGUARD_DUMP_NAME = "bg-session.json.gz"

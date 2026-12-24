@@ -208,10 +208,11 @@ class DynamicEngine internal constructor(
             cookieJar: CookieJar = client.cookieJar,
             settings: SettingsStore? = null,
             remoteFeature: (suspend (String) -> JsonElement?)? = null,
+            onCapturedEntry: ((CacheStore.Entry) -> Unit)? = null,
             extraInstall: QuickJsRuntime.(ParkedLoggers) -> Unit = {},
         ): DynamicEngine = boot(logger, ParkedLoggers(logger)) { parked ->
             QuickJsRuntime.create(engineJs, appVersion, dispatcher, onLog = logger?.let(::jsLog)) {
-                installHost(it, client, parked, cacheStore, cookieJar, settings, remoteFeature)
+                installHost(it, client, parked, cacheStore, cookieJar, settings, remoteFeature, onCapturedEntry)
                 it.extraInstall(parked)
             }
         }
@@ -224,10 +225,11 @@ class DynamicEngine internal constructor(
             cookieJar: CookieJar,
             settings: SettingsStore?,
             remoteFeature: (suspend (String) -> JsonElement?)?,
+            onCapturedEntry: ((CacheStore.Entry) -> Unit)? = null,
         ) {
             runtime.installHttp(client, parked)
             runtime.installCookies(cookieJar, parked)
-            runtime.installCapture(cacheStore, parked)
+            runtime.installCapture(cacheStore, parked, onCapturedEntry)
             if (cacheStore != null) runtime.installCache(cacheStore, parked)
             if (settings != null) runtime.installSettings(settings, parked)
             runtime.installRemoteConfig(remoteFeature, parked)

@@ -214,6 +214,9 @@ object AppSettings {
      */
     val crashReports = BoolSetting("telemetry.crashReports", true)
 
+    /** When this install last uploaded a BotGuard dump, in epoch ms; empty = never. */
+    val botguardDumpUploadedAt = StringSetting("telemetry.botguardDumpUploadedAt", "")
+
     /**
      * Whether anonymous usage stats (app opens and the like) may be sent. Default OFF, same
      * contract as [crashReports]: nothing is ever sent before the user said yes.

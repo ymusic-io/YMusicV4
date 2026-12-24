@@ -137,6 +137,7 @@ import io.ymusic.settings.AppSettings
 import io.ymusic.settings.anonymousDeviceId
 import io.ymusic.settings.flow
 import io.ymusic.settings.put
+import io.ymusic.telemetry.BotguardDumpUploads
 import io.ymusic.telemetry.FeedbackReports
 import io.ymusic.telemetry.SentryLogger
 import io.ymusic.telemetry.applyYMusicTelemetry
@@ -1051,6 +1052,16 @@ private suspend fun buildGraph(
         )
     }
 
+    val botguardDumps = BotguardDumpUploads(
+        api = api,
+        remoteConfig = remoteConfig,
+        settings = settings,
+        stagedFile = File(session.cacheRoot, BOTGUARD_DUMP_NAME).absolutePath.toPath(),
+        fileSystem = FileSystem.SYSTEM,
+        scope = backgroundScope,
+        now = { System.currentTimeMillis() },
+        log = rootLogger.fork("botguard-dump"),
+    )
     var ytEngine: io.ymusic.player.YtEngine? = null
     val player = withContext(Dispatchers.Main) {
         if (mediaProblem == null) wireVideoOnce(backgroundScope)
@@ -1084,6 +1095,7 @@ private suspend fun buildGraph(
                             runningBundles.player = version
                             backgroundScope.launch { settings.put(AppSettings.lastLoadedPlayerJsVer, version) }
                         },
+                        onBotguardDump = { dump -> botguardDumps.offer(dump::open) },
                     ).also {
                         ytEngine = it
                         mseViewportPlayer = it
@@ -1958,3 +1970,4 @@ private fun Booting(content: @Composable () -> Unit) {
 }
 
 private const val FEEDBACK_LOG_NAME = "ymusic-log.txt.gz"
+private const val BOTGUARD_DUMP_NAME = "bg-session.json.gz"

@@ -14,9 +14,8 @@ Small helpers shared by the app's modules, grouped by package. Pure Kotlin, no p
   `isEnvironmental()` (network, disk full or a storage fault), and `runSuspendCatching` (a `runCatching`
   that rethrows cancellation).
 - `projectcommon.log` — app telemetry plumbing over `kmpcommon.log.Logger`: `TrailMark` /
-  `markTrail` / `trailMark()` (a logger trail riding a throw as a suppressed marker),
-  `captureUnlessEnvironmental` (a job's crash record, or a warning when the device ended it),
-  and `FileAttachment` (a `captureError` prop attached by path). The app log itself is
+  `markTrail` / `trailMark()` (a logger trail riding a throw as a suppressed marker) and
+  `captureUnlessEnvironmental` (a job's crash record, or a warning when the device ended it). The app log itself is
   [`:log-store`](../log-store/README.md).
 
 Library-shaped code with its own identity (`:kmpCommon`, `:kmpHttp`) stays out of this module — and app logic stays out of those: they are meant to be publishable.

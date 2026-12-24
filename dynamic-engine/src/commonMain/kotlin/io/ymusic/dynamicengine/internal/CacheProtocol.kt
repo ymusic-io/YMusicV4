@@ -36,7 +36,34 @@ import projectcommon.error.codedError
 import projectcommon.json.longOrNull
 import projectcommon.json.objectOrNull
 import projectcommon.json.stringOrNull
-import projectcommon.log.FileAttachment
+
+/**
+ * `log/capture` — JS reports a coded failure it declared dead (a PO reject): one [Logger.captureError],
+ * whatever becomes of the dump. [onCapturedEntry] then gets the cache entry the head names (the session's
+ * BotGuard dump), if there is one; it is called on the engine thread, so it must return at once.
+ */
+internal fun QuickJsRuntime.installCapture(
+    store: CacheStore?,
+    parked: ParkedLoggers,
+    onCapturedEntry: ((CacheStore.Entry) -> Unit)?,
+) {
+    onAccept("log/capture") { pipe ->
+        serve(pipe, parked, "log/capture") { head, _ ->
+            val code = head.stringOrNull("code")?.takeIf { it.isNotEmpty() } ?: "E20088"
+            val message = head.stringOrNull("message") ?: "PO rejected"
+            val scopeName = head.stringOrNull("scope").orEmpty()
+            val key = head.stringOrNull("key").orEmpty()
+            parked.root?.captureError(
+                TechnicalException(code, message),
+                message,
+                mapOf("cache.scope" to scopeName, "cache.key" to key),
+            )
+            if (onCapturedEntry != null && store != null && scopeName.isNotEmpty() && key.isNotEmpty()) {
+                withContext(Dispatchers.IO) { store.get(scopeName, key) }?.let(onCapturedEntry)
+            }
+        }
+    }
+}
 
 /**
  * Serves the `cache/…` pipe commands (the host side of the bundle's Cache client) on a [CacheStore].
@@ -53,36 +80,6 @@ import projectcommon.log.FileAttachment
  * Failures RESET the typed [WireError] contract: `E20050` (missing/blank `scope`/`key` or a malformed
  * head) and `E20051` (the store threw), a [CodedError] from the store keeping its own code.
  */
-/**
- * `log/capture` — JS reports a coded failure (PO reject) and optionally names a cache blob
- * to attach. Host [Logger.captureError]; a file-backed store becomes a [FileAttachment] (pathname).
- */
-internal fun QuickJsRuntime.installCapture(store: CacheStore?, parked: ParkedLoggers) {
-    onAccept("log/capture") { pipe ->
-        serve(pipe, parked, "log/capture") { head, _ ->
-            val code = head.stringOrNull("code")?.takeIf { it.isNotEmpty() } ?: "E20088"
-            val message = head.stringOrNull("message") ?: "PO rejected"
-            val scopeName = head.stringOrNull("scope")
-            val key = head.stringOrNull("key")
-            val file = if (store != null && !scopeName.isNullOrEmpty() && !key.isNullOrEmpty()) {
-                withContext(Dispatchers.IO) {
-                    store.get(scopeName, key)?.filePath?.let { path ->
-                        FileAttachment(path, "bg-session.json")
-                    }
-                }
-            } else {
-                null
-            }
-            val prop = mutableMapOf<String, Any>(
-                "cache.scope" to (scopeName ?: ""),
-                "cache.key" to (key ?: ""),
-            )
-            if (file != null) prop["bg-session.json"] = file
-            parked.root?.captureError(TechnicalException(code, message), message, prop)
-        }
-    }
-}
-
 internal fun QuickJsRuntime.installCache(store: CacheStore, parked: ParkedLoggers) {
     // Every store touch leaves the engine thread (the engine-thread rule, AGENTS.md): SQLite
     // behind a lock or slow disk on the engine thread would wedge every command at once.
