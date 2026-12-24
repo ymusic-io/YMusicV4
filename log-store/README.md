@@ -18,5 +18,6 @@ The app log: every line from every layer in one SQLite table (`logs.db`), writte
   each Sentry error event, the lines of the launch whose trace id the event carries, and a worker sends
   whatever is pending.
 - **Feedback** — `exportGzip(fs, path)` dumps every line as text (local time, level, trail, message; a
-  `--- launch <id> ---` header per app open) into a gzip file the Feedback report attaches.
+  `--- launch <id> ---` header per app open) into a gzip file, which `:telemetry`'s
+  `FeedbackReports` uploads to the config service (`/v1/logs/feedback`) with a Feedback report's text.
 - **Drivers** — `androidLogDatabaseDriver(context)`, `jvmLogDatabaseDriver(path)`, `nativeLogDatabaseDriver()`.

@@ -90,7 +90,7 @@ import kotlinx.coroutines.launch
 /**
  * The drawer's Feedback section: the anonymous info a user quotes on GitHub or by email, copied by
  * its Copy button and prefilled into both, or sent with a message through Sentry. The app logs go
- * out through [AppGraph.captureFeedbackReport], found in Sentry by the Device ID: once per visit on
+ * out through [AppGraph.captureFeedbackReport], found by the Device ID: once per visit on
  * Copy, GitHub or email, and with every sent message; with anonymous reports off, a dialog first asks
  * to turn them back on, and declining leaves the section.
  */
