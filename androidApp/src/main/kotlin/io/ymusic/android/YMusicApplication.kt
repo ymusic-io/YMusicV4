@@ -80,12 +80,13 @@ import io.ymusic.settings.AppSettings
 import io.ymusic.settings.anonymousDeviceId
 import io.ymusic.settings.flow
 import io.ymusic.settings.put
+import io.ymusic.telemetry.BotguardDumpUploads
+import io.ymusic.telemetry.FeedbackReports
 import io.ymusic.telemetry.SentryLogger
 import io.ymusic.telemetry.applyYMusicTelemetry
 import io.ymusic.telemetry.bindCrashReporting
 import io.ymusic.telemetry.bindErrorPolicy
 import io.ymusic.telemetry.bindSentryTags
-import io.ymusic.telemetry.captureFeedbackReport
 import io.ymusic.telemetry.installErrorLogs
 import io.ymusic.telemetry.installSentryDeviceId
 import io.ymusic.telemetry.installSentryEngineVersion
@@ -131,7 +132,6 @@ import kmpffmpeg.metadata.FfmpegMetadataGetter
 import kmphttp.KmpHttpClient
 import kmphttp.RedirectOptions
 import kmphttp.create
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -150,7 +150,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import okio.FileSystem
 import okio.Path.Companion.toOkioPath
 import okio.Path.Companion.toPath
@@ -634,6 +633,16 @@ class YMusicApplication : Application() {
             cacheEnabled = { shared.remoteConfig.config.value.features.playerCacheEnabled },
         )
 
+        val botguardDumps = BotguardDumpUploads(
+            api = shared.api,
+            remoteConfig = shared.remoteConfig,
+            settings = shared.settings,
+            stagedFile = File(cacheDir, BOTGUARD_DUMP_NAME).toOkioPath(),
+            fileSystem = FileSystem.SYSTEM,
+            scope = appScope,
+            now = { System.currentTimeMillis() },
+            log = rootLogger.fork("botguard-dump"),
+        )
         var ytEngine: io.ymusic.player.YtEngine? = null
         var msePlayer: MsePlayer? = null
         val player = createPlayer(
@@ -657,6 +666,7 @@ class YMusicApplication : Application() {
                             shared.runningBundles.player = version
                             scope.launch { shared.settings.put(AppSettings.lastLoadedPlayerJsVer, version) }
                         },
+                        onBotguardDump = { dump -> botguardDumps.offer(dump::open) },
                     ).also {
                         ytEngine = it
                         msePlayer = it
@@ -733,6 +743,13 @@ class YMusicApplication : Application() {
         // Decided before the graph: a TV signs in through the phone (QR) rather than a WebView it cannot type into.
         AndroidInputMode.init(this)
         val television = AndroidInputMode.isTelevision
+        val feedback = FeedbackReports(
+            api = shared.api,
+            logStore = logStore,
+            exportFile = File(cacheDir, FEEDBACK_LOG_NAME).toOkioPath(),
+            fileSystem = FileSystem.SYSTEM,
+            log = rootLogger.fork("feedback"),
+        )
         return AppGraph(
             shared.engines,
             player,
@@ -844,7 +861,7 @@ class YMusicApplication : Application() {
             },
             deviceName = { android.os.Build.MODEL },
             downloads = downloadService,
-            captureFeedbackReport = captureFeedbackReportAction.takeIf { BuildConfig.SENTRY_DSN.isNotEmpty() },
+            captureFeedbackReport = feedback::send.takeIf { BuildConfig.SENTRY_DSN.isNotEmpty() || shared.api != null },
             platformInfo = listOfNotNull("Android ${android.os.Build.VERSION.RELEASE}", android.os.Build.SUPPORTED_ABIS.firstOrNull()).joinToString(" · "),
             createDocument = { name, mimeType ->
                 documentCreator?.invoke(name, mimeType)?.let { uri ->
@@ -886,27 +903,6 @@ class YMusicApplication : Application() {
                     if (showMse) mseTexture.bringToFront()
                 },
             )
-        }
-    }
-
-    /** Sends the app logs as one anonymous Sentry report for the Feedback screen. */
-    private val captureFeedbackReportAction: suspend (String, String?) -> Unit = { subject, message ->
-        withContext(Dispatchers.IO) {
-            val export = File(cacheDir, FEEDBACK_LOG_NAME)
-            // The report still goes without the log when the export fails or the log store is stuck.
-            val attachments = try {
-                withTimeoutOrNull(FEEDBACK_EXPORT_TIMEOUT_MS) { logStore.exportGzip(FileSystem.SYSTEM, export.toOkioPath()) }
-                    ?.let { listOf(io.sentry.kotlin.multiplatform.Attachment(export.path, FEEDBACK_LOG_NAME, "application/gzip")) }
-                    ?: emptyList<io.sentry.kotlin.multiplatform.Attachment>().also {
-                        rootLogger.fork("feedback").log(Logger.Level.WARN, "log export for feedback timed out")
-                    }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                rootLogger.fork("feedback").log(Logger.Level.WARN, "log export for feedback failed", e)
-                emptyList()
-            }
-            captureFeedbackReport(subject, message, attachments)
         }
     }
 
@@ -1208,4 +1204,4 @@ private class MseSurfaceBridge(private val textureView: TextureView, private val
 }
 
 private const val FEEDBACK_LOG_NAME = "ymusic-log.txt.gz"
-private const val FEEDBACK_EXPORT_TIMEOUT_MS = 15_000L
+private const val BOTGUARD_DUMP_NAME = "bg-session.json.gz"

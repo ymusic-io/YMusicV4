@@ -218,7 +218,7 @@ class AppGraph(
      */
     val downloads: io.ymusic.download.DownloadService? = null,
     /**
-     * Sends the app logs as one anonymous report (Sentry in the shells) titled by [subject] — the
+     * Sends one anonymous report with the app logs (`FeedbackReports` in the shells) titled by [subject] — the
      * channel ("Github", "Email", "Copy") or the typed message — with the message typed in the Feedback
      * section, if any. Null drops the reports-off dialog and the message option from the Feedback section.
      */

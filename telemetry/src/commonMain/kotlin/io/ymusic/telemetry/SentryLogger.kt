@@ -54,7 +54,7 @@ class SentryLogger private constructor(crumbs: List<Crumb>) : CrumbLogger(crumbs
 }
 
 /** Sends [error] as an event: [trailPath] and [code] as the grouping tags, every [trail] hop a
- *  breadcrumb stamped with its own time, [message] and [prop] as extras/contexts/attachments. */
+ *  breadcrumb stamped with its own time, [message] and [prop] as extras/contexts. */
 internal expect fun captureTrailedError(
     error: Throwable,
     trail: List<Crumb>,

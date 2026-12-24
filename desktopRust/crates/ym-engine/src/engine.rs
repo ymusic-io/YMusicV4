@@ -1,4 +1,5 @@
 use std::any::Any;
+use std::path::PathBuf;
 use std::sync::{Arc, OnceLock};
 
 use serde::Deserialize;
@@ -16,6 +17,10 @@ use crate::media_proxy::MediaProxy;
 use crate::settings::FeatureLookup;
 
 pub type MainResolver = Arc<dyn Fn() -> Option<QuickJsRuntime> + Send + Sync>;
+
+/// Gets the blob of a cache entry the bundle named in `log/capture` (the BotGuard dump behind a rejected
+/// PO token), once per capture; the bundle trims it later. Must return at once.
+pub type CapturedEntrySink = Arc<dyn Fn(PathBuf) + Send + Sync>;
 
 /// A capability left `None` is not served: the bundle's open of it is refused.
 #[derive(Clone)]
@@ -38,6 +43,7 @@ pub struct EngineConfig {
     /// Serves the bundle's tagged media requests (the player cache); `None` sends them to the
     /// network with the tag removed.
     pub media_proxy: Option<Arc<dyn MediaProxy>>,
+    pub on_captured_entry: Option<CapturedEntrySink>,
 }
 
 /// A native MSE host and its `__mse*` vtable, for the player bundle's natives.
@@ -88,7 +94,12 @@ impl DynamicEngine {
         if let Some(lookup) = config.remote_features {
             crate::settings::install_remote_config(&runtime, lookup, parked.clone());
         }
-        crate::cache_protocol::install_capture(&runtime, config.cache.clone(), parked.clone());
+        crate::cache_protocol::install_capture(
+            &runtime,
+            config.cache.clone(),
+            parked.clone(),
+            config.on_captured_entry,
+        );
         if let Some(store) = config.cache {
             crate::cache_protocol::install(&runtime, store, parked.clone());
         }

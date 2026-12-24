@@ -20,6 +20,7 @@ use ym_remote_config::{
 use ym_settings::{AppDb, SettingsStore};
 use ym_store::MediaStore;
 
+use crate::botguard_dump::BotguardDumpUploads;
 use crate::cookie_session::{CookieSession, ENGINE_CACHE_DIR, HTTP_CACHE_DIR, SealedJar};
 use crate::downloads::DownloadInputs;
 use crate::ymix_services::YmixServices;
@@ -196,6 +197,7 @@ impl AppGraph {
             mse: None,
             main: None,
             media_proxy: None,
+            on_captured_entry: None,
         };
         let mut candidates = Vec::new();
         let cached_source = engine_source.clone();
@@ -228,6 +230,11 @@ impl AppGraph {
         };
         player_config.media_proxy =
             player_cache.clone().map(|cache| crate::player_cache::proxy(cache, tokio.clone(), &log, remote.clone()));
+        player_config.on_captured_entry = Some({
+            let dumps =
+                BotguardDumpUploads::new(remote.clone(), settings.clone(), tokio.clone(), log.fork("botguard-dump"));
+            Arc::new(move |dump| dumps.offer(dump))
+        });
         let candidates: CandidateSource = {
             let (pending, source) = (pending_player.clone(), player_source.clone());
             Arc::new(move || player_candidates(&pending, &source))
@@ -503,6 +510,7 @@ fn template_for(
         mse: None,
         main: None,
         media_proxy: None,
+        on_captured_entry: None,
     }
 }
 

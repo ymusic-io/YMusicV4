@@ -10017,6 +10017,7 @@ dependencies = [
  "sha2 0.11.1",
  "thiserror 2.0.21",
  "tokio",
+ "tokio-util",
  "url",
  "ym-common",
 ]
@@ -10184,6 +10185,7 @@ dependencies = [
  "chrono",
  "dirs 6.0.0",
  "embed-resource",
+ "flate2",
  "futures",
  "gpui-kit",
  "gpui-pre-wgpu",
@@ -10205,6 +10207,7 @@ dependencies = [
  "rusqlite",
  "serde",
  "serde_json",
+ "tempfile",
  "thiserror 2.0.21",
  "tokio",
  "tray-icon",

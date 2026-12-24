@@ -4,14 +4,16 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
+use tempfile::{NamedTempFile, TempPath};
 use tokio::runtime::Handle;
 use ym_common::log::{DeferredSink, Level, LogSink, Logger, StderrSink, TeeSink};
 use ym_logstore::{LogStore, LogStoreSink};
-use ym_remote_config::{RemoteConfig, RemoteConfigData};
+use ym_remote_config::{FEEDBACK_LOG_MAX_BYTES, RemoteConfig, RemoteConfigData, ServiceError};
 use ym_settings::SettingsStore;
 use ym_telemetry::{ExitMarker, FeedbackReport, LogShipper, ReportPolicy, SentrySink, Telemetry, TelemetryConfig};
 
 use crate::graph::AppGraph;
+use crate::uploads::retrying_upload;
 
 /// Shared with the JVM app: nothing is sent unless this is on.
 pub const CRASH_REPORTS_KEY: &str = "telemetry.crashReports";
@@ -57,51 +59,107 @@ fn feedback_dry_run() -> Option<PathBuf> {
     cfg!(debug_assertions).then(|| std::env::var_os(FEEDBACK_DRY_RUN_ENV)).flatten().map(PathBuf::from)
 }
 
-/// Feedback can go out: this build has a DSN (or a debug dry run is set).
-pub fn feedback_available() -> bool {
-    !sentry_dsn().is_empty() || feedback_dry_run().is_some()
+/// Feedback can go out: to Sentry (this build has a DSN, or a debug dry run is set) or to the config service.
+pub fn feedback_available(remote: &RemoteConfig) -> bool {
+    !sentry_dsn().is_empty() || feedback_dry_run().is_some() || remote.has_service()
 }
 
-/// Sends the whole app log with `subject` (and the user's `message`) as one anonymous Sentry report,
-/// found in triage by the device id; without the log when its export fails or stalls.
+#[derive(Debug, thiserror::Error)]
+pub enum FeedbackError {
+    #[error(transparent)]
+    Report(#[from] ym_telemetry::FeedbackError),
+    #[error("network: feedback log not uploaded: {0}")]
+    Unreachable(ServiceError),
+    #[error("feedback log not uploaded: {0}")]
+    Upload(ServiceError),
+}
+
+/// The Feedback screen's report, which goes two ways that don't depend on each other: an anonymous
+/// Sentry report, and the same text with the whole app log to the config service (the JVM
+/// `FeedbackReports`). Returns the upload's final failure, or the report's, after both were tried.
 pub async fn send_feedback(
     logs: Option<Arc<LogStore>>,
+    remote: Arc<RemoteConfig>,
     settings: Arc<dyn SettingsStore>,
     subject: String,
     message: Option<String>,
     log: Logger,
-) -> Result<(), ym_telemetry::FeedbackError> {
-    let log_gzip = match logs {
-        Some(logs) => {
-            let export = tokio::task::spawn_blocking(move || {
-                let mut gzip = Vec::new();
-                logs.export_gzip(&mut gzip).map(|()| gzip)
-            });
-            match tokio::time::timeout(FEEDBACK_EXPORT_TIMEOUT, export).await {
-                Ok(Ok(Ok(gzip))) => Some(gzip),
-                Ok(Ok(Err(error))) => {
-                    log.warn("log export for feedback failed", Some(&error));
-                    None
-                }
-                Ok(Err(error)) => {
-                    log.warn("log export for feedback failed", Some(&error));
-                    None
-                }
-                Err(_) => {
-                    log.warn("log export for feedback timed out", None);
-                    None
-                }
-            }
-        }
-        None => None,
-    };
+) -> Result<(), FeedbackError> {
+    let report = FeedbackReport { subject: subject.clone(), message: message.clone() };
+    let (reported, uploaded) = tokio::join!(
+        report_feedback(settings, report),
+        upload_feedback(logs, &remote, &subject, message.as_deref(), &log),
+    );
+    if let (Err(report_error), Err(_)) = (&reported, &uploaded) {
+        log.warn("feedback report failed", Some(report_error));
+    }
+    uploaded.and(reported)
+}
+
+/// A no-op in a build without a DSN.
+async fn report_feedback(settings: Arc<dyn SettingsStore>, report: FeedbackReport) -> Result<(), FeedbackError> {
     let dry_run = feedback_dry_run();
     let dsn = if dry_run.is_some() { "https://dryrun@localhost/0" } else { sentry_dsn() };
+    if dsn.is_empty() {
+        return Ok(());
+    }
     let config = telemetry_config(dsn, settings.as_ref());
-    let report = FeedbackReport { subject, message, log_gzip };
-    tokio::task::spawn_blocking(move || ym_telemetry::send_feedback(&config, report, dry_run).map(|_| ()))
+    tokio::task::spawn_blocking(move || ym_telemetry::send_feedback(&config, report, dry_run))
         .await
-        .map_err(|_| ym_telemetry::FeedbackError::Dropped)?
+        .map_err(|_| ym_telemetry::FeedbackError::Dropped)??;
+    Ok(())
+}
+
+async fn upload_feedback(
+    logs: Option<Arc<LogStore>>,
+    remote: &RemoteConfig,
+    subject: &str,
+    message: Option<&str>,
+    log: &Logger,
+) -> Result<(), FeedbackError> {
+    if !remote.has_service() {
+        return Ok(());
+    }
+    let gzipped_log = match logs {
+        Some(logs) => export_log(logs, log).await,
+        None => None,
+    };
+    retrying_upload(log, || remote.upload_feedback(subject, message, gzipped_log.as_deref())).await.map_err(|error| {
+        match error {
+            ServiceError::Transport(_) => FeedbackError::Unreachable(error),
+            _ => FeedbackError::Upload(error),
+        }
+    })
+}
+
+/// `None` when the report must go without the log: its export failed, the log store is stuck, or it
+/// is too large. The file is deleted with the returned path.
+async fn export_log(logs: Arc<LogStore>, log: &Logger) -> Option<TempPath> {
+    let export = tokio::task::spawn_blocking(move || -> std::io::Result<(TempPath, u64)> {
+        let mut file = NamedTempFile::new()?;
+        logs.export_gzip(&mut file)?;
+        let size = file.as_file().metadata()?.len();
+        Ok((file.into_temp_path(), size))
+    });
+    match tokio::time::timeout(FEEDBACK_EXPORT_TIMEOUT, export).await {
+        Ok(Ok(Ok((_, size)))) if size > FEEDBACK_LOG_MAX_BYTES => {
+            log.warn(&format!("feedback goes without the log: {size} bytes gzipped"), None);
+            None
+        }
+        Ok(Ok(Ok((file, _)))) => Some(file),
+        Ok(Ok(Err(error))) => {
+            log.warn("log export for feedback failed", Some(&error));
+            None
+        }
+        Ok(Err(error)) => {
+            log.warn("log export for feedback failed", Some(&error));
+            None
+        }
+        Err(_) => {
+            log.warn("log export for feedback timed out", None);
+            None
+        }
+    }
 }
 
 pub struct LogSetup {

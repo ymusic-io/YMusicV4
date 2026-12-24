@@ -356,11 +356,13 @@ class DynamicEnginePlayer private constructor(
             main: DynamicEngineManager? = null,
             /** The health-checked player bundle's revision, once per session. */
             onBackendVersion: ((Int) -> Unit)? = null,
+            /** The BotGuard dump behind a rejected PO token, once per reject; the cache trims it later. Must return at once. */
+            onBotguardDump: ((CacheStore.Entry) -> Unit)? = null,
         ): DynamicEnginePlayer {
             var nativeMse: NativeMseHost? = null
             val engine = try {
                 DynamicEngine.createEngine(
-                    client, appVersion, dispatcher, logger, engineJs, cacheStore, cookieJar, settings, remoteFeature,
+                    client, appVersion, dispatcher, logger, engineJs, cacheStore, cookieJar, settings, remoteFeature, onBotguardDump,
                 ) { parked ->
                     if (videoSurface != null) nativeMse = bindNativeMse(this, videoSurface)
                     installMainProxy(parked) { cmd ->

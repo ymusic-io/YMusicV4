@@ -29,7 +29,8 @@ kotlin {
             api(project(":kmpCommon"))
             implementation(project(":projectCommon"))
             implementation(project(":log-store")) // installErrorLogs reads the one app log
-            implementation(project(":remote-config")) // errorLogLines, once the config has loaded
+            implementation(project(":remote-config")) // errorLogLines, once the config has loaded; the log uploads
+            implementation(project(":settings")) // BotguardDumpUploads: the reports switch, the last upload's time
             api(Libs.Sentry.kmp)
             implementation(Libs.Kotlinx.coroutinesCore) // bindCrashReporting collects the consent flow
         }

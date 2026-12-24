@@ -36,7 +36,7 @@ R20019 D player main-proxy: host/main/ opened without a command
 R20020 D player main-proxy: no main engine, or the main engine refused the command
 R20021 D player/mintPo answered without a content PO token
 R20022 D engine manager: no engine bundle candidate to boot
-R20023 D log/capture: the cache entry the bundle named (the bg-session dump) could not be read; the report goes without it (logged)
+R20023 D log/capture: the cache entry the bundle named (the bg-session dump) could not be read, so it is not uploaded (logged; the report went out before)
 R20024 D player/remintPo answered "reminted" without a content PO token
 R20025 D engine manager: a remote (untrusted) bundle did not boot and pass its health check within 10 s; the next candidate boots, or the swap is dropped (the JVM E20022)
 R30001 D remote config: the cached config was unreadable and was dropped (captured; defaults used)

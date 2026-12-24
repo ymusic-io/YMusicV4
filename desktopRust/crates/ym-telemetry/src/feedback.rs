@@ -1,25 +1,22 @@
-//! The Feedback screen's report: one anonymous event titled "Feedback: <subject>" carrying the app
-//! log, found in triage by its device id; a message also goes to the feedback inbox, linked to it.
+//! The Feedback screen's report: one anonymous event titled "Feedback: <subject>" found in
+//! triage by its device id; a message also goes to the feedback inbox, linked to it.
 
 use std::borrow::Cow;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use sentry::protocol::{Attachment, Envelope, Event, Level};
+use sentry::protocol::{Envelope, Event, Level};
 use sentry::types::Uuid;
 use sentry::{Client, ClientOptions, Scope, Transport, TransportFactory, TransportOptions};
 
 use crate::{DEVICE_ID_TAG, REPORT_TYPE_TAG, TelemetryConfig};
 
-const LOG_NAME: &str = "ymusic-log.txt.gz";
 const FLUSH_TIMEOUT: Duration = Duration::from_secs(30);
 
 pub struct FeedbackReport {
     pub subject: String,
     pub message: Option<String>,
-    /// The gzipped app log; Sentry's `Attachment` takes the whole buffer.
-    pub log_gzip: Option<Vec<u8>>,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -120,14 +117,6 @@ pub fn send_feedback(
     scope.set_user(Some(sentry::User { id: Some(config.device_id.clone()), ..Default::default() }));
     scope.set_tag(DEVICE_ID_TAG, &config.device_id);
     scope.set_tag(REPORT_TYPE_TAG, "feedback");
-    if let Some(log) = report.log_gzip {
-        scope.add_attachment(Attachment {
-            buffer: log,
-            filename: LOG_NAME.into(),
-            content_type: Some("application/gzip".into()),
-            ..Default::default()
-        });
-    }
     let mut event =
         Event { message: Some(format!("Feedback: {}", report.subject)), level: Level::Info, ..Default::default() };
     // As the JVM app's: every report is its own issue, with the app's tags, on its launch's trace.

@@ -11,8 +11,10 @@ One screen (`YtMsePlayerScreen`) on JVM, iOS, and Android. Video paints in a nat
 BotGuard miller steps log at INFO (`bg interp` / `bg snap start` / `bg snap`
 / `bg generateIT` / `bg mint` / `bg sps=N`). Remill data is a per-session
 `cache/put` file (scope `yt.bg.session`): JSONL `prefix <json>\\n`, fire-and-forget.
-Remote feature `enable_bg_dump`, read at each minter build, gates the file (E20088 still fires,
-without the attachment): `false` = off, a number N = only player.js revisions ≥ N, absent/`true` = on.
+Remote feature `enable_bg_dump`, read at each minter build, gates the file (E20088 fires either way):
+`false` = off, a number N = only player.js revisions ≥ N, absent/`true` = on. A rejected session's file
+never goes to Sentry: the app uploads it to the config service (`/v1/logs/botguard`, at most one a day)
+where remote feature `accept_botguard_logs` is on.
 SPS=1 stops entropy and keeps the file (keepCount 4). SPS=2 (attestation pending)
 waits for the next verdict. SPS=3 appends the SABR request, closes, `log/capture` E20088. Then:
 

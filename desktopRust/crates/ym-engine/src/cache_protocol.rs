@@ -9,18 +9,17 @@ use std::time::Duration;
 use bytes::{Bytes, BytesMut};
 use serde_json::{Map, Value, json};
 use tokio::io::AsyncReadExt;
-use ym_common::log::{CaptureExtras, CapturedFile};
+use ym_common::log::CaptureExtras;
 use ym_quickjs::{PIPE_CAP, Pipe, PipeError, QuickJsRuntime};
 
 use crate::cache::{CacheError, CacheMeta, DiskCacheStore, PutError};
+use crate::engine::CapturedEntrySink;
 use crate::error::WireError;
 use crate::logs::ParkedLoggers;
 use crate::protocol::{Codes, Request, ServeError, serve};
 
 const CODES: Codes = Codes { request: "R20008", failure: "R20009" };
 const CAPTURE: Codes = Codes { request: "R20016", failure: "R20016" };
-/// The JVM host's name for the attached cache entry.
-const CAPTURE_FILE: &str = "bg-session.json";
 const PUT_IDLE_TIMEOUT_MS: u64 = 30_000;
 
 pub(crate) fn install(runtime: &QuickJsRuntime, store: Arc<DiskCacheStore>, parked: Arc<ParkedLoggers>) {
@@ -170,15 +169,16 @@ impl fmt::Display for CapturedFailure {
 impl Error for CapturedFailure {}
 
 /// The bundle reporting a coded failure it declared dead (e.g. a PO token rejection) as the job's
-/// one crash record, with the cache entry it names attached (the bg-session dump), as the JVM host
-/// does.
+/// one crash record, whatever becomes of the dump; `on_captured_entry` then gets the cache entry it
+/// names (the bg-session dump), if there is one.
 pub(crate) fn install_capture(
     runtime: &QuickJsRuntime,
     store: Option<Arc<DiskCacheStore>>,
     parked: Arc<ParkedLoggers>,
+    on_captured_entry: Option<CapturedEntrySink>,
 ) {
     runtime.on_accept("log/capture", move |pipe| {
-        let (store, parked) = (store.clone(), parked.clone());
+        let (parked, entries) = (parked.clone(), store.clone().zip(on_captured_entry.clone()));
         async move {
             let root = parked.root().clone();
             serve(pipe, parked, "log/capture", CAPTURE, &["scope", "key"], async move |request: &Request<'_>| {
@@ -191,28 +191,19 @@ pub(crate) fn install_capture(
                 let mut extras = CaptureExtras::default();
                 extras.props.insert("cache.scope".into(), json!(scope));
                 extras.props.insert("cache.key".into(), json!(key));
-                if let Some(store) = store.clone().filter(|_| !scope.is_empty() && !key.is_empty()) {
+                root.capture_error_with(&failure.message, &failure, &extras);
+                if let Some((store, on_captured_entry)) = entries.filter(|_| !scope.is_empty() && !key.is_empty()) {
                     let (scope, key) = (scope.to_owned(), key.to_owned());
-                    let read = tokio::task::spawn_blocking(move || read_entry(&store, &scope, &key)).await;
-                    match read {
-                        Ok(Ok(Some(bytes))) => extras.files.push(CapturedFile { filename: CAPTURE_FILE.into(), bytes }),
+                    match tokio::task::spawn_blocking(move || store.get(&scope, &key)).await {
+                        Ok(Ok(Some(entry))) => on_captured_entry(entry.path),
                         Ok(Ok(None)) => {}
-                        Ok(Err(error)) => {
-                            root.warn("R20023 the capture's cache entry could not be read", Some(&*error))
-                        }
+                        Ok(Err(error)) => root.warn("R20023 the capture's cache entry could not be read", Some(&error)),
                         Err(error) => root.warn("R20023 the capture's cache entry could not be read", Some(&error)),
                     }
                 }
-                root.capture_error_with(&failure.message, &failure, &extras);
                 Ok(())
             })
             .await
         }
     });
-}
-
-/// Blocking: the entry's whole body, `None` once it is trimmed or was never written.
-fn read_entry(store: &DiskCacheStore, scope: &str, key: &str) -> Result<Option<Vec<u8>>, Box<dyn Error + Send + Sync>> {
-    let Some(entry) = store.get(scope, key)? else { return Ok(None) };
-    Ok(Some(std::fs::read(entry.path)?))
 }

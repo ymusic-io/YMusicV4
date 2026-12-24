@@ -33,18 +33,10 @@ pub fn now_millis() -> i64 {
 }
 
 /// What a crash record carries beside its error, as the JVM app's `captureError` props: values for
-/// the record's `capture` context, and files attached to it.
+/// the record's `capture` context.
 #[derive(Debug, Default)]
 pub struct CaptureExtras {
     pub props: Map<String, Value>,
-    pub files: Vec<CapturedFile>,
-}
-
-#[derive(Debug)]
-pub struct CapturedFile {
-    pub filename: String,
-    /// Sentry's attachment takes the whole buffer.
-    pub bytes: Vec<u8>,
 }
 
 /// Where log lines go: the app log, Sentry breadcrumbs, stderr.
@@ -55,7 +47,7 @@ pub trait LogSink: Send + Sync {
         self.log(Level::Error, trail, message, Some(error));
     }
 
-    /// [`Self::capture_error`] with props and files; a sink that keeps no crash records drops them.
+    /// [`Self::capture_error`] with props; a sink that keeps no crash records drops them.
     fn capture_error_with(
         &self,
         trail: &[Crumb],

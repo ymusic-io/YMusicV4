@@ -1,7 +1,16 @@
 package io.ymusic.remoteconfig
 
+import okio.FileSystem
+import okio.Path
+
 /** WIRE CONTRACT: one [ApiService.pulse] carries at most this many events; the service 413s more. */
 const val PULSE_MAX_EVENTS = 15
+
+/** The largest gzipped log [ApiService.uploadFeedback] may carry: the service's 1 MB body limit less room for the text. */
+const val FEEDBACK_LOG_MAX_BYTES = 1_000_000L
+
+/** WIRE CONTRACT: the service 413s a larger [ApiService.uploadBotguardDump]. */
+const val BOTGUARD_DUMP_MAX_BYTES = 512 * 1024L
 
 /**
  * The service, as the rest of the app is allowed to see it: named calls, typed answers. Everything
@@ -47,4 +56,14 @@ interface ApiService {
      * Throws [kmphttp.HttpStatusException] 503 while the service has no SponsorBlock data yet.
      */
     suspend fun getSkipSegments(videoId: String): List<SkipSegment>
+
+    /** Store a Feedback report's text and [gzippedLog], the app log file on [fileSystem]; null when its export failed. */
+    suspend fun uploadFeedback(subject: String, message: String?, gzippedLog: Path?, fileSystem: FileSystem)
+
+    /**
+     * Store [gzippedDump], the BotGuard session behind a rejected PO token. Throws
+     * [kmphttp.HttpStatusException] 403 when this device is not one the service takes dumps from
+     * ([Features.acceptBotguardLogs]).
+     */
+    suspend fun uploadBotguardDump(gzippedDump: Path, fileSystem: FileSystem)
 }

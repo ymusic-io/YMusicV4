@@ -137,12 +137,13 @@ import io.ymusic.settings.AppSettings
 import io.ymusic.settings.anonymousDeviceId
 import io.ymusic.settings.flow
 import io.ymusic.settings.put
+import io.ymusic.telemetry.BotguardDumpUploads
+import io.ymusic.telemetry.FeedbackReports
 import io.ymusic.telemetry.SentryLogger
 import io.ymusic.telemetry.applyYMusicTelemetry
 import io.ymusic.telemetry.bindCrashReporting
 import io.ymusic.telemetry.bindErrorPolicy
 import io.ymusic.telemetry.bindSentryTags
-import io.ymusic.telemetry.captureFeedbackReport
 import io.ymusic.telemetry.installErrorLogs
 import io.ymusic.telemetry.installSentryDesktopOsContext
 import io.ymusic.telemetry.installSentryDeviceId
@@ -1051,6 +1052,16 @@ private suspend fun buildGraph(
         )
     }
 
+    val botguardDumps = BotguardDumpUploads(
+        api = api,
+        remoteConfig = remoteConfig,
+        settings = settings,
+        stagedFile = File(session.cacheRoot, BOTGUARD_DUMP_NAME).absolutePath.toPath(),
+        fileSystem = FileSystem.SYSTEM,
+        scope = backgroundScope,
+        now = { System.currentTimeMillis() },
+        log = rootLogger.fork("botguard-dump"),
+    )
     var ytEngine: io.ymusic.player.YtEngine? = null
     val player = withContext(Dispatchers.Main) {
         if (mediaProblem == null) wireVideoOnce(backgroundScope)
@@ -1084,6 +1095,7 @@ private suspend fun buildGraph(
                             runningBundles.player = version
                             backgroundScope.launch { settings.put(AppSettings.lastLoadedPlayerJsVer, version) }
                         },
+                        onBotguardDump = { dump -> botguardDumps.offer(dump::open) },
                     ).also {
                         ytEngine = it
                         mseViewportPlayer = it
@@ -1187,6 +1199,14 @@ private suspend fun buildGraph(
         null
     }
 
+    val feedbackExportName = DevInstance.workspaceTag?.let { "dev$it-$FEEDBACK_LOG_NAME" } ?: FEEDBACK_LOG_NAME
+    val feedback = FeedbackReports(
+        api = api,
+        logStore = logStore,
+        exportFile = File(System.getProperty("java.io.tmpdir"), feedbackExportName).absolutePath.toPath(),
+        fileSystem = FileSystem.SYSTEM,
+        log = rootLogger.fork("feedback"),
+    )
     val windowResizing = MutableStateFlow(false)
     val graph = AppGraph(
         engines,
@@ -1261,7 +1281,7 @@ private suspend fun buildGraph(
         devYmixUrl = DEV_YMIX_URL.ifEmpty { null },
         deviceName = ::desktopHostName,
         remoteConfig = remoteConfig.config,
-        captureFeedbackReport = captureFeedbackReportAction.takeIf { SENTRY_DSN.isNotEmpty() },
+        captureFeedbackReport = feedback::send.takeIf { SENTRY_DSN.isNotEmpty() || api != null },
         platformInfo = "${System.getProperty("os.name")} ${System.getProperty("os.version")} · ${desktopArch()}",
         createDocument = { name, _ -> pickSaveFile(name)?.let { file -> withContext(Dispatchers.IO) { FileSystem.SYSTEM.sink(file.toOkioPath()) } } },
         openDocument = { _ -> pickOpenFile()?.let { file -> withContext(Dispatchers.IO) { FileSystem.SYSTEM.source(file.toOkioPath()) } } },
@@ -1706,28 +1726,6 @@ private fun saveWindowPrefs(size: DpSize, position: WindowPosition) {
     }
 }
 
-/** Sends the app logs as one anonymous Sentry report for the Feedback screen. */
-private val captureFeedbackReportAction: suspend (String, String?) -> Unit = { subject, message ->
-    withContext(Dispatchers.IO) {
-        val exportName = DevInstance.workspaceTag?.let { "dev$it-$FEEDBACK_LOG_NAME" } ?: FEEDBACK_LOG_NAME
-        val export = File(System.getProperty("java.io.tmpdir"), exportName)
-        // The report still goes without the log when the export fails or the log store is stuck.
-        val attachments = try {
-            withTimeoutOrNull(FEEDBACK_EXPORT_TIMEOUT_MS) { logStore.exportGzip(FileSystem.SYSTEM, export.absolutePath.toPath()) }
-                ?.let { listOf(io.sentry.kotlin.multiplatform.Attachment(export.absolutePath, FEEDBACK_LOG_NAME, "application/gzip")) }
-                ?: emptyList<io.sentry.kotlin.multiplatform.Attachment>().also {
-                    rootLogger.fork("feedback").log(Logger.Level.WARN, "log export for feedback timed out")
-                }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            rootLogger.fork("feedback").log(Logger.Level.WARN, "log export for feedback failed", e)
-            emptyList()
-        }
-        captureFeedbackReport(subject, message, attachments)
-    }
-}
-
 /** The "save as" dialog for a playlist backup; null when canceled. */
 private suspend fun pickSaveFile(suggestedName: String): File? {
     val title = getString(Res.string.playlist_menu_backup)
@@ -1972,4 +1970,4 @@ private fun Booting(content: @Composable () -> Unit) {
 }
 
 private const val FEEDBACK_LOG_NAME = "ymusic-log.txt.gz"
-private const val FEEDBACK_EXPORT_TIMEOUT_MS = 15_000L
+private const val BOTGUARD_DUMP_NAME = "bg-session.json.gz"

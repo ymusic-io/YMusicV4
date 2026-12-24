@@ -1,6 +1,7 @@
 package io.ymusic.remoteconfig
 
 import io.ymusic.remoteconfig.PulseEvent.Companion.value
+import kmpcommon.io.AsyncSource
 import kmpcommon.io.buffer
 import kmphttp.HttpStatusException
 import kmphttp.HttpUrl
@@ -9,6 +10,7 @@ import kmphttp.KmpHttpClient
 import kmphttp.MediaTypeX.toMediaType
 import kmphttp.Request
 import kmphttp.RequestBody
+import kmphttp.RequestBodyX.asOneshotRequestBody
 import kmphttp.RequestBodyX.asRequestBody
 import kmphttp.RequestBodyX.toRequestBody
 import kmphttp.RequestBuilder
@@ -22,9 +24,15 @@ import kmphttp.utf8String
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
+import okio.Buffer
+import okio.FileSystem
+import okio.Path
+import okio.Source
 import okio.use
 import projectcommon.json.objects
 import projectcommon.json.string
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * The real [ApiService], over [KmpHttpClient]. Holds everything request-shaped: the base url and
@@ -128,10 +136,41 @@ class HttpApiService(
         }
     }
 
+    override suspend fun uploadFeedback(subject: String, message: String?, gzippedLog: Path?, fileSystem: FileSystem) {
+        val writer = JsonWriter.Sync()
+        with(writer) {
+            beginObject()
+            name("subject").value(subject)
+            message?.let { name("message").value(it) }
+            endObject()
+        }
+        val head = writer.buffer.writeByte('\n'.code)
+        withContext(Dispatchers.IO) {
+            val logSize = gzippedLog?.let { checkNotNull(fileSystem.metadata(it).size) { "no size: $it" } } ?: 0L
+            val length = head.size + logSize
+            HeadThenFile(head, gzippedLog?.let(fileSystem::source)).use { source ->
+                upload("feedback", source.asOneshotRequestBody("application/octet-stream".toMediaType(), length))
+            }
+        }
+    }
+
+    override suspend fun uploadBotguardDump(gzippedDump: Path, fileSystem: FileSystem) =
+        upload("botguard", gzippedDump.asRequestBody(fileSystem, "application/gzip".toMediaType()))
+
+    private suspend fun upload(kind: String, body: RequestBody) {
+        val url = url().addPathSegment("v1").addPathSegment("logs").addPathSegment(kind).build()
+        exchange(request(url).post(body).build(), UPLOAD_TIMEOUT) { response ->
+            if (!response.isSuccessful) throw HttpStatusException(response.code)
+        }
+    }
+
     // Off the caller's thread end to end: on JVM, closing an okhttp response drains the rest of a
     // cache-written body over the socket, a blocking read.
-    private suspend fun <T> exchange(request: Request, read: suspend (Response) -> T): T =
-        withContext(Dispatchers.IO) { client.execute(request).use { read(it) } }
+    private suspend fun <T> exchange(
+        request: Request,
+        timeout: Duration? = client.defaultExecuteTimeout,
+        read: suspend (Response) -> T,
+    ): T = withContext(Dispatchers.IO) { client.execute(request, timeout = timeout).use { read(it) } }
 
     private fun linkUrl(id: String? = null): HttpUrl {
         val url = url().addPathSegment("v1").addPathSegment("link")
@@ -169,5 +208,17 @@ class HttpApiService(
         const val HEADER_API_KEY = "x-api-key"
         const val HEADER_ENGINE_JS_VER = "x-engine-js-ver"
         const val HEADER_PLAYER_JS_VER = "x-player-js-ver"
+
+        /** A log takes longer to send than any answer takes to arrive. */
+        private val UPLOAD_TIMEOUT = 60.seconds
+    }
+}
+
+private class HeadThenFile(private val head: Buffer, private val file: Source?) : AsyncSource {
+    override suspend fun read(sink: Buffer, byteCount: Long): Long =
+        if (head.exhausted()) file?.read(sink, byteCount) ?: -1L else head.read(sink, byteCount)
+
+    override fun close() {
+        file?.close()
     }
 }

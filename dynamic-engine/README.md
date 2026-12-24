@@ -68,6 +68,12 @@ Module detail for the one-line summary in the root [`AGENTS.md`](../AGENTS.md) �
   `{length:5}`). Do **not** carry discover `CONFIG_BBD` traps. Playground **MSE** tab:
   `./gradlew :playground:run`.
 
+- **`log/capture`** — the bundle's crash record: one-shot `{code, message, scope?, key?}` becomes one
+  `Logger.captureError`, always, without a file. When `scope`/`key` name a cache entry (player.js: the BotGuard dump of
+  a rejected PO token), `DynamicEnginePlayer.create(onBotguardDump = …)` gets that entry afterwards. The module knows
+  nothing of what becomes of it: the shells hand it to `:telemetry`'s `BotguardDumpUploads`, which copies it at once,
+  since the bundle trims the scope and the engine may close right after.
+
 - **Planned** — file / fs / sqlite; `base.js` bootstrap inside `DynamicEnginePlayer`.
 
 - **Targets** — pure commonMain; targets = `:quickjs`'s (jvm/android/ios/macos/linux).
