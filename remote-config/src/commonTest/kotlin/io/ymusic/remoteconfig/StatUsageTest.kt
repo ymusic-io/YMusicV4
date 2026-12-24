@@ -33,6 +33,11 @@ private class FakePulseApi : ApiService {
     override suspend fun closeDeviceLink(id: String) = throw UnsupportedOperationException()
 
     override suspend fun getSkipSegments(videoId: String): List<SkipSegment> = throw UnsupportedOperationException()
+
+    override suspend fun uploadFeedback(subject: String, message: String?, gzippedLog: Path?, fileSystem: FileSystem) =
+        throw UnsupportedOperationException()
+
+    override suspend fun uploadBotguardDump(gzippedDump: Path, fileSystem: FileSystem) = throw UnsupportedOperationException()
 }
 
 class StatUsageTest {

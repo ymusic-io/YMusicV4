@@ -190,6 +190,9 @@ class Features(private val flags: JsonObject = EMPTY_JSON) {
     /** Whether playback reads and fills the player cache; downloads still reuse what it holds. */
     val playerCacheEnabled: Boolean get() = flags.boolOrNull("playerCacheEnabled") ?: true
 
+    /** Whether the service takes this device's BotGuard dumps ([ApiService.uploadBotguardDump]); it picks the devices. */
+    val acceptBotguardLogs: Boolean get() = flags.boolOrNull("accept_botguard_logs") ?: false
+
     /** The ymix service's base url (an `https://` origin): ymusic accounts, ymix rooms and the ymix store; null = no ymix. */
     val ymixUrl: String? get() = flags.stringOrNull("ymixUrl")?.trim()?.takeIf { it.isNotEmpty() }
 
