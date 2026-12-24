@@ -89,6 +89,7 @@ mod telemetry;
 #[cfg(unix)]
 mod termination;
 mod tray_popup;
+mod uploads;
 mod video_details;
 mod video_layer;
 #[cfg(target_os = "linux")]

@@ -1,5 +1,5 @@
 //! Feedback: the anonymous ids a report needs, GitHub / email with them filled in, and a message
-//! sent through Sentry with the app log (JVM `FeedbackScreen.kt` / `captureFeedbackReportAction`).
+//! sent through Sentry, and with the app log to the config service (JVM `FeedbackScreen.kt` / `FeedbackReports`).
 
 use std::rc::Rc;
 
@@ -177,12 +177,12 @@ impl MessageDialog {
             return;
         }
         let graph = cx.global::<AppGraph>();
-        let (settings, log) = (graph.settings.clone(), graph.log.fork("feedback"));
+        let (remote, settings, log) = (graph.remote.clone(), graph.settings.clone(), graph.log.fork("feedback"));
         let logs = cx.try_global::<AppLogs>().and_then(|logs| logs.0.clone());
         let failure_log = log.clone();
         let send = on_core(cx, async move {
             if let Err(error) =
-                crate::telemetry::send_feedback(logs, settings, message.clone(), Some(message), log).await
+                crate::telemetry::send_feedback(logs, remote, settings, message.clone(), Some(message), log).await
             {
                 failure_log.capture_error("feedback report capture failed", &error);
             }
@@ -378,7 +378,7 @@ impl Render for FeedbackView {
                 t(Str::FeedbackEmailHint),
                 mailto,
             ))
-            .when(feedback_available(), |column| {
+            .when(feedback_available(&graph.remote), |column| {
                 column.child(h_flex().justify_center().child(if self.sent {
                     div()
                         .id("feedback-sent")
