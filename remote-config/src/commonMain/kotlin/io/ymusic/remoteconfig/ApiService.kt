@@ -6,12 +6,6 @@ import okio.Path
 /** WIRE CONTRACT: one [ApiService.pulse] carries at most this many events; the service 413s more. */
 const val PULSE_MAX_EVENTS = 15
 
-/** The largest gzipped log [ApiService.uploadFeedback] may carry: the service's 1 MB body limit less room for the text. */
-const val FEEDBACK_LOG_MAX_BYTES = 1_000_000L
-
-/** WIRE CONTRACT: the service 413s a larger [ApiService.uploadBotguardDump]. */
-const val BOTGUARD_DUMP_MAX_BYTES = 512 * 1024L
-
 /**
  * The service, as the rest of the app is allowed to see it: named calls, typed answers. Everything
  * about *reaching* it — the url, the common query params, keys, headers — lives behind this
@@ -57,7 +51,10 @@ interface ApiService {
      */
     suspend fun getSkipSegments(videoId: String): List<SkipSegment>
 
-    /** Store a Feedback report's text and [gzippedLog], the app log file on [fileSystem]; null when its export failed. */
+    /**
+     * Store a Feedback report's text and [gzippedLog], the app log file on [fileSystem]; null when its export
+     * failed. Throws [kmphttp.HttpStatusException] 413 when the log is larger than the service takes.
+     */
     suspend fun uploadFeedback(subject: String, message: String?, gzippedLog: Path?, fileSystem: FileSystem)
 
     /**

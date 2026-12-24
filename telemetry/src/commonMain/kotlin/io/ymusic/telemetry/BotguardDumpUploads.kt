@@ -1,7 +1,7 @@
 package io.ymusic.telemetry
 
 import io.ymusic.remoteconfig.ApiService
-import io.ymusic.remoteconfig.BOTGUARD_DUMP_MAX_BYTES
+import io.ymusic.remoteconfig.Features
 import io.ymusic.remoteconfig.RemoteConfig
 import io.ymusic.settings.AppSettings
 import io.ymusic.settings.SettingsStore
@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okio.FileSystem
 import okio.Path
 import okio.buffer
@@ -25,8 +26,9 @@ import okio.use
 
 /**
  * Sends the BotGuard session behind a rejected PO token to the config service
- * ([ApiService.uploadBotguardDump]): at most one a day, only while anonymous reports are on and the service
- * takes this device's dumps. Best effort: a dump that does not go is a log line, never a crash record.
+ * ([ApiService.uploadBotguardDump]): only while anonymous reports are on and the service takes this device's
+ * dumps, and at most one per [Features.botguardLogsThrottleMs]. Best effort: a dump that does not go is a
+ * log line, never a crash record.
  */
 class BotguardDumpUploads(
     /** Null when this build has no service: nothing is ever sent. */
@@ -41,49 +43,40 @@ class BotguardDumpUploads(
     private val now: () -> Long,
     private val log: Logger,
 ) {
+    /** One upload at a time: they share [stagedFile] and the throttle. */
     private val running = Mutex()
 
-    /** Returns at once. [open] is called right after, on [Dispatchers.IO]: the engine's cache may trim the dump later. */
+    /** Returns at once. [open] is called on [Dispatchers.IO] when its turn comes: a dump the engine's cache trimmed by then is not sent. */
     fun offer(open: () -> AsyncSource) {
-        if (api == null || !running.tryLock()) return
+        if (api == null) return
         scope.launch(Dispatchers.IO) {
             try {
-                if (isWanted()) upload(api, open)
+                running.withLock { if (isWanted()) upload(api, open) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 log.log(Logger.Level.WARN, "BotGuard dump not uploaded", e)
-            } finally {
-                running.unlock()
             }
         }
     }
 
     private suspend fun isWanted(): Boolean {
         if (!settings.flow(AppSettings.crashReports).value) return false
-        if (!remoteConfig.awaitLoaded().features.acceptBotguardLogs) return false
+        val features = remoteConfig.awaitLoaded().features
+        if (!features.acceptBotguardLogs) return false
         val uploadedAt = settings.flow(AppSettings.botguardDumpUploadedAt).value.toLongOrNull() ?: return true
-        return now() - uploadedAt !in 0 until UPLOAD_INTERVAL_MS
+        return now() - uploadedAt !in 0 until features.botguardLogsThrottleMs
     }
 
     private suspend fun upload(api: ApiService, open: () -> AsyncSource) {
         try {
             stagedFile.parent?.let { fileSystem.createDirectories(it) }
             open().use { dump -> fileSystem.sink(stagedFile).gzip().buffer().use { it.writeAll(dump) } }
-            val size = fileSystem.metadata(stagedFile).size ?: 0L
-            if (size > BOTGUARD_DUMP_MAX_BYTES) {
-                log.log(Logger.Level.WARN, "BotGuard dump not uploaded: $size bytes gzipped")
-                return
-            }
             retryingUpload(log) { api.uploadBotguardDump(stagedFile, fileSystem) }
             settings.put(AppSettings.botguardDumpUploadedAt, now().toString())
-            log.info("BotGuard dump uploaded: $size bytes gzipped")
+            log.info("BotGuard dump uploaded")
         } finally {
             fileSystem.deleteStaged(stagedFile, log)
         }
-    }
-
-    private companion object {
-        const val UPLOAD_INTERVAL_MS = 24 * 60 * 60 * 1000L
     }
 }

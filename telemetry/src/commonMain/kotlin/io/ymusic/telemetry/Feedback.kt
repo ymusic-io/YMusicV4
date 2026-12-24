@@ -4,8 +4,8 @@ import io.sentry.kotlin.multiplatform.Sentry
 import io.sentry.kotlin.multiplatform.protocol.UserFeedback
 import io.ymusic.logstore.LogStore
 import io.ymusic.remoteconfig.ApiService
-import io.ymusic.remoteconfig.FEEDBACK_LOG_MAX_BYTES
 import kmpcommon.log.Logger
+import kmphttp.HttpStatusException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -53,22 +53,23 @@ class FeedbackReports(
     private suspend fun upload(api: ApiService, subject: String, message: String?) {
         try {
             val gzippedLog = exportFile.takeIf { exportLog() }
-            retryingUpload(log) { api.uploadFeedback(subject, message, gzippedLog, fileSystem) }
+            try {
+                retryingUpload(log) { api.uploadFeedback(subject, message, gzippedLog, fileSystem) }
+            } catch (e: HttpStatusException) {
+                if (e.code != 413 || gzippedLog == null) throw e
+                log.log(Logger.Level.WARN, "feedback goes without the log: too large", e)
+                retryingUpload(log) { api.uploadFeedback(subject, message, null, fileSystem) }
+            }
         } finally {
             fileSystem.deleteStaged(exportFile, log)
         }
     }
 
-    /** False when the report must go without the log: its export failed, the log store is stuck, or it is too large. */
+    /** False when the report must go without the log: its export failed or the log store is stuck. */
     private suspend fun exportLog(): Boolean {
         try {
             withTimeoutOrNull(EXPORT_TIMEOUT_MS) { logStore.exportGzip(fileSystem, exportFile) }
                 ?: return false.also { log.log(Logger.Level.WARN, "log export for feedback timed out") }
-            val size = fileSystem.metadata(exportFile).size ?: 0L
-            if (size > FEEDBACK_LOG_MAX_BYTES) {
-                log.log(Logger.Level.WARN, "feedback goes without the log: $size bytes gzipped")
-                return false
-            }
             return true
         } catch (e: CancellationException) {
             throw e

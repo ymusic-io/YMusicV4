@@ -193,6 +193,9 @@ class Features(private val flags: JsonObject = EMPTY_JSON) {
     /** Whether the service takes this device's BotGuard dumps ([ApiService.uploadBotguardDump]); it picks the devices. */
     val acceptBotguardLogs: Boolean get() = flags.boolOrNull("accept_botguard_logs") ?: false
 
+    /** How long after an uploaded BotGuard dump the next may go; the service sets 0 for its test devices. */
+    val botguardLogsThrottleMs: Long get() = flags.longOrNull("botguard_logs_throttle_ms") ?: DEFAULT_BOTGUARD_LOGS_THROTTLE_MS
+
     /** The ymix service's base url (an `https://` origin): ymusic accounts, ymix rooms and the ymix store; null = no ymix. */
     val ymixUrl: String? get() = flags.stringOrNull("ymixUrl")?.trim()?.takeIf { it.isNotEmpty() }
 
@@ -215,6 +218,7 @@ class Features(private val flags: JsonObject = EMPTY_JSON) {
 }
 
 private val EMPTY_JSON = JsonObject(emptyMap())
+private const val DEFAULT_BOTGUARD_LOGS_THROTTLE_MS = 24 * 60 * 60 * 1000L
 
 private fun JsonWriter.element(element: JsonElement): JsonWriter {
     when (element) {
