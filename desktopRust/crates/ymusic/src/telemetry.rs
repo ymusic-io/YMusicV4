@@ -8,7 +8,7 @@ use tempfile::{NamedTempFile, TempPath};
 use tokio::runtime::Handle;
 use ym_common::log::{DeferredSink, Level, LogSink, Logger, StderrSink, TeeSink};
 use ym_logstore::{LogStore, LogStoreSink};
-use ym_remote_config::{FEEDBACK_LOG_MAX_BYTES, RemoteConfig, RemoteConfigData, ServiceError};
+use ym_remote_config::{RemoteConfig, RemoteConfigData, ServiceError};
 use ym_settings::SettingsStore;
 use ym_telemetry::{ExitMarker, FeedbackReport, LogShipper, ReportPolicy, SentrySink, Telemetry, TelemetryConfig};
 
@@ -124,29 +124,27 @@ async fn upload_feedback(
         Some(logs) => export_log(logs, log).await,
         None => None,
     };
-    retrying_upload(log, || remote.upload_feedback(subject, message, gzipped_log.as_deref())).await.map_err(|error| {
-        match error {
-            ServiceError::Transport(_) => FeedbackError::Unreachable(error),
-            _ => FeedbackError::Upload(error),
-        }
+    let mut uploaded = retrying_upload(log, || remote.upload_feedback(subject, message, gzipped_log.as_deref())).await;
+    if let (Err(error @ ServiceError::Status(413)), Some(_)) = (&uploaded, &gzipped_log) {
+        log.warn("feedback goes without the log: too large", Some(error));
+        uploaded = retrying_upload(log, || remote.upload_feedback(subject, message, None)).await;
+    }
+    uploaded.map_err(|error| match error {
+        ServiceError::Transport(_) => FeedbackError::Unreachable(error),
+        _ => FeedbackError::Upload(error),
     })
 }
 
-/// `None` when the report must go without the log: its export failed, the log store is stuck, or it
-/// is too large. The file is deleted with the returned path.
+/// `None` when the report must go without the log: its export failed or the log store is stuck. The
+/// file is deleted with the returned path.
 async fn export_log(logs: Arc<LogStore>, log: &Logger) -> Option<TempPath> {
-    let export = tokio::task::spawn_blocking(move || -> std::io::Result<(TempPath, u64)> {
+    let export = tokio::task::spawn_blocking(move || -> std::io::Result<TempPath> {
         let mut file = NamedTempFile::new()?;
         logs.export_gzip(&mut file)?;
-        let size = file.as_file().metadata()?.len();
-        Ok((file.into_temp_path(), size))
+        Ok(file.into_temp_path())
     });
     match tokio::time::timeout(FEEDBACK_EXPORT_TIMEOUT, export).await {
-        Ok(Ok(Ok((_, size)))) if size > FEEDBACK_LOG_MAX_BYTES => {
-            log.warn(&format!("feedback goes without the log: {size} bytes gzipped"), None);
-            None
-        }
-        Ok(Ok(Ok((file, _)))) => Some(file),
+        Ok(Ok(Ok(file))) => Some(file),
         Ok(Ok(Err(error))) => {
             log.warn("log export for feedback failed", Some(&error));
             None
