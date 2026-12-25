@@ -14,11 +14,14 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okio.Buffer
 import okio.ByteString
+import okio.ByteString.Companion.encodeUtf8
 import okio.FileSystem
 import okio.Path
 
 /** The oldest remote config a bundle accepts: every use of one refreshes a config older than this. */
 const val BUNDLE_CONFIG_MAX_AGE_MS: Long = 10 * 60 * 1000L
+
+private const val MAX_REJECTED_BUNDLES = 20
 
 /**
  * Where an updatable JS bundle (engine.js, player.js) comes from: the build's EMBEDDED copy is
@@ -43,11 +46,25 @@ interface JsSourceProvider {
     val published: Flow<SignedBundleRef?>
 
     /** Download [remote] and verify its signature (a mismatch throws [BundleSignatureException]).
-     *  Nothing is kept: the caller boots it, and [store]s it only once it booted. */
+     *  Nothing is kept: the caller [stage]s it, boots it, and [store]s it only once it booted. */
     suspend fun download(remote: SignedBundleRef): VerifiedBundle
 
-    /** Cache [bundle] for [getCached]. */
+    /** Cache [bundle] for [getCached]; a staged copy of it or of an older version is dropped. */
     suspend fun store(bundle: VerifiedBundle)
+
+    /** The [stage]d bundle — local reads only — when it verifies, is newer than the cache and the
+     *  embed, and was never [reject]ed; null otherwise (a stale or broken one is dropped). */
+    suspend fun getStaged(): VerifiedBundle? = null
+
+    /** Keep [bundle] for [getStaged] until it boots ([store]) or will not ([reject]): the next
+     *  session boots it, in this launch or a later one. */
+    suspend fun stage(bundle: VerifiedBundle) = Unit
+
+    /** Whether [remote] once failed to boot here ([reject]): it is not downloaded again. */
+    suspend fun isRejected(remote: SignedBundleRef): Boolean = false
+
+    /** [bundle] failed to boot: it leaves staging and is never staged or booted here again. */
+    suspend fun reject(bundle: VerifiedBundle) = Unit
 }
 
 /** A downloaded remote bundle whose signature checked out. */
@@ -154,11 +171,14 @@ class StaticJsSource(private val source: String, private val version: Long = 0L)
 
 /**
  * The file-backed [JsSourceProvider]: the cached bundle and its metadata live under [directory]
- * (`bundle.js` + `bundle.meta`), the embedded copy loads lazily through [embedSource]. A torn,
- * corrupt or tampered cache reads as absent, never an error: the embed is always there.
+ * (`bundle.js` + `bundle.meta`), a downloaded one that has not booted yet beside it (`staged.js` +
+ * `staged.meta`, whose fourth line is the url), and one line per bundle that would not boot in
+ * `rejected` (`<version> <sha256 hex> <signature>`). The embedded copy loads lazily through
+ * [embedSource]. A torn, corrupt or tampered file reads as absent, never an error: the embed is
+ * always there. The Rust app keeps the same files in the same format.
  *
- * The disk is not trusted — any process of this user can rewrite those files — so the cached
- * bundle is re-hashed and its stored signature re-checked on every [getCached].
+ * The disk is not trusted — any process of this user can rewrite those files — so a cached or
+ * staged bundle is re-hashed and its stored signature re-checked on every read.
  */
 class DefaultJsSourceProvider(
     private val client: KmpHttpClient,
@@ -184,26 +204,69 @@ class DefaultJsSourceProvider(
 
     private val bundleFile get() = directory / "bundle.js"
     private val metaFile get() = directory / "bundle.meta"
+    private val stagedFile get() = directory / "staged.js"
+    private val stagedMetaFile get() = directory / "staged.meta"
+    private val rejectedFile get() = directory / "rejected"
 
-    private class Meta(val version: Long, val storedAt: Long, val signature: String)
+    private class Meta(val version: Long, val storedAt: Long, val signature: String, val url: String = "")
 
-    private fun readMeta(): Meta? = try {
-        if (!fileSystem.exists(metaFile)) {
+    private class Rejection(val version: Long, val sha256: String, val signature: String)
+
+    private fun readMeta(file: Path = metaFile): Meta? = try {
+        if (!fileSystem.exists(file)) {
             null
         } else {
-            val lines = fileSystem.read(metaFile) { readUtf8() }.lines()
+            val lines = fileSystem.read(file) { readUtf8() }.lines()
             val version = lines.getOrNull(0)?.toLongOrNull()
             val storedAt = lines.getOrNull(1)?.toLongOrNull()
-            if (version == null || storedAt == null) null else Meta(version, storedAt, lines.getOrNull(2).orEmpty())
+            if (version == null || storedAt == null) {
+                null
+            } else {
+                Meta(version, storedAt, lines.getOrNull(2).orEmpty(), lines.getOrNull(3).orEmpty())
+            }
         }
-    } catch (e: okio.IOException) {
-        log?.log(Logger.Level.WARN, "bundle meta unreadable — treating as no cache", e)
+    } catch (error: okio.IOException) {
+        log?.log(Logger.Level.WARN, "bundle meta ${file.name} unreadable — treating as absent", error)
         null
     }
 
     private fun writeMeta(meta: Meta) {
         fileSystem.createDirectories(directory)
         fileSystem.write(metaFile) { writeUtf8("${meta.version}\n${meta.storedAt}\n${meta.signature}\n") }
+    }
+
+    private fun writeAtomically(file: Path, bytes: ByteString) {
+        fileSystem.createDirectories(directory)
+        val partial = directory / "${file.name}.tmp"
+        fileSystem.write(partial) { write(bytes) }
+        fileSystem.atomicMove(partial, file)
+    }
+
+    private fun readBytes(file: Path): Buffer? = try {
+        if (!fileSystem.exists(file)) null else fileSystem.read(file) { Buffer().also { readAll(it) } }
+    } catch (error: okio.IOException) {
+        log?.log(Logger.Level.WARN, "bundle ${file.name} unreadable — treating as absent", error)
+        null
+    }
+
+    private fun readRejected(): List<Rejection> = try {
+        if (!fileSystem.exists(rejectedFile)) {
+            emptyList()
+        } else {
+            fileSystem.read(rejectedFile) { readUtf8() }.lines().mapNotNull { line ->
+                val parts = line.split(' ')
+                val version = parts.getOrNull(0)?.toLongOrNull()
+                if (version == null || parts.size < 3) null else Rejection(version, parts[1], parts[2])
+            }
+        }
+    } catch (error: okio.IOException) {
+        log?.log(Logger.Level.WARN, "rejected $name bundles unreadable — treating as none", error)
+        emptyList()
+    }
+
+    private fun dropStaged() {
+        fileSystem.delete(stagedFile, mustExist = false)
+        fileSystem.delete(stagedMetaFile, mustExist = false)
     }
 
     private fun authentic(version: Long, bytes: Buffer, signature: String): Boolean =
@@ -258,6 +321,62 @@ class DefaultJsSourceProvider(
                 fileSystem.createDirectories(directory)
                 fileSystem.write(bundleFile) { write(bundle.bytes) }
                 writeMeta(Meta(bundle.version, now(), bundle.remote.signature))
+                val staged = readMeta(stagedMetaFile)
+                if (staged != null && staged.version <= bundle.version) dropStaged()
+            }
+        }
+    }
+
+    override suspend fun getStaged(): VerifiedBundle? = lock.withLock {
+        withContext(ioDispatcher) {
+            val meta = readMeta(stagedMetaFile)
+            val floor = maxOf(embedVersion, readMeta()?.version ?: Long.MIN_VALUE)
+            val bytes = if (meta != null && meta.version > floor) readBytes(stagedFile) else null
+            val bundle = when {
+                meta == null || bytes == null -> null
+                !authentic(meta.version, bytes, meta.signature) -> {
+                    log?.log(Logger.Level.WARN, "staged $name bundle v${meta.version} fails its signature — dropped")
+                    null
+                }
+                else -> {
+                    val snapshot = bytes.readByteString()
+                    val sha256 = snapshot.sha256().hex()
+                    if (readRejected().any { it.version == meta.version && it.sha256 == sha256 }) {
+                        null
+                    } else {
+                        VerifiedBundle(SignedBundleRef(meta.version, meta.url, meta.signature), snapshot.utf8(), snapshot)
+                    }
+                }
+            }
+            if (bundle == null) dropStaged()
+            bundle
+        }
+    }
+
+    override suspend fun stage(bundle: VerifiedBundle) {
+        lock.withLock {
+            withContext(ioDispatcher) {
+                writeAtomically(stagedFile, bundle.bytes)
+                val meta = "${bundle.version}\n${now()}\n${bundle.remote.signature}\n${bundle.remote.url}\n"
+                writeAtomically(stagedMetaFile, meta.encodeUtf8())
+            }
+        }
+    }
+
+    override suspend fun isRejected(remote: SignedBundleRef): Boolean = lock.withLock {
+        withContext(ioDispatcher) {
+            readRejected().any { it.version == remote.version && it.signature == remote.signature }
+        }
+    }
+
+    override suspend fun reject(bundle: VerifiedBundle) {
+        lock.withLock {
+            withContext(ioDispatcher) {
+                val entry = Rejection(bundle.version, bundle.bytes.sha256().hex(), bundle.remote.signature)
+                val kept = (readRejected() + entry).takeLast(MAX_REJECTED_BUNDLES)
+                val text = kept.joinToString("") { "${it.version} ${it.sha256} ${it.signature}\n" }
+                writeAtomically(rejectedFile, text.encodeUtf8())
+                if (readMeta(stagedMetaFile)?.version == bundle.version) dropStaged()
             }
         }
     }

@@ -58,7 +58,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
@@ -183,14 +183,14 @@ class MsePlayer internal constructor(
     private var viewportW: Int = 640
     private var viewportH: Int = 360
 
-    /** A newer published player.js, downloaded and verified, waiting for the next session to boot it. */
+    /** A newer published player.js this process downloaded and staged, for its next session to boot. */
     private val pendingPlayerJs = MutableStateFlow<VerifiedBundle?>(null)
 
     /** Published player.js that failed its signature or its boot — not tried again by this player. */
     private val rejectedPlayerJs = MutableStateFlow<Set<SignedBundleRef>>(emptySet())
 
     private val bundleWatch: Job = cleanupScope.launch {
-        playerJs.published.conflate().collect { remote -> if (remote != null) download(remote) }
+        playerJs.published.collectLatest { remote -> if (remote != null) download(remote) }
     }
 
     override fun init() {
@@ -444,20 +444,65 @@ class MsePlayer internal constructor(
         _status.update { it.copy(state = PlaybackState.Uninitialized(isInitializing = false)) }
     }
 
+    /** A newer [remote] is downloaded (retried after each of [PLAYER_JS_RETRY_DELAYS_MS]) and staged: the next session boots it, in this launch or a later one. */
     private suspend fun download(remote: SignedBundleRef) {
         try {
             if (remote in rejectedPlayerJs.value || pendingPlayerJs.value?.remote == remote) return
+            if (playerJs.isRejected(remote)) return
             if (remote.version <= (playerJs.getCached()?.second ?: playerJs.getEmbed().second)) return
-            pendingPlayerJs.value = playerJs.download(remote)
-            log?.log(Logger.Level.INFO, "player.js v${remote.version} downloaded for the next session")
+            if (playerJs.getStaged()?.remote == remote) return
         } catch (error: CancellationException) {
             throw error
-        } catch (error: BundleSignatureException) {
-            rejectedPlayerJs.update { it + remote }
-            log?.captureError(error, "player.js update rejected")
         } catch (error: Throwable) {
-            log?.log(Logger.Level.WARN, "player.js update failed", error)
+            log?.log(Logger.Level.WARN, "player.js v${remote.version} update check failed", error)
+            return
         }
+        for (attempt in 0..PLAYER_JS_RETRY_DELAYS_MS.size) {
+            if (attempt > 0) delay(PLAYER_JS_RETRY_DELAYS_MS[attempt - 1])
+            val bundle = try {
+                playerJs.download(remote)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: BundleSignatureException) {
+                rejectedPlayerJs.update { it + remote }
+                log?.captureError(error, "player.js update rejected")
+                return
+            } catch (error: Throwable) {
+                log?.log(Logger.Level.WARN, "player.js v${remote.version} download failed (attempt ${attempt + 1})", error)
+                continue
+            }
+            try {
+                playerJs.stage(bundle)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Throwable) {
+                log?.log(Logger.Level.WARN, "player.js v${remote.version} could not be staged; only this launch can boot it", error)
+            }
+            pendingPlayerJs.value = bundle
+            log?.log(Logger.Level.INFO, "player.js v${remote.version} downloaded for the next session")
+            return
+        }
+    }
+
+    /** A staged bundle that does not boot is never downloaded or booted on this device again. */
+    private suspend fun rejectBooted(bundle: VerifiedBundle) {
+        rejectedPlayerJs.update { it + bundle.remote }
+        try {
+            playerJs.reject(bundle)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Throwable) {
+            log?.log(Logger.Level.WARN, "player.js v${bundle.version} rejection could not be saved", error)
+        }
+    }
+
+    private suspend fun stagedPlayerJs(): VerifiedBundle? = try {
+        playerJs.getStaged()
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Throwable) {
+        log?.log(Logger.Level.WARN, "staged player.js unreadable", error)
+        null
     }
 
     /** Boot is a blocking eval on the engine thread; null (reported) when [source] will not boot. */
@@ -495,12 +540,12 @@ class MsePlayer internal constructor(
                 // A remote bundle that will not boot must not take playback down with it: the next
                 // one down boots.
                 var enginePlayer: DynamicEnginePlayer? = null
-                val fresh = pendingPlayerJs.getAndUpdate { null }
+                val fresh = pendingPlayerJs.getAndUpdate { null } ?: stagedPlayerJs()
                 if (fresh != null) {
                     enginePlayer = bootOrNull(engineThread, fresh.source, "player.js v${fresh.version} failed to boot, discarded") {
                         builtPlayer = it
                     }
-                    if (enginePlayer == null) rejectedPlayerJs.update { it + fresh.remote } else keep(fresh)
+                    if (enginePlayer == null) rejectBooted(fresh) else keep(fresh)
                 }
                 if (enginePlayer == null) {
                     enginePlayer = playerJs.getCached()?.let { (source, version) ->
@@ -902,6 +947,7 @@ class MsePlayer internal constructor(
 
     companion object {
         private const val INIT_TIMEOUT_MS = 30_000L
+        private val PLAYER_JS_RETRY_DELAYS_MS = longArrayOf(30_000L, 120_000L, 600_000L, 1_800_000L)
         private const val LOAD_TIMEOUT_MS = 5_000L
         private const val ENGINE_CLOSE_TIMEOUT_MS = 3_000L
 
