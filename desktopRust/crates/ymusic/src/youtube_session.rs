@@ -16,6 +16,7 @@ pub struct YoutubeSession {
     pub host: Arc<MseHost>,
 }
 
+/// The player bundles to boot, best first, each newly downloaded one with its bundle. Blocking.
 pub type CandidateSource = Arc<dyn Fn() -> Vec<(String, Option<VerifiedBundle>)> + Send + Sync>;
 /// Told the version of each player bundle that boots.
 pub type VersionSink = Arc<dyn Fn(i64) + Send + Sync>;
@@ -120,7 +121,12 @@ impl YoutubeSessions {
             mse_log.log(if level >= 2 { Level::Warn } else { Level::Info }, message, None);
         });
         // A published bundle that will not boot must not take playback down: the next one boots.
-        let candidates = (self.candidates)();
+        let candidates = tokio::task::spawn_blocking({
+            let candidates = self.candidates.clone();
+            move || candidates()
+        })
+        .await
+        .unwrap_or_default();
         let embedded_at = candidates.len().saturating_sub(1);
         let mut last_error = None;
         for (position, (script, staged)) in candidates.into_iter().enumerate() {
@@ -147,11 +153,13 @@ impl YoutubeSessions {
                     if position == embedded_at {
                         self.log.warn("the embedded player bundle did not boot", Some(&error));
                     } else if let Some(bundle) = staged {
-                        self.log.capture_error(
-                            &format!("player.js v{} failed to boot, discarded", bundle.remote.version),
-                            &error,
-                        );
-                        (self.reject_staged)(bundle.remote);
+                        let version = bundle.remote.version;
+                        self.log.capture_error(&format!("player.js v{version} failed to boot, discarded"), &error);
+                        (self.reject_staged)(bundle.remote.clone());
+                        let source = self.player_source.clone();
+                        if let Ok(Err(error)) = tokio::task::spawn_blocking(move || source.reject(&bundle)).await {
+                            self.log.warn(&format!("player.js v{version} rejection could not be saved"), Some(&error));
+                        }
                     } else {
                         self.log.capture_error("the cached player.js failed to boot, using the next one", &error);
                     }

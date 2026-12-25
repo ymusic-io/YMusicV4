@@ -55,7 +55,8 @@ pub struct AppGraph {
     #[allow(dead_code)]
     pub stats: StatUsage,
     pub player_source: Arc<BundleSource>,
-    /// A newer published player bundle, verified, for the next playback session; cached once it boots.
+    /// A newer published player bundle this launch downloaded and staged, for the next playback
+    /// session; cached once it boots.
     pub pending_player: Arc<Mutex<Option<VerifiedBundle>>>,
     /// A throwaway launch: no sign-in, no account, no YouTube play history (Top tracks, Play again).
     pub guest: bool,
@@ -368,20 +369,21 @@ impl AppGraph {
         engine_source: Arc<BundleSource>,
         rejected_player: Arc<Mutex<Vec<BundleVersion>>>,
     ) {
-        let (remote, engines, player_source, pending, settings) = (
-            self.remote.clone(),
-            self.engines.clone(),
+        let (remote, engines, settings) = (self.remote.clone(), self.engines.clone(), self.settings.clone());
+        let log = self.log.fork("bundles");
+        self.tokio.spawn(follow_published_player(
+            remote.subscribe(),
             self.player_source.clone(),
             self.pending_player.clone(),
-            self.settings.clone(),
-        );
-        let log = self.log.fork("bundles");
+            rejected_player,
+            log.clone(),
+        ));
         self.tokio.spawn(async move {
             let mut published = remote.subscribe();
             remote.check_update(ym_remote_config::REMOTE_CONFIG_MIN_INTERVAL).await;
-            // Every config received is acted on, as the JVM followPublished / bundleWatch: a bundle
-            // already running or staged is skipped, a download that failed is retried by the next
-            // config, and one that failed its signature or boot is never tried again.
+            // Every config received is acted on, as the JVM followPublished: a bundle already
+            // running is skipped, a download that failed is retried by the next config, and one
+            // that failed its signature or boot is never tried again.
             let mut rejected_engine: Vec<BundleVersion> = Vec::new();
             loop {
                 let config = published.borrow_and_update().clone();
@@ -419,35 +421,110 @@ impl AppGraph {
                         }
                     }
                 }
-                let player_ref = player_source.published(config.player_js);
-                let source = player_source.clone();
-                let cached_player = tokio::task::spawn_blocking(move || source.cached().map(|(_, version)| version))
-                    .await
-                    .ok()
-                    .flatten();
-                let local_player = player_source.embedded().1.max(cached_player.unwrap_or(0));
-                let staged = pending.lock().unwrap().as_ref().map(|bundle| bundle.remote.clone());
-                if let Some(remote_player) = player_ref.filter(|bundle| {
-                    !rejected_player.lock().unwrap().contains(bundle)
-                        && staged.as_ref() != Some(bundle)
-                        && bundle.version > local_player
-                }) {
-                    match player_source.download(&remote_player).await {
-                        Ok(bundle) => *pending.lock().unwrap() = Some(bundle),
-                        Err(error @ BundleError::Signature { .. }) => {
-                            rejected_player.lock().unwrap().push(remote_player.clone());
-                            log.capture_error("R91802 player.js update rejected", &error);
-                        }
-                        Err(error) => {
-                            log.warn(&format!("R90012 player v{} not taken", remote_player.version), Some(&error))
-                        }
-                    }
-                }
                 if published.changed().await.is_err() {
                     return;
                 }
             }
         });
+    }
+}
+
+/// The wait before each retry of a failed player bundle download (the JVM MsePlayer's
+/// PLAYER_JS_RETRY_DELAYS_MS).
+const PLAYER_JS_RETRY_DELAYS: [Duration; 4] =
+    [Duration::from_secs(30), Duration::from_secs(120), Duration::from_secs(600), Duration::from_secs(1800)];
+
+/// Each newly published player bundle is downloaded for the next playback session (the JVM
+/// MsePlayer.bundleWatch): a config naming the same bundle again changes nothing, and a newer one
+/// cancels the download of the last, retries and all.
+async fn follow_published_player(
+    mut published: tokio::sync::watch::Receiver<RemoteConfigData>,
+    source: Arc<BundleSource>,
+    pending: Arc<Mutex<Option<VerifiedBundle>>>,
+    rejected: Arc<Mutex<Vec<BundleVersion>>>,
+    log: Logger,
+) {
+    let mut wanted = source.published(published.borrow_and_update().player_js.clone());
+    loop {
+        let download = wanted.clone().map(|remote| {
+            tokio::spawn(download_player(remote, source.clone(), pending.clone(), rejected.clone(), log.clone()))
+        });
+        let next = loop {
+            if published.changed().await.is_err() {
+                break None;
+            }
+            let next = source.published(published.borrow_and_update().player_js.clone());
+            if next != wanted {
+                break Some(next);
+            }
+        };
+        if let Some(download) = download {
+            download.abort();
+        }
+        let Some(next) = next else { return };
+        wanted = next;
+    }
+}
+
+/// Downloads `remote` when it is newer than what this device has (retried after each of
+/// [`PLAYER_JS_RETRY_DELAYS`]) and stages it: the next session boots it, in this launch or a
+/// later one (the JVM MsePlayer.download).
+async fn download_player(
+    remote: BundleVersion,
+    source: Arc<BundleSource>,
+    pending: Arc<Mutex<Option<VerifiedBundle>>>,
+    rejected: Arc<Mutex<Vec<BundleVersion>>>,
+    log: Logger,
+) {
+    if rejected.lock().unwrap().contains(&remote)
+        || pending.lock().unwrap().as_ref().is_some_and(|bundle| bundle.remote == remote)
+    {
+        return;
+    }
+    let held = {
+        let (source, remote) = (source.clone(), remote.clone());
+        tokio::task::spawn_blocking(move || {
+            source.is_rejected(&remote)
+                || remote.version <= source.cached().map_or(source.embedded().1, |(_, version)| version)
+                || source.staged().is_some_and(|bundle| bundle.remote == remote)
+        })
+    };
+    match held.await {
+        Ok(false) => {}
+        Ok(true) => return,
+        Err(error) => {
+            log.warn(&format!("player.js v{} update check failed", remote.version), Some(&error));
+            return;
+        }
+    }
+    for attempt in 0..=PLAYER_JS_RETRY_DELAYS.len() {
+        if attempt > 0 {
+            tokio::time::sleep(PLAYER_JS_RETRY_DELAYS[attempt - 1]).await;
+        }
+        let bundle = match source.download(&remote).await {
+            Ok(bundle) => bundle,
+            Err(error @ BundleError::Signature { .. }) => {
+                rejected.lock().unwrap().push(remote.clone());
+                log.capture_error("R91802 player.js update rejected", &error);
+                return;
+            }
+            Err(error) => {
+                let message = format!("R90012 player.js v{} download failed (attempt {})", remote.version, attempt + 1);
+                log.warn(&message, Some(&error));
+                continue;
+            }
+        };
+        let staging = {
+            let (source, bundle) = (source.clone(), bundle.clone());
+            tokio::task::spawn_blocking(move || source.stage(&bundle))
+        };
+        if let Ok(Err(error)) = staging.await {
+            let message = format!("player.js v{} could not be staged; only this launch can boot it", remote.version);
+            log.warn(&message, Some(&error));
+        }
+        *pending.lock().unwrap() = Some(bundle);
+        log.info(&format!("player.js v{} downloaded for the next session", remote.version));
+        return;
     }
 }
 
@@ -469,13 +546,15 @@ fn remember_loaded(settings: &Arc<dyn SettingsStore>, key: &'static str, version
     });
 }
 
-/// The player bundles to try, best first: a staged newer one, the cached one, the embedded one.
+/// The player bundles to try, best first: a newer downloaded one (this launch's, else one staged
+/// by an earlier launch), the cached one, the embedded one. Blocking.
 fn player_candidates(
     pending: &Mutex<Option<VerifiedBundle>>,
     source: &BundleSource,
 ) -> Vec<(String, Option<VerifiedBundle>)> {
     let mut candidates = Vec::new();
-    if let Some(bundle) = pending.lock().unwrap().take() {
+    let downloaded = pending.lock().unwrap().take();
+    if let Some(bundle) = downloaded.or_else(|| source.staged()) {
         candidates.push((bundle.source.clone(), Some(bundle)));
     }
     if let Some((script, _)) = source.cached() {

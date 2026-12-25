@@ -43,6 +43,7 @@ R30001 D remote config: the cached config was unreadable and was dropped (captur
 R30002 D remote config: the fetched config could not be written to the cache (logged)
 R30003 D remote config: fetching /v1/config failed (logged; the held config stays)
 R30004 D js bundle: the cached remote bundle failed its signature and was deleted (logged; embedded used)
+R30005 - js bundle: the staged remote bundle failed its signature and was dropped (logged; the cached or embedded one boots)
 R31801 D remote config: /v1/config refused this build (a 4xx other than 403 or 429; captured, the held config stays)
 R31802 D remote config: /v1/config answered a config this build cannot read (captured, the held config stays)
 R32001 D ymusic account service answered an error status whose body is not a JSON reason (HttpYmusicAccountApi answer; the JVM E93001)
