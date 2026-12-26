@@ -75,6 +75,17 @@ suspend fun DynamicEngineManager.extractAccountLibrary(
     w.optionalField("continuation", continuation)
 }
 
+/** Remove a video, with every view of it, from the viewer's watch history through its [YtFeedItem.historyRemoveToken]. */
+suspend fun DynamicEngineManager.removeFromWatchHistory(historyRemoveToken: String, logger: Logger? = null) {
+    use { engine ->
+        engine.jsonCommand(
+            "yt/history/remove",
+            { w -> w.name("token").value(historyRemoveToken) },
+            logger.cmd("removeFromWatchHistory"),
+        ) { it.skipValue() }
+    }
+}
+
 /**
  * Hand the engine the watch-next payload the WebView player's page reported for the music video it
  * is playing ([contents] is that payload's JSON text, forwarded VERBATIM — the app never parses it).
