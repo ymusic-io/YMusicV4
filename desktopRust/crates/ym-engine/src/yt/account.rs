@@ -142,6 +142,17 @@ impl DynamicEngine {
         .await
     }
 
+    /// Removes a video, with every view of it, from the viewer's watch history through its item's
+    /// `history_remove_token`.
+    pub async fn remove_from_watch_history(&self, history_remove_token: &str, log: &Logger) -> Result<(), EngineError> {
+        self.ack(
+            "yt/history/remove",
+            args([("token", text(Some(history_remove_token)))]),
+            &hop(log, "remove_from_watch_history", []),
+        )
+        .await
+    }
+
     /// Returns the new playlist's id.
     pub async fn create_playlist(
         &self,

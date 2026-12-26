@@ -1942,6 +1942,9 @@ impl FeedView {
             if target.remove_token.is_some() {
                 actions.push((Str::MenuRemoveFromPlaylist, MenuAction::RemoveFromPlaylist));
             }
+            if target.history_remove_token.is_some() {
+                actions.push((Str::MenuRemoveFromWatchHistory, MenuAction::RemoveFromWatchHistory));
+            }
             if channel_id.is_some() {
                 actions.push((Str::Subscribe, MenuAction::Subscribe(true)));
                 actions.push((Str::Unsubscribe, MenuAction::Subscribe(false)));
@@ -2021,6 +2024,9 @@ impl FeedView {
             }
             MenuAction::AddToPlaylist => crate::yt_playlist::AddToPlaylist::open(item.id, window, cx),
             MenuAction::RemoveFromPlaylist => self.remove_from_playlist(item, window, cx),
+            MenuAction::RemoveFromWatchHistory => {
+                crate::watch_history::remove_from_watch_history(item, window, cx);
+            }
             MenuAction::Subscribe(subscribe) => {
                 let channel_id = item.channel_id.clone().unwrap_or(item.id);
                 self.subscribe_channel(channel_id, subscribe, window, cx);
@@ -2678,6 +2684,7 @@ enum MenuAction {
     RemoveFromTop,
     AddToPlaylist,
     RemoveFromPlaylist,
+    RemoveFromWatchHistory,
     Subscribe(bool),
 }
 
