@@ -110,6 +110,7 @@ E20168 D yt/home/custom-feed/create: browse answered without the new feed's chip
 E20169 D yt/home/custom-feed/delete: feedback answered without feedbackResponses[0].isProcessed (engine-js logic/yt/commands.ts)
 E20170 D creating a home custom feed failed with an uncoded error (commonUi Feed.kt Pager.createCustomFeed)
 E20171 D deleting a home custom feed failed with an uncoded error (commonUi Feed.kt Pager.deleteCustomFeed)
+E20172 - yt/history/remove: feedback answered without feedbackResponses[0].isProcessed (engine-js logic/yt/commands.ts)
 E24242 - (example) dynamic-engine HostCommandTest fixture
 E29999 - (example) EngineErrorDecodeTest / HOST_PROTOCOLS.md fixture
 

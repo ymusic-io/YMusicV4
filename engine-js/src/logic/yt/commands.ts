@@ -198,18 +198,42 @@ onAccept(
   commandHandler(async (src, out) => {
     const args = await src.readJsonObject();
     const token = requiredArg(args, "token", "yt/home/custom-feed/delete");
-    const root = await innertubeJson(
-      "feedback",
-      { "feedbackTokens": [token], "isFeedbackTokenUnencrypted": false, "shouldMerge": false },
-      hostLogger(args, "yt/home/custom-feed/delete"),
-    );
-    if (get(root, "feedbackResponses", 0, "isProcessed") !== true) {
-      throw new JsEngineErrorImpl("feedback did not process the custom feed delete", "E20169");
-    }
+    const log = hostLogger(args, "yt/home/custom-feed/delete");
+    await sendFeedback(token, "custom feed delete", "E20169", log);
     const written = out.writeObjectAsJson({});
     if (written) await written;
   }),
 );
+
+// {"token"} -> {}. `token` is a video item's historyRemoveToken; YouTube forgets every view of that video.
+onAccept(
+  "yt/history/remove",
+  commandHandler(async (src, out) => {
+    const args = await src.readJsonObject();
+    const token = requiredArg(args, "token", "yt/history/remove");
+    const log = hostLogger(args, "yt/history/remove");
+    await sendFeedback(token, "watch history removal", "E20172", log);
+    const written = out.writeObjectAsJson({});
+    if (written) await written;
+  }),
+);
+
+/** Sends back a feedbackEndpoint's token; YouTube answers HTTP 200 even when it did not process it. */
+async function sendFeedback(
+  token: string,
+  what: string,
+  code: string,
+  log: JsLogger,
+): Promise<void> {
+  const root = await innertubeJson(
+    "feedback",
+    { "feedbackTokens": [token], "isFeedbackTokenUnencrypted": false, "shouldMerge": false },
+    log,
+  );
+  if (get(root, "feedbackResponses", 0, "isProcessed") !== true) {
+    throw new JsEngineErrorImpl("feedback did not process the " + what, code);
+  }
+}
 
 /**
  * The first home feed, off the session bootstrap's homepage payload. The consume settles any
