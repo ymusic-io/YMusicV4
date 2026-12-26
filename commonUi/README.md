@@ -407,6 +407,9 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   `deleteToken` has ⋮ → Delete → "Delete feed?"; `Pager.deleteCustomFeed` drops the chip, selects the token-less
   "All", reloads and says "<name> feed deleted" (`customFeedDeleted`); a failure goes to the snackbar.
 
+- **Removing a feed item** (`Pager.removeItems`: from a playlist) — a section left empty goes too, and focus on the
+  removed row moves to the next item left, else to Show more, else to the last item (`RemovedItemFocus.kt`).
+
 - **Loading more** — every Show more / Load more / more replies and its Retry goes through `LoadMoreFocus`
   (`LoadMoreFocus.kt`): activating it focuses the spinner (`LoadingMoreIndicator`, read as "Loading"), and when the
   page settles focus moves to the first new item, else to the control that is back, else to the last item. A collapsed

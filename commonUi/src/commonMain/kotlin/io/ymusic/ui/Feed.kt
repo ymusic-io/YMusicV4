@@ -46,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -447,11 +448,20 @@ class Pager(
         }
     }
 
-    /** Drop the loaded items matching [predicate] in place (a confirmed server-side removal) — no refetch. */
+    /** Drop the loaded items matching [predicate] in place (a confirmed server-side removal), with a section this
+     *  leaves empty — no refetch. */
     fun removeItems(predicate: (YtFeedItem) -> Boolean) {
-        _state.update { state ->
-            if (state !is State.Ready) return@update state
-            state.copy(sections = state.sections.map { section -> section.copy(items = section.items.filterNot(predicate)) })
+        updateReady { state ->
+            state.copy(
+                sections = state.sections.mapNotNull { section ->
+                    val kept = section.items.filterNot(predicate)
+                    when (kept.size) {
+                        section.items.size -> section
+                        0 -> null
+                        else -> section.copy(items = kept)
+                    }
+                },
+            )
         }
     }
 
@@ -799,6 +809,8 @@ private fun FeedSections(
     val moreFocus = remember(pager) { LoadMoreFocus() }
     val itemTotal = state.sections.sumOf { it.items.size }
     moreFocus.Settle(loading = state.loadingMore, count = itemTotal, controlShown = state.continuation != null)
+    val removedFocus = remember(pager) { RemovedItemFocus() }
+    SideEffect { removedFocus.successorOn(state)?.let(moreFocus::reveal) }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val layoutWidth = railStableWidth(maxWidth)
         val metrics = gridMetricsFor(layoutWidth)
@@ -843,6 +855,7 @@ private fun FeedSections(
                     sectionIndex = index,
                     firstIndex = firstIndex,
                     moreFocus = moreFocus,
+                    removedFocus = removedFocus,
                     sectionFocus = sectionFocus.getOrPut(index) { LoadMoreFocus() },
                     columns = columns,
                     metrics = metrics,
@@ -897,6 +910,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedSection(
     sectionIndex: Int,
     firstIndex: Int,
     moreFocus: LoadMoreFocus,
+    removedFocus: RemovedItemFocus,
     sectionFocus: LoadMoreFocus,
     columns: Int,
     metrics: GridMetrics,
@@ -969,7 +983,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedSection(
                     entry.item,
                     actions = itemActions(entry.item, coordinator),
                     onClick = rememberItemClick(entry.item, section, coordinator, onOpen, onPlayItem),
-                    modifier = movesForInserts(motion, entry.key).then(moreFocus.item(firstIndex + entry.index)).then(sectionFocus.item(entry.index)),
+                    modifier = movesForInserts(motion, entry.key).then(moreFocus.item(firstIndex + entry.index)).then(sectionFocus.item(entry.index))
+                        .then(removedFocus.item(entry.item)),
                     wide = wide,
                     compactTitle = compactTitle,
                 )
@@ -1001,7 +1016,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedSection(
                                 entry.item,
                                 actions = itemActions(entry.item, coordinator),
                                 onClick = rememberItemClick(entry.item, section, coordinator, onOpen, onPlayItem),
-                                modifier = cell.then(moreFocus.item(firstIndex + entry.index)).then(sectionFocus.item(entry.index)),
+                                modifier = cell.then(moreFocus.item(firstIndex + entry.index)).then(sectionFocus.item(entry.index))
+                                    .then(removedFocus.item(entry.item)),
                                 inset = metrics.inset,
                             )
                             is FeedEntry.Inserted -> entry.insert.card(cell.fadesInOnLanding(motion), metrics.inset)
