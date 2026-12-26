@@ -151,6 +151,7 @@
     <string name="queue_save_as_yt_playlist">حفظ قائمة الانتظار كقائمة تشغيل على YouTube</string>
     <string name="yt_playlist_queue_empty">لا تحتوي قائمة الانتظار على فيديوهات YouTube</string>
     <string name="yt_playlist_removed_video">تمت إزالة %1$s من قائمة التشغيل</string>
+    <string name="yt_history_removed_video">تمت إزالة %1$s من سجل المشاهدة</string>
     <string name="cd_add_to_playlist">إضافة إلى قائمة التشغيل</string>
     <string name="cd_share">مشاركة</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -240,6 +241,7 @@
     <string name="menu_rename">إعادة تسمية</string>
     <string name="menu_delete_playlist">حذف قائمة التشغيل</string>
     <string name="menu_remove_from_playlist">إزالة من قائمة التشغيل</string>
+    <string name="menu_remove_from_watch_history">إزالة من سجل المشاهدة</string>
     <string name="playlist_delete_title">حذف قائمة التشغيل؟</string>
     <string name="playlist_delete_message">ستتم إزالة “%1$s”. تبقى الأغاني في مكتبتك.</string>
     <plurals name="playlist_remove_selected_title">

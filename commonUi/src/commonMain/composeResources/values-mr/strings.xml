@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">रांग YouTube प्लेलिस्ट म्हणून सेव्ह करा</string>
     <string name="yt_playlist_queue_empty">रांगेत कोणतेही YouTube व्हिडिओ नाहीत</string>
     <string name="yt_playlist_removed_video">%1$s प्लेलिस्टमधून काढले</string>
+    <string name="yt_history_removed_video">%1$s पाहण्याच्या इतिहासातून काढले</string>
     <string name="cd_add_to_playlist">प्लेलिस्टमध्ये जोडा</string>
     <string name="cd_share">शेअर करा</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -196,6 +197,7 @@
     <string name="menu_rename">नाव बदला</string>
     <string name="menu_delete_playlist">प्लेलिस्ट हटवा</string>
     <string name="menu_remove_from_playlist">प्लेलिस्टमधून काढा</string>
+    <string name="menu_remove_from_watch_history">पाहण्याच्या इतिहासातून काढा</string>
     <string name="playlist_delete_title">प्लेलिस्ट हटवायची?</string>
     <string name="playlist_delete_message">“%1$s” काढली जाईल. गाणी तुमच्या लायब्ररीत राहतील.</string>
     <plurals name="playlist_remove_selected_title">

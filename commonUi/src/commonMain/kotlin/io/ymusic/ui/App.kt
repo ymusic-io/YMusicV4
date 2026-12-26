@@ -972,6 +972,17 @@ private fun AppRoot(
                 openLibraryRoot()
             },
         )
+        // The history page and the Library tab beneath it list the same views, so a removed video leaves both.
+        val removeFromWatchHistory: (YtFeedItem) -> Unit = remember(graph) {
+            { video ->
+                scope.launch {
+                    val message = graph.removeFromWatchHistory(video) {
+                        discoverSessions.values + sectionLayers.values.flatten().filterIsInstance<AppLayer.Feed>().map { it.session.feed }
+                    }
+                    showSnackbar(message)
+                }
+            }
+        }
         val premium by graph.premium.collectAsStateWithLifecycle()
         val ymix by graph.ymix.collectAsStateWithLifecycle()
         val ymixEnabled by remember(ymix) { ymix?.room?.enabled ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
@@ -1216,6 +1227,7 @@ private fun AppRoot(
                             LocalOpenNavDrawer provides if (railWindow) null else { { scope.launch { drawer.open() } } },
                             LocalDownloadLauncher provides downloadLauncher,
                             LocalYtPlaylistActions provides ytPlaylistActions,
+                            LocalRemoveFromWatchHistory provides removeFromWatchHistory,
                             LocalStationCreator provides stationCreator,
                             LocalAvailableOffline provides availableOffline,
                             LocalNavigateToSection provides { openSection(it) },

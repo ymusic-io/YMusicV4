@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">வரிசையை YouTube பிளேலிஸ்ட்டாகச் சேமி</string>
     <string name="yt_playlist_queue_empty">வரிசையில் YouTube வீடியோக்கள் இல்லை</string>
     <string name="yt_playlist_removed_video">பிளேலிஸ்ட்டிலிருந்து %1$s அகற்றப்பட்டது</string>
+    <string name="yt_history_removed_video">பார்த்த வரலாற்றிலிருந்து %1$s அகற்றப்பட்டது</string>
     <string name="cd_add_to_playlist">பிளேலிஸ்ட்டில் சேர்</string>
     <string name="cd_share">பகிர்</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -196,6 +197,7 @@
     <string name="menu_rename">மறுபெயரிடு</string>
     <string name="menu_delete_playlist">பிளேலிஸ்ட்டை நீக்கு</string>
     <string name="menu_remove_from_playlist">பிளேலிஸ்ட்டிலிருந்து அகற்று</string>
+    <string name="menu_remove_from_watch_history">பார்த்த வரலாற்றிலிருந்து அகற்று</string>
     <string name="playlist_delete_title">பிளேலிஸ்ட்டை நீக்கவா?</string>
     <string name="playlist_delete_message">“%1$s” அகற்றப்படும். பாடல்கள் உங்கள் லைப்ரரியில் இருக்கும்.</string>
     <plurals name="playlist_remove_selected_title">

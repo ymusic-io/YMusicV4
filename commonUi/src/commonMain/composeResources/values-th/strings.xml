@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">บันทึกคิวเป็นเพลย์ลิสต์ YouTube</string>
     <string name="yt_playlist_queue_empty">ไม่มีวิดีโอ YouTube ในคิว</string>
     <string name="yt_playlist_removed_video">นำ %1$s ออกจากเพลย์ลิสต์แล้ว</string>
+    <string name="yt_history_removed_video">นำ %1$s ออกจากประวัติการดูแล้ว</string>
     <string name="cd_add_to_playlist">เพิ่มลงในเพลย์ลิสต์</string>
     <string name="cd_share">แชร์</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -193,6 +194,7 @@
     <string name="menu_rename">เปลี่ยนชื่อ</string>
     <string name="menu_delete_playlist">ลบเพลย์ลิสต์</string>
     <string name="menu_remove_from_playlist">นำออกจากเพลย์ลิสต์</string>
+    <string name="menu_remove_from_watch_history">นำออกจากประวัติการดู</string>
     <string name="playlist_delete_title">ลบเพลย์ลิสต์ไหม</string>
     <string name="playlist_delete_message">“%1$s” จะถูกลบ เพลงต่างๆ จะยังอยู่ในคลังเพลงของคุณ</string>
     <plurals name="playlist_remove_selected_title">

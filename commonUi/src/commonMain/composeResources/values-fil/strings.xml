@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">I-save ang queue bilang YouTube playlist</string>
     <string name="yt_playlist_queue_empty">Walang YouTube video sa queue</string>
     <string name="yt_playlist_removed_video">Inalis ang %1$s sa playlist</string>
+    <string name="yt_history_removed_video">Inalis ang %1$s sa history ng panonood</string>
     <string name="cd_add_to_playlist">Idagdag sa playlist</string>
     <string name="cd_share">Ibahagi</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -196,6 +197,7 @@
     <string name="menu_rename">Palitan ang pangalan</string>
     <string name="menu_delete_playlist">I-delete ang playlist</string>
     <string name="menu_remove_from_playlist">Alisin sa playlist</string>
+    <string name="menu_remove_from_watch_history">Alisin sa history ng panonood</string>
     <string name="playlist_delete_title">I-delete ang playlist?</string>
     <string name="playlist_delete_message">Aalisin ang “%1$s”. Mananatili ang mga kanta sa iyong library.</string>
     <plurals name="playlist_remove_selected_title">

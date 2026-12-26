@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">Зачувај ја редицата како плејлиста на YouTube</string>
     <string name="yt_playlist_queue_empty">Редицата нема видеа од YouTube</string>
     <string name="yt_playlist_removed_video">„%1$s“ е отстрането од плејлистата</string>
+    <string name="yt_history_removed_video">„%1$s“ е отстрането од историјата на гледање</string>
     <string name="cd_add_to_playlist">Додај во плејлиста</string>
     <string name="cd_share">Сподели</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -196,6 +197,7 @@
     <string name="menu_rename">Преименувај</string>
     <string name="menu_delete_playlist">Избриши плејлиста</string>
     <string name="menu_remove_from_playlist">Отстрани од плејлистата</string>
+    <string name="menu_remove_from_watch_history">Отстрани од историјата на гледање</string>
     <string name="playlist_delete_title">Да се избрише плејлистата?</string>
     <string name="playlist_delete_message">„%1$s“ ќе биде отстранета. Песните остануваат во вашата библиотека.</string>
     <plurals name="playlist_remove_selected_title">

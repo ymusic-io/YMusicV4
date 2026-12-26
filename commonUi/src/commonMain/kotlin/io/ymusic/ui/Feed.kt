@@ -103,6 +103,7 @@ import io.ymusic.ui.resources.menu_add_to_playlist
 import io.ymusic.ui.resources.menu_play_single
 import io.ymusic.ui.resources.menu_remove
 import io.ymusic.ui.resources.menu_remove_from_playlist
+import io.ymusic.ui.resources.menu_remove_from_watch_history
 import io.ymusic.ui.resources.menu_start_radio
 import io.ymusic.ui.resources.queue_last
 import io.ymusic.ui.resources.queue_next
@@ -1124,6 +1125,9 @@ private fun rememberItemClick(
 /** Overflow "Remove from playlist" on the viewer's own playlist (items carrying a removeToken). */
 internal val LocalRemoveFromYtPlaylist = compositionLocalOf<((YtFeedItem) -> Unit)?> { null }
 
+/** Overflow "Remove from watch history" on the account's history (items carrying a historyRemoveToken). */
+internal val LocalRemoveFromWatchHistory = compositionLocalOf<((YtFeedItem) -> Unit)?> { null }
+
 /** Overflow "Remove" on Discover Top tracks. Null everywhere else hides the item. */
 internal val LocalRemoveFromTopTracks = compositionLocalOf<((YtFeedItem) -> Unit)?> { null }
 
@@ -1134,6 +1138,7 @@ private fun itemActions(item: YtFeedItem, coordinator: PlaybackCoordinator): Ite
     val removeFromTopTracks = LocalRemoveFromTopTracks.current
     val ytPlaylists = LocalYtPlaylistActions.current
     val removeFromYtPlaylist = LocalRemoveFromYtPlaylist.current
+    val removeFromWatchHistory = LocalRemoveFromWatchHistory.current
     val share = LocalShareYoutube.current
     val subscribe = if (item.kind == YtFeedItem.KIND_CHANNEL) rememberChannelSubscriber(coordinator) else null
     val queueNext = stringResource(Res.string.queue_next)
@@ -1156,6 +1161,9 @@ private fun itemActions(item: YtFeedItem, coordinator: PlaybackCoordinator): Ite
             if (share != null) add(stringResource(Res.string.cd_share) to { share(item.kind, item.id) })
             if (removeFromYtPlaylist != null && item.removeToken != null) {
                 add(stringResource(Res.string.menu_remove_from_playlist) to { removeFromYtPlaylist(item) })
+            }
+            if (removeFromWatchHistory != null && item.historyRemoveToken != null) {
+                add(stringResource(Res.string.menu_remove_from_watch_history) to { removeFromWatchHistory(item) })
             }
             if (removeFromTopTracks != null) {
                 add(stringResource(Res.string.menu_remove) to { removeFromTopTracks(item) })
@@ -1180,7 +1188,10 @@ private fun itemActions(item: YtFeedItem, coordinator: PlaybackCoordinator): Ite
     // Keyed by everything the entries capture (a new capture joins the keys): equal inputs hand back the same instance,
     // so the row can skip.
     val labels = entries.map { it.first }
-    return remember(item, coordinator, downloadLauncher, quickPreset, removeFromTopTracks, ytPlaylists, removeFromYtPlaylist, share, subscribe, labels) {
+    return remember(
+        item, coordinator, downloadLauncher, quickPreset, removeFromTopTracks, ytPlaylists, removeFromYtPlaylist, removeFromWatchHistory, share, subscribe,
+        labels,
+    ) {
         ItemActions(entries)
     }
 }

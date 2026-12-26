@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">ക്യൂ YouTube പ്ലേലിസ്റ്റായി സേവ് ചെയ്യുക</string>
     <string name="yt_playlist_queue_empty">ക്യൂവിൽ YouTube വീഡിയോകളൊന്നുമില്ല</string>
     <string name="yt_playlist_removed_video">പ്ലേലിസ്റ്റിൽ നിന്ന് %1$s നീക്കം ചെയ്തു</string>
+    <string name="yt_history_removed_video">കണ്ട ചരിത്രത്തിൽ നിന്ന് %1$s നീക്കം ചെയ്തു</string>
     <string name="cd_add_to_playlist">പ്ലേലിസ്റ്റിലേക്ക് ചേർക്കുക</string>
     <string name="cd_share">പങ്കിടുക</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -196,6 +197,7 @@
     <string name="menu_rename">പേര് മാറ്റുക</string>
     <string name="menu_delete_playlist">പ്ലേലിസ്റ്റ് ഇല്ലാതാക്കുക</string>
     <string name="menu_remove_from_playlist">പ്ലേലിസ്റ്റിൽ നിന്ന് നീക്കം ചെയ്യുക</string>
+    <string name="menu_remove_from_watch_history">കണ്ട ചരിത്രത്തിൽ നിന്ന് നീക്കം ചെയ്യുക</string>
     <string name="playlist_delete_title">പ്ലേലിസ്റ്റ് ഇല്ലാതാക്കണോ?</string>
     <string name="playlist_delete_message">“%1$s” നീക്കം ചെയ്യും. പാട്ടുകൾ നിങ്ങളുടെ ലൈബ്രറിയിൽ തന്നെ നിലനിൽക്കും.</string>
     <plurals name="playlist_remove_selected_title">

@@ -160,6 +160,7 @@
     <string name="queue_save_as_yt_playlist">Зберегти чергу як плейлист YouTube</string>
     <string name="yt_playlist_queue_empty">У черзі немає відео з YouTube</string>
     <string name="yt_playlist_removed_video">«%1$s» видалено з плейлиста</string>
+    <string name="yt_history_removed_video">«%1$s» видалено з історії переглядів</string>
     <string name="cd_add_to_playlist">Додати в плейлист</string>
     <string name="cd_share">Поділитися</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -244,6 +245,7 @@
     <string name="menu_rename">Перейменувати</string>
     <string name="menu_delete_playlist">Видалити плейлист</string>
     <string name="menu_remove_from_playlist">Видалити з плейлиста</string>
+    <string name="menu_remove_from_watch_history">Видалити з історії переглядів</string>
     <string name="playlist_delete_title">Видалити плейлист?</string>
     <string name="playlist_delete_message">«%1$s» буде видалено. Пісні залишаться в бібліотеці.</string>
     <plurals name="playlist_remove_selected_title">

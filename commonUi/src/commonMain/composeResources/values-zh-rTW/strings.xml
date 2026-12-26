@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">將佇列儲存為 YouTube 播放清單</string>
     <string name="yt_playlist_queue_empty">佇列中沒有 YouTube 影片</string>
     <string name="yt_playlist_removed_video">已從播放清單中移除 %1$s</string>
+    <string name="yt_history_removed_video">已從觀看記錄中移除 %1$s</string>
     <string name="cd_add_to_playlist">加入播放清單</string>
     <string name="cd_share">分享</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -193,6 +194,7 @@
     <string name="menu_rename">重新命名</string>
     <string name="menu_delete_playlist">刪除播放清單</string>
     <string name="menu_remove_from_playlist">從播放清單中移除</string>
+    <string name="menu_remove_from_watch_history">從觀看記錄中移除</string>
     <string name="playlist_delete_title">要刪除播放清單嗎？</string>
     <string name="playlist_delete_message">「%1$s」將被移除。歌曲仍會保留在你的音樂庫中。</string>
     <plurals name="playlist_remove_selected_title">

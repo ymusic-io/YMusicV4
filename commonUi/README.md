@@ -407,8 +407,14 @@ The shared Compose Multiplatform app UI (jvm + android; iOS later).
   `deleteToken` has ⋮ → Delete → "Delete feed?"; `Pager.deleteCustomFeed` drops the chip, selects the token-less
   "All", reloads and says "<name> feed deleted" (`customFeedDeleted`); a failure goes to the snackbar.
 
-- **Removing a feed item** (`Pager.removeItems`: from a playlist) — a section left empty goes too, and focus on the
-  removed row moves to the next item left, else to Show more, else to the last item (`RemovedItemFocus.kt`).
+- **Watch history** (`WatchHistory.kt`) — a video carrying `historyRemoveToken` (the `/feed/history` page, the Library
+  tab's History section) has ⋮ → Remove from watch history. YouTube forgets every view of that video, so
+  `AppGraph.removeFromWatchHistory` drops all its history rows from every open feed; a failure keeps them. Either way the
+  snackbar says so. `App` provides the action (`LocalRemoveFromWatchHistory`).
+
+- **Removing a feed item** (`Pager.removeItems`: from the watch history, from a playlist) — a section left empty goes
+  too, and focus on the removed row moves to the next item left, else to Show more, else to the last item
+  (`RemovedItemFocus.kt`).
 
 - **Loading more** — every Show more / Load more / more replies and its Retry goes through `LoadMoreFocus`
   (`LoadMoreFocus.kt`): activating it focuses the spinner (`LoadingMoreIndicator`, read as "Loading"), and when the

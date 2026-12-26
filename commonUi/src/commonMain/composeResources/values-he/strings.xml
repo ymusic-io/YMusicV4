@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">שמור את התור כרשימת השמעה ב-YouTube</string>
     <string name="yt_playlist_queue_empty">אין בתור סרטוני YouTube</string>
     <string name="yt_playlist_removed_video">%1$s הוסר מרשימת ההשמעה</string>
+    <string name="yt_history_removed_video">%1$s הוסר מהיסטוריית הצפייה</string>
     <string name="cd_add_to_playlist">הוסף לרשימת השמעה</string>
     <string name="cd_share">שיתוף</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -199,6 +200,7 @@
     <string name="menu_rename">שינוי שם</string>
     <string name="menu_delete_playlist">מחק רשימת השמעה</string>
     <string name="menu_remove_from_playlist">הסר מרשימת ההשמעה</string>
+    <string name="menu_remove_from_watch_history">הסר מהיסטוריית הצפייה</string>
     <string name="playlist_delete_title">למחוק את רשימת ההשמעה?</string>
     <string name="playlist_delete_message">“%1$s” תוסר. השירים יישארו בספרייה שלך.</string>
     <plurals name="playlist_remove_selected_title">

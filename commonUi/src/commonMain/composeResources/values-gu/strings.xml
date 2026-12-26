@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">કતારને YouTube પ્લેલિસ્ટ તરીકે સેવ કરો</string>
     <string name="yt_playlist_queue_empty">કતારમાં કોઈ YouTube વીડિયો નથી</string>
     <string name="yt_playlist_removed_video">પ્લેલિસ્ટમાંથી %1$s દૂર કર્યું</string>
+    <string name="yt_history_removed_video">જોવાના ઇતિહાસમાંથી %1$s દૂર કર્યું</string>
     <string name="cd_add_to_playlist">પ્લેલિસ્ટમાં ઉમેરો</string>
     <string name="cd_share">શેર કરો</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -196,6 +197,7 @@
     <string name="menu_rename">નામ બદલો</string>
     <string name="menu_delete_playlist">પ્લેલિસ્ટ કાઢી નાખો</string>
     <string name="menu_remove_from_playlist">પ્લેલિસ્ટમાંથી દૂર કરો</string>
+    <string name="menu_remove_from_watch_history">જોવાના ઇતિહાસમાંથી દૂર કરો</string>
     <string name="playlist_delete_title">પ્લેલિસ્ટ કાઢી નાખીએ?</string>
     <string name="playlist_delete_message">“%1$s” દૂર કરવામાં આવશે. ગીતો તમારી લાઇબ્રેરીમાં રહેશે.</string>
     <plurals name="playlist_remove_selected_title">

@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">সারিটি YouTube প্লেলিস্ট হিসেবে সেভ করুন</string>
     <string name="yt_playlist_queue_empty">সারিতে কোনো YouTube ভিডিও নেই</string>
     <string name="yt_playlist_removed_video">প্লেলিস্ট থেকে %1$s সরানো হয়েছে</string>
+    <string name="yt_history_removed_video">দেখার ইতিহাস থেকে %1$s সরানো হয়েছে</string>
     <string name="cd_add_to_playlist">প্লেলিস্টে যোগ করুন</string>
     <string name="cd_share">শেয়ার করুন</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -196,6 +197,7 @@
     <string name="menu_rename">নাম বদলান</string>
     <string name="menu_delete_playlist">প্লেলিস্ট মুছুন</string>
     <string name="menu_remove_from_playlist">প্লেলিস্ট থেকে সরান</string>
+    <string name="menu_remove_from_watch_history">দেখার ইতিহাস থেকে সরান</string>
     <string name="playlist_delete_title">প্লেলিস্ট মুছবেন?</string>
     <string name="playlist_delete_message">“%1$s” সরানো হবে। গানগুলো আপনার লাইব্রেরিতে থাকবে।</string>
     <plurals name="playlist_remove_selected_title">
