@@ -151,6 +151,7 @@
     <string name="queue_save_as_yt_playlist">Lưu hàng đợi thành danh sách phát YouTube</string>
     <string name="yt_playlist_queue_empty">Hàng đợi không có video YouTube nào</string>
     <string name="yt_playlist_removed_video">Đã xóa %1$s khỏi danh sách phát</string>
+    <string name="yt_history_removed_video">Đã xóa %1$s khỏi lịch sử xem</string>
     <string name="cd_add_to_playlist">Thêm vào danh sách phát</string>
     <string name="cd_share">Chia sẻ</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -225,6 +226,7 @@
     <string name="menu_rename">Đổi tên</string>
     <string name="menu_delete_playlist">Xóa danh sách phát</string>
     <string name="menu_remove_from_playlist">Xóa khỏi danh sách phát</string>
+    <string name="menu_remove_from_watch_history">Xóa khỏi lịch sử xem</string>
     <string name="playlist_delete_title">Xóa danh sách phát?</string>
     <string name="playlist_delete_message">“%1$s” sẽ bị xóa. Các bài hát vẫn còn trong thư viện của bạn.</string>
     <plurals name="playlist_remove_selected_title">

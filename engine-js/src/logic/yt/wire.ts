@@ -58,6 +58,9 @@ export interface WireFeedItem {
   /** Opaque yt/playlist/remove token: present when YouTube offers removing this video from the
    *  playlist being shown (the viewer's own). */
   removeToken?: string;
+  /** Opaque yt/history/remove token: present when YouTube offers removing this video from the
+   *  viewer's watch history (the history page, the Library's History shelf). */
+  historyRemoveToken?: string;
 }
 
 export interface WireChip {

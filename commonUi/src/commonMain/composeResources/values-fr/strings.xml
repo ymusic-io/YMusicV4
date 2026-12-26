@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">Enregistrer la file comme playlist YouTube</string>
     <string name="yt_playlist_queue_empty">La file d'attente ne contient aucune vidéo YouTube</string>
     <string name="yt_playlist_removed_video">%1$s retiré de la playlist</string>
+    <string name="yt_history_removed_video">%1$s supprimé de l'historique des vidéos regardées</string>
     <string name="cd_add_to_playlist">Ajouter à une playlist</string>
     <string name="cd_share">Partager</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -199,6 +200,7 @@
     <string name="menu_rename">Renommer</string>
     <string name="menu_delete_playlist">Supprimer la playlist</string>
     <string name="menu_remove_from_playlist">Retirer de la playlist</string>
+    <string name="menu_remove_from_watch_history">Supprimer de l'historique des vidéos regardées</string>
     <string name="playlist_delete_title">Supprimer la playlist ?</string>
     <string name="playlist_delete_message">« %1$s » sera supprimée. Les titres restent dans votre bibliothèque.</string>
     <plurals name="playlist_remove_selected_title">

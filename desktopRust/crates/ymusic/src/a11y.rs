@@ -841,14 +841,15 @@ impl LoadMoreFocus {
     }
 }
 
-/// A load [`LoadMoreFocus::settle`] found over, while its indicator held focus.
+/// Where focus resumes in a list of `count` items that changed under it, at the item `from`: a load
+/// [`LoadMoreFocus::settle`] found over while its indicator held focus, or the removal of the focused item.
 pub struct Settled {
-    from: usize,
-    count: usize,
+    pub from: usize,
+    pub count: usize,
 }
 
 impl Settled {
-    /// The first there is of: the first new item, `control`, the last item, `fallback`. `item` gives
+    /// The first there is of: the item it resumes at, `control`, the last item, `fallback`. `item` gives
     /// the focus stop of the item at an index, `None` for an item without one.
     pub fn target<Stop>(
         &self,

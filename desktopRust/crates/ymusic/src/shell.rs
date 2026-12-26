@@ -1672,6 +1672,15 @@ impl Shell {
         view
     }
 
+    /// Every feed kept open: the tabs' and the pushed pages'.
+    pub(crate) fn open_feeds(&self) -> Vec<Entity<FeedView>> {
+        let pushed = self.stacks.values().flat_map(|stack| &stack.pushed).filter_map(|layer| match layer {
+            Layer::Feed { view, .. } => Some(view),
+            _ => None,
+        });
+        self.roots.values().chain(pushed).cloned().collect()
+    }
+
     /// The feed on screen: the top layer's, else the section root's.
     fn visible_feed(&self, cx: &App) -> Option<Entity<FeedView>> {
         match self.stacks.get(&self.section).and_then(|stack| stack.pushed.last()) {

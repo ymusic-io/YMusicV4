@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">Salvează coada ca playlist YouTube</string>
     <string name="yt_playlist_queue_empty">Coada nu conține videoclipuri YouTube</string>
     <string name="yt_playlist_removed_video">%1$s a fost eliminat din playlist</string>
+    <string name="yt_history_removed_video">%1$s a fost eliminat din istoricul vizionărilor</string>
     <string name="cd_add_to_playlist">Adaugă în playlist</string>
     <string name="cd_share">Distribuie</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -199,6 +200,7 @@
     <string name="menu_rename">Redenumește</string>
     <string name="menu_delete_playlist">Șterge playlistul</string>
     <string name="menu_remove_from_playlist">Elimină din playlist</string>
+    <string name="menu_remove_from_watch_history">Elimină din istoricul vizionărilor</string>
     <string name="playlist_delete_title">Ștergi playlistul?</string>
     <string name="playlist_delete_message">„%1$s” va fi eliminat. Melodiile rămân în biblioteca ta.</string>
     <plurals name="playlist_remove_selected_title">

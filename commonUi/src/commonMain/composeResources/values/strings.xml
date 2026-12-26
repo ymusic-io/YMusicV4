@@ -164,6 +164,7 @@
     <string name="queue_save_as_yt_playlist">Save queue as YouTube playlist</string>
     <string name="yt_playlist_queue_empty">The queue has no YouTube videos</string>
     <string name="yt_playlist_removed_video">Removed %1$s from the playlist</string>
+    <string name="yt_history_removed_video">Removed %1$s from watch history</string>
     <string name="cd_add_to_playlist">Add to playlist</string>
     <string name="cd_share">Share</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -247,6 +248,7 @@
     <string name="menu_rename">Rename</string>
     <string name="menu_delete_playlist">Delete playlist</string>
     <string name="menu_remove_from_playlist">Remove from playlist</string>
+    <string name="menu_remove_from_watch_history">Remove from watch history</string>
     <string name="playlist_delete_title">Delete playlist?</string>
     <string name="playlist_delete_message">“%1$s” will be removed. The songs stay in your library.</string>
     <plurals name="playlist_remove_selected_title">

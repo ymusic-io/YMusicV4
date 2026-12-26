@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">Gorde ilara YouTube erreprodukzio-zerrenda gisa</string>
     <string name="yt_playlist_queue_empty">Ilaran ez dago YouTube bideorik</string>
     <string name="yt_playlist_removed_video">Erreprodukzio-zerrendatik kendu da: %1$s</string>
+    <string name="yt_history_removed_video">Ikusitakoen historiatik kendu da: %1$s</string>
     <string name="cd_add_to_playlist">Gehitu erreprodukzio-zerrendara</string>
     <string name="cd_share">Partekatu</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -196,6 +197,7 @@
     <string name="menu_rename">Aldatu izena</string>
     <string name="menu_delete_playlist">Ezabatu zerrenda</string>
     <string name="menu_remove_from_playlist">Kendu zerrendatik</string>
+    <string name="menu_remove_from_watch_history">Kendu ikusitakoen historiatik</string>
     <string name="playlist_delete_title">Zerrenda ezabatu nahi duzu?</string>
     <string name="playlist_delete_message">"%1$s" kendu egingo da. Abestiak zure liburutegian geratuko dira.</string>
     <plurals name="playlist_remove_selected_title">

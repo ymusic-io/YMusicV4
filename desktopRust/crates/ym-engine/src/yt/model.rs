@@ -58,6 +58,9 @@ wire! {
         /// `AARRGGBB` accent of a tag.
         pub accent: Option<String>,
         pub remove_token: Option<String>,
+        /// Set when YouTube offers removing this video from the viewer's watch history:
+        /// `remove_from_watch_history`'s token.
+        pub history_remove_token: Option<String>,
     }
 }
 

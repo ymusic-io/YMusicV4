@@ -16,7 +16,9 @@ use ym_engine::{DynamicEngine, EngineError, ErrorKind};
 use ym_i18n::{Str, t, tf};
 use ym_image_loader::async_image::async_image_of;
 
-use crate::a11y::{DragRow, FocusList, LoadMoreFocus, alert, announced, announced_as, heading, label, list_item};
+use crate::a11y::{
+    DragRow, FocusList, LoadMoreFocus, Settled, alert, announced, announced_as, heading, label, list_item,
+};
 use crate::action_icon::{HIT, ICON, action_icon, auto_mirrored, sized_action_icon};
 use crate::assets::MaterialIcon;
 use crate::download_dialog::DownloadTarget;
@@ -746,7 +748,21 @@ impl FeedView {
     ) {
         let total = self.page.sections.iter().map(|section| section.items.len()).sum();
         let Some(settled) = self.more_focus.settle(self.loading_more, total, window) else { return };
-        let control = if self.more_failed.is_some() {
+        self.resume_focus(settled, bands, placed, window, cx);
+    }
+
+    /// Focuses the first there is of: the item `settled` resumes at, the load-more control, the last item.
+    fn resume_focus(
+        &self,
+        settled: Settled,
+        bands: Bands,
+        placed: &[(usize, FeedInsert)],
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        let control = if self.loading_more {
+            None
+        } else if self.more_failed.is_some() {
             Some(self.actions.handle(ACTION_RETRY_MORE, cx))
         } else if self.page.continuation.is_some() {
             Some(self.chips.handle(CHIPS_SHOW_MORE, cx))
@@ -984,6 +1000,43 @@ impl FeedView {
             cx.update(|window, cx| window.push_notification(message, cx)).ok();
         })
         .detach();
+    }
+
+    /// Drops the loaded items `gone` picks (a confirmed server-side removal), with a section this leaves empty. Focus
+    /// follows its item; from a dropped one it goes to the next left. A page listing removable items takes no
+    /// inserts: a stop is an item's index there.
+    pub(crate) fn remove_items(
+        &mut self,
+        gone: impl Fn(&YtFeedItem) -> bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let mut listed = 0;
+        let mut kept = Vec::new();
+        self.page.sections.retain_mut(|section| {
+            let loaded = section.items.len();
+            section.items.retain(|item| {
+                let keep = !gone(item);
+                if keep {
+                    kept.push(Some(listed));
+                }
+                listed += 1;
+                keep
+            });
+            section.items.len() == loaded || !section.items.is_empty()
+        });
+        if kept.len() == listed {
+            return;
+        }
+        let focused = self.focus.focused(window);
+        if focused.is_some() && !kept.contains(&focused) {
+            let from = kept.partition_point(|was| *was < focused);
+            let settled = Settled { from, count: kept.len() };
+            self.resume_focus(settled, Bands::for_width(feed_width(window)), &[], window, cx);
+        } else {
+            self.focus.follow_reorder(&kept, window, cx);
+        }
+        cx.notify();
     }
 
     fn append(&mut self, page: YtFeedPage) {
@@ -1889,6 +1942,9 @@ impl FeedView {
             if target.remove_token.is_some() {
                 actions.push((Str::MenuRemoveFromPlaylist, MenuAction::RemoveFromPlaylist));
             }
+            if target.history_remove_token.is_some() {
+                actions.push((Str::MenuRemoveFromWatchHistory, MenuAction::RemoveFromWatchHistory));
+            }
             if channel_id.is_some() {
                 actions.push((Str::Subscribe, MenuAction::Subscribe(true)));
                 actions.push((Str::Unsubscribe, MenuAction::Subscribe(false)));
@@ -1937,9 +1993,7 @@ impl FeedView {
             this.update_in(cx, |view, window, cx| {
                 match result {
                     Some(Ok(())) => {
-                        for section in &mut view.page.sections {
-                            section.items.retain(|kept| kept.remove_token != item.remove_token);
-                        }
+                        view.remove_items(|listed| listed.remove_token == item.remove_token, window, cx);
                         window.push_notification(t(Str::YtPlaylistRemovedVideo), cx);
                     }
                     Some(Err(error)) => window.push_notification(error_text(&error), cx),
@@ -1970,6 +2024,9 @@ impl FeedView {
             }
             MenuAction::AddToPlaylist => crate::yt_playlist::AddToPlaylist::open(item.id, window, cx),
             MenuAction::RemoveFromPlaylist => self.remove_from_playlist(item, window, cx),
+            MenuAction::RemoveFromWatchHistory => {
+                crate::watch_history::remove_from_watch_history(item, window, cx);
+            }
             MenuAction::Subscribe(subscribe) => {
                 let channel_id = item.channel_id.clone().unwrap_or(item.id);
                 self.subscribe_channel(channel_id, subscribe, window, cx);
@@ -2627,6 +2684,7 @@ enum MenuAction {
     RemoveFromTop,
     AddToPlaylist,
     RemoveFromPlaylist,
+    RemoveFromWatchHistory,
     Subscribe(bool),
 }
 

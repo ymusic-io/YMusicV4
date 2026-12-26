@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">Salvesta järjekord YouTube'i esitusloendina</string>
     <string name="yt_playlist_queue_empty">Järjekorras pole YouTube'i videoid</string>
     <string name="yt_playlist_removed_video">Esitusloendist eemaldatud: %1$s</string>
+    <string name="yt_history_removed_video">Vaatamisajaloost eemaldatud: %1$s</string>
     <string name="cd_add_to_playlist">Lisa esitusloendisse</string>
     <string name="cd_share">Jaga</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -196,6 +197,7 @@
     <string name="menu_rename">Nimeta ümber</string>
     <string name="menu_delete_playlist">Kustuta esitusloend</string>
     <string name="menu_remove_from_playlist">Eemalda esitusloendist</string>
+    <string name="menu_remove_from_watch_history">Eemalda vaatamisajaloost</string>
     <string name="playlist_delete_title">Kas kustutada esitusloend?</string>
     <string name="playlist_delete_message">„%1$s” eemaldatakse. Lood jäävad sinu kogusse.</string>
     <plurals name="playlist_remove_selected_title">

@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">Simpan baris gilir sebagai senarai main YouTube</string>
     <string name="yt_playlist_queue_empty">Baris gilir tidak mempunyai video YouTube</string>
     <string name="yt_playlist_removed_video">%1$s dialih keluar daripada senarai main</string>
+    <string name="yt_history_removed_video">%1$s dialih keluar daripada sejarah tontonan</string>
     <string name="cd_add_to_playlist">Tambah ke senarai main</string>
     <string name="cd_share">Kongsi</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -193,6 +194,7 @@
     <string name="menu_rename">Namakan semula</string>
     <string name="menu_delete_playlist">Padam senarai main</string>
     <string name="menu_remove_from_playlist">Alih keluar daripada senarai main</string>
+    <string name="menu_remove_from_watch_history">Alih keluar daripada sejarah tontonan</string>
     <string name="playlist_delete_title">Padam senarai main?</string>
     <string name="playlist_delete_message">“%1$s” akan dialih keluar. Lagu-lagunya kekal dalam pustaka anda.</string>
     <plurals name="playlist_remove_selected_title">

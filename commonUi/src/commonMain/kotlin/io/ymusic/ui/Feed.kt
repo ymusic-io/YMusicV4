@@ -46,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -102,6 +103,7 @@ import io.ymusic.ui.resources.menu_add_to_playlist
 import io.ymusic.ui.resources.menu_play_single
 import io.ymusic.ui.resources.menu_remove
 import io.ymusic.ui.resources.menu_remove_from_playlist
+import io.ymusic.ui.resources.menu_remove_from_watch_history
 import io.ymusic.ui.resources.menu_start_radio
 import io.ymusic.ui.resources.queue_last
 import io.ymusic.ui.resources.queue_next
@@ -296,7 +298,7 @@ class Pager(
         }
     }
 
-    /** [change] on the page as it is now: a custom feed's delete can settle while a load is in flight. */
+    /** [change] on the page as it is now: a removal or a custom feed's delete can settle while a load is in flight. */
     private inline fun updateReady(change: (State.Ready) -> State.Ready) {
         _state.update { state -> if (state is State.Ready) change(state) else state }
     }
@@ -447,11 +449,20 @@ class Pager(
         }
     }
 
-    /** Drop the loaded items matching [predicate] in place (a confirmed server-side removal) — no refetch. */
+    /** Drop the loaded items matching [predicate] in place (a confirmed server-side removal), with a section this
+     *  leaves empty — no refetch. */
     fun removeItems(predicate: (YtFeedItem) -> Boolean) {
-        _state.update { state ->
-            if (state !is State.Ready) return@update state
-            state.copy(sections = state.sections.map { section -> section.copy(items = section.items.filterNot(predicate)) })
+        updateReady { state ->
+            state.copy(
+                sections = state.sections.mapNotNull { section ->
+                    val kept = section.items.filterNot(predicate)
+                    when (kept.size) {
+                        section.items.size -> section
+                        0 -> null
+                        else -> section.copy(items = kept)
+                    }
+                },
+            )
         }
     }
 
@@ -461,21 +472,23 @@ class Pager(
         if (current.loadingMore) return
         _state.value = current.copy(loadingMore = true)
         job = scope.launch {
-            _state.value = try {
+            try {
                 val page = withTimeout(fetchTimeoutMs) { fetch(token) }
-                current.copy(
-                    sections = appendSections(current.sections, page.sections),
-                    continuation = page.continuation,
-                    loadingMore = false,
-                )
+                updateReady {
+                    it.copy(
+                        sections = appendSections(it.sections, page.sections),
+                        continuation = page.continuation,
+                        loadingMore = false,
+                    )
+                }
             } catch (e: CancellationException) {
                 if (e !is TimeoutCancellationException) throw e
                 logger?.log(Logger.Level.WARN, "loadMore timed out after ${fetchTimeoutMs}ms", e)
-                current.copy(loadingMore = false) // timed out — the tail button stays for a retry
+                updateReady { it.copy(loadingMore = false) } // timed out — the tail button stays for a retry
             } catch (e: Exception) {
                 logger?.captureUnlessEnvironmental(e)
                 // Keep what we have; the tail button stays for a retry.
-                current.copy(loadingMore = false)
+                updateReady { it.copy(loadingMore = false) }
             }
         }
     }
@@ -797,6 +810,8 @@ private fun FeedSections(
     val moreFocus = remember(pager) { LoadMoreFocus() }
     val itemTotal = state.sections.sumOf { it.items.size }
     moreFocus.Settle(loading = state.loadingMore, count = itemTotal, controlShown = state.continuation != null)
+    val removedFocus = remember(pager) { RemovedItemFocus() }
+    SideEffect { removedFocus.successorOn(state)?.let(moreFocus::reveal) }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val layoutWidth = railStableWidth(maxWidth)
         val metrics = gridMetricsFor(layoutWidth)
@@ -841,6 +856,7 @@ private fun FeedSections(
                     sectionIndex = index,
                     firstIndex = firstIndex,
                     moreFocus = moreFocus,
+                    removedFocus = removedFocus,
                     sectionFocus = sectionFocus.getOrPut(index) { LoadMoreFocus() },
                     columns = columns,
                     metrics = metrics,
@@ -895,6 +911,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedSection(
     sectionIndex: Int,
     firstIndex: Int,
     moreFocus: LoadMoreFocus,
+    removedFocus: RemovedItemFocus,
     sectionFocus: LoadMoreFocus,
     columns: Int,
     metrics: GridMetrics,
@@ -967,7 +984,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedSection(
                     entry.item,
                     actions = itemActions(entry.item, coordinator),
                     onClick = rememberItemClick(entry.item, section, coordinator, onOpen, onPlayItem),
-                    modifier = movesForInserts(motion, entry.key).then(moreFocus.item(firstIndex + entry.index)).then(sectionFocus.item(entry.index)),
+                    modifier = movesForInserts(motion, entry.key).then(moreFocus.item(firstIndex + entry.index)).then(sectionFocus.item(entry.index))
+                        .then(removedFocus.item(entry.item)),
                     wide = wide,
                     compactTitle = compactTitle,
                 )
@@ -999,7 +1017,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.feedSection(
                                 entry.item,
                                 actions = itemActions(entry.item, coordinator),
                                 onClick = rememberItemClick(entry.item, section, coordinator, onOpen, onPlayItem),
-                                modifier = cell.then(moreFocus.item(firstIndex + entry.index)).then(sectionFocus.item(entry.index)),
+                                modifier = cell.then(moreFocus.item(firstIndex + entry.index)).then(sectionFocus.item(entry.index))
+                                    .then(removedFocus.item(entry.item)),
                                 inset = metrics.inset,
                             )
                             is FeedEntry.Inserted -> entry.insert.card(cell.fadesInOnLanding(motion), metrics.inset)
@@ -1106,6 +1125,9 @@ private fun rememberItemClick(
 /** Overflow "Remove from playlist" on the viewer's own playlist (items carrying a removeToken). */
 internal val LocalRemoveFromYtPlaylist = compositionLocalOf<((YtFeedItem) -> Unit)?> { null }
 
+/** Overflow "Remove from watch history" on the account's history (items carrying a historyRemoveToken). */
+internal val LocalRemoveFromWatchHistory = compositionLocalOf<((YtFeedItem) -> Unit)?> { null }
+
 /** Overflow "Remove" on Discover Top tracks. Null everywhere else hides the item. */
 internal val LocalRemoveFromTopTracks = compositionLocalOf<((YtFeedItem) -> Unit)?> { null }
 
@@ -1116,6 +1138,7 @@ private fun itemActions(item: YtFeedItem, coordinator: PlaybackCoordinator): Ite
     val removeFromTopTracks = LocalRemoveFromTopTracks.current
     val ytPlaylists = LocalYtPlaylistActions.current
     val removeFromYtPlaylist = LocalRemoveFromYtPlaylist.current
+    val removeFromWatchHistory = LocalRemoveFromWatchHistory.current
     val share = LocalShareYoutube.current
     val subscribe = if (item.kind == YtFeedItem.KIND_CHANNEL) rememberChannelSubscriber(coordinator) else null
     val queueNext = stringResource(Res.string.queue_next)
@@ -1138,6 +1161,9 @@ private fun itemActions(item: YtFeedItem, coordinator: PlaybackCoordinator): Ite
             if (share != null) add(stringResource(Res.string.cd_share) to { share(item.kind, item.id) })
             if (removeFromYtPlaylist != null && item.removeToken != null) {
                 add(stringResource(Res.string.menu_remove_from_playlist) to { removeFromYtPlaylist(item) })
+            }
+            if (removeFromWatchHistory != null && item.historyRemoveToken != null) {
+                add(stringResource(Res.string.menu_remove_from_watch_history) to { removeFromWatchHistory(item) })
             }
             if (removeFromTopTracks != null) {
                 add(stringResource(Res.string.menu_remove) to { removeFromTopTracks(item) })
@@ -1162,7 +1188,10 @@ private fun itemActions(item: YtFeedItem, coordinator: PlaybackCoordinator): Ite
     // Keyed by everything the entries capture (a new capture joins the keys): equal inputs hand back the same instance,
     // so the row can skip.
     val labels = entries.map { it.first }
-    return remember(item, coordinator, downloadLauncher, quickPreset, removeFromTopTracks, ytPlaylists, removeFromYtPlaylist, share, subscribe, labels) {
+    return remember(
+        item, coordinator, downloadLauncher, quickPreset, removeFromTopTracks, ytPlaylists, removeFromYtPlaylist, removeFromWatchHistory, share, subscribe,
+        labels,
+    ) {
         ItemActions(entries)
     }
 }

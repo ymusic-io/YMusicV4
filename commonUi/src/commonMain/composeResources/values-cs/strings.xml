@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">Uložit frontu jako playlist YouTube</string>
     <string name="yt_playlist_queue_empty">Ve frontě nejsou žádná videa z YouTube</string>
     <string name="yt_playlist_removed_video">%1$s odebráno z playlistu</string>
+    <string name="yt_history_removed_video">%1$s odebráno z historie sledování</string>
     <string name="cd_add_to_playlist">Přidat do playlistu</string>
     <string name="cd_share">Sdílet</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -202,6 +203,7 @@
     <string name="menu_rename">Přejmenovat</string>
     <string name="menu_delete_playlist">Smazat playlist</string>
     <string name="menu_remove_from_playlist">Odebrat z playlistu</string>
+    <string name="menu_remove_from_watch_history">Odebrat z historie sledování</string>
     <string name="playlist_delete_title">Smazat playlist?</string>
     <string name="playlist_delete_message">„%1$s“ bude odstraněn. Skladby zůstanou ve vaší knihovně.</string>
     <plurals name="playlist_remove_selected_title">

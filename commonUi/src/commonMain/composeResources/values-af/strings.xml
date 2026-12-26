@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">Stoor tou as YouTube-snitlys</string>
     <string name="yt_playlist_queue_empty">Die tou het geen YouTube-video's nie</string>
     <string name="yt_playlist_removed_video">%1$s uit die snitlys verwyder</string>
+    <string name="yt_history_removed_video">%1$s uit kykgeskiedenis verwyder</string>
     <string name="cd_add_to_playlist">Voeg by snitlys</string>
     <string name="cd_share">Deel</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -196,6 +197,7 @@
     <string name="menu_rename">Hernoem</string>
     <string name="menu_delete_playlist">Skrap snitlys</string>
     <string name="menu_remove_from_playlist">Verwyder uit snitlys</string>
+    <string name="menu_remove_from_watch_history">Verwyder uit kykgeskiedenis</string>
     <string name="playlist_delete_title">Skrap snitlys?</string>
     <string name="playlist_delete_message">“%1$s” sal verwyder word. Die liedjies bly in jou biblioteek.</string>
     <plurals name="playlist_remove_selected_title">

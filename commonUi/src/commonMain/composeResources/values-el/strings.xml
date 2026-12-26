@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">Αποθήκευση ουράς ως λίστα αναπαραγωγής YouTube</string>
     <string name="yt_playlist_queue_empty">Η ουρά δεν περιέχει βίντεο του YouTube</string>
     <string name="yt_playlist_removed_video">Το %1$s αφαιρέθηκε από τη λίστα αναπαραγωγής</string>
+    <string name="yt_history_removed_video">Το %1$s αφαιρέθηκε από το ιστορικό παρακολούθησης</string>
     <string name="cd_add_to_playlist">Προσθήκη σε λίστα αναπαραγωγής</string>
     <string name="cd_share">Κοινοποίηση</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -196,6 +197,7 @@
     <string name="menu_rename">Μετονομασία</string>
     <string name="menu_delete_playlist">Διαγραφή λίστας αναπαραγωγής</string>
     <string name="menu_remove_from_playlist">Αφαίρεση από τη λίστα αναπαραγωγής</string>
+    <string name="menu_remove_from_watch_history">Αφαίρεση από το ιστορικό παρακολούθησης</string>
     <string name="playlist_delete_title">Διαγραφή λίστας αναπαραγωγής;</string>
     <string name="playlist_delete_message">Η λίστα «%1$s» θα αφαιρεθεί. Τα τραγούδια παραμένουν στη βιβλιοθήκη σας.</string>
     <plurals name="playlist_remove_selected_title">

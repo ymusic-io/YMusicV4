@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">Desa la cua com a llista de YouTube</string>
     <string name="yt_playlist_queue_empty">La cua no té vídeos de YouTube</string>
     <string name="yt_playlist_removed_video">S'ha tret %1$s de la llista</string>
+    <string name="yt_history_removed_video">S'ha tret %1$s de l'historial de reproduccions</string>
     <string name="cd_add_to_playlist">Afegeix a una llista</string>
     <string name="cd_share">Comparteix</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -199,6 +200,7 @@
     <string name="menu_rename">Canvia el nom</string>
     <string name="menu_delete_playlist">Suprimeix la llista</string>
     <string name="menu_remove_from_playlist">Treu de la llista</string>
+    <string name="menu_remove_from_watch_history">Treu de l'historial de reproduccions</string>
     <string name="playlist_delete_title">Vols suprimir la llista?</string>
     <string name="playlist_delete_message">Se suprimirà «%1$s». Les cançons es queden a la teva biblioteca.</string>
     <plurals name="playlist_remove_selected_title">

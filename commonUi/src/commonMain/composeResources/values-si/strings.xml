@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">පෝලිම YouTube ධාවන ලැයිස්තුවක් ලෙස සුරකින්න</string>
     <string name="yt_playlist_queue_empty">පෝලිමේ YouTube වීඩියෝ නැත</string>
     <string name="yt_playlist_removed_video">%1$s ධාවන ලැයිස්තුවෙන් ඉවත් කරන ලදී</string>
+    <string name="yt_history_removed_video">%1$s නැරඹුම් ඉතිහාසයෙන් ඉවත් කරන ලදී</string>
     <string name="cd_add_to_playlist">ධාවන ලැයිස්තුවට එක් කරන්න</string>
     <string name="cd_share">බෙදා ගන්න</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -196,6 +197,7 @@
     <string name="menu_rename">නැවත නම් කරන්න</string>
     <string name="menu_delete_playlist">ධාවන ලැයිස්තුව මකන්න</string>
     <string name="menu_remove_from_playlist">ධාවන ලැයිස්තුවෙන් ඉවත් කරන්න</string>
+    <string name="menu_remove_from_watch_history">නැරඹුම් ඉතිහාසයෙන් ඉවත් කරන්න</string>
     <string name="playlist_delete_title">ධාවන ලැයිස්තුව මකන්නද?</string>
     <string name="playlist_delete_message">“%1$s” ඉවත් කෙරේ. ගීත ඔබගේ පුස්තකාලයේ පවතී.</string>
     <plurals name="playlist_remove_selected_title">

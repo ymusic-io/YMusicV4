@@ -960,7 +960,7 @@ function leafItem(key: string, value: unknown, shorts?: boolean): WireFeedItem |
     // The embedded player's end screen (verified live 2026-07-25): same inline fields as
     // videoRenderer — it reaches us through the WebView's watch-next payload, never a browse.
     case "endScreenVideoRenderer":
-      return withRemoveToken(videoItem(value), value);
+      return withRemoveTokens(videoItem(value), value);
     case "playlistRenderer":
     case "gridPlaylistRenderer":
     case "compactPlaylistRenderer":
@@ -972,7 +972,7 @@ function leafItem(key: string, value: unknown, shorts?: boolean): WireFeedItem |
     case "gridChannelRenderer":
       return channelItem(value);
     case "lockupViewModel":
-      return withRemoveToken(lockupItem(value), value);
+      return withRemoveTokens(lockupItem(value), value);
   }
   return null;
 }
@@ -980,31 +980,60 @@ function leafItem(key: string, value: unknown, shorts?: boolean): WireFeedItem |
 /** Engine-private prefix of a yt/playlist/remove token: `<prefix><playlistId>:<setVideoId>`. */
 export const REMOVE_TOKEN_PREFIX = "yplrm1:";
 
-/**
- * Tags a video with a removeToken when its menu carries the owner's "Remove from playlist" — a
- * playlistEditEndpoint with ACTION_REMOVE_VIDEO by setVideoId (the membership, not the video:
- * Watch-later toggles remove BY_VIDEO_ID and never match).
- */
-function withRemoveToken(
+/** Tags a video with the removals its own menu offers: from the viewer's playlist, from the watch history. */
+function withRemoveTokens(
   item: WireFeedItem | null,
   node: Record<string, unknown>,
 ): WireFeedItem | null {
   if (item === null || item["kind"] !== "video") return item;
   walk(node, (k, v) => {
-    if (item["removeToken"] !== undefined) return true;
-    if (k !== "playlistEditEndpoint" || !isObj(v)) return;
-    const playlistId = asString(v["playlistId"]);
-    const actions = v["actions"];
-    if (playlistId === undefined || !Array.isArray(actions)) return true;
-    for (const a of actions) {
-      const setVideoId = asString(get(a, "setVideoId"));
-      if (get(a, "action") === "ACTION_REMOVE_VIDEO" && setVideoId !== undefined) {
-        item["removeToken"] = REMOVE_TOKEN_PREFIX + playlistId + ":" + setVideoId;
-      }
+    if (!isObj(v)) return;
+    if (k === "playlistEditEndpoint") {
+      const token = playlistRemoveToken(v);
+      if (token !== undefined && item["removeToken"] === undefined) item["removeToken"] = token;
+      return true;
     }
-    return true;
+    if (k === "feedbackEndpoint") {
+      const token = historyRemoveToken(v);
+      if (token !== undefined) item["historyRemoveToken"] = token;
+      return true;
+    }
+    return;
   });
   return item;
+}
+
+/**
+ * The owner's "Remove from playlist": an ACTION_REMOVE_VIDEO by setVideoId (the membership, not the
+ * video: Watch-later toggles remove BY_VIDEO_ID and never match).
+ */
+function playlistRemoveToken(endpoint: Record<string, unknown>): string | undefined {
+  const playlistId = asString(endpoint["playlistId"]);
+  const actions = endpoint["actions"];
+  if (playlistId === undefined || !Array.isArray(actions)) return undefined;
+  let token: string | undefined;
+  for (const a of actions) {
+    const setVideoId = asString(get(a, "setVideoId"));
+    if (get(a, "action") === "ACTION_REMOVE_VIDEO" && setVideoId !== undefined) {
+      token = REMOVE_TOKEN_PREFIX + playlistId + ":" + setVideoId;
+    }
+  }
+  return token;
+}
+
+/**
+ * "Remove from watch history". Home's "Not interested" and "Don't recommend channel" are feedback
+ * endpoints too; only the history removal tells the page to drop its local copy.
+ */
+function historyRemoveToken(endpoint: Record<string, unknown>): string | undefined {
+  const actions = endpoint["actions"];
+  if (!Array.isArray(actions)) return undefined;
+  const removes = actions.some(
+    (a) =>
+      get(a, "localWatchHistoryCommand", "localWatchHistoryCommandType") ===
+      "LOCAL_WATCH_HISTORY_COMMAND_TYPE_REMOVE",
+  );
+  return removes ? asString(endpoint["feedbackToken"]) : undefined;
 }
 
 // Not feed content: ads, Shorts (both the legacy reel shelf and the current lockup/reel item

@@ -122,6 +122,7 @@
     <string name="queue_save_as_yt_playlist">Zapisz kolejkę jako playlistę YouTube</string>
     <string name="yt_playlist_queue_empty">W kolejce nie ma filmów z YouTube</string>
     <string name="yt_playlist_removed_video">Usunięto %1$s z playlisty</string>
+    <string name="yt_history_removed_video">Usunięto %1$s z historii oglądania</string>
     <string name="cd_add_to_playlist">Dodaj do playlisty</string>
     <string name="cd_share">Udostępnij</string>
     <!-- Screen-reader prefix naming what a feed card is: "Video, <title>, 5 minutes 3 seconds, <channel>" -->
@@ -202,6 +203,7 @@
     <string name="menu_rename">Zmień nazwę</string>
     <string name="menu_delete_playlist">Usuń playlistę</string>
     <string name="menu_remove_from_playlist">Usuń z playlisty</string>
+    <string name="menu_remove_from_watch_history">Usuń z historii oglądania</string>
     <string name="playlist_delete_title">Usunąć playlistę?</string>
     <string name="playlist_delete_message">„%1$s” zostanie usunięta. Utwory pozostaną w bibliotece.</string>
     <plurals name="playlist_remove_selected_title">
