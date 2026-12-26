@@ -296,7 +296,7 @@ class Pager(
         }
     }
 
-    /** [change] on the page as it is now: a custom feed's delete can settle while a load is in flight. */
+    /** [change] on the page as it is now: a removal or a custom feed's delete can settle while a load is in flight. */
     private inline fun updateReady(change: (State.Ready) -> State.Ready) {
         _state.update { state -> if (state is State.Ready) change(state) else state }
     }
@@ -461,21 +461,23 @@ class Pager(
         if (current.loadingMore) return
         _state.value = current.copy(loadingMore = true)
         job = scope.launch {
-            _state.value = try {
+            try {
                 val page = withTimeout(fetchTimeoutMs) { fetch(token) }
-                current.copy(
-                    sections = appendSections(current.sections, page.sections),
-                    continuation = page.continuation,
-                    loadingMore = false,
-                )
+                updateReady {
+                    it.copy(
+                        sections = appendSections(it.sections, page.sections),
+                        continuation = page.continuation,
+                        loadingMore = false,
+                    )
+                }
             } catch (e: CancellationException) {
                 if (e !is TimeoutCancellationException) throw e
                 logger?.log(Logger.Level.WARN, "loadMore timed out after ${fetchTimeoutMs}ms", e)
-                current.copy(loadingMore = false) // timed out — the tail button stays for a retry
+                updateReady { it.copy(loadingMore = false) } // timed out — the tail button stays for a retry
             } catch (e: Exception) {
                 logger?.captureUnlessEnvironmental(e)
                 // Keep what we have; the tail button stays for a retry.
-                current.copy(loadingMore = false)
+                updateReady { it.copy(loadingMore = false) }
             }
         }
     }
